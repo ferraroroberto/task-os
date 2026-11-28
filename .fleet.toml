@@ -112,6 +112,7 @@ installer_migrate = { src = "src/installer_migrate.py", sha = "1dfb7afd31a2e7e53
 installer_declaration = { src = "src/installer_declaration.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "src/installer_declaration.py" }
 installer_inplace = { src = "src/installer_inplace.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "src/installer_inplace.py" }
 install_standard_ratchet = { src = "scripts/install_standard_ratchet.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "scripts/install_standard_ratchet.py" }
+probe_fake_ratchet = { src = "scripts/probe_fake_ratchet.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/probe_fake_ratchet.py" }
 ps_script = { src = "src/ps_script.py", sha = "2d786d295c9b8d545aaf35703889638096f251ad", dest = "src/ps_script.py" }
 
 # [install] -- what `setup.bat` (the vendored src/installer.py) does on this PC; the schema is
@@ -425,6 +426,17 @@ baseline   = ".ratchets/windows-only.json"
 test_paths = ["tests/**"]
 exclude    = ["tests/fixtures/**"]
 
+# [probe_fake_ratchet] -- scripts/probe_fake_ratchet.py fails when a declared process, port or
+# listener probe module has no test that fakes each platform's probe output beyond
+# .ratchets/probe-fake.json, or when the branch's diff changes one with no change to a test that
+# imports it (never baselined). A diff touching a probe prints `MAC_NIGHTLY: unverified`. Vendored
+# probes are the publisher's to declare, never listed here. Mechanism: project-scaffolding
+# docs/probe-fake-ratchet.md.
+[probe_fake_ratchet]
+enabled  = true
+baseline = ".ratchets/probe-fake.json"
+probes   = ["app/webapp/manager.py", "src/hub_probe.py"]
+
 # [comment_ratchet] -- the scaffold's comment-history stage. The gate
 # (scripts/verify-before-ship.ps1) runs scripts/comment_ratchet.py, which counts `#NNN`
 # issue references inside product-code comments (.py, .js, .css, .ps1; strings and
@@ -619,6 +631,9 @@ path = ".ratchets/request-budget.json"
 [[e2e.rule]]
 tier = "none"
 path = ".ratchets/windows-only.json"
+[[e2e.rule]]
+tier = "none"
+path = ".ratchets/probe-fake.json"
 [[e2e.rule]]
 tier = "none"
 path = ".ratchets/install-standard.json"

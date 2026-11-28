@@ -30,8 +30,8 @@ def test_the_stage_verdict_follows_the_script_exit(
     )
 
 
-def test_the_pre_ship_gate_runs_the_wrapper_right_after_the_windows_only_ratchet() -> None:
-    check_gate_runs_wrapper_after("install standard ratchet", "install_standard_ratchet", "windows only ratchet")
+def test_the_pre_ship_gate_runs_the_wrapper_right_after_the_probe_fake_ratchet() -> None:
+    check_gate_runs_wrapper_after("install standard ratchet", "install_standard_ratchet", "probe fake ratchet")
 
 
 def test_the_stage_is_enabled_vendored_and_routed_to_no_browser_suite() -> None:
