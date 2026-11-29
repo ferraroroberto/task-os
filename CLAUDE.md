@@ -49,3 +49,7 @@ Personal open-source task manager: FastAPI + SQLite + vanilla-JS PWA + pystray t
 ## Internal architecture
 
 [`docs/architecture.mmd`](docs/architecture.mmd) — hand-authored Mermaid of this repo's own structure (clients → route families → `tasks_repo` shim → `src/tasks/` → schema/db → SQLite tables; tray, gate, seed). Not generated or gate-covered: update it in the same PR as any material structural change (a new route family or `src/` module, a schema step, a new client surface).
+
+## Naming
+
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the gate fails a new use of a word either lists under _Avoid_.

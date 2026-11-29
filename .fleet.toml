@@ -17,22 +17,22 @@ shape       = "webapp-tray"
 # commit the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
 nav            = { src = "app/webapp/static/_vendored/nav",           sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/nav" }
-color-scheme   = { src = "app/webapp/static/_vendored/color-scheme", sha = "90ac7687bf9bc756d73a3b0f4e64cd692d88617e", dest = "app/webapp/static/_vendored/color-scheme" }
+color-scheme   = { src = "app/webapp/static/_vendored/color-scheme", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/color-scheme" }
 icons          = { src = "app/webapp/static/_vendored/icons",         sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/icons" }
-card           = { src = "app/webapp/static/_vendored/card",          sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/card" }
-button         = { src = "app/webapp/static/_vendored/button",        sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/button" }
+card           = { src = "app/webapp/static/_vendored/card",          sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/card" }
+button         = { src = "app/webapp/static/_vendored/button",        sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/button" }
 modal          = { src = "app/webapp/static/_vendored/modal",         sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/modal" }
-disclosure     = { src = "app/webapp/static/_vendored/disclosure",    sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/disclosure" }
-empty-state    = { src = "app/webapp/static/_vendored/empty-state",   sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/empty-state" }
+disclosure     = { src = "app/webapp/static/_vendored/disclosure",    sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/disclosure" }
+empty-state    = { src = "app/webapp/static/_vendored/empty-state",   sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/empty-state" }
 select-native  = { src = "app/webapp/static/_vendored/select-native", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/select-native" }
 switch         = { src = "app/webapp/static/_vendored/switch",        sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/switch" }
-home-head      = { src = "app/webapp/static/_vendored/home-head",     sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/home-head" }
-text-size      = { src = "app/webapp/static/_vendored/text-size",      sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/text-size" }
-action-row     = { src = "app/webapp/static/_vendored/action-row",    sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/action-row" }
-segmented      = { src = "app/webapp/static/_vendored/segmented",     sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/segmented" }
+home-head      = { src = "app/webapp/static/_vendored/home-head",     sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/home-head" }
+text-size      = { src = "app/webapp/static/_vendored/text-size",      sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/text-size" }
+action-row     = { src = "app/webapp/static/_vendored/action-row",    sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/action-row" }
+segmented      = { src = "app/webapp/static/_vendored/segmented",     sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/segmented" }
 row-menu       = { src = "app/webapp/static/_vendored/row-menu",      sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/row-menu" }
 page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/page-foot" }
-icon-button    = { src = "app/webapp/static/_vendored/icon-button",   sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/icon-button" }
+icon-button    = { src = "app/webapp/static/_vendored/icon-button",   sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/icon-button" }
 rec-wave       = { src = "app/webapp/static/_vendored/rec-wave",      sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/rec-wave" }
 usage-log      = { src = "app/webapp/static/_vendored/usage-log",     sha = "6c8ae06472edc4c7448a767656060cd2b79cefe9", dest = "app/webapp/static/_vendored/usage-log" }
 settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/settings-group" }
@@ -46,7 +46,7 @@ classify_e2e   = { src = "scripts/classify_e2e.py",                   sha = "f91
 static_ratchet = { src = "scripts/static_ratchet.py",               sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/static_ratchet.py" }
 docs_ratchet   = { src = "scripts/docs_ratchet.py",                 sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/docs_ratchet.py" }
 structure_ratchet = { src = "scripts/structure_ratchet.py",     sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/structure_ratchet.py" }
-structure_layout = { src = "scripts/structure_layout.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "scripts/structure_layout.py" }
+structure_layout = { src = "scripts/structure_layout.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/structure_layout.py" }
 structure_band = { src = "scripts/structure_band.py", sha = "3b708fd3c54ab7b93b08d489406c405762c83c41", dest = "scripts/structure_band.py" }
 box_lock_gate = { src = "scripts/box_lock_gate.ps1", sha = "de5b351ecbc58f0908bc1cbdcdf76fd41f36005d", dest = "scripts/box_lock_gate.ps1" }
 instruction_ratchet = { src = "scripts/instruction_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/instruction_ratchet.py" }
@@ -79,13 +79,13 @@ webapp_serve = { src = "app/webapp/serve.py", sha = "056f31e029e9ca8e6df5dede1a9
 instruction_frontmatter = { src = "scripts/instruction_frontmatter.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_frontmatter.py" }
 instruction_repeats = { src = "scripts/instruction_repeats.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_repeats.py" }
 toast = { src = "app/webapp/static/_vendored/toast", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/toast" }
-build-watch = { src = "app/webapp/static/_vendored/build-watch", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/build-watch" }
-fullscreen = { src = "app/webapp/static/_vendored/fullscreen", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/fullscreen" }
+build-watch = { src = "app/webapp/static/_vendored/build-watch", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/build-watch" }
+fullscreen = { src = "app/webapp/static/_vendored/fullscreen", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/fullscreen" }
 windows_only_ratchet = { src = "scripts/windows_only_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/windows_only_ratchet.py" }
 request_budget_ratchet = { src = "scripts/request_budget_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/request_budget_ratchet.py" }
 request_budget_scan = { src = "scripts/request_budget_scan.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "scripts/request_budget_scan.py" }
 request_timing = { src = "src/request_timing.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "src/request_timing.py" }
-poll = { src = "app/webapp/static/_vendored/poll", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/poll" }
+poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }
 # Not (yet) scaffold-owned — copied from the fleet reference apps the scaffold's
@@ -114,6 +114,8 @@ installer_inplace = { src = "src/installer_inplace.py", sha = "1dfb7afd31a2e7e53
 install_standard_ratchet = { src = "scripts/install_standard_ratchet.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "scripts/install_standard_ratchet.py" }
 probe_fake_ratchet = { src = "scripts/probe_fake_ratchet.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/probe_fake_ratchet.py" }
 ps_script = { src = "src/ps_script.py", sha = "2d786d295c9b8d545aaf35703889638096f251ad", dest = "src/ps_script.py" }
+fleet_glossary = { src = "docs/fleet-glossary.md", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "docs/fleet-glossary.md" }
+glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/glossary_ratchet.py" }
 
 # [install] -- what `setup.bat` (the vendored src/installer.py) does on this PC; the schema is
 # project-scaffolding docs/installer.md, this app's part is docs/install.md. The vendored top-up
@@ -917,3 +919,11 @@ type   = "Status"
 name   = "ai-suggestion"
 module = "src/ai/triage.py"
 type   = "SuggestionStatus"
+
+# [glossary_ratchet] -- scripts/glossary_ratchet.py fails when a tracked file gains a word the
+# fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond
+# .ratchets/glossary.json, and on a malformed or contradicting glossary entry. Existing uses
+# are baselined and may only shrink. Exit 3 (not confirmed) fails the gate.
+[glossary_ratchet]
+enabled  = true
+baseline = ".ratchets/glossary.json"

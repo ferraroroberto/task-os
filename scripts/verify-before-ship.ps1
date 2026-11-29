@@ -232,6 +232,7 @@ Invoke-Stage "probe fake ratchet"      { & $py -m scripts.probe_fake_ratchet_gat
 # Same wrapper shape: it maps the install standard script's exit 3 to NOT CONFIRMED
 # (tests/gates/test_install_standard_ratchet_gate.py pins it). Whole tree, never routed.
 Invoke-Stage "install standard ratchet" { & $py -m scripts.install_standard_ratchet_gate }
+Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
