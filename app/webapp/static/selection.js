@@ -16,6 +16,7 @@
 'use strict';
 
 let active = false;
+let anchor = null;   // the row last picked: where a Shift+click range starts
 const ids = new Set();
 const listeners = [];
 
@@ -42,7 +43,7 @@ export function setActive(on) {
   const next = !!on;
   if (next === active) return;
   active = next;
-  if (!active) ids.clear();
+  if (!active) { ids.clear(); anchor = null; }
   notify('mode');
 }
 
@@ -56,6 +57,19 @@ export function selectedIds() { return Array.from(ids); }
 export function toggle(id) {
   const n = Number(id);
   if (ids.has(n)) ids.delete(n); else ids.add(n);
+  anchor = n;
+  notify('ids');
+}
+
+/** Tick every row from the one last picked through `id`, in `order` (the ids
+ *  of the rows on screen). With no such row among them, just `id`. */
+export function extendTo(id, order) {
+  const to = order.indexOf(Number(id));
+  if (to < 0) return;
+  const from = order.indexOf(anchor);
+  const start = from < 0 ? to : from;
+  order.slice(Math.min(start, to), Math.max(start, to) + 1).forEach(function (n) { ids.add(n); });
+  anchor = Number(id);
   notify('ids');
 }
 

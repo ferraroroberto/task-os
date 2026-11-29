@@ -298,11 +298,26 @@ function rowKebab(t, menu, li) {
   return kebab;
 }
 
+/** A mouse click holding Ctrl, Cmd or Shift. A touch or pen tap and a key
+ *  press (no click count) are not one. */
+function isPickClick(ev) {
+  return (ev.ctrlKey || ev.metaKey || ev.shiftKey) && ev.detail > 0
+    && ev.pointerType !== 'touch' && ev.pointerType !== 'pen';
+}
+
+/** The ids of the rows on screen in `row`'s pane, in document order. */
+function visibleIds(row) {
+  return Array.from(row.closest('.pane').querySelectorAll('.trow[data-id]'))
+    .filter(function (el) { return el.getClientRects().length > 0; })
+    .map(function (el) { return Number(el.dataset.id); });
+}
+
 /**
  * One task row.
  * @param {object} t                    a list summary (/api/tasks item, board/today item, search hit)
  * @param {{onOpen: (id:number)=>void, onStatus: (id:number, status:string)=>Promise<any>,
  *          onToggleSelect?: (id:number)=>void,
+ *          onPickSelect?: (id:number, range:?number[])=>void,
  *          menu?: {attach: (t:object, kebab:HTMLElement)=>void,
  *                  toggleDone: (t:object, el:HTMLElement)=>void,
  *                  move: (t:object, el:HTMLElement)=>void}}} handlers
@@ -338,7 +353,15 @@ export function taskRow(t, handlers, opts) {
   // In Select mode the whole row is a tick target — the same gesture that
   // opens the task otherwise. One affordance for the Board's cards AND
   // Today's rows, because both render this row.
-  const activate = function () {
+  // Where the view can select, Ctrl / Cmd+click ticks the row and Shift+click
+  // the range up to it, in Select mode or not.
+  const activate = function (ev) {
+    if (handlers.onPickSelect && isPickClick(ev)) {
+      ev.preventDefault();
+      // the order is read first: entering Select mode rebuilds the rows
+      handlers.onPickSelect(t.id, ev.shiftKey ? visibleIds(li) : null);
+      return;
+    }
     if (o.selectable) handlers.onToggleSelect(t.id); else handlers.onOpen(t.id);
   };
 

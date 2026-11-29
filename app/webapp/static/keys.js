@@ -49,6 +49,8 @@ const GETTING_AROUND = [
   ['Tab', 'move between rows'],
   ['Enter', 'open the focused task'],
   ['Space', 'tick the row while Select mode is on'],
+  ['Ctrl Click', 'tick or untick a row (Cmd click on a Mac)'],
+  ['Shift Click', 'tick every row from the last one picked'],
   ['Ctrl K', 'the command palette (Cmd K on a Mac)'],
   ['Esc', 'close the drawer, then leave Select mode'],
 ];
