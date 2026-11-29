@@ -8,3 +8,6 @@ This app's own words. Read it, and the fleet glossary (`docs/fleet-glossary.md`)
 _Avoid_: gizmo panel\
 _Spellings_: widget sheet
 -->
+
+**Planner**: This app's own task view: a week planner, with the status columns behind a segment.\
+_Avoid_: task board, board tab, board view

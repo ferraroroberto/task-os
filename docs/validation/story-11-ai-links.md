@@ -8,7 +8,7 @@ Not a numbered build step — a feature issue validated story-style. The automat
 
 | # | Step | Expected | Shot |
 | --- | --- | --- | --- |
-| 1 | Seeded Board, `status:todo` — the garden-bot task carries an `ai` link | The row's meta line shows the **bot glyph**, and its ⋯ menu offers **Open AI conversation** and **Resume in CLI** | [1-desktop](../screenshots/story-11-ai-links-1-desktop.png) |
+| 1 | Seeded Planner, `status:todo` — the garden-bot task carries an `ai` link | The row's meta line shows the **bot glyph**, and its ⋯ menu offers **Open AI conversation** and **Resume in CLI** | [1-desktop](../screenshots/story-11-ai-links-1-desktop.png) |
 | 2 | Click the chip (fine pointer) | No navigation, no drawer — the popover: **Open conversation** (new tab) + **Resume in CLI on this PC** (`taskos://resume?session=…`, shown because the URL is a `claude.ai/code/session_…`) | [2-desktop](../screenshots/story-11-ai-links-2-desktop.png) |
 | 3 | Click *Resume in CLI* | The `taskos://` URL is handed to the OS (intercepted in the test; live hand-off proven below); popover closes | — |
 | 4 | Drawer → Links; paste `https://chatgpt.com/c/…` with no kind | The row wears the bot chip too; the API stored `kind: "ai"` (inferred); the delete button is borderless at the chip's height with the 44px hit rect on `::before` | [3-desktop](../screenshots/story-11-ai-links-3-desktop.png) |
@@ -20,7 +20,7 @@ Unit legs: `tests/test_schema.py::test_v5_rebuild_keeps_links_and_accepts_ai_kin
 
 - Opener resume against the **real transcript store** (`%USERPROFILE%\.claude\projects`, dry-run): `opener.ps1 -Url "taskos://resume?session=<a real session id>"` printed `resume: <that session's local uuid> in <the repo it ran in>` — the mapping holds on real data, not just the fixture. This walk caught a real bug the fixture missed: a newer transcript that merely *mentioned* the id (a grep result quoted in another conversation) shadowed the owner — fixed by matching the transcript's own session-url marker first, bare id only as fallback, with a shadow-decoy unit test pinned.
 - A claude.ai/code session URL of a **finished** session renders the full transcript read-only ("This session is archived") — verified in Chrome; the link stays useful after the CLI session ends.
-- Live instance walk (Chrome, real data on a **copy** of the live DB, this build serving): the bot chip on the Board card and in the drawer, the open/resume popover, *Open conversation* → the real session transcript on claude.ai/code. A comment containing an AI URL renders the bot chip through `linkify` too.
+- Live instance walk (Chrome, real data on a **copy** of the live DB, this build serving): the bot chip on the Planner card and in the drawer, the open/resume popover, *Open conversation* → the real session transcript on claude.ai/code. A comment containing an AI URL renders the bot chip through `linkify` too.
 - **Real terminal spawn**: the opener was reinstalled from this build (`install_opener.py`, launcher mode) and a non-dry `taskos://resume?session=<real id>` opened `wt -d <that session's repo>` running `claude --resume <its local uuid>` — process chain observed (`WindowsTerminal.exe` → `powershell.exe` → `claude.exe --resume …`), then the test terminal was closed.
 - Real phone tap: **owner's checklist** (validated on the issue before merge).
 
@@ -43,4 +43,4 @@ The probe terminal was closed afterwards. The worst case — no owner anywhere i
 
 Result: **verified** (one-tab spawn + repo cwd + both echoes + timing, all observed). Date: 2026-09-12.
 
-**2026-10-05 (#350):** the Table view (grid and Tree) was removed. Step 1 reads the Board row and its ⋯ menu; the open / resume popover is opened from the drawer's link-row chip, the grid's chip cell having gone with the Table.
+**2026-10-05 (#350):** the Table view (grid and Tree) was removed. Step 1 reads the Planner row and its ⋯ menu; the open / resume popover is opened from the drawer's link-row chip, the grid's chip cell having gone with the Table.

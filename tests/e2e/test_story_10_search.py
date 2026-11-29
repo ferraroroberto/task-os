@@ -9,7 +9,7 @@
     the title IS the link, no buttons — #48) → open a task from its row → the drawer
     beside the results → a folder hit's title hands its ref to the opener →
     ↓ ↓ Enter walks the rows → Ctrl+K → type a word → Enter opens the task →
-    `>` lists the commands, Today first as in the nav → "Go to Board" switches the tab. On the phone the
+    `>` lists the commands, Today first as in the nav → "Go to Planner" switches the tab. On the phone the
     same box and the palette as a full-width sheet → a typo or a half-remembered query still finds the
     task, under a *Similar matches* / *Partial matches* sub-heading, as a folder does; a word that
     matches nothing is labelled *Closest matches* on the tab and in the palette.
@@ -274,7 +274,7 @@ def _palette_and_commands(page: Page, ctx, browser: Browser, base: str, shots: P
     expect(drawer).to_be_visible()
     expect(drawer.locator("#drawerTitle")).to_have_value("Renew passports")
 
-    # 5. > commands → "Go to Board" (dark, for the record)
+    # 5. > commands → "Go to Planner" (dark, for the record)
     page.emulate_media(color_scheme="dark")
     page.evaluate("document.documentElement.dataset.theme = 'dark'")
     page.keyboard.press("Control+K")
@@ -283,10 +283,10 @@ def _palette_and_commands(page: Page, ctx, browser: Browser, base: str, shots: P
     cmds = page.locator("#paletteList .palette-item[data-kind='command']")
     expect(cmds.first).to_contain_text("Go to Today")   # nav order: Today leads (#319)
     # one per nav destination plus Archive and Settings — Time joined in #457, History in #858
-    expect(cmds).to_have_text([re.compile(rf"^Go to {name}") for name in ("Today", "Board", "Time", "History", "Archive", "Search", "Settings")])
+    expect(cmds).to_have_text([re.compile(rf"^Go to {name}") for name in ("Today", "Planner", "Time", "History", "Archive", "Search", "Settings")])
     shot(page, shots / "story-10-search-5-desktop.png")
-    pin.fill(">go to board")
-    expect(cmds.first).to_contain_text("Go to Board")
+    pin.fill(">go to planner")
+    expect(cmds.first).to_contain_text("Go to Planner")
     pin.press("Enter")
     expect(palette).to_be_hidden()
     expect(page.locator("#paneBoard")).to_be_visible()

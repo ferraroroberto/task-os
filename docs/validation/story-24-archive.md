@@ -9,7 +9,7 @@ This record also carries the on-screen half of **story 21** (capture into the In
 | # | Step | Expected |
 | --- | --- | --- |
 | 1 | Settings → *Capture into Inbox*, press **Check now** | the card reads `checked` and *2 flagged · 2 new*; nothing was written to the archiver's file |
-| 2 | Board → open a captured task | it is an Inbox task created by `email-archiver`, carrying the `.msg` chip whose href is the per-PC `taskos://open?ref=…` link |
+| 2 | Planner → open a captured task | it is an Inbox task created by `email-archiver`, carrying the `.msg` chip whose href is the per-PC `taskos://open?ref=…` link |
 | 3 | Open the **Archive** tab before any run | `ready`, the ranking model named, the *first N mails* bound empty (= the whole Inbox), *Last run: never*, and an empty state saying so — never a blank pane |
 | 4 | Press **Archive Inbox now** | the button disables and reads *Archiving…*; a second run is refused with 409 `archive_in_flight` — one Outlook, one run at a time |
 | 5 | The run finishes | the head counts `7 mail(s) · 3 filed · 3 need you · 1 failed`, a toast says the same, and the report draws one row per mail with destination (last three path components, full path on hover), the `.msg` as an opener chip, confidence, the reason and the state |
@@ -18,7 +18,7 @@ This record also carries the on-screen half of **story 21** (capture into the In
 | 8 | Type a hint and press a candidate | the vendored confirm names the mail and the folder; on confirm the row becomes *moved by you*, its reason reads *filed here by hand from the Inbox*, and the archiver was asked to **file** it — no undo leg, because nothing was on disk |
 | 9 | **Accept** the failed row | `decided_at` is stamped, no file moves, and the *Accept all N that need you* bar disappears once nothing is left. Seeing it is not finishing it: the mail is still in the Inbox, so *Retry* stays offered and the error text stays on screen (#174) |
 | 10 | **Revert** the filed row | the confirm warns the file is deleted, not binned; on confirm the archiver is sent exactly that mail's files, the row becomes `reverted` and its files empty |
-| 11 | Board | the Inbox header carries *N mail(s) need you* pointing at the tab — the count the **run** recorded, never a guess about what is still in Outlook |
+| 11 | Planner | the Inbox header carries *N mail(s) need you* pointing at the tab — the count the **run** recorded, never a guess about what is still in Outlook |
 | 12 | Command palette → *Go to Archive* | lands on the tab, like every other destination |
 | 13 | Phone (390×844) | six entries in the bottom pill; the report degrades to one card per mail with the actions behind each row's *Review* |
 | 14 | An install without the archiver | the head says *not configured* with the reason, the button and the bound are disabled, and the report area says the same — never a dead press |
@@ -46,7 +46,7 @@ Walked in visible Chrome on the live `:8448` instance (build `1d0e1fd`) against 
 - **Accept was deliberately not offered** on that row, and the API agrees: `POST …/accept` on it answers `409 archive_bad_state` — *"archive item 6 is archived, which needs no review"*. A filed mail is finished, not reviewed; the screen draws no control the API would refuse.
 - **Move with a hint.** *Move to…* opened a full-width panel under the row listing the candidates the run had ranked and discarded, each with its score, the folder the mail was actually filed in correctly absent. A hint was typed and the discarded top candidate pressed; the confirm named the mail, the destination and the hint, and after it the row read *moved by you*, with the new `.msg` chip, a blank confidence (a human pick has none) and the reason *moved here by hand from ‹the previous folder›*. An `archive_corrections` row was written carrying the hint.
 - **Revert.** *Revert* on the same row, with its warning that the file is deleted rather than binned. The row became `reverted`, its files empty, the actions cell read *back in the Inbox*, and **both** `.msg` files — the one the run wrote and the one the move wrote — were gone from disk.
-- **Not walked, deliberately:** archiving a whole Inbox in one press, and any run touching more than one real mail. The Board's *N mail(s) need you* link could not be seen live either, because this run left nothing undecided; it is covered by the e2e story. See the owner's checklist in `docs/validation.md`.
+- **Not walked, deliberately:** archiving a whole Inbox in one press, and any run touching more than one real mail. The Planner's *N mail(s) need you* link could not be seen live either, because this run left nothing undecided; it is covered by the e2e story. See the owner's checklist in `docs/validation.md`.
 
 The exact counts, folder names and subjects of the live walk are **not** recorded here: this repo is public and every folder and subject in a real run is personal. What is on screen above is the synthetic fixture only.
 
@@ -58,7 +58,7 @@ Verified: e2e on the disposable instance (desktop light + dark and phone light +
 
 - No scheduling, no tray entry, no Stream Deck button — the run is a press, on purpose, until the manual flow is trusted (out of scope in #159).
 - The tab never edits a file name or the archive tree: the archiver owns both.
-- *N mail(s) need you* on the Board reports what the **last run** recorded. How many mails are sitting in Outlook right now is not knowable without running a plan, and the screen does not pretend otherwise.
+- *N mail(s) need you* on the Planner reports what the **last run** recorded. How many mails are sitting in Outlook right now is not knowable without running a plan, and the screen does not pretend otherwise.
 - A run's counters are frozen when it closes, so reviewing rows afterwards does not rewrite them — the run is a record of what happened, not a live tally.
 
 ## Capture fix — 2026-09-09 (#166): the report shots no longer photograph the toast clock
@@ -133,9 +133,9 @@ gesture is proven on the rendering it was reported from. The suite did not grow:
 
 **2026-10-11 (#397):** the tab and the Settings card merged into one Settings → *Email archiving* sheet (the report spans the window on desktop), the row carries the run's word and the Settings header the mails that need you.
 
-**2026-10-11 (#396):** the Board's Inbox column no longer carries the *N mail(s) need you* pointer (the mail tools left the task columns). Step 9 reads the same count where the tab is reached: the palette's *Go to Archive* hint says *3 mail(s) from the last run need you*.
+**2026-10-11 (#396):** the Planner's Inbox column no longer carries the *N mail(s) need you* pointer (the mail tools left the task columns). Step 9 reads the same count where the tab is reached: the palette's *Go to Archive* hint says *3 mail(s) from the last run need you*.
 
-**2026-10-14 (#422, fleet-config#1420):** every visible row verb is a plain, unpainted icon-button. On the phone card *Review* / *Details*, *Accept*, *Move to… / File it…* and *Retry* are glyph-only `.icon-button action-row-verb archive-action` controls in a track-less `.icon-button-group`, each keeping its word as `aria-label` and tooltip; *Revert* (it deletes the file) is never visible on the card: it is the one item of the card's ⋮, behind the same confirm. The e2e phone leg now asserts the labels and tooltips, that nothing is filled or outlined at rest (computed background and border of every verb, the open *Review* included), the 44px targets, and that Revert is only reachable through the kebab as its last item. Task rows: the *Move* verb is the vendored `.action-row-verb` with the local un-painting override gone; story 05 asserts it stays transparent and borderless and the Today and Board shots did not move. Shots 7, 8 and 10 re-baselined. Gate green.
+**2026-10-14 (#422, fleet-config#1420):** every visible row verb is a plain, unpainted icon-button. On the phone card *Review* / *Details*, *Accept*, *Move to… / File it…* and *Retry* are glyph-only `.icon-button action-row-verb archive-action` controls in a track-less `.icon-button-group`, each keeping its word as `aria-label` and tooltip; *Revert* (it deletes the file) is never visible on the card: it is the one item of the card's ⋮, behind the same confirm. The e2e phone leg now asserts the labels and tooltips, that nothing is filled or outlined at rest (computed background and border of every verb, the open *Review* included), the 44px targets, and that Revert is only reachable through the kebab as its last item. Task rows: the *Move* verb is the vendored `.action-row-verb` with the local un-painting override gone; story 05 asserts it stays transparent and borderless and the Today and Planner shots did not move. Shots 7, 8 and 10 re-baselined. Gate green.
 
 **2026-10-15 (#427):** at 390 px the sheet's five status readings were `nowrap` with an ellipsis, so the *Last run* line cut its tail and the failure count (design review LAYOUT-09: the archive screens measured 1 before, 0 after); they now wrap like every other Settings sheet's readings. Step 10a asserts it in geometry (no reading's `scrollWidth` exceeds its box, none computes `text-overflow: ellipsis`); seen red against the old CSS before it went green. 3 phone shots re-baselined (7, 8, 10), the rest of the gallery unmoved. Live headed walk of the real install: **not verified** (the disposable instance is the only place this was seen).
 

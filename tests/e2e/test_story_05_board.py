@@ -1,6 +1,6 @@
 """Story 05 — Board day (Step 5/13, issue #6).
 
-    Board tab: the week planner (#396) — Today · Tomorrow · This week · This
+    Planner tab: the week planner (#396) — Today · Tomorrow · This week · This
     weekend · Next week · Later (the undated tasks closing it) side by side with
     no sideways scroll at 1280 / 1920 / 1440px (#414), the header naming the
     Inbox arrivals and what is overdue — and a drag between two lanes changes
@@ -255,7 +255,7 @@ def _walk_whose_switch(page: Page, base: str, shots: Path, handed: int) -> None:
     stored = "() => localStorage.getItem('task-os.whose')"
 
     def board(url: str) -> None:
-        """Load *url*, press the Board tab and open its sheet: the person row lives there."""
+        """Load *url*, press the Planner tab and open its sheet: the person row lives there."""
         page.goto(f"{base}{url}")
         page.click("nav.tabs .tab[data-tab='board']")
         open_filter_sheet(page, "paneBoard")

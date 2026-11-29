@@ -55,7 +55,7 @@ export function paletteCommands(app) {
     // you can actually go right now.
     ...(app.keys && app.keys.hasTarget() ? app.keys.commands() : []),
     { id: 'go-today', label: 'Go to Today', icon: 'calendar-days', run: go('today') },
-    { id: 'go-board', label: 'Go to Board', icon: 'square-kanban', run: go('board') },
+    { id: 'go-board', label: 'Go to Planner', icon: 'square-kanban', run: go('board') },
     { id: 'go-time', label: 'Go to Time', icon: 'timer', run: go('time') },
     { id: 'go-history', label: 'Go to History', hint: 'what I changed, by day', icon: 'history', run: go('history') },
     // The Archive tab: Settings → Email archiving now, one command away still.

@@ -49,7 +49,7 @@ from tests.e2e.conftest import REPO_ROOT, shot
 # #350, the Archive tab into Settings → Email archiving in #397, Time arrived
 # third in #457 and History fourth in #858. Today leads, and is where a first
 # visit opens (#319).
-TABS = ["Today", "Board", "Time", "History", "Search"]   # Settings is the header gear (#281)
+TABS = ["Today", "Planner", "Time", "History", "Search"]   # Settings is the header gear (#281)
 VIEWS = ["today", "board", "time", "history", "search"]  # the tabs' data-tab ids, in TABS order
 HEADINGS = dict(zip(VIEWS, TABS, strict=True))             # what the header names each view (#339)
 DESKTOP = {"width": 1440, "height": 900}
@@ -350,7 +350,7 @@ def _walk_tab_during_boot(page: Page, webapp: str) -> None:
     """A tab pressed while boot still loads on `#settings` stays the tab (#328).
 
     Boot opens Settings only at its very end, after the first reads. The
-    `/api/today` read is held here until the Board tab has been pressed, so the
+    `/api/today` read is held here until the Planner tab has been pressed, so the
     press always lands in that window; before the fix the hash it left behind
     made boot cover the Board with Settings again a moment later."""
     held: list = []

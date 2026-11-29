@@ -1,6 +1,6 @@
 # Story 34 — Every list date change moves the due date (#703)
 
-**Story.** From any list, a date change moves the task's *due* date and the task stays on the Board and Today in its new place. There is no snooze: the ⋯ menu's date entry is *Move…* (the `D` key, a swipe, Select mode's Move and the desktop row's Move button open the same sheet), and the one-tap *Due tomorrow* / *Due next week* entries push the due out. The start date is edited from the drawer's *Starts* field alone, from quick-add's explicit `starts` and from the CLI.
+**Story.** From any list, a date change moves the task's *due* date and the task stays on the Planner and Today in its new place. There is no snooze: the ⋯ menu's date entry is *Move…* (the `D` key, a swipe, Select mode's Move and the desktop row's Move button open the same sheet), and the one-tap *Due tomorrow* / *Due next week* entries push the due out. The start date is edited from the drawer's *Starts* field alone, from quick-add's explicit `starts` and from the CLI.
 
 ## Steps and expected
 

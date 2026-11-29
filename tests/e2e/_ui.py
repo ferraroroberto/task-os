@@ -176,7 +176,7 @@ def board_mode(page: Page, mode: str) -> None:
     """Press the Board's Week · Status segment (#396) in its sheet, like a user would.
 
     Week is the default; the pick is remembered on the device, so one press per
-    browser context holds across reloads and tab presses. The Board tab must be
+    browser context holds across reloads and tab presses. The Planner tab must be
     showing.
     """
     sheet = open_filter_sheet(page, "paneBoard")

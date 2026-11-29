@@ -4,7 +4,7 @@ Tenth on-screen review, filed by the owner from the task drawer: the Folder bloc
 
 The design review ran first (`/design-review task-os`, live, rubric 1.13.0): grade A 97, 66/66 screens, failing TYPE-01 (spec-owned) and COMP-01. Its rubric has no rule for a button's fill at rest or for chip uniformity, and its walk never opens the drawer, where most of these controls live, so the inventory below comes from the code and from a computed-style probe on the disposable instance. The probe is now pinned in story 09 (`tests/e2e/_uniform.py`).
 
-Shots: [drawer with folder and links, light](../screenshots/story-11-ai-links-3-desktop.png) · [the same drawer layout, dark](../screenshots/story-09-folders-6-desktop.png) · [phone drawer](../screenshots/story-09-folders-7-phone.png) · [Board strip, rows and toasts](../screenshots/story-05-board-7-desktop.png) · [Today's plan rows](../screenshots/story-29-row-actions-1-desktop.png).
+Shots: [drawer with folder and links, light](../screenshots/story-11-ai-links-3-desktop.png) · [the same drawer layout, dark](../screenshots/story-09-folders-6-desktop.png) · [phone drawer](../screenshots/story-09-folders-7-phone.png) · [Planner strip, rows and toasts](../screenshots/story-05-board-7-desktop.png) · [Today's plan rows](../screenshots/story-29-row-actions-1-desktop.png).
 
 ## Icon buttons — before and after
 
@@ -46,7 +46,7 @@ Before: the chip and the status pill had two geometries, and four contexts resty
 
 `tests/e2e/_uniform.py`, called from story 09 (no new test function — the suite stays at 16 collected):
 
-- `assert_icon_buttons_uniform` — every visible icon-only button in the scope, at rest: no fill, border or shadow, an effective target of at least 44 px, one glyph size (vendored controls excepted from the size only). Run over the desktop drawer, the Board (header, strip, rows) and the phone drawer.
+- `assert_icon_buttons_uniform` — every visible icon-only button in the scope, at rest: no fill, border or shadow, an effective target of at least 44 px, one glyph size (vendored controls excepted from the size only). Run over the desktop drawer, the Planner (header, strip, rows) and the phone drawer.
 - `assert_focus_ring` — keyboard focus on the folder's trash draws a 2 px outline.
 - `pill_style` — the folder pill's computed look equals the AI pill's, on the desktop and on the phone.
 

@@ -1,4 +1,4 @@
-/* task-os — the Board tab: a week planner, with the status columns behind a segment.
+/* task-os — the Planner tab: a week planner, with the status columns behind a segment.
  *
  * Two modes over the one shared list, picked by the Week · Status segment
  * (the vendored segmented control, in the Filters & sort sheet) and remembered
@@ -224,7 +224,7 @@ export function mountBoard(handlers) {
     // Every lane collapsed: one way forward instead of a row of bare headers.
     empty.hidden = shown > 0;
     if (!shown) {
-      empty.replaceChildren(emptyStateEl('square-kanban', 'Nothing on the board', handlers.onAdd ? {
+      empty.replaceChildren(emptyStateEl('square-kanban', 'Nothing on the planner', handlers.onAdd ? {
         actionLabel: 'Add a task', onAction: function () { handlers.onAdd(); },
       } : undefined));
     }
@@ -251,7 +251,7 @@ function modesSegment() {
   const modes = document.createElement('div');
   modes.className = 'segmented board-modes';
   modes.setAttribute('role', 'group');
-  modes.setAttribute('aria-label', 'Board layout');
+  modes.setAttribute('aria-label', 'Planner layout');
   BOARD_MODES.forEach(function (m) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -347,7 +347,7 @@ function mountLanes(kind, skeleton, handlers) {
   const strip = document.createElement('div');
   strip.className = 'board-strip';
   strip.setAttribute('role', 'tablist');
-  strip.setAttribute('aria-label', 'Board columns');
+  strip.setAttribute('aria-label', 'Planner columns');
   const parts = {};
   let current = skeleton[1] ? skeleton[1].key : skeleton[0].key;   // Todo, in Status mode
   // Has the carousel actually been placed on `current`, with real layout?

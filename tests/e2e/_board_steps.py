@@ -406,7 +406,7 @@ def _top_strip(page: Page, base: str) -> None:
     # one empty state, its action the quick-add dialog
     q.fill("no task is called this")
     empty = page.locator("#paneBoard .board-empty")
-    expect(empty.locator(".empty-state-message")).to_have_text("Nothing on the board")
+    expect(empty.locator(".empty-state-message")).to_have_text("Nothing on the planner")
     empty.locator(".empty-state-action").click()
     expect(page.locator("#quickAdd")).to_be_visible()
     page.keyboard.press("Escape")

@@ -271,7 +271,7 @@ def _capture_into_inbox(page: Page, base: str, shots: Path) -> None:
 
     # 2. …as Inbox tasks the capture made, each carrying the .msg its chip opens
     leave_settings(page)
-    page.get_by_role("tab", name="Board").click()
+    page.get_by_role("tab", name="Planner").click()
     board_mode(page, "status")                      # the status columns (#396)
     inbox = page.locator("#paneBoard .board-status .board-col[data-col='inbox']")
     expect(inbox.locator(".trow-title", has_text=KITCHEN)).to_be_visible()
@@ -559,7 +559,7 @@ def _palette_and_settings_header(page: Page, shots: Path) -> None:
     page.emulate_media(color_scheme="light")
     page.evaluate("document.documentElement.dataset.theme = 'light'")
     leave_settings(page)              # the report's sheet and the page are modal over the tabs
-    page.get_by_role("tab", name="Board").click()
+    page.get_by_role("tab", name="Planner").click()
     expect(page.locator("#paneBoard .board-archive-link")).to_have_count(0)
     page.keyboard.press("Control+K")
     page.fill("#paletteInput", ">go to archive")

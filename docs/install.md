@@ -113,7 +113,7 @@ Only you can do these steps:
 - **Before an in-place reinstall,** push or write down anything else in the old folder that you want in the new one: local branches, stashes, linked worktrees and files outside the table above stay in the backup.
 - **A database inside the old folder** (`data\tasks.db`, from before the runtime-data folder) is not carried. Quit the tray from its menu first, then copy `tasks.db` into `C:\sqlite\task-os\`.
 - **Repoint** whatever stores the old path, after a `-MigrateFrom` into another folder: the run lists what still points at it. For a start at log on, delete the old `task-os.bat` from `shell:startup`, then run `.\setup.bat -Startup` in the new folder.
-- **Check it:** Today and Board show your tasks, and Settings shows the mirror and backup rows as you expect.
+- **Check it:** Today and Planner show your tasks, and Settings shows the mirror and backup rows as you expect.
 - **Fall back** if verify fails (the report names the step): quit the new tray, rename the new folder away and the backup to the original name, and start it with `.\tray.bat`; it is untouched.
 - **Retire the backup** once you are sure the new copy works, by deleting it yourself. An agent working through this playbook asks you before it deletes anything.
 

@@ -1,6 +1,6 @@
 # Story 13 — push a task to when it matters (issue #87)
 
-> I have to renew the car insurance by 15 October, but there is nothing to do before 1 October. I add it with both dates and it goes straight to sleep — out of Today, off the Board, out of the Table — and simply turns up on 1 October. Meanwhile, three things on Today are not for today: I tap the clock on each and pick *tomorrow* / *this weekend* / *next week*, and they leave the list. One of them I pushed by mistake, so I hit **Undo** in the toast and it comes straight back.
+> I have to renew the car insurance by 15 October, but there is nothing to do before 1 October. I add it with both dates and it goes straight to sleep — out of Today, off the Planner, out of the Table — and simply turns up on 1 October. Meanwhile, three things on Today are not for today: I tap the clock on each and pick *tomorrow* / *this weekend* / *next week*, and they leave the list. One of them I pushed by mistake, so I hit **Undo** in the toast and it comes straight back.
 
 Not a numbered build step — a feature issue validated story-style. The automated walk lives **inside `tests/e2e/test_story_04_triage.py`** (`_walk_starts_and_snooze` at the end of the desktop leg, plus the phone assertions in the phone leg): the e2e suite is capped at 15 tests and already held 14, and this story walks the same surface — the filter card, the quick-add dialog, a Today row, the drawer.
 
@@ -9,8 +9,8 @@ Not a numbered build step — a feature issue validated story-style. The automat
 | # | Step | Expected | Shot |
 | --- | --- | --- | --- |
 | 1 | Today → `+` → `renew insurance due in 60 days starts in 30 days` | One line, parsed server-side by `POST /api/parse`: **both** the Due and the Starts field fill with correctable dates, not one date and a mystery. `starts` needs its keyword — a bare trailing date is still the due date | [1-desktop](../screenshots/story-13-starts-snooze-1-desktop.png) |
-| 2 | Create it, then look at Today and the Board | Absent from both. The task exists and is `todo`; it is simply not yet actionable | — |
-| 3 | Board → filter card → status multi-select → **deferred** | Lists exactly the sleeping tasks (the seed's `Book boiler service` + the new one), each wearing a quiet `starts 1 Oct` marker on its meta line — deferred is a visible state, never a silent absence; the URL becomes `?status=deferred`, shareable like every other filter. It is a *modifier*, not a status: ticking `todo` beside it narrows to sleeping `todo` tasks | [2-desktop](../screenshots/story-13-starts-snooze-2-desktop.png) |
+| 2 | Create it, then look at Today and the Planner | Absent from both. The task exists and is `todo`; it is simply not yet actionable | — |
+| 3 | Planner → filter card → status multi-select → **deferred** | Lists exactly the sleeping tasks (the seed's `Book boiler service` + the new one), each wearing a quiet `starts 1 Oct` marker on its meta line — deferred is a visible state, never a silent absence; the URL becomes `?status=deferred`, shareable like every other filter. It is a *modifier*, not a status: ticking `todo` beside it narrows to sleeping `todo` tasks | [2-desktop](../screenshots/story-13-starts-snooze-2-desktop.png) |
 | 4 | Today row → the clock button | A four-option popover: *Tomorrow · This weekend · Next week · Pick a date…*. Same `<details>` idiom as the filter card's multi-select — Escape and an outside click close it | [4-desktop](../screenshots/story-13-starts-snooze-4-desktop.png) |
 | 5 | Pick *Next week* | The task leaves Today; `starts` is set from the **phrase** (the server owns the date vocabulary, so the CLI, quick-add and the mirror agree); an `activity` row records `starts ∅ → …`; the toast names the day — `Snoozed to Mon 31 Aug` | — |
 | 6 | **Undo** in the toast | The previous value goes back (`null` here) and the row returns to Today. The undo is the inverse `PATCH`, not a command stack — the old value is the only state it needs | — |
@@ -28,7 +28,7 @@ Unit legs: `tests/tasks/` (field + activity + clearing; the three `deferred` mod
 
 Real Chrome against a **disposable seeded instance** on a free port (never the live `:8448`; mirror and backup blanked via `tests.conftest.write_test_config`, synthetic seed only), dark and light:
 
-- Board and Today confirmed clear of the seed's `Book boiler service`; the Tree kept it with `starts 19 Sep`.
+- Planner and Today confirmed clear of the seed's `Book boiler service`; the Tree kept it with `starts 19 Sep`.
 - Snooze walked three times through the real control — *This weekend* on `School enrolment forms` (→ Sat 5 Sep, the coming Saturday from a Sunday, as the rule says), *Tomorrow* on `Practice scales`, *Next week* on `Vocabulary review`. Each left Today, each confirmed against `/api/tasks/{id}` rather than only on screen.
 - **Undo walked**: `Vocabulary review` snoozed to 2026-09-06, Undo clicked, `starts` back to `null` and the row back on Today.
 - `?status=deferred` walked on Today and the Table — the filter summary reads `deferred · sorted by due date · 3 tasks` and every row carries its marker.
@@ -47,7 +47,7 @@ Three defects found on the walk, all invisible to the tests, all fixed:
 
 Result: **verified** (e2e desktop + phone legs · unit across repo, API, CLI, mirror, parser · headed desktop walk in both themes, including undo, the CLI on both backends and a hand-edited mirror round-trip) · real phone = owner's checklist. Date: 2026-08-30.
 
-**2026-10-05 (#350):** the Table view (grid and Tree) was removed. The Tree that kept sleeping tasks on screen is gone; the Board under the `deferred` pill is where they show, with their marker. Shot 3 (the Table under that pill) is retired with the Table.
+**2026-10-05 (#350):** the Table view (grid and Tree) was removed. The Tree that kept sleeping tasks on screen is gone; the Planner under the `deferred` pill is where they show, with their marker. Shot 3 (the Table under that pill) is retired with the Table.
 
 ## Today's snooze chips (2026-11-14)
 
@@ -55,7 +55,7 @@ Result: **verified** (e2e desktop + phone legs · unit across repo, API, CLI, mi
 
 **Steps:** hover a Today row on the desktop → *Tomorrow* and *Next week* appear over the end of the title, left of Move and the kebab → click *Tomorrow* → the toast reads `Snoozed to …` with Undo, the task leaves the list and `starts` is tomorrow → Undo restores it → the same with *Next week* (`starts` a week out) → move the pointer off the row and the chips are gone, the row back at the action-row budget. On the phone the chips are not drawn (the meta line has no width to spare); Settings → Row actions can set a swipe to *Snooze until tomorrow* / *Snooze until next week*, which snoozes with no sheet and the same toast and Undo.
 
-**Expected:** the chips commit through the shared action runner (`snooze-tomorrow`, `snooze-next-week` in `actions.js`), so the write, the due-moves-with-start rule, the toast and Undo are the sheet's. Every open Today row has them; the Board's rows, closed rows and Select mode do not. Both chips carry a `data-track` id.
+**Expected:** the chips commit through the shared action runner (`snooze-tomorrow`, `snooze-next-week` in `actions.js`), so the write, the due-moves-with-start rule, the toast and Undo are the sheet's. Every open Today row has them; the Planner's rows, closed rows and Select mode do not. Both chips carry a `data-track` id.
 
 **Screenshots:** the chips on the hovered row (retired below, shot removed); the Today shots that were taken with the pointer over a row now show them (`story-05-board-6`, `story-05-board-13`, `story-13-starts-snooze-4`, `story-29-row-actions-1`, `story-30-today-split-2`, `story-31-today-horizons-1`), and Settings → Row actions lists the two new actions (`story-29-row-actions-2`).
 

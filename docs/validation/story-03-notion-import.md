@@ -16,4 +16,4 @@
 - [x] Automated: `verify-before-ship.ps1` green — byte-compile, ruff, the unit suite incl. the new `test_import_notion.py` (mapping, comments ordering, idempotency, dry-run, migration v3), e2e routed by the classifier for a backend/docs/scripts diff.
 - [x] Dry run against the real database: report shown, nothing written.
 - [x] Real import, second run a no-op, counts read back through the running app; long thread in order, person names, cadences.
-- Not verified here: the imported table and thread **on screen in the browser** — the app's Board/Table/drawer views arrive with Step 4; this step's proof is the CLI/API read-back above.
+- Not verified here: the imported table and thread **on screen in the browser** — the app's Planner/Table/drawer views arrive with Step 4; this step's proof is the CLI/API read-back above.
