@@ -178,7 +178,7 @@ name    = "Sign-in for other devices"
 level   = "optional"
 blocks  = "remote sign-in"
 command = ["{python}", "-m", "src.install", "check", "signin"]
-hint    = "optional, for the phone: scripts/gen_token.py or: .venv/Scripts/python.exe -m src.password set"
+hint    = "optional, for the phone: a token (.venv/Scripts/python.exe scripts/gen_token.py), plus a password if you want one to type (.venv/Scripts/python.exe -m src.password set)"
 
 [[install.check]]
 name    = "App answering on its port"
