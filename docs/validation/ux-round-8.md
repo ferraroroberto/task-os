@@ -2,7 +2,7 @@
 
 Eighth on-screen review, and a structural one rather than a polish pass: the **Tree stops being a nav destination** and becomes the **Table view's second view**, flipped by a two-state segmented control in the pane's own top strip. The nav pill goes from six entries to five — a slot the coming **Archive** tab ([#159](https://github.com/ferraroroberto/task-os/issues/159)) takes without crowding it.
 
-The reasoning is the app's own: Board, Table, Tree, Today and the Search tab's task hits are already *renderings of one filtered list* (#46), and the Table and the Tree had reached the point of being byte-for-byte the same pane — the same top strip (text filter · select toggle · quick-add · bulk bar), the same filter card, the same rows — differing only in the host they drew into. Two drawings of one list are a **view switch**, not two destinations; the pill is for places you go.
+The reasoning is the app's own: Planner, Table, Tree, Today and the Search tab's task hits are already *renderings of one filtered list* (#46), and the Table and the Tree had reached the point of being byte-for-byte the same pane — the same top strip (text filter · select toggle · quick-add · bulk bar), the same filter card, the same rows — differing only in the host they drew into. Two drawings of one list are a **view switch**, not two destinations; the pill is for places you go.
 
 Judged on the seeded disposable instance (synthetic data only, `tests/fixtures/seed.py`) at 1440×900 and 390×844, light and dark. Every screenshot below is a story shot captured through `shot()`, so this round is proven by the gallery the suite regenerates rather than by hand-captured extras.
 

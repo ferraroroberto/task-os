@@ -12,7 +12,7 @@ The checklist of everything a person can see and do in task-os: every pane, dril
 
 ## Ground rules
 
-**Five destinations, one gear.** The nav is Today · Board · Time · History · Search, the fleet pill's ceiling of five. Settings is the header gear, one tap from every tab, and is not a tab. The Done journal is a pane with no tab. Time can be switched off (Settings → Available features), which removes its tab.
+**Five destinations, one gear.** The nav is Today · Planner · Time · History · Search, the fleet pill's ceiling of five. Settings is the header gear, one tap from every tab, and is not a tab. The Done journal is a pane with no tab. Time can be switched off (Settings → Available features), which removes its tab.
 
 **Layout bands** (the same markup, three placements):
 
@@ -20,17 +20,17 @@ The checklist of everything a person can see and do in task-os: every pane, dril
 | --- | --- | --- | --- | --- |
 | Phone | touch pointer, up to 520px | floating bottom pill, hidden under a modal | one column; task lists are inset rounded cards at the page gutter | full-screen sheet |
 | Narrow or mid window | a mouse below 1100px, or a touch device wider than 520px | an inline tab bar pinned at the top | one column | full-screen sheet below 1024px, side panel or split from 1024px |
-| Wide | 1100px and up with a mouse | left rail | Board and Today span the window; Time, History, Search and Settings keep a 772px measure | side panel (Board), split pane (Today) |
+| Wide | 1100px and up with a mouse | left rail | Planner and Today span the window; Time, History, Search and Settings keep a 772px measure | side panel (Planner), split pane (Today) |
 
 The 1024px breakpoint (side panel, split, a list scrolling inside its own box) is separate from the 1100px rail breakpoint, so a 1024 to 1099px window has the top bar and the split.
 
-**Input modes.** A mouse or trackpad gets the completion circle and the **Move** verb on each row and right-click on a row. A touch screen has neither: a row swipes (right completes, left opens the date sheet) and the kebab holds everything else. The keyboard reaches every row action through keys and the palette, so no action is gesture-only. Drag-and-drop on the Board is mouse only.
+**Input modes.** A mouse or trackpad gets the completion circle and the **Move** verb on each row and right-click on a row. A touch screen has neither: a row swipes (right completes, left opens the date sheet) and the kebab holds everything else. The keyboard reaches every row action through keys and the palette, so no action is gesture-only. Drag-and-drop on the Planner is mouse only.
 
 **Gating.** Surfaces tagged for a feature block disappear when the block is off: Time (tab and Time categories row), Calendar lane (and Calendar row), Issue sync (and Issues row, drawer panel, issues scope), Email and folders (Capture, Email archiving, folder and email search), Local AI (Voice, AI Inbox triage, Triage), Mirror and backups. A Settings group whose every row is gated (Sync, Email) leaves with its label, and returns with the first row. `Available features` is itself a Settings group.
 
 **Who the viewer is.** On the install's own PC (loopback) the viewer is the install owner with no credential. Any other device signs in at `/login` with a token or password and is the member that credential names; with team mode on, a team password plus a picked name signs in instead. A request with no credential from another device is refused. Surfaces that depend on this: the person row, Owner select, Mine/Everyone, Sign out, the name picker.
 
-**Where state lives.** The filter, scope, person pick and search query ride the URL (see [Deep links](#deep-links-and-url-state)). Per-device choices live in `localStorage`: theme, text size, last tab, Board mode, Mine/Everyone, row-action choices. Nothing about a person is stored in the browser except those labels.
+**Where state lives.** The filter, scope, person pick and search query ride the URL (see [Deep links](#deep-links-and-url-state)). Per-device choices live in `localStorage`: theme, text size, last tab, Planner mode, Mine/Everyone, row-action choices. Nothing about a person is stored in the browser except those labels.
 
 **Reading the diagrams.** Every list view feeds the one task row; the row feeds the one drawer; every picker that chooses a folder is the same folder picker; every date choice goes through the one date sheet (a popover next to the row on a mouse, a sheet on the phone).
 
@@ -75,11 +75,11 @@ An old `#table`, `#tree` or stored `table` / `tree` tab lands on Today; an old A
 
 | Where | State | What shows |
 | --- | --- | --- |
-| Today, Board | no tasks at all | *Add your first task* with **Add a task**; the header reads *No tasks yet* (Time and Search keep their own line, Settings its page's) |
+| Today, Planner | no tasks at all | *Add your first task* with **Add a task**; the header reads *No tasks yet* (Time and Search keep their own line, Settings its page's) |
 | Today (desktop) | nothing due or nothing selected | *Select a task to see its details* |
 | Today | nothing due | header *Nothing due today*; horizons still list |
 | Calendar lane | feed failing or partly unreadable | titled notice with cause and time; last good copy kept |
-| Board | Triage unavailable | button disabled, reason on hover |
+| Planner | Triage unavailable | button disabled, reason on hover |
 | Journal | nothing closed | says so and that nothing closed before the window |
 | Time | nothing logged yet | the start list still works; Totals keep the comparison and guess card and show an empty state for the per-category bars |
 | Search | an index off or failing | named, folded or in the danger tone, never an empty result |
@@ -92,7 +92,7 @@ An old `#table`, `#tree` or stored `table` / `tree` tab lands on Today; an old A
 
 Every surface above was opened on a disposable instance seeded only from the synthetic fixture (`tests/fixtures/seed.py`), with local fakes for the calendar feed, the folder service and the archiver, plus a second instance with team mode and seven members, and a third with no data and failing services. Desktop was a 1440 to 1920px window with a mouse. The phone was a 390 by 844 touch-emulated page. The e2e suite's per-story walks (`tests/e2e/`) cover the same surfaces with screenshots.
 
-Not driven live in that walk, only read from the code and the docs: drag-and-drop between Board lanes (mouse only), the real feel of a swipe (the wiring was driven with synthetic touch events), voice dictation (needs a microphone and a transcription service), AI triage suggestions (needs the local model), creating and linking real forge issues, and a real mirror and backup folder (blanked on a disposable instance by construction).
+Not driven live in that walk, only read from the code and the docs: drag-and-drop between Planner lanes (mouse only), the real feel of a swipe (the wiring was driven with synthetic touch events), voice dictation (needs a microphone and a transcription service), AI triage suggestions (needs the local model), creating and linking real forge issues, and a real mirror and backup folder (blanked on a disposable instance by construction).
 
 Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recorded.
 
@@ -102,7 +102,7 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 |---|---|
 | [Chrome](#chrome) | 6 |
 | [Today](#today) | 3 |
-| [Board](#board) | 5 |
+| [Planner](#planner) | 5 |
 | [Shared strip above every list](#shared-strip-above-every-list) | 7 |
 | [The task row](#the-task-row) | 6 |
 | [Task drawer](#task-drawer) | 14 |
@@ -126,7 +126,7 @@ flowchart LR
   s5["Install shell"]
   s54(["Settings · Settings"])
   s6(["List · Today"])
-  s9(["Board · Board"])
+  s9(["Planner · Planner"])
   s41(["Time · Time"])
   s51(["History · History"])
   s48(["Search tab · Search and command palette"])
@@ -144,7 +144,7 @@ flowchart LR
 - **Reach:** always on screen, above every pane.
 - **Holds:** a glyph and title naming the tab on screen, a status line beside it, the theme toggle, the Settings gear.
 - **Does:** the gear opens the Settings page over the tab; the toggle flips light and dark.
-- **States:** the status line names exceptions per view: Today *2 overdue · 3 due today* (or a muted *Nothing due today*), Board *4 in Inbox · 3 overdue*. On an install with no tasks Today, Board and the Done journal read *No tasks yet*, while Time and Search keep their own line, and *Server unreachable* replaces it when the server cannot be reached. The Settings page carries its own line (see Settings).
+- **States:** the status line names exceptions per view: Today *2 overdue · 3 due today* (or a muted *Nothing due today*), Planner *4 in Inbox · 3 overdue*. On an install with no tasks Today, Planner and the Done journal read *No tasks yet*, while Time and Search keep their own line, and *Server unreachable* replaces it when the server cannot be reached. The Settings page carries its own line (see Settings).
 - **Why:** one persistent header row rather than a heading per pane.
 - **Leads to:** [Settings](#settingspane-settings)
 
@@ -158,7 +158,7 @@ flowchart LR
 - **Why:** the fleet nav contract caps the bar at five, and History took the fifth place (the owner asked for its own entry); Settings is the rarely-used destination, so it is the gear.
 - **Leads to:**
   - [List](#todaylist-list)
-  - [Board](#boardpane-board)
+  - [Planner](#boardpane-planner)
   - [Time](#timepane-time)
   - [History](#historypane-history)
   - [Search tab](#searchpane-search-tab)
@@ -217,7 +217,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Holds:** the [top strip](#shared-strip-above-every-list), then the calendar lane and four horizons. Kind of task and whose tasks are rows of the strip's Filters & sort sheet.
-- **Does:** the horizons are **Due** (overdue first, then today; no heading, the header names it), **Soon** (tomorrow to a week out), **Later** and **No date** (each shows only when it holds something). Soon, Later and No date sit under the Board's group header (name and count, no rule, no chevron) and are always open: nothing folds. Inside a horizon rows run by due day, no project first, project A–Z, title.
+- **Does:** the horizons are **Due** (overdue first, then today; no heading, the header names it), **Soon** (tomorrow to a week out), **Later** and **No date** (each shows only when it holds something). Soon, Later and No date sit under the Planner's group header (name and count, no rule, no chevron) and are always open: nothing folds. Inside a horizon rows run by due day, no project first, project A–Z, title.
 - **States:** empty install shows *Add your first task* with an **Add a task** button; a filter with no match shows an empty line; counts sit on the group headers.
 - **Desktop:** the list scrolls inside its own box under the strip at 1024px and up.
 - **Leads to:**
@@ -241,11 +241,11 @@ flowchart LR
 - **States:** a failing feed shows a notice titled by cause (*address refused*, *unreachable*, *did not answer in time*, *feed unreadable*) with the time it began failing and the last good copy kept; a feed that parses but has events it could not evaluate says how many (*N recurring event(s) could not be checked — open the calendar itself*). Settings → Calendar holds the status and a refresh.
 - **Why:** your real calendar beside the task list, without any write path.
 
-## Board
+## Planner
 
 ```mermaid
 flowchart LR
-  s9["Board"]
+  s9["Planner"]
   s10["Week lanes"]
   s11["Status columns"]
   s12["AI suggestion strip"]
@@ -264,7 +264,7 @@ flowchart LR
   s11 -->|"Inbox rows"| s12
 ```
 
-### `board.pane` Board
+### `board.pane` Planner
 
 - **Root:** `data-surface`
 - **Reach:** nav.
@@ -319,7 +319,7 @@ flowchart LR
   s19["Select mode and bulk bar"]
   s20["Quick-add dialog"]
   s6(["List · Today"])
-  s9(["Board · Board"])
+  s9(["Planner · Planner"])
   s25(["Date sheet / popover · The task row"])
   s76(["Confirm dialog · Overlay catalog"])
   s40(["Folder picker · Task drawer"])
@@ -340,8 +340,8 @@ flowchart LR
 
 ### `strip.top` Top strip
 
-- **Root:** none — one strip sits in each of Today, Board and the journal, so no single element carries it.
-- **Holds:** on one line, and nothing under it: the live **text filter** (placeholder carries the count, *Filter 12 tasks…*; on Today and Board the status filter sits inside it as removable **status pills**, a *Todo* pill by default, each a chip with a × that widens the search), the **filter button** (carries how many filters are on; its name spells them), a **Clear filters** × beside it that shows only while any filter is on and resets them all in one tap (the sheet's **Clear**, same rule), **+**, and on a wide screen **Select** (on a phone Select is a row of the filter sheet, and the strip shows it only while Select mode is on, as **Done**). Today, Board and the Done journal carry it; Search carries its own box and the filter button inside it.
+- **Root:** none — one strip sits in each of Today, Planner and the journal, so no single element carries it.
+- **Holds:** on one line, and nothing under it: the live **text filter** (placeholder carries the count, *Filter 12 tasks…*; on Today and Planner the status filter sits inside it as removable **status pills**, a *Todo* pill by default, each a chip with a × that widens the search), the **filter button** (carries how many filters are on; its name spells them), a **Clear filters** × beside it that shows only while any filter is on and resets them all in one tap (the sheet's **Clear**, same rule), **+**, and on a wide screen **Select** (on a phone Select is a row of the filter sheet, and the strip shows it only while Select mode is on, as **Done**). Today, Planner and the Done journal carry it; Search carries its own box and the filter button inside it.
 - **Leads to:**
   - [Filters & sort sheet](#stripfilter-sheet-filters--sort-sheet)
   - [Quick-add dialog](#stripquick-add-quick-add-dialog)
@@ -351,20 +351,20 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** filter button.
-- **Holds:** **sort** (Due · Priority · Modified · Created · Title); on Today and Board the view toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Board only), **AI triage** (Board, Status layout, while the Inbox holds tasks; pressing it closes the sheet), **Kind of task** and **Whose tasks**; then **status** ticks (including `done` and `cancelled`), **project**, **person** ticks, **due window**, **modified window** (including *untouched over 30/60/90 days*, the stale pass), **Clear** (only while something is on), **Done**. On Search the status ticks are drawn with the open statuses ticked, and un-ticking them all means every status; on Today and Board the status ticks are drawn with Todo ticked and are the strip's status pills (one state): none ticked means every status for a typed query, named at the end of the header line.
+- **Holds:** **sort** (Due · Priority · Modified · Created · Title); on Today and Planner the view toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Planner only), **AI triage** (Planner, Status layout, while the Inbox holds tasks; pressing it closes the sheet), **Kind of task** and **Whose tasks**; then **status** ticks (including `done` and `cancelled`), **project**, **person** ticks, **due window**, **modified window** (including *untouched over 30/60/90 days*, the stale pass), **Clear** (only while something is on), **Done**. On Search the status ticks are drawn with the open statuses ticked, and un-ticking them all means every status; on Today and Planner the status ticks are drawn with Todo ticked and are the strip's status pills (one state): none ticked means every status for a typed query, named at the end of the header line.
 - **Does:** applies live; the state is the URL. The filter button's count adds the kind of task and whose tasks when they are off their default, and Clear resets them. The layout hides nothing, so it is neither counted nor cleared. On Search and the journal the sheet has no view toggles and Clear leaves the scope and person row alone.
 - **Phone:** a full-screen sheet with ticks two to a line. In the journal, status, due, modified and sort are hidden.
 
 ### `strip.scope` Scope switch
 
 - **Root:** `data-surface`
-- **Reach:** the **Kind of task** row of the Today and Board Filters & sort sheet; under the box on Search.
+- **Reach:** the **Kind of task** row of the Today and Planner Filters & sort sheet; under the box on Search.
 - **Holds:** **Tasks · Issues · All** (`?scope=`). Tasks (default) leaves out issues the forge sync brings in.
 
 ### `strip.person-row` Person row
 
 - **Root:** `data-surface`
-- **Reach:** two or more members; the **Whose tasks** row of the Today and Board Filters & sort sheet.
+- **Reach:** two or more members; the **Whose tasks** row of the Today and Planner Filters & sort sheet.
 - **Holds:** **Mine** · each member · **Everyone**; with more than three other members the row keeps the picked and recent ones and folds the rest into **+N more**.
 - **Does:** one tap picks one person; **+N more** opens **strip.people-sheet**. Mine and Everyone are per device (`?whose=everyone`); picked members ride `?owner=`. Search ignores the row and always covers everyone.
 - **Why:** each phone signs in as its own member, so Mine needs no picker step.
@@ -380,7 +380,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** **Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip.
-- **Does:** every row becomes a tick target (drag and phone swipe off; one selection shared across Today and Board). With one or more ticked the bar replaces the strip: *N selected* · **Move** (date sheet, [date sheet](#the-task-row)) · **Set status…** (native select: inbox, todo, standby, complete, done, cancelled) · **Set owner…** (two or more members) · **Delete** (confirm names the count, projects whose children go too, and synced issue tasks the next sync would bring back) · **Leave select mode**. Escape leaves. On a phone, before anything is ticked, the strip's **Done** leaves.
+- **Does:** every row becomes a tick target (drag and phone swipe off; one selection shared across Today and Planner). With one or more ticked the bar replaces the strip: *N selected* · **Move** (date sheet, [date sheet](#the-task-row)) · **Set status…** (native select: inbox, todo, standby, complete, done, cancelled) · **Set owner…** (two or more members) · **Delete** (confirm names the count, projects whose children go too, and synced issue tasks the next sync would bring back) · **Leave select mode**. Escape leaves. On a phone, before anything is ticked, the strip's **Done** leaves.
 - **States:** a task that fails in a bulk write is named in the toast.
 - **Leads to:**
   - [Date sheet / popover](#rowdate-date-sheet--popover)
@@ -397,7 +397,7 @@ flowchart LR
 
 ## The task row
 
-One row in Today, Board, Search task hits and the journal.
+One row in Today, Planner, Search task hits and the journal.
 
 ```mermaid
 flowchart LR
@@ -408,7 +408,7 @@ flowchart LR
   s25["Date sheet / popover"]
   s26["Swipe"]
   s6(["List · Today"])
-  s9(["Board · Board"])
+  s9(["Planner · Planner"])
   s19(["Select mode and bulk bar · Shared strip above every list"])
   s27(["Task drawer · Task drawer"])
   s48(["Search tab · Search and command palette"])
@@ -431,7 +431,7 @@ flowchart LR
 ### `row.item` Row
 
 - **Root:** `data-surface`
-- **Holds:** leading **project pill** (Today and Board) · one-line title · one meta line (context name, then due, exception chips, counts). Tapping anywhere opens the drawer.
+- **Holds:** leading **project pill** (Today and Planner) · one-line title · one meta line (context name, then due, exception chips, counts). Tapping anywhere opens the drawer.
 - **Why:** nothing on the meta line is a target; 60px a row.
 - **Leads to:**
   - [Row menu (⋯)](#rowmenu-row-menu-)
@@ -447,7 +447,7 @@ flowchart LR
 
 ### `row.move` Move verb
 
-- **Root:** none — a control on the row. *Mouse only, open rows outside Board lanes.* A calendar glyph button; opens the date popover.
+- **Root:** none — a control on the row. *Mouse only, open rows outside Planner lanes.* A calendar glyph button; opens the date popover.
 - **Why:** re-dating is most of what is done to a task.
 
 ### `row.menu` Row menu (⋯)
@@ -471,7 +471,7 @@ flowchart LR
 ### `row.swipe` Swipe
 
 - **Root:** none — a gesture, with no element of its own. *Touch only, open rows in a vertical list.* Right completes, left opens the date sheet by default; both are configurable.
-- **Holds:** Starts away from the screen edge, locks sideways, commits past 96px or a quick flick, never in the phone Board's Status carousel. Revealed label turns to *Release to …* when armed.
+- **Holds:** Starts away from the screen edge, locks sideways, commits past 96px or a quick flick, never in the phone Planner's Status carousel. Revealed label turns to *Release to …* when armed.
 
 ## Task drawer
 
@@ -776,7 +776,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Ctrl+K or Cmd+K from any tab · Settings → Command palette → **Open command palette** (the phone's only way; the header has no button).
-- **Holds:** a box; plain text jumps to a task (top eight: title, breadcrumb, status, under the same tier sub-headings as the Search tab); `>` lists commands. Commands: *New task* · the row actions for the focused or ticked task (first while one is targeted) · *Go to Today / Board / Time / Archive / Search / Settings* · *Journal* · *Filter: status inbox / todo / standby / done / cancelled* · *Filter: clear* · *Sync issues* · *Export mirror* · *Open folder of current task* · *Toggle theme* · *Sign out*. Commands of a switched-off block are omitted. Up/Down move, Enter runs, Escape closes.
+- **Holds:** a box; plain text jumps to a task (top eight: title, breadcrumb, status, under the same tier sub-headings as the Search tab); `>` lists commands. Commands: *New task* · the row actions for the focused or ticked task (first while one is targeted) · *Go to Today / Planner / Time / Archive / Search / Settings* · *Journal* · *Filter: status inbox / todo / standby / done / cancelled* · *Filter: clear* · *Sync issues* · *Export mirror* · *Open folder of current task* · *Toggle theme* · *Sign out*. Commands of a switched-off block are omitted. Up/Down move, Enter runs, Escape closes.
 - **Phone:** a full-width sheet.
 - **Leads to:**
   - [Journal](#journalpane-journal) (Journal command)
@@ -794,7 +794,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   s53["Journal"]
-  s9(["Board · Board"])
+  s9(["Planner · Planner"])
   s49(["Command palette · Search and command palette"])
   s14(["Top strip · Shared strip above every list"])
   s21(["Row · The task row"])
@@ -807,7 +807,7 @@ flowchart LR
 ### `journal.pane` Journal
 
 - **Root:** `data-surface`
-- **Reach:** the Board's Done column head (**journal**) · palette *Journal* · `#journal`, `#journal/task/<id>`.
+- **Reach:** the Planner's Done column head (**journal**) · palette *Journal* · `#journal`, `#journal/task/<id>`.
 - **Holds:** the shared text strip and filter sheet (project, person, text), a **Show cancelled** toggle, closed tasks newest day first under one heading per local day (*Yesterday · Tue 1 Sep · 2 done*), cancelled ones muted, **Show the week before** to widen by seven days.
 - **Does:** the filled circle reopens a task in place; the row opens the drawer.
 - **States:** it says it has reached the end only once the server confirms nothing closed earlier; an install with nothing closed says so. Any tab press leaves.
@@ -1124,7 +1124,7 @@ flowchart LR
 |---|---|---|
 | [Header](#chromeheader-header) |  | [Settings](#settingspane-settings) |
 | [Nav](#chromenav-nav) |  | [List](#todaylist-list) |
-| [Nav](#chromenav-nav) |  | [Board](#boardpane-board) |
+| [Nav](#chromenav-nav) |  | [Planner](#boardpane-planner) |
 | [Nav](#chromenav-nav) |  | [Time](#timepane-time) |
 | [Nav](#chromenav-nav) |  | [History](#historypane-history) |
 | [Nav](#chromenav-nav) |  | [Search tab](#searchpane-search-tab) |
@@ -1132,11 +1132,11 @@ flowchart LR
 | [List](#todaylist-list) |  | [Calendar lane](#todaycalendar-lane-calendar-lane) |
 | [List](#todaylist-list) |  | [Row](#rowitem-row) |
 | [List](#todaylist-list) | desktop | [Detail split](#todaydetail-split-detail-split) |
-| [Board](#boardpane-board) | Done column: journal | [Journal](#journalpane-journal) |
-| [Board](#boardpane-board) |  | [Top strip](#striptop-top-strip) |
-| [Board](#boardpane-board) |  | [Row](#rowitem-row) |
-| [Board](#boardpane-board) | Week mode | [Week lanes](#boardweek-lanes-week-lanes) |
-| [Board](#boardpane-board) | Status mode | [Status columns](#boardstatus-columns-status-columns) |
+| [Planner](#boardpane-planner) | Done column: journal | [Journal](#journalpane-journal) |
+| [Planner](#boardpane-planner) |  | [Top strip](#striptop-top-strip) |
+| [Planner](#boardpane-planner) |  | [Row](#rowitem-row) |
+| [Planner](#boardpane-planner) | Week mode | [Week lanes](#boardweek-lanes-week-lanes) |
+| [Planner](#boardpane-planner) | Status mode | [Status columns](#boardstatus-columns-status-columns) |
 | [Status columns](#boardstatus-columns-status-columns) | open a task | [Row panel](#boardrow-panel-row-panel) |
 | [Status columns](#boardstatus-columns-status-columns) | Inbox rows | [AI suggestion strip](#boardai-suggestion-ai-suggestion-strip) |
 | [Top strip](#striptop-top-strip) |  | [Filters & sort sheet](#stripfilter-sheet-filters--sort-sheet) |

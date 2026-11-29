@@ -94,7 +94,7 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     )
     mobile = phone.new_page()
     mobile.goto(base + "/")
-    mobile.get_by_role("tab", name="Board").click()
+    mobile.get_by_role("tab", name="Planner").click()
     board_mode(mobile, "status")
     mobile.locator(".board-strip-btn[data-col='inbox']").click()
     expect(open_filter_sheet(mobile, "paneBoard").locator(".board-triage")).to_be_visible()

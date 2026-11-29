@@ -104,7 +104,7 @@ Stop the app on the old machine first (tray menu → Quit), so the database is c
 **Check that the copy worked**
 
 1. `tray.bat` starts, and `GET /api/version` shows the current `git_sha` and a `schema_version`.
-2. Today and Board show your tasks; the task count matches the old machine.
+2. Today and Planner show your tasks; the task count matches the old machine.
 3. Settings: the mirror and backup rows say `on` (or `off` with the reason you expect), and every block in Available features is as you intended.
 4. `tasks mirror status` and `tasks issues status` report what Settings reports.
 5. On a phone, the Settings → Phone access row reads `https` and signed in.

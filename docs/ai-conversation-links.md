@@ -1,6 +1,6 @@
 # AI conversation links
 
-Paste the URL of an AI conversation into a task's links — Claude Code / claude.ai, ChatGPT, Gemini, GitHub Copilot, Microsoft Copilot are all recognised and stored as one kind (`ai`), no per-provider split — and the task wears a **bot chip** on the Board and Today rows, same as the folder chip. A Claude Code session page shows the full transcript even after the local session ended (archived sessions stay readable), so the link never rots.
+Paste the URL of an AI conversation into a task's links — Claude Code / claude.ai, ChatGPT, Gemini, GitHub Copilot, Microsoft Copilot are all recognised and stored as one kind (`ai`), no per-provider split — and the task wears a **bot chip** on the Planner and Today rows, same as the folder chip. A Claude Code session page shows the full transcript even after the local session ended (archived sessions stay readable), so the link never rots.
 
 The recognition is the server's (`tasks_repo.infer_link_kind`), so an agent in a conversation gets the same result from the terminal: `tasks add "…" --link <session-url> --folder <ref>` creates the task already connected, and `tasks link N <session-url>` attaches the conversation to an existing one.
 

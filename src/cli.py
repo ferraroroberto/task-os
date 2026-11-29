@@ -40,7 +40,7 @@ names who is acting (activity / comment author); default = the install's
 ``your_name``, else the configured first team member.
 
 A task whose ``--starts`` day has not arrived is *deferred*: ``tasks ls``
-leaves it out (as do the web app's Board and Today), ``tasks ls
+leaves it out (as do the web app's Planner and Today), ``tasks ls
 --deferred`` is the list of exactly those, ``tasks ls --status all`` shows
 everything including them, and ``tasks show`` / ``tasks tree`` / ``tasks
 search`` always find it.

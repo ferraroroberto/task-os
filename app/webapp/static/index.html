@@ -411,7 +411,7 @@
     <button id="tabBoard" type="button" class="tab" data-tab="board"
             role="tab" aria-selected="false" aria-controls="paneBoard" tabindex="-1">
       <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="#i-square-kanban"></use></svg>
-      <span class="tab-label">Board</span>
+      <span class="tab-label">Planner</span>
     </button>
     <!-- Time: third, before the utility Search tab — used daily. -->
     <button id="tabTime" type="button" class="tab" data-tab="time" data-feature="time"
@@ -472,7 +472,7 @@
     <!-- One <section class="pane"> per tab; every non-default pane starts
          hidden so nothing flashes before nav-tabs.js runs. Each pane body is
          a stack container pinned to minmax(0, 1fr) (design.md Layout). -->
-    <section id="paneBoard" data-surface="board.pane" class="pane" role="tabpanel" aria-labelledby="tabBoard" aria-label="Board" hidden>
+    <section id="paneBoard" data-surface="board.pane" class="pane" role="tabpanel" aria-labelledby="tabBoard" aria-label="Planner" hidden>
       <div class="pane-body">
         <!-- Top strip: the live text filter with the filter
              button beside it (the active-filter count; it opens the filter
@@ -570,7 +570,7 @@
     </section>
     <!-- The done journal: a pane with no tab in the pill (the pill is
          the vendored nav contract; the journal is read, not lived in). Reached
-         as #journal from the palette and the Board's Done column; any tab
+         as #journal from the palette and the Planner's Done column; any tab
          press leaves it (app.js). The shared text strip + filter sheet apply
          (project · person · text — status, due, modified and sort hidden). -->
     <section id="paneJournal" data-surface="journal.pane" class="pane" role="region" aria-label="Done journal" hidden>
