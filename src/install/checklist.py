@@ -175,18 +175,20 @@ def check_signin(root: Path) -> Check:
     if data is None:
         return Check(item, "unknown", problem)
     status = _password_status()
-    if status == 0:
-        return Check(item, "ok")
     path = password.password_file()
-    if status != 1:
+    if status not in (0, 1):
         return Check(item, "unknown", f"the password file could not be read: {path}")
     # a broken file is reported even beside a token: a password was meant to work and does not
-    if path.exists():
+    if status == 1 and path.exists():
         return Check(item, "missing", f"{path} holds no usable password; set it again: python -m src.password set")
     auth = data.get("auth") if isinstance(data.get("auth"), dict) else {}
+    # only the token signs a device in: a password just unlocks it
     if str(auth.get("token", "") or "").strip():
         return Check(item, "ok")
-    return Check(item, "missing", "optional, for the phone: scripts/gen_token.py or python -m src.password set")
+    if status == 0:
+        return Check(item, "missing", "the stored password cannot sign in without a token: run scripts/gen_token.py")
+    return Check(item, "missing", "optional, for the phone: scripts/gen_token.py (a token), "
+                                  "plus python -m src.password set if you want a password to type")
 
 
 def check_app_answering(root: Path) -> Check:
