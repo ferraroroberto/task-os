@@ -153,7 +153,8 @@ areas:
       | | **Voice quick-add** | on / off | the transcription chain, its state and reason |
       | | **AI Inbox triage** | on / off | the local-AI state and reason, what triage sends and that suggestions stay staged |
       | Available features | one switch per block (Time tracker · Calendar lane · Issue sync · Email and folders · Local AI · Mirror and backups · Publish host address, off until opted in) | on / off, or *on, unavailable here: reason*; the opt-in row reads its last outcome (*Published* · *Unchanged* · *Unavailable* · *Failed*, with the reason) | a switch that applies at once, no reload; a block whose dependency is missing says why; turning the opt-in row on publishes once |
-      | This install | **Your name** | the saved name or *not set* | a field and **Save name**; blank clears it, the line under it shows the name an unsigned write uses |
+      | This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks) |
+      | This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
       | | **Database** | schema version | where config and data live, the schema version |
       | | **Mirror and backup** | off / on | what is exported and backed up, import conflicts with **Clear import conflicts** |
 
@@ -908,7 +909,8 @@ surfaces:
       - >-
         **Add time already spent / Edit entry** (person, category, day with Today and Yesterday,
         start, minutes with 15/30/45/60/90/120 chips, note), **A timer is running** (the switch
-        choice), text prompts and option pickers for categories, and a plain info dialog. Closed by
+        choice), text prompts and option pickers for categories and for Settings → Team members
+        (add, rename, who takes over a leaving member's tasks), and a plain info dialog. Closed by
         × or Escape.
   - id: time.person-picker
     area: time
@@ -1085,6 +1087,7 @@ surfaces:
       - to: settings.time-categories
       - to: search.palette
       - to: settings.row-actions
+      - to: settings.members
       - to: settings.your-name
       - to: settings.opener
       - to: settings.calendar
@@ -1192,12 +1195,39 @@ surfaces:
       - "Settings → AI Inbox triage · `#settings/ai`."
     states:
       - gone when Local AI is off.
-  - id: settings.your-name
+  - id: settings.members
     area: settings
-    title: Your name sheet
+    title: Team members sheet
     root: data-surface
     reach:
-      - "Settings → Your name · `#settings/yourname`."
+      - "Settings → Team members · `#settings/members`."
+    holds:
+      - >-
+        every member, the owner first, each with its open-task count; **Add member** and each
+        row's ⋮. Without a config file of its own the list is read-only.
+    links:
+      - to: time.dialog
+        via: Add member, Rename, and Remove of a member who owns tasks
+      - to: confirm.dialog
+        via: Remove of a member who owns no task
+      - to: settings.members-menu
+        via: the ⋮ beside a member
+  - id: settings.members-menu
+    area: settings
+    title: Team members menu (⋮)
+    root: data-surface
+    reach:
+      - the ⋮ beside a member in the Team members sheet.
+    holds:
+      - "**Rename**, and **Remove** on every member but the owner."
+  - id: settings.your-name
+    area: settings
+    title: You are sheet
+    root: data-surface
+    reach:
+      - "Settings → You are · `#settings/yourname`."
+    holds:
+      - a pick from the members, applied at once, and the name new comments are signed with.
   - id: settings.database
     area: settings
     title: Database sheet

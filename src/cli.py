@@ -36,8 +36,8 @@ server over HTTP(S) when it answers
 ``http://…``; override with ``--server URL`` /
 ``TASKOS_URL``); otherwise — app down — it opens the database directly, so
 the CLI works either way. ``--local`` forces the direct path. ``--actor``
-names who is acting (activity / comment author); default = the install's
-``your_name``, else the configured first team member.
+names who is acting (activity / comment author); default = the name of the
+member ``you`` picks, else the configured first team member.
 
 A task whose ``--starts`` day has not arrived is *deferred*: ``tasks ls``
 leaves it out (as do the web app's Planner and Today), ``tasks ls

@@ -16,7 +16,7 @@
                                events_today, …} (the host only, never the URL),
                                opener: {install, uninstall, env_template, installed_here},
                                placeholders: {…},
-                               author: {your_name, author}}
+                               author: {you, author}}
                               — the one status the Settings pane reads (the https /
                               auth part comes from routers/auth.access_status; the
                               folder index + opener parts are Step 9; the AI state

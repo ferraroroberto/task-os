@@ -60,7 +60,7 @@ def avatar_file(name: str, avatars_dir: Path | None = None) -> Path | None:
 
 
 def author_status(config: AppConfig) -> dict[str, str]:
-    """``{your_name, author}`` for ``GET /api/status`` and ``tasks mirror status``:
-    what ``your_name`` holds (blank = unset) and the name an unnamed write is
-    signed with right now."""
-    return {"your_name": config.your_name, "author": config.install_name or DEFAULT_ACTOR}
+    """``{you, author}`` for ``GET /api/status`` and ``tasks mirror status``:
+    the member id this install acts as (blank = unset) and the name an unnamed
+    write is signed with right now."""
+    return {"you": config.you, "author": config.install_name or DEFAULT_ACTOR}

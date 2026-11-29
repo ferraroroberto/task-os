@@ -279,6 +279,12 @@
     <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />
   </symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <circle cx="9" cy="7" r="4" />
+  </symbol>
   <symbol id="i-mail" viewBox="0 0 24 24" fill="none">
     <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
     <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -668,7 +674,8 @@
       </section>
       <h3 class="settings-group-label" id="settingsGroupInstall">This install</h3>
       <section class="card settings-group" aria-labelledby="settingsGroupInstall">
-        <button data-track="settings-link.yourname" type="button" class="settings-row" data-settings-sheet="yourname" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-user"></use></svg><span class="settings-row-label">Your name</span><span class="settings-row-value" id="yourNameMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
+        <button data-track="settings-link.members" type="button" class="settings-row" data-settings-sheet="members" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-users"></use></svg><span class="settings-row-label">Team members</span><span class="settings-row-value" id="membersMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
+        <button data-track="settings-link.yourname" type="button" class="settings-row" data-settings-sheet="yourname" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-user"></use></svg><span class="settings-row-label">You are</span><span class="settings-row-value" id="yourNameMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.install" type="button" class="settings-row" data-settings-sheet="install" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-settings"></use></svg><span class="settings-row-label">Database</span><span class="settings-row-value" id="settingsSite"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.mirror" type="button" class="settings-row" data-settings-sheet="mirror" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span class="settings-row-label">Mirror and backup</span><span class="settings-row-value" id="mirrorCardMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
       </section>

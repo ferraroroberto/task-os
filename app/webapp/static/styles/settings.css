@@ -25,7 +25,6 @@
 .settings-sheet-section[hidden] { display: none; }
 .settings-sheet-section .card-meta { margin: 0; font-size: var(--font-body-sm); line-height: 1.5; }
 .settings-sheet-body .icon { width: var(--icon-inline); height: var(--icon-inline); }
-.your-name-form { display: grid; gap: var(--space-sm); }
 .your-name-field { display: grid; gap: var(--space-xs); }
 .settings-sheet-body .button-ghost, .settings-sheet-body .button-surface { font-size: var(--font-body-sm); }
 /* Wider sheets for wider content: the opener's commands and the Time

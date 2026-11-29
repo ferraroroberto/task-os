@@ -178,7 +178,10 @@ const CARD_HTML = `
           <div class="status-row"><dt>Model</dt><dd id="statusAIModel" class="muted">–</dd></div>
         </dl>
       </section>
-      <section class="settings-sheet-section" id="yourNameCard" data-sheet="yourname" data-surface="settings.your-name" hidden></section><!-- body built by js/settings/yourname.js -->
+      <section class="settings-sheet-section" id="membersCard" data-sheet="members" data-surface="settings.members" hidden>
+        <div id="membersHost" class="time-admin"></div>
+      </section><!-- body built by js/settings/members.js -->
+      <section class="settings-sheet-section" id="yourNameCard" data-sheet="yourname" data-surface="settings.your-name" hidden></section><!-- body built by js/settings/members.js -->
       <section class="settings-sheet-section" id="installCard" data-sheet="install" data-surface="settings.database" hidden>
         <p class="card-meta">Config lives in <code>config/config.json</code> (gitignored; sample committed).</p>
       </section>

@@ -43,6 +43,9 @@
  *   Features       one switch per coarse feature block (src/features.py): off
  *                  hides its screens and stops its background work, machine-local,
  *                  no restart. The rows of an off block leave the other groups too.
+ *   Members        Team members (add, rename, remove) and You are (who
+ *                  this install acts as): js/settings/members.js, which tells
+ *                  the app through `opts.onMembers` so its lists follow.
  *   Search         which of the four indexes this install can query (Step 10);
  *                  the Search tab's own idle view is refreshed through
  *                  `opts.onSearchStatus`.
@@ -71,6 +74,7 @@ import { wireCalendarRefresh } from './js/settings/calendar.js';
 import { wireCaptureRunNow } from './js/settings/capture.js';
 import { wireFullscreen, wirePaletteOpen, wireTextSize } from './js/settings/device.js';
 import { lookupEls } from './js/settings/elements.js';
+import { mountMembers } from './js/settings/members.js';
 import { mountFeatures } from './js/settings/features.js';
 import { renderIssues, wireIssueSyncNow } from './js/settings/issues.js';
 import { fillSettingsSheet } from './js/settings/markup.js';
@@ -80,7 +84,6 @@ import { refreshSearchStatus } from './js/settings/search.js';
 import { createSheets } from './js/settings/sheets.js';
 import { refreshStatus } from './js/settings/status.js';
 import { headParts } from './js/settings/words.js';
-import { buildYourNameSheet, wireYourName } from './js/settings/yourname.js';
 
 /**
  * Wire the Settings pane once and hand back the bootstrap's handle.
@@ -89,7 +92,8 @@ import { buildYourNameSheet, wireYourName } from './js/settings/yourname.js';
  *          onCaptured: () => void, onArchiveRun: () => void,
  *          onCalendar: (group: object) => void, onHead: () => void,
  *          onOpenSheet: (key: string) => void, onCloseSheet: () => void,
- *          onFeatures: (key: string, on: boolean) => void}} opts
+ *          onFeatures: (key: string, on: boolean) => void,
+ *          onMembers: () => Promise<void>}} opts
  * @returns {{refreshStatus: () => Promise<void>, refreshSearchStatus: () => Promise<void>,
  *            renderArchive: (st: object|null) => void,
  *            renderIssues: (status: object|null) => void,
@@ -100,7 +104,6 @@ import { buildYourNameSheet, wireYourName } from './js/settings/yourname.js';
 export function mountSettings(opts) {
   // First: the rows' sheet ships empty, and every lookup below reads its ids.
   fillSettingsSheet(document.getElementById('settingsSheet'));
-  buildYourNameSheet();
   const ctx = {
     opts: opts,
     els: lookupEls(),
@@ -118,7 +121,7 @@ export function mountSettings(opts) {
   wireRowActions(ctx);
   wireCaptureRunNow(ctx);
   wireCalendarRefresh(ctx);
-  wireYourName(ctx);
+  ctx.members = mountMembers(ctx);
   const features = mountFeatures(ctx);
   const sheets = createSheets(ctx);
 

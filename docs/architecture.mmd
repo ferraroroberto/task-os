@@ -22,6 +22,7 @@ flowchart LR
     team["src/team.py<br/>taskos_name → the picked author (a label, not a credential)<br/>data/avatars/(name slug).png|jpg|webp"]
     tasksr["routers/tasks<br/>/api/tasks… (POST: external_id → idempotent capture, #98) (+done_from/done_to — the journal's window, #102) · POST /api/tasks/bulk (#81; +starts/priority #99) · POST /api/tasks/bulk/delete (#121)<br/>/api/activity · GET /api/history (the viewer's own changes by day and task) · /api/parse (quick-add) · GET /api/dates (what each date phrase means today, #391)"]
     peopler["routers/people<br/>/api/people…"]
+    membersr["routers/members<br/>/api/members… · /api/you<br/>Team members · You are<br/>save_members() then reload the config"]
     searchr["routers/search<br/>/api/search?q=&kinds= (federated)<br/>/api/search/status"]
     viewsr["routers/views<br/>/api/board · /api/today (+ calendar group, #96)<br/>POST /api/calendar/refresh (#96)"]
     mirrorr["routers/mirror<br/>/api/status (+ folders · capture · AI · calendar · opener · placeholders)<br/>/api/mirror/export|import · GET/DELETE /api/mirror/events · /api/backup"]
@@ -59,6 +60,8 @@ flowchart LR
     arank["archive_rank.py (#158)<br/>rank(mails, corrections, client) — pure, no DB<br/>batches of archive.batch_size · own AIClient on archive.model<br/>the model returns an INDEX, never a path, never a date<br/>prompt-only JSON + whole-batch validator (ai_invalid_response)<br/>last archive.examples corrections as few-shot lines<br/>a hub failure degrades THAT batch to the suggester's top<br/>agreement = picks equal to rank 0 (None ≠ 0.0)"]
     astore["archive_store.py (split out #186)<br/>create_run · finish_run · insert_item · update_item<br/>get_run · list_runs · list_items · get_item<br/>record_correction · recent_corrections · filed_message_ids<br/>counters derived from the item rows, never accumulated<br/>the router and the service read rows through the same functions<br/>never imports archive_batch"]
     arenum["archive_renumber.py (#176, split out #186)<br/>apply_renumber_map(conn, folder, entries): a verb's renumbered map → UPDATEs<br/>files_json · links(kind=email) · tasks.external_id follow the rename<br/>idempotent · dry_run counts and writes nothing · never imports archive_batch"]
+${LINE}
+    memberrules["members/edit.py<br/>add · rename · remove · pick you<br/>ids never change · owner stays"]
     trepo["time_repo.py (#457)<br/>the ONE home of the time rules<br/>one timer per person · stop = delete timer + insert entry, one BEGIN IMMEDIATE<br/>end = start + minutes · day = the day it started, server zone<br/>archived, not deleted (an unused category can be) · totals count configured people only<br/>never reads the config; never touches a task"]
     dates["dates.py<br/>parse_date · next_due · anchors (#112)"]
     qa["quick_add.py<br/>parse · resolve_parent · strip_lead_in"]
@@ -122,6 +125,7 @@ flowchart LR
   pwa -->|fetch| tasksr
   pwa -->|"stage / accept / reject"| air
   pwa -->|fetch| peopler
+  pwa -->|fetch| membersr
   pwa -->|fetch| viewsr
   pwa -->|"_vendored/usage-log: views + [data-track] taps, batched, same origin"| usager
   llm --> tasksr
@@ -136,6 +140,9 @@ flowchart LR
   tasksr -->|"due phrases"| dates
   qa --> dates
   peopler --> repo
+  membersr --> memberrules
+  membersr -->|"reassign_owner · owned_counts"| repo
+  membersr -->|"save_members"| config
   searchr --> fedsearch
   fedsearch -->|"tasks_repo.search"| repo
   fedsearch -->|"folders · emails"| feclient

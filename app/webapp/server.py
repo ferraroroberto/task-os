@@ -110,6 +110,7 @@ from app.webapp.routers import (
     features,
     folders,
     issues,
+    members,
     mirror,
     misc,
     people,
@@ -352,6 +353,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(tasks.router)
     app.include_router(people.router)
+    app.include_router(members.router)
     app.include_router(search.router)
     app.include_router(views.router)
     app.include_router(mirror.router)
