@@ -112,7 +112,7 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 | [History](#history) | 2 |
 | [Search and command palette](#search-and-command-palette) | 3 |
 | [Done journal](#done-journal) | 1 |
-| [Settings](#settings) | 20 |
+| [Settings](#settings) | 22 |
 | [Sign-in and team name](#sign-in-and-team-name) | 2 |
 | [Overlay catalog](#overlay-catalog) | 2 |
 
@@ -203,16 +203,16 @@ flowchart LR
   s14(["Top strip · Shared strip above every list"])
   s21(["Row · The task row"])
   s49(["Command palette · Search and command palette"])
-  s74(["Sign-in · Sign-in and team name"])
-  s75(["Name picker · Sign-in and team name"])
+  s76(["Sign-in · Sign-in and team name"])
+  s77(["Name picker · Sign-in and team name"])
   s1 --> s6
   s6 --> s14
   s6 --> s8
   s6 --> s21
   s6 -->|"desktop"| s7
   s49 --> s6
-  s74 --> s6
-  s75 --> s6
+  s76 --> s6
+  s77 --> s6
 ```
 
 ### `today.list` List
@@ -323,7 +323,7 @@ flowchart LR
   s6(["List · Today"])
   s9(["Planner · Planner"])
   s25(["Date sheet / popover · The task row"])
-  s76(["Confirm dialog · Overlay catalog"])
+  s78(["Confirm dialog · Overlay catalog"])
   s40(["Folder picker · Task drawer"])
   s48(["Search tab · Search and command palette"])
   s53(["Journal · Done journal"])
@@ -334,7 +334,7 @@ flowchart LR
   s14 --> s19
   s17 -->|"+N more"| s18
   s19 --> s25
-  s19 --> s76
+  s19 --> s78
   s20 --> s40
   s48 --> s16
   s53 --> s14
@@ -496,18 +496,18 @@ flowchart LR
   s20(["Quick-add dialog · Shared strip above every list"])
   s21(["Row · The task row"])
   s24(["Row menu (⋯) · The task row"])
-  s76(["Confirm dialog · Overlay catalog"])
-  s77(["Folder and conversation popover · Overlay catalog"])
+  s78(["Confirm dialog · Overlay catalog"])
+  s79(["Folder and conversation popover · Overlay catalog"])
   s48(["Search tab · Search and command palette"])
   s49(["Command palette · Search and command palette"])
   s51(["History · History"])
-  s72(["Email archiving report · Settings"])
+  s74(["Email archiving report · Settings"])
   s20 --> s40
   s21 -->|"tap / Enter"| s27
   s24 --> s27
   s27 --> s36
   s27 --> s40
-  s27 --> s76
+  s27 --> s78
   s27 -->|"a block inside the drawer"| s31
   s27 -->|"a block inside the drawer"| s33
   s27 -->|"a block inside the drawer"| s29
@@ -522,12 +522,12 @@ flowchart LR
   s28 -->|"the breadcrumb"| s36
   s28 -->|"···"| s39
   s31 -->|"the Parent row"| s36
-  s32 -->|"a folder or conversation chip"| s77
+  s32 -->|"a folder or conversation chip"| s79
   s32 -->|"Find in folder index"| s40
   s48 --> s27
   s49 --> s27
   s51 --> s27
-  s72 --> s40
+  s74 --> s40
 ```
 
 ### `drawer.panel` Task drawer
@@ -643,6 +643,7 @@ flowchart LR
   s47["Person picker"]
   s1(["Nav · Chrome"])
   s63(["Time categories sheet · Settings"])
+  s68(["Team members sheet · Settings"])
   s1 --> s41
   s41 --> s42
   s41 --> s43
@@ -652,6 +653,7 @@ flowchart LR
   s44 --> s46
   s44 --> s45
   s63 --> s46
+  s68 -->|"Add member, Rename, and Remove of a member who owns tasks"| s46
 ```
 
 ### `time.pane` Time
@@ -695,7 +697,7 @@ flowchart LR
 ### `time.dialog` Time dialogs
 
 - **Root:** `data-surface`
-- **Holds:** **Add time already spent / Edit entry** (person, category, day with Today and Yesterday, start, minutes with 15/30/45/60/90/120 chips, note), **A timer is running** (the switch choice), text prompts and option pickers for categories, and a plain info dialog. Closed by × or Escape.
+- **Holds:** **Add time already spent / Edit entry** (person, category, day with Today and Yesterday, start, minutes with 15/30/45/60/90/120 chips, note), **A timer is running** (the switch choice), text prompts and option pickers for categories and for Settings → Team members (add, rename, who takes over a leaving member's tasks), and a plain info dialog. Closed by × or Escape.
 
 ### `time.person-picker` Person picker
 
@@ -837,7 +839,8 @@ flowchart LR
 | | **Voice quick-add** | on / off | the transcription chain, its state and reason |
 | | **AI Inbox triage** | on / off | the local-AI state and reason, what triage sends and that suggestions stay staged |
 | Available features | one switch per block (Time tracker · Calendar lane · Issue sync · Email and folders · Local AI · Mirror and backups · Publish host address, off until opted in) | on / off, or *on, unavailable here: reason*; the opt-in row reads its last outcome (*Published* · *Unchanged* · *Unavailable* · *Failed*, with the reason) | a switch that applies at once, no reload; a block whose dependency is missing says why; turning the opt-in row on publishes once |
-| This install | **Your name** | the saved name or *not set* | a field and **Save name**; blank clears it, the line under it shows the name an unsigned write uses |
+| This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks) |
+| This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
 | | **Database** | schema version | where config and data live, the schema version |
 | | **Mirror and backup** | off / on | what is exported and backed up, import conflicts with **Clear import conflicts** |
 
@@ -859,43 +862,49 @@ flowchart LR
   s65["Folder opener sheet"]
   s66["Voice quick-add sheet"]
   s67["AI Inbox triage sheet"]
-  s68["Your name sheet"]
-  s69["Database sheet"]
-  s70["Mirror and backup sheet"]
-  s71["Time categories menu (⋮)"]
-  s72["Email archiving report"]
-  s73["Report row menu (⋮)"]
+  s68["Team members sheet"]
+  s69["Team members menu (⋮)"]
+  s70["You are sheet"]
+  s71["Database sheet"]
+  s72["Mirror and backup sheet"]
+  s73["Time categories menu (⋮)"]
+  s74["Email archiving report"]
+  s75["Report row menu (⋮)"]
   s0(["Header · Chrome"])
   s49(["Command palette · Search and command palette"])
   s46(["Time dialogs · Time"])
+  s78(["Confirm dialog · Overlay catalog"])
   s40(["Folder picker · Task drawer"])
-  s76(["Confirm dialog · Overlay catalog"])
   s0 --> s54
   s49 --> s54
   s54 --> s55
-  s55 --> s72
+  s55 --> s74
   s55 --> s63
   s55 --> s49
   s55 --> s56
   s55 --> s68
+  s55 --> s70
   s55 --> s65
   s55 --> s60
   s55 --> s57
   s55 --> s58
   s55 --> s67
-  s55 --> s69
+  s55 --> s71
   s55 --> s66
   s55 --> s59
   s55 --> s64
-  s55 --> s70
+  s55 --> s72
   s55 --> s62
   s55 --> s61
-  s62 -->|"the report below"| s72
+  s62 -->|"the report below"| s74
   s63 --> s46
-  s63 -->|"the ⋮ beside an area or category"| s71
-  s72 --> s40
-  s72 --> s76
-  s72 -->|"the ⋮ on a desktop row"| s73
+  s63 -->|"the ⋮ beside an area or category"| s73
+  s68 -->|"Add member, Rename, and Remove of a member who owns tasks"| s46
+  s68 -->|"Remove of a member who owns no task"| s78
+  s68 -->|"the ⋮ beside a member"| s69
+  s74 --> s40
+  s74 --> s78
+  s74 -->|"the ⋮ on a desktop row"| s75
 ```
 
 ### `settings.pane` Settings
@@ -917,7 +926,8 @@ flowchart LR
   - [Time categories sheet](#settingstime-categories-time-categories-sheet)
   - [Command palette](#searchpalette-command-palette)
   - [Row actions sheet](#settingsrow-actions-row-actions-sheet)
-  - [Your name sheet](#settingsyour-name-your-name-sheet)
+  - [Team members sheet](#settingsmembers-team-members-sheet)
+  - [You are sheet](#settingsyour-name-you-are-sheet)
   - [Folder opener sheet](#settingsopener-folder-opener-sheet)
   - [Calendar sheet](#settingscalendar-calendar-sheet)
   - [Command palette sheet](#settingspalette-command-palette-sheet)
@@ -1003,10 +1013,27 @@ flowchart LR
 - **Reach:** Settings → AI Inbox triage · `#settings/ai`.
 - **States:** gone when Local AI is off.
 
-### `settings.your-name` Your name sheet
+### `settings.members` Team members sheet
 
 - **Root:** `data-surface`
-- **Reach:** Settings → Your name · `#settings/yourname`.
+- **Reach:** Settings → Team members · `#settings/members`.
+- **Holds:** every member, the owner first, each with its open-task count; **Add member** and each row's ⋮. Without a config file of its own the list is read-only.
+- **Leads to:**
+  - [Time dialogs](#timedialog-time-dialogs) (Add member, Rename, and Remove of a member who owns tasks)
+  - [Confirm dialog](#confirmdialog-confirm-dialog) (Remove of a member who owns no task)
+  - [Team members menu (⋮)](#settingsmembers-menu-team-members-menu-) (the ⋮ beside a member)
+
+### `settings.members-menu` Team members menu (⋮)
+
+- **Root:** `data-surface`
+- **Reach:** the ⋮ beside a member in the Team members sheet.
+- **Holds:** **Rename**, and **Remove** on every member but the owner.
+
+### `settings.your-name` You are sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings → You are · `#settings/yourname`.
+- **Holds:** a pick from the members, applied at once, and the name new comments are signed with.
 
 ### `settings.database` Database sheet
 
@@ -1047,12 +1074,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s74["Sign-in"]
-  s75["Name picker"]
+  s76["Sign-in"]
+  s77["Name picker"]
   s6(["List · Today"])
-  s74 --> s75
-  s74 --> s6
-  s75 --> s6
+  s76 --> s77
+  s76 --> s6
+  s77 --> s6
 ```
 
 ### `login.card` Sign-in
@@ -1093,16 +1120,18 @@ A modal hides the phone's floating nav while it is open.
 
 ```mermaid
 flowchart LR
-  s76["Confirm dialog"]
-  s77["Folder and conversation popover"]
+  s78["Confirm dialog"]
+  s79["Folder and conversation popover"]
   s19(["Select mode and bulk bar · Shared strip above every list"])
   s27(["Task drawer · Task drawer"])
   s32(["Links · Task drawer"])
-  s72(["Email archiving report · Settings"])
-  s19 --> s76
-  s27 --> s76
-  s32 -->|"a folder or conversation chip"| s77
-  s72 --> s76
+  s68(["Team members sheet · Settings"])
+  s74(["Email archiving report · Settings"])
+  s19 --> s78
+  s27 --> s78
+  s32 -->|"a folder or conversation chip"| s79
+  s68 -->|"Remove of a member who owns no task"| s78
+  s74 --> s78
 ```
 
 ### `confirm.dialog` Confirm dialog
@@ -1199,7 +1228,8 @@ flowchart LR
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Time categories sheet](#settingstime-categories-time-categories-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Command palette](#searchpalette-command-palette) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Row actions sheet](#settingsrow-actions-row-actions-sheet) |
-| [Settings sheet](#settingssheet-settings-sheet) |  | [Your name sheet](#settingsyour-name-your-name-sheet) |
+| [Settings sheet](#settingssheet-settings-sheet) |  | [Team members sheet](#settingsmembers-team-members-sheet) |
+| [Settings sheet](#settingssheet-settings-sheet) |  | [You are sheet](#settingsyour-name-you-are-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Folder opener sheet](#settingsopener-folder-opener-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Calendar sheet](#settingscalendar-calendar-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Command palette sheet](#settingspalette-command-palette-sheet) |
@@ -1215,6 +1245,9 @@ flowchart LR
 | [Email archiving sheet](#settingsarchive-email-archiving-sheet) | the report below | [Email archiving report](#archivereport-email-archiving-report) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) |  | [Time dialogs](#timedialog-time-dialogs) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) | the ⋮ beside an area or category | [Time categories menu (⋮)](#settingstime-menu-time-categories-menu-) |
+| [Team members sheet](#settingsmembers-team-members-sheet) | Add member, Rename, and Remove of a member who owns tasks | [Time dialogs](#timedialog-time-dialogs) |
+| [Team members sheet](#settingsmembers-team-members-sheet) | Remove of a member who owns no task | [Confirm dialog](#confirmdialog-confirm-dialog) |
+| [Team members sheet](#settingsmembers-team-members-sheet) | the ⋮ beside a member | [Team members menu (⋮)](#settingsmembers-menu-team-members-menu-) |
 | [Email archiving report](#archivereport-email-archiving-report) |  | [Folder picker](#folderpicker-folder-picker) |
 | [Email archiving report](#archivereport-email-archiving-report) |  | [Confirm dialog](#confirmdialog-confirm-dialog) |
 | [Email archiving report](#archivereport-email-archiving-report) | the ⋮ on a desktop row | [Report row menu (⋮)](#archiverow-menu-report-row-menu-) |

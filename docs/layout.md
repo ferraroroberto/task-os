@@ -6,7 +6,7 @@ tasks.bat                 the `tasks` CLI (→ python -m src.cli)
 app/webapp/               FastAPI app: server.py (create_app, CachingStaticFiles, AuthMiddleware, JSON error envelope),
                           manager.py (adopt-or-spawn the serve.py launch; cert --check → --ssl-* when a cert exists)
 app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{cmd,ps1}) · auth (/login, /api/login|logout, /api/team…) · tasks
-                          (/api/tasks…, /api/activity) · people · views (/api/board, /api/today)
+                          (/api/tasks…, /api/activity) · people · members (/api/members…, /api/you) · views (/api/board, /api/today)
                           · mirror (/api/status — install status incl. https + auth + folders + opener, /api/mirror/export|import,
                           GET/DELETE /api/mirror/events, /api/backup) · folders (/api/resolve, /api/folders/search)
                           · issues (/api/issues/status|sync, GET/POST /api/tasks/{id}/issue)
@@ -29,6 +29,7 @@ app/webapp/static/        the PWA: index.html, login.html, styles/ (fleet tokens
                           manifest, icons/, _vendored/
 app/tray/                 tray.py + vendored single_instance.py / watchdog.py
 src/                      schema.py (versioned migrations) · db.py (get_db, WAL) · tasks/ (domain rules + write hooks: schema · queries · mutations · related) · tasks_repo.py (re-export shim over it)
+                          members/ (people.py: a member, its id and name rules, the legacy your_name migration · edit.py: add, rename, remove, You are)
                           dates.py (natural dates, recurrence) · quick_add.py (one-line parser) · cli.py (the `tasks` parser + one handler per command) · cli_support/ (its HTTP / local backends · its text formatters) · config.py
                           hub_probe.py (the cached TCP reachability probe the AI, voice and enrich clients share) · voice.py (voice quick-add: the hub transcribes, local whisper only as fallback) · enrich.py (the
                           spoken sentence → title + description through the hub's light model; dates stay src/dates.py's)

@@ -1,4 +1,5 @@
-"""``your_name``: the install's own name is the author of what the web app and the CLI write."""
+"""Who this install acts as: the author of what the web app and the CLI write,
+and the legacy free-text ``your_name`` it migrates from."""
 
 from __future__ import annotations
 
@@ -86,50 +87,29 @@ def _stored(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_the_settings_save_signs_the_next_comment_and_survives_a_reload(
+def test_picking_you_signs_the_next_comment_and_survives_a_reload(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path = _config(tmp_path, monkeypatch, your_name=None, team_people=["Sam Rivera"])
-    before = _stored(path)
     with _client(tmp_path, monkeypatch) as c:
-        assert c.get("/api/status").json()["author"] == {"your_name": "", "author": "Sam Rivera"}
-        saved = c.put("/api/your-name", json={"name": "  Ada   Example "})
+        assert c.get("/api/status").json()["author"] == {"you": "", "author": "Sam Rivera"}
+        saved = c.put("/api/you", json={"id": "p2"})
         assert saved.status_code == 200
-        assert saved.json() == {"your_name": "Ada Example", "author": "Ada Example"}
-        assert c.get("/api/status").json()["author"] == saved.json()
-        assert _write_comment_and_activity(c) == ("Ada Example", "Ada Example")
-        assert _stored(path) == {**before, "your_name": "Ada Example"}
-    assert cfgmod.load_config(path).your_name == "Ada Example"
+        assert (saved.json()["you"], saved.json()["author"]) == ("p2", "Person 2")
+        assert c.get("/api/status").json()["author"] == {"you": "p2", "author": "Person 2"}
+        assert _write_comment_and_activity(c) == ("Person 2", "Person 2")
+        assert c.app.state.mirror.owner == "Person 2"
+    stored = _stored(path)
+    assert stored["you"] == "p2" and "your_name" not in stored
+    assert cfgmod.load_config(path).install_name == "Person 2"
 
 
-def test_clearing_the_name_restores_the_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    path = _config(tmp_path, monkeypatch, your_name="Ada Example", team_people=["Sam Rivera"])
-    with _client(tmp_path, monkeypatch) as c:
-        cleared = c.put("/api/your-name", json={"name": "   "})
-        assert cleared.json() == {"your_name": "", "author": "Sam Rivera"}
-        assert _write_comment_and_activity(c) == ("Sam Rivera", "Sam Rivera")
-    assert _stored(path)["your_name"] == ""
-
-
-def test_the_save_updates_the_mirror_author_live(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _config(tmp_path, monkeypatch, your_name=None, team_people=[])
-    with _client(tmp_path, monkeypatch) as c:
-        assert c.app.state.mirror.owner == "me"
-        c.put("/api/your-name", json={"name": "Ada Example"})
-        assert c.app.state.mirror.owner == "Ada Example"
-
-
-@pytest.mark.parametrize("bad", ["x" * 81, "bell\x07", "nul\x00"])
-def test_a_bad_name_is_refused_and_nothing_is_written(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bad: str
-) -> None:
-    path = _config(tmp_path, monkeypatch, your_name="Ada Example", team_people=[])
+def test_you_must_be_a_member(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = _config(tmp_path, monkeypatch, your_name=None, team_people=[])
     before = path.read_text(encoding="utf-8")
     with _client(tmp_path, monkeypatch) as c:
-        r = c.put("/api/your-name", json={"name": bad})
-        assert r.status_code == 422
-        assert r.json()["error"]["code"] == "validation_error"
-        assert c.get("/api/status").json()["author"]["your_name"] == "Ada Example"
+        r = c.put("/api/you", json={"id": "Mallory"})
+        assert r.status_code == 404
     assert path.read_text(encoding="utf-8") == before
 
 
@@ -137,26 +117,61 @@ def test_the_sample_config_is_never_written(tmp_path: Path, monkeypatch: pytest.
     monkeypatch.setenv(cfgmod.CONFIG_PATH_ENV, str(cfgmod.CONFIG_SAMPLE_PATH))
     sample_before = cfgmod.CONFIG_SAMPLE_PATH.read_bytes()
     with _client(tmp_path, monkeypatch) as c:
-        r = c.put("/api/your-name", json={"name": "Ada Example"})
+        r = c.put("/api/you", json={"id": "p1"})
         assert r.status_code == 409
         assert r.json()["error"]["code"] == "config_readonly"
-        assert c.get("/api/status").json()["author"]["your_name"] == ""
+        assert c.get("/api/members").json()["writable"] is False
     assert cfgmod.CONFIG_SAMPLE_PATH.read_bytes() == sample_before
 
 
-def test_a_non_loopback_client_without_a_token_cannot_set_the_name(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_non_loopback_client_without_a_token_cannot_pick(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = _config(tmp_path, monkeypatch, your_name=None, team_people=[])
+    before = path.read_text(encoding="utf-8")
     monkeypatch.setenv(dbmod.DB_PATH_ENV, str(tmp_path / "tasks.db"))
     from app.webapp.server import create_app
 
     with TestClient(create_app(), client=("100.64.0.9", 1)) as c:
-        assert c.put("/api/your-name", json={"name": "Mallory"}).status_code in (401, 403)
-    assert "your_name" not in _stored(path) or _stored(path)["your_name"] == ""
+        assert c.put("/api/you", json={"id": "p2"}).status_code in (401, 403)
+    assert path.read_text(encoding="utf-8") == before
 
 
-def test_a_newline_in_the_name_collapses_to_a_space(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _config(tmp_path, monkeypatch, your_name=None, team_people=[])
+# ---------------------------------------------------------------- migration
+def _people(*pairs: tuple[str, str]) -> tuple[cfgmod.Person, ...]:
+    return tuple(cfgmod.Person(i, n) for i, n in pairs)
+
+
+def test_a_legacy_name_that_matches_a_member_picks_that_member() -> None:
+    people = _people(("p1", "Person 1"), ("p2", "Person 2"))
+    assert cfgmod.resolve_you(people, None, "  person   2 ") == (people, "p2")
+
+
+def test_a_legacy_name_on_an_install_on_its_own_names_the_implicit_member() -> None:
+    assert cfgmod.resolve_you((cfgmod.IMPLICIT_PERSON,), None, "Ada Example") == (
+        _people(("me", "Ada Example")), "me",
+    )
+
+
+def test_a_legacy_name_that_matches_nobody_joins_as_a_member() -> None:
+    people = _people(("p1", "Person 1"), ("ada-example", "Someone"))
+    got, you = cfgmod.resolve_you(people, "", "Ada Example")
+    assert you == "ada-example-2"
+    assert got == (*people, cfgmod.Person("ada-example-2", "Ada Example"))
+
+
+def test_a_stored_you_wins_over_the_legacy_name_and_an_unknown_one_falls_back() -> None:
+    people = _people(("p1", "Person 1"), ("p2", "Person 2"))
+    assert cfgmod.resolve_you(people, "p1", "Person 2") == (people, "p1")
+    assert cfgmod.resolve_you(people, "gone", "Person 2") == (people, "p2")
+    assert cfgmod.resolve_you(people, "gone", "") == (people, "")
+
+
+def test_the_migrated_name_is_written_down_by_the_first_save(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = _config(tmp_path, monkeypatch, your_name="Ada Example", team_people=[])
     with _client(tmp_path, monkeypatch) as c:
-        assert c.put("/api/your-name", json={"name": "Ada\nExample"}).json()["your_name"] == "Ada Example"
+        assert c.get("/api/members").json()["you"] == "ada-example"
+        assert c.put("/api/you", json={"id": "ada-example"}).status_code == 200
+    stored = _stored(path)
+    assert stored["people"][-1] == {"id": "ada-example", "name": "Ada Example"}
+    assert stored["you"] == "ada-example" and "your_name" not in stored
+    # time.people spelled the same members: Time now follows the one list
+    assert "people" not in stored["time"]

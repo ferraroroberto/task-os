@@ -29,12 +29,13 @@ Shots:
     docs/screenshots/story-27-team-2-desktop.png  the teammate's comment, named, with its chips
     docs/screenshots/story-27-team-3-desktop.png  the owner's view of the same thread (dark)
     docs/screenshots/story-27-team-4-phone.png    pick your name on the phone (dark)
-    docs/screenshots/story-27-team-5-desktop.png  Settings -> Your name, set (dark)
-    docs/screenshots/story-27-team-6-phone.png    Settings -> Your name, set, on the phone (light)
+    docs/screenshots/story-27-team-5-desktop.png  Settings -> Team members, a member added (dark)
+    docs/screenshots/story-27-team-6-phone.png    Settings -> Team members on the phone (light)
 
-The owner's browser also walks Settings -> Your name: it answers under the
-install's fallback (``team.people[0]``) until a name is saved there, then under
-that name, and under the fallback again once the field is cleared.
+The owner's browser also walks Settings -> Team members and You are: it adds a
+member, picks them as who this install acts as, answers under that name, renames
+them (the person row and You are follow without a reload) and answers again under
+the new name, while the earlier comment keeps the name it was written with.
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ from src.password import hash_password
 from tests.conftest import write_test_config
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow
 from tests.e2e._surface import surface
-from tests.e2e._ui import leave_settings, open_settings_sheet
+from tests.e2e._ui import close_filter_sheet, leave_settings, open_filter_sheet, open_settings_sheet
 from tests.e2e.conftest import (
     E2E_ANCHOR,
     INTERCEPT,
@@ -82,6 +83,8 @@ def team_webapp() -> Iterator[str]:
     cfg = write_test_config(work / "config.json")           # sample, mirror / backup dirs blanked
     raw = json.loads(cfg.read_text(encoding="utf-8"))
     raw["auth"] = {"token": E2E_TOKEN, "password_hash": ""}
+    raw["people"] = [{"id": name.split()[0].lower(), "name": name} for name in PEOPLE]
+    raw["time"].pop("people", None)
     raw["team"] = {"enabled": True, "people": PEOPLE, "password_hash": hash_password(TEAM_PASSWORD)}
     cfg.write_text(json.dumps(raw), encoding="utf-8")
     with booted(work, work / "tasks.db", cfg) as base:
@@ -97,20 +100,45 @@ def _newest_comment(page: Page):
     return page.locator("#taskDrawer .comment-list .comment").first
 
 
-def _save_your_name(page: Page, name: str, *, fallback: str, base: str | None = None, tap: bool = False) -> None:
-    """Settings -> Your name: type *name* (blank clears it) and save, as a user would.
-    The row says the saved name ("not set" when blank); the status line says who an
-    unnamed write is signed as: *name*, else *fallback*."""
-    if base is not None:
-        page.goto(f"{base}/")
-    open_settings_sheet(page, "yourname", tap=tap)
-    field = page.locator("#yourNameInput")
-    expect(field).to_be_visible()
-    field.fill(name)
-    (page.locator("#yourNameSave").tap if tap else page.locator("#yourNameSave").click)()
-    signed = name or fallback
-    expect(page.locator("#yourNameMeta")).to_have_text(name or "not set")
-    expect(page.locator("#yourNameStatus")).to_contain_text(f"recorded as {signed}")
+def _sheet(page: Page, key: str) -> None:
+    """Settings with *key*'s sheet up, closing another sheet first (Done), as a user would."""
+    sheet = page.locator("#settingsSheet")
+    if sheet.is_visible() and sheet.get_attribute("data-sheet") != key:
+        sheet.locator(".settings-sheet-done").click()
+        expect(sheet).to_be_hidden()
+    if not sheet.is_visible():
+        open_settings_sheet(page, key)
+
+
+def _add_member(page: Page, name: str) -> None:
+    """Settings -> Team members: Add member, as a user would."""
+    _sheet(page, "members")
+    page.locator("#membersHost [data-track='members.add']").click()
+    dialog = page.locator("#timeDialog")
+    dialog.locator("input").fill(name)
+    dialog.get_by_role("button", name="Add").click()
+    expect(page.locator("#membersHost .action-row-title").last).to_have_text(name)
+
+
+def _rename_member(page: Page, member_id: str, old: str, new: str) -> None:
+    """Settings -> Team members: the member's ⋮ -> Rename."""
+    _sheet(page, "members")
+    page.locator(f"#membersHost [data-member='{member_id}'] .action-row-kebab").click()
+    page.get_by_role("menuitem", name="Rename").click()
+    dialog = page.locator("#timeDialog")
+    expect(dialog).to_contain_text("keep the name they were written with")
+    expect(dialog.locator("input")).to_have_value(old)
+    dialog.locator("input").fill(new)
+    dialog.get_by_role("button", name="Save").click()
+    expect(page.locator(f"#membersHost [data-member='{member_id}'] .action-row-title")).to_have_text(new)
+
+
+def _pick_you(page: Page, member_id: str, name: str) -> None:
+    """Settings -> You are: pick the member; the row and the line under it follow."""
+    _sheet(page, "yourname")
+    page.locator("#youSelect").select_option(member_id)
+    expect(page.locator("#yourNameMeta")).to_have_text(name)
+    expect(page.locator("#youStatus")).to_contain_text(f"recorded as {name}")
 
 
 def _back_to_the_task(page: Page, base: str, task_id: int) -> None:
@@ -219,8 +247,9 @@ def test_teammate_signs_in_picks_a_name_and_comments(team_webapp: str, browser: 
         page = phone.new_page()
         page.goto(f"{base}/login?step=name")
         expect(page.locator("#pickCard")).to_be_visible()
-        expect(page.locator("#pickList .team-person")).to_have_count(3)
-        for i in range(3):
+        # the member the owner added in Settings is on the name step too: one list
+        expect(page.locator("#pickList .team-person")).to_have_count(4)
+        for i in range(4):
             assert_min_target(page.locator("#pickList .team-person").nth(i))
         assert_no_horizontal_overflow(page)
         shot(page, shots / "story-27-team-4-phone.png")
@@ -240,48 +269,61 @@ def _owner_names_themselves(browser: Browser, base: str, quotes: int, shots: Pat
         expect(drawer).to_be_visible()
         expect(_newest_comment(page).locator(".comment-author")).to_have_text("Sam Rivera")
 
-        # Settings -> Your name: unset, the row and the field show the fallback
-        _save_your_name(page, "Ada Example", fallback="Alex Chen")
-        surface(page, "settings.your-name")
+        # Settings -> Team members: add a member; You are: pick them
+        _add_member(page, "Ada Example")
+        expect(page.locator("#membersMeta")).to_have_text("4 members")
+        surface(page, "settings.members")
         dismiss_toasts(page)
         shot(page, shots / "story-27-team-5-desktop.png")
+        _pick_you(page, "ada-example", "Ada Example")
+        surface(page, "settings.your-name")
 
-        # the next comment is signed with the saved name
+        # the next comment is signed with the picked member's name
         _back_to_the_task(page, base, quotes)
         drawer.locator(".comment-input").fill("Thanks — booking the first one.")
         drawer.locator(".comment-send").click()
         expect(_newest_comment(page).locator(".comment-body")).to_have_text("Thanks — booking the first one.")
-        expect(_newest_comment(page).locator(".comment-author")).to_have_count(0)   # their own, under the saved name
+        expect(_newest_comment(page).locator(".comment-author")).to_have_count(0)   # their own, under the picked name
+        dismiss_toasts(page)
         _park_on_comments(page)
         shot(page, shots / "story-27-team-3-desktop.png")
 
-        # clearing the field restores the fallback
-        _save_your_name(page, "", fallback="Alex Chen")
+        # a rename shows at once: You are and the person row, no reload
+        _rename_member(page, "ada-example", "Ada Example", "Ada Lovelace")
+        expect(page.locator("#yourNameMeta")).to_have_text("Ada Lovelace")
+        leave_settings(page)
+        page.locator("nav.tabs .tab[data-tab='board']").click()
+        whose = open_filter_sheet(page, "paneBoard").locator(".owner-switch [data-owner='ada-example']")
+        expect(whose).to_have_text("Ada Lovelace")
+        close_filter_sheet(page)
         _back_to_the_task(page, base, quotes)
         drawer.locator(".comment-input").fill("Noted.")
         drawer.locator(".comment-send").click()
         expect(_newest_comment(page).locator(".comment-body")).to_have_text("Noted.")
-        expect(_newest_comment(page).locator(".comment-author")).to_have_count(0)   # their own, under the fallback
+        expect(_newest_comment(page).locator(".comment-author")).to_have_count(0)   # their own, under the new name
     finally:
         owner.close()
 
     thread = [(c["author"], c["body"]) for c in _get(base, f"/api/tasks/{quotes}")["comments"]][-3:]
     assert thread == [
-        ("Sam Rivera", COMMENT), ("Ada Example", "Thanks — booking the first one."), ("Alex Chen", "Noted."),
+        ("Sam Rivera", COMMENT), ("Ada Example", "Thanks — booking the first one."), ("Ada Lovelace", "Noted."),
     ]
 
 
 def _phone_names_themselves(browser: Browser, base: str, shots: Path) -> None:
-    """Settings -> Your name on a phone, light."""
+    """Settings -> Team members on a phone, light."""
     light = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")
     try:
         page = light.new_page()
-        _save_your_name(page, "Ada Example", fallback="Alex Chen", base=base, tap=True)
-        assert_min_target(page.locator("#yourNameInput"))
-        assert_min_target(page.locator("#yourNameSave"))
+        page.goto(f"{base}/")
+        open_settings_sheet(page, "members", tap=True)
+        rows = page.locator("#membersHost .action-row")
+        expect(rows).to_have_count(4)
+        expect(rows.first.locator(".action-row-meta")).to_have_text("Owner")
+        assert_min_target(page.locator("#membersHost [data-track='members.add']"))
+        assert_min_target(rows.last.locator(".action-row-kebab"))
         assert_no_horizontal_overflow(page)
         dismiss_toasts(page)
         shot(page, shots / "story-27-team-6-phone.png")
-        _save_your_name(page, "", fallback="Alex Chen", base=base, tap=True)
     finally:
         light.close()

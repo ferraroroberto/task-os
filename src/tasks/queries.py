@@ -758,3 +758,13 @@ def counts(conn: sqlite3.Connection) -> dict[str, int]:
     for table in ("tasks", "people", "comments", "links", "activity", "issue_refs"):
         out[table] = int(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
     return out
+
+
+def owned_counts(conn: sqlite3.Connection) -> dict[str, dict[str, int]]:
+    """Tasks per member id that names its owner outright — ``{id: {open, all}}``.
+    A NULL owner (the install owner's) is not counted: the owner cannot be removed."""
+    rows = conn.execute(
+        f"SELECT owner, COUNT(*) AS n, SUM(status NOT IN ({CLOSED_SQL})) AS open"
+        " FROM tasks WHERE owner IS NOT NULL GROUP BY owner"
+    ).fetchall()
+    return {r["owner"]: {"open": int(r["open"] or 0), "all": int(r["n"])} for r in rows}

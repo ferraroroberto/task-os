@@ -24,6 +24,7 @@ from typing import Any
 
 from src import password
 from src.features import features_block, off_keys, on_keys
+from src.members.people import IMPLICIT_PERSON, Person, resolve_you
 from src.runtime import files as runtime_files
 from src.sharing.settings import NetworkSharingConfig
 
@@ -263,19 +264,6 @@ class TeamConfig:
 
 
 @dataclass(frozen=True)
-class Person:
-    """One member of the install: ``id`` is what every row stores and
-    what ``auth.people`` keys a secret by, ``name`` only what the screen shows."""
-
-    id: str
-    name: str
-
-
-#: Who uses the install when the config names nobody: the owner, on their own.
-IMPLICIT_PERSON = Person(id="me", name="Me")
-
-
-@dataclass(frozen=True)
 class TimeConfig:
     """The time tracker. ``people`` are who track time (never empty: a
     missing or empty list is the one implicit person ``me``); with one person
@@ -393,9 +381,9 @@ class AppConfig:
     auth: AuthConfig = field(default_factory=AuthConfig)
     alerts: AlertsConfig = field(default_factory=AlertsConfig)
     people: tuple[Person, ...] = (IMPLICIT_PERSON,)
-    # Who acts on this PC: the author of what the web app and the CLI write when
-    # no one else is named. Blank = the first team member, else none.
-    your_name: str = ""
+    # Who acts on this PC, as a member id: the author of what the web app and
+    # the CLI write when no one else is named. Blank = the first team member, else none.
+    you: str = ""
     features_off: frozenset[str] = frozenset()
     features_on: frozenset[str] = frozenset()
     network_sharing: NetworkSharingConfig = field(default_factory=NetworkSharingConfig)
@@ -403,9 +391,13 @@ class AppConfig:
 
     @property
     def install_name(self) -> str | None:
-        """The name an unnamed write is signed with: ``your_name``, else the first
-        team member, else ``None`` (callers then fall back to the repo's default)."""
-        return self.your_name or (self.team.people[0] if self.team.people else None)
+        """The name an unnamed write is signed with: the current name of the member
+        ``you`` picks, else the first team member, else ``None`` (callers then fall
+        back to the repo's default). A rename therefore changes it at once."""
+        picked = self.person(self.you)
+        if picked is not None:
+            return picked.name
+        return self.team.people[0] if self.team.people else None
 
     @property
     def owner(self) -> Person:
@@ -685,6 +677,7 @@ def load_config(path: Path | None = None) -> AppConfig:
     listed = _people(raw.get("people"), "people")
     time_people = _people(time_block.get("people"), "time.people")
     people = listed or time_people or (IMPLICIT_PERSON,)
+    people, you = resolve_you(people, raw.get("you"), raw.get("your_name"))
     team_people = [p.name for p in listed] if listed else _as_str_list(team.get("people"))
 
     return AppConfig(
@@ -739,7 +732,7 @@ def load_config(path: Path | None = None) -> AppConfig:
         ),
         alerts=_alerts_config(alerts),
         people=people,
-        your_name=str(raw.get("your_name", "") or "").strip(),
+        you=you,
         features_off=off_keys(raw.get("features")),
         features_on=on_keys(raw.get("features")),
         network_sharing=NetworkSharingConfig.from_raw(raw.get("network_sharing")),
@@ -825,42 +818,34 @@ def save_team_password_hash(password_hash: str, *, path: Path | None = None) -> 
     return _write_secret_config(target, raw)
 
 
-MAX_YOUR_NAME = 80
-
-
-def clean_your_name(value: Any) -> str:
-    """``value`` as a ``your_name`` to store: trimmed, inner whitespace collapsed.
-    Blank is allowed (it restores the fallback). Over :data:`MAX_YOUR_NAME`
-    characters or with a control character raises ``ValueError`` — the name is
-    written into one-line mirror comments and the activity feed, so a newline
-    would corrupt both."""
-    name = " ".join(str(value or "").split())
-    if len(name) > MAX_YOUR_NAME:
-        raise ValueError(f"a name is at most {MAX_YOUR_NAME} characters")
-    if any(not ch.isprintable() for ch in name):
-        raise ValueError("a name cannot contain control characters")
-    return name
-
-
 def can_write_config(src: Path | None) -> bool:
     """The running app loaded a real config file it may write back — not the
     committed sample (the public twin) and not defaults from a missing file."""
     return src is not None and not _is_sample(src) and src.exists()
 
 
-def save_your_name(name: str, *, path: Path | None = None) -> Path:
-    """Write the top-level ``your_name`` into the **real** config — the same contract
-    as :func:`save_auth` (every other key is preserved; the sample is never written).
-    The caller passes the file the running app loaded (``AppConfig.source_path``)
-    and swaps its in-memory config itself, so no restart is needed."""
+def save_members(people: tuple[Person, ...], you: str, *, path: Path | None = None) -> Path:
+    """Write the top-level ``people`` block and ``you`` into the **real** config —
+    the same contract as :func:`save_auth` (every other key is preserved; the
+    sample is never written). ``you`` replaces the legacy ``your_name``. A
+    ``time.people`` that only spelled the same members a second time goes too, so
+    Time follows the one list; one naming other people stays. The caller passes
+    the file the running app loaded (``AppConfig.source_path``) and reloads it."""
     target, raw = _read_for_secret_write(path)
-    raw["your_name"] = clean_your_name(name)
+    time_block = _as_dict(raw.get("time"))
+    time_ids = [p.id for p in _people(time_block.get("people"), "time.people")]
+    listed_ids = [p.id for p in _people(raw.get("people"), "people")]
+    if "people" in time_block and time_ids == (listed_ids or time_ids):
+        raw["time"] = {k: v for k, v in time_block.items() if k != "people"}
+    raw["people"] = [{"id": p.id, "name": p.name} for p in people]
+    raw.pop("your_name", None)
+    raw["you"] = you
     return _write_secret_config(target, raw)
 
 
 def save_features(off: frozenset[str], *, on: frozenset[str] = frozenset(), path: Path | None = None) -> Path:
     """Write the ``features`` block (the switched-off blocks as ``false``, the opted-in
-    ones as ``true``) into the **real** config, as :func:`save_your_name` does; every
+    ones as ``true``) into the **real** config, as :func:`save_members` does; every
     block at its default removes the key."""
     target, raw = _read_for_secret_write(path)
     raw.pop("features", None)

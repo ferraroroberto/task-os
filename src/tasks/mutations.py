@@ -694,3 +694,14 @@ def _normalise(field: str, value: Any) -> Any:
     if field == "due":
         return _validate_date(value)
     return value if value not in ("", None) else None
+
+
+def reassign_owner(conn: sqlite3.Connection, from_id: str, to_id: str, *, actor: str | None = None) -> int:
+    """Hand every task ``from_id`` owns, open or closed, to ``to_id`` — the step
+    before a member leaves, so no task is deleted and none is left naming someone
+    who is gone. Each goes through :func:`update_task` (one activity row each).
+    :returns: how many tasks moved."""
+    ids = [int(r["id"]) for r in conn.execute("SELECT id FROM tasks WHERE owner = ?", (from_id,)).fetchall()]
+    for task_id in ids:
+        update_task(conn, task_id, actor=actor, owner=to_id)
+    return len(ids)

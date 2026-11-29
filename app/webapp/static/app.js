@@ -817,6 +817,13 @@ function wireSettings() {
     // until they reload — same follow-up an issue sync does after it creates.
     onCaptured: function () { refreshAll(); },
     onFeatures: app.featuresChanged,
+    // Team members or You are changed: re-read the members, then redraw the
+    // person row, the owner chips and an open drawer (its author).
+    onMembers: async function () {
+      await loadMembers();
+      renderAll();
+      if (drawer && drawer.currentId() != null) drawer.refresh();
+    },
     // Refresh now on the Calendar card answers the fresh lane: Today
     // shows it without a second round trip.
     onCalendar: function (group) { state.calendar = group; renderTodayPane(); },

@@ -131,13 +131,14 @@ def check_config_reviewed(root: Path) -> Check:
 
 
 def check_your_name(root: Path) -> Check:
-    item = "your name (Settings -> Your name)"
+    item = "who you are (Settings -> You are)"
     data, problem = _config(root)
     if data is None:
         return Check(item, "unknown", problem)
-    if str(data.get("your_name", "") or "").strip():
+    # a legacy free-text your_name still counts: the app migrates it on load
+    if str(data.get("you", "") or "").strip() or str(data.get("your_name", "") or "").strip():
         return Check(item, "ok")
-    return Check(item, "missing", "set it in Settings -> Your name: comments and activity are signed with it")
+    return Check(item, "missing", "pick it in Settings -> You are: comments and activity are signed with it")
 
 
 def check_opener(root: Path) -> Check:

@@ -5,9 +5,11 @@
  *   openEntryEditor   add time already spent, or edit any entry (either
  *                     person's): person, category, day, start, minutes, note
  *   askSwitch         a timer is running — "Stop and start <category>"
- *   promptText        a name (add / rename an area)
+ *   promptText        a name (add / rename an area, or a member in
+ *                     Settings → Team members)
  *   promptCategory    a category's name and subtitle (add / edit)
- *   pickOption        one choice from a list (move a category to an area)
+ *   pickOption        one choice from a list (move a category to an area,
+ *                     or who takes over a leaving member's tasks)
  *   showInfo          a read-only explanation (the comparison's ⓘ)
  *
  * Every one has exactly one full-width primary (design.md `modal`); the ×,
@@ -43,6 +45,16 @@ function openDialog(title, build) {
     dialog.replaceChildren(shell.card);
     dialog.showModal();
     (focus || shell.close).focus();
+  });
+}
+
+/** The optional plain sentences above a dialog's field (`o.lines`). */
+function textLines(card, lines) {
+  (lines || []).forEach(function (line) {
+    const p = document.createElement('p');
+    p.className = 'time-dialog-text';
+    p.textContent = line;
+    card.appendChild(p);
   });
 }
 
@@ -352,9 +364,11 @@ export function askSwitch(o) {
   }).then(function (v) { return v === true; });
 }
 
-/** One text field and one primary. Resolves to the trimmed text, or null. */
+/** One text field (under `o.lines`, if any) and one primary. Resolves to the
+ *  trimmed text, or null. */
 export function promptText(o) {
   return openDialog(o.title, function (card, finish) {
+    textLines(card, o.lines);
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'input-native';
@@ -410,9 +424,11 @@ export function promptCategory(o) {
   });
 }
 
-/** One select and one primary. Resolves to the chosen value, or null. */
+/** One select (under `o.lines`, if any) and one primary. Resolves to the
+ *  chosen value, or null. */
 export function pickOption(o) {
   return openDialog(o.title, function (card, finish) {
+    textLines(card, o.lines);
     const sel = document.createElement('select');
     sel.dataset.track = 'time-dialog.option';
     sel.className = 'select-native';
@@ -424,6 +440,8 @@ export function pickOption(o) {
       sel.appendChild(el);
     });
     sel.value = String(o.value);
+    // a value that is no option (a pick with no current answer) starts on the first one
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
     const go = primary(o.action || 'Move', 'time-dialog.move');
     const sync = function () { go.button.disabled = sel.value === String(o.value); };
     sel.addEventListener('change', sync);
