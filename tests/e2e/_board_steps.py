@@ -681,15 +681,46 @@ def _complete_recurring_then_done(page: Page, base: str, shots: Path, today: dic
 
 
 
+def _modifier_click_selection(page: Page, picks: list[str]) -> None:
+    """Ctrl / Cmd+click enters Select mode and brings the bar; Shift+click ticks a range."""
+    toggle = page.locator("#paneBoard [data-select-toggle]")
+    bar = page.locator("#boardBulk")
+    count = bar.locator(".bulk-count")
+    first, second = (_card(page, t).locator(".trow-main") for t in picks[:2])
+    # the clicks scroll the lanes; the shots after this leg want them where they were
+    page.evaluate("() => { window.__lanes = Array.from("
+                  "document.querySelectorAll('html, #paneBoard, #paneBoard *'), e => [e, e.scrollTop]); }")
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    for target, ticked in ((first, 1), (second, 2), (first, 1)):
+        target.click(modifiers=["ControlOrMeta"])
+        expect(count).to_have_attribute("aria-label", f"{ticked} selected")
+    expect(page.locator("#taskDrawer")).to_be_hidden()          # picked, never opened
+    expect(_card(page, picks[0]).locator(".trow-check")).not_to_be_checked()
+    expect(_card(page, picks[1]).locator(".trow-check")).to_be_checked()
+    page.keyboard.press("Escape")                               # leaves the mode, as ever
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    expect(bar).to_be_hidden()
+    # the range runs over the rows as drawn: two rows down one column
+    column = page.locator("#paneBoard .board-col:not([hidden])").filter(
+        has=page.locator(".trow >> nth=2")).first.locator(".trow-main")
+    column.nth(0).click(modifiers=["ControlOrMeta"])
+    column.nth(2).click(modifiers=["Shift"])
+    expect(count).to_have_attribute("aria-label", "3 selected")
+    page.keyboard.press("Escape")
+    expect(bar).to_be_hidden()
+    page.evaluate("() => window.__lanes.forEach(([e, top]) => { e.scrollTop = top; })")
+
+
 def _select_three_cards(page: Page, base: str, shots: Path) -> list[int]:
     """Select mode: tick three cards across three columns. Returns their ids."""
     # ---------------------------------------------- § #81 bulk select
     # 9. Select mode: tick three cards across three columns, bulk-change
     #    their status, and prove the selection is ONE store — it survives
     #    the trip to Today, whose bar counts the same three.
+    picks = ["Compare phone plans", "Choose worktop material", "Get three quotes"]
+    _modifier_click_selection(page, picks)
     page.click("#paneBoard [data-select-toggle]")
     expect(page.locator("#paneBoard [data-select-toggle]")).to_have_attribute("aria-pressed", "true")
-    picks = ["Compare phone plans", "Choose worktop material", "Get three quotes"]
     for title in picks:
         _card(page, title).locator(".trow-check").check()
     ids = [int(_card(page, t).get_attribute("data-id")) for t in picks]

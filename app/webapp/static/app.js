@@ -518,6 +518,10 @@ function syncSelectionMarks() {
 
 const selectHandlers = {
   onToggleSelect: function (id) { selection.toggle(id); },
+  onPickSelect: function (id, range) {
+    selection.setActive(true);
+    if (range) selection.extendTo(id, range); else selection.toggle(id);
+  },
 };
 
 function selectOpts() {
@@ -537,7 +541,8 @@ function renderBoardPane() {
   if (!board) {
     board = mountBoard({
       onOpen: openTask, onStatus: app.setStatus, onDue: app.setDue,
-      onToggleSelect: selectHandlers.onToggleSelect, menu: menus.board,
+      onToggleSelect: selectHandlers.onToggleSelect, onPickSelect: selectHandlers.onPickSelect,
+      menu: menus.board,
       onTriage: app.triageInbox,
       onAcceptSuggestion: app.acceptAISuggestion,
       onRejectSuggestion: app.rejectAISuggestion,
@@ -558,7 +563,8 @@ function renderBoardPane() {
 function renderTodayPane() {
   state.todayCounts = renderToday(els.todayHost, todayItems(), {
     onOpen: openTask, onStatus: app.setStatus,
-    onToggleSelect: selectHandlers.onToggleSelect, menu: menus.today, onAdd: addTask,
+    onToggleSelect: selectHandlers.onToggleSelect, onPickSelect: selectHandlers.onPickSelect,
+    menu: menus.today, onAdd: addTask,
   }, Object.assign({
     sort: state.filters.sort, query: state.filters.q,
     calendar: state.calendar, assignees: assigneeNames(),

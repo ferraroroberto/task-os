@@ -41,6 +41,8 @@ The 1024px breakpoint (side panel, split, a list scrolling inside its own box) i
 | Tab / Shift+Tab | moves between rows and controls |
 | Enter | opens the focused task |
 | Space | ticks the row while Select mode is on |
+| Ctrl+click / Cmd+click | on a Today or Planner row: ticks or unticks it, entering Select mode |
+| Shift+click | on a Today or Planner row: ticks every row from the one last picked |
 | Ctrl+K / Cmd+K | the command palette |
 | Esc | closes the topmost overlay, then the drawer, then leaves Select mode |
 | `e` | complete (a recurring task rolls) |
@@ -379,7 +381,7 @@ flowchart LR
 ### `strip.bulk-bar` Select mode and bulk bar
 
 - **Root:** `data-surface`
-- **Reach:** **Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip.
+- **Reach:** **Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip. With a mouse, Ctrl+click (Cmd+click on a Mac) or Shift+click on a Today or Planner row.
 - **Does:** every row becomes a tick target (drag and phone swipe off; one selection shared across Today and Planner). With one or more ticked the bar replaces the strip: *N selected* · **Move** (date sheet, [date sheet](#the-task-row)) · **Set status…** (native select: inbox, todo, standby, complete, done, cancelled) · **Set owner…** (two or more members) · **Delete** (confirm names the count, projects whose children go too, and synced issue tasks the next sync would bring back) · **Leave select mode**. Escape leaves. On a phone, before anything is ticked, the strip's **Done** leaves.
 - **States:** a task that fails in a bulk write is named in the toast.
 - **Leads to:**
@@ -431,7 +433,7 @@ flowchart LR
 ### `row.item` Row
 
 - **Root:** `data-surface`
-- **Holds:** leading **project pill** (Today and Planner) · one-line title · one meta line (context name, then due, exception chips, counts). Tapping anywhere opens the drawer.
+- **Holds:** leading **project pill** (Today and Planner) · one-line title · one meta line (context name, then due, exception chips, counts). Tapping anywhere opens the drawer; in Select mode, or on a Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
 - **Why:** nothing on the meta line is a target; 60px a row.
 - **Leads to:**
   - [Row menu (⋯)](#rowmenu-row-menu-)

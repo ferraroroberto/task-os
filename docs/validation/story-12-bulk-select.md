@@ -37,3 +37,15 @@ Result: **verified** (e2e desktop + phone legs · unit · headed desktop walk in
 **2026-10-05 (#350):** the Table view (grid and Tree) was removed. The selection is carried to Today (the Table's checkbox column is gone); the bulk status, due and partial-failure steps run on the Planner's bar.
 
 **2026-10-10 (#394):** the design walk opened Select mode for the first time and measured the row checkbox as a 16px (20px on touch) target. It now carries an invisible band to 44px, the filter multi-select's recipe, with side margins that keep the band off the row's open target. Measured by the design review (TOUCH-01 passes on every Select screen); no e2e change.
+
+## Ctrl+click and Shift+click
+
+**Story:** with a mouse, the owner picks tasks the way any desktop app does, without turning Select mode on first.
+
+**Steps:** a wide screen, Today or Planner → Ctrl+click (Cmd+click on a Mac) a row → Select mode is on, the row is ticked and the bulk bar reads *1 selected* → Ctrl+click a second → *2 selected* → Ctrl+click the first again → *1 selected* → Escape leaves the mode → Ctrl+click a row, then Shift+click two rows further down → *3 selected*.
+
+**Expected:** no pick opens the drawer; a plain click with the mode off still opens it; a touch tap, a key press and the Search tab's task hits behave as without a modifier.
+
+**Test:** `tests/e2e/test_story_05_board.py` — `_modifier_click_selection` in `tests/e2e/_board_steps.py`; folded into the existing test, no new test function and no new shot. Without the product change it fails on *1 selected* (reads *0 selected*).
+
+**Result:** **verified** (the story test on Chromium and on WebKit; a headed Chromium walk on a throwaway synthetic instance: Today and Planner, plain click, Ctrl, Shift, the bar's ✕, Ctrl+Enter selecting nothing, no highlighted text, a Search hit still opening, a phone-sized touch tap still opening). **Not verified:** a real Mac's Cmd+click, a real phone. Date: 2026-11-29.

@@ -47,6 +47,8 @@ notes: |
   | Tab / Shift+Tab | moves between rows and controls |
   | Enter | opens the focused task |
   | Space | ticks the row while Select mode is on |
+  | Ctrl+click / Cmd+click | on a Today or Planner row: ticks or unticks it, entering Select mode |
+  | Shift+click | on a Today or Planner row: ticks every row from the one last picked |
   | Ctrl+K / Cmd+K | the command palette |
   | Esc | closes the topmost overlay, then the drawer, then leaves Select mode |
   | `e` | complete (a recurring task rolls) |
@@ -493,7 +495,9 @@ surfaces:
     title: Select mode and bulk bar
     root: data-surface
     reach:
-      - "**Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip."
+      - >-
+        **Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip. With a
+        mouse, Ctrl+click (Cmd+click on a Mac) or Shift+click on a Today or Planner row.
     does:
       - >-
         every row becomes a tick target (drag and phone swipe off; one selection shared across Today
@@ -540,7 +544,8 @@ surfaces:
     holds:
       - >-
         leading **project pill** (Today and Planner) · one-line title · one meta line (context name,
-        then due, exception chips, counts). Tapping anywhere opens the drawer.
+        then due, exception chips, counts). Tapping anywhere opens the drawer; in Select mode, or on a
+        Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
     why: nothing on the meta line is a target; 60px a row.
     links:
       - to: row.menu
