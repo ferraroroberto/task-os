@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "CLAUDE.md", "counts": {"avoided-word": 1}},
+    {"key": "docs/setup-and-migration.md", "counts": {"avoided-word": 1}},
+    {"key": "docs/validation.md", "counts": {"avoided-word": 1}},
+    {"key": "requirements.txt", "counts": {"avoided-word": 1}},
+    {"key": "scripts/shot_determinism.py", "counts": {"avoided-word": 2}},
+    {"key": "scripts/verify-before-ship.ps1", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/_ratchet_gate_cases.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_comment_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/gates/test_conventions_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_dead_code_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_doc_refs_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/gates/test_docs_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/gates/test_gate_result.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_install_standard_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_instruction_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/gates/test_probe_fake_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_request_budget_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_runtime_write_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_static_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/gates/test_structure_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/gates/test_usage_track_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_ux_surface_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/gates/test_windows_only_ratchet_gate.py", "counts": {"avoided-word": 1}}
+  ]
+}

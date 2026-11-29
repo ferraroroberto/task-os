@@ -12,7 +12,7 @@ A managed Android phone runs the fleet's web apps in the work profile's Edge, wh
 
 ## How to vendor
 
-1. Copy this `fullscreen/` folder **verbatim** into your app's static dir (`app/webapp/static/_vendored/fullscreen/`). Do **not** edit `fullscreen.css` or `fullscreen.js` per-app. It needs the vendored [`switch`](../switch/) (the JS imports `../switch/switch.js`, so keep the two folders as siblings), [`settings-group`](../settings-group/) for the row's look and [`icons`](../icons/) for the `maximize` glyph on the page.
+1. Copy this `fullscreen/` folder **verbatim** into your app's static dir (`app/webapp/static/_vendored/fullscreen/`). Do **not** edit `fullscreen.css` or `fullscreen.js` per-app. It needs the vendored [`switch`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/switch) (the JS imports `../switch/switch.js`, so keep the two folders as siblings), [`settings-group`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/settings-group) for the row's look and [`icons`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/icons) for the `maximize` glyph on the page.
 2. Link the CSS (order doesn't matter):
    ```html
    <link rel="stylesheet" href="/static/_vendored/fullscreen/fullscreen.css">
