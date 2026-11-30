@@ -32,9 +32,14 @@ When the members of each install are named the same (Settings → Team members),
 share.json                        the share's own id, written once
 peers/<copy>.json                 one copy's heartbeat: how far its batches go, how far it has read the others
 queue/<copy>/<nnnnn>/<n>.jsonl    one copy's batches of changes
+snapshots/<copy>-<n>-<id>.db      one copy's own snapshot of the shared state
 ```
 
 Only the copy a file is named after ever writes it. A batch is written whole under a temporary name, renamed, read back and then never changes. A reader takes the batch numbers from the heartbeat, so nothing is listed and a check costs one small file per person. A batch that is not complete, or not there yet, is not applied at all and is asked for again. No database is ever opened on the share and no lock is needed there.
+
+**Snapshots.** Each copy publishes one of its own after its first sync and then every 500 changes, and keeps its newest two. It holds the shared state only, built from the list above, never a copy of the database. A copy that joins starts from the fullest one; a copy whose next batch is gone takes one that holds it. It is merged by the same rules as a batch, so it adds what is missing and takes nothing back. Nothing has to be consolidated and nobody has to agree on it.
+
+**Growth.** Batches are kept: about 5 to 10 MB per person per year. Nothing deletes them.
 
 **Noticing a local edit.** Database triggers mark what changed and stamp it with the moment of the edit, in the edit's own transaction, whoever makes it (the app, the CLI with the app closed, an import). `activity` cannot serve for this: a deletion takes its rows along, and comments, links and people write none.
 

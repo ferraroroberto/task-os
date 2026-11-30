@@ -244,7 +244,8 @@ _SHARE_TABLES = (
     "sync_rows", "sync_dirty", "sync_outbox", "sync_cursors", "sync_held", "sync_conflicts", "sync_tombs",
     "sync_touch", "sync_changed", "sync_parked",
 )
-_SHARE_KEYS = ("peer", "seq", "batch", "share_id", "folder", "last_push", "last_pull", "beat", "beat_at")
+_SHARE_KEYS = ("peer", "seq", "batch", "share_id", "folder", "last_push", "last_pull", "beat", "beat_at", "snapshot",
+               "snapshot_at", "bootstrapped")
 
 
 def forget_share(conn: sqlite3.Connection) -> None:

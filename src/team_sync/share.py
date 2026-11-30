@@ -16,6 +16,7 @@ Only the sync thread calls any of this.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -38,6 +39,14 @@ T = TypeVar("T")
 
 class NotConfirmed(Exception):
     """The share answered, but not in a way that can be trusted; the text is fit for Settings."""
+
+
+def sha256_of(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while block := handle.read(1 << 20):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def folder_problem(text: str) -> str | None:
@@ -152,6 +161,32 @@ class Share:
     def write_peer(self, peer: str, body: dict[str, Any]) -> None:
         data = json.dumps(body, ensure_ascii=False, indent=1).encode("utf-8")
         self._write_whole(self.root / "peers" / f"{peer}.json", data, final=runtime_files.replace_file)
+
+    # ---- snapshots ----------------------------------------------------------------------
+
+    def put_snapshot(self, local: Path, name: str) -> None:
+        """Copy a finished local file to the share under a temporary name, then rename it to its own."""
+        target = self.root / "snapshots" / name
+        self._try(lambda: runtime_files.make_dir(target.parent))
+        temp = target.with_name(name + ".tmp")
+        try:
+            self._try(lambda: runtime_files.copy_file(local, temp))
+            self._try(lambda: _rename_new(temp, target))
+        finally:
+            temp.unlink(missing_ok=True)
+
+    def fetch_snapshot(self, name: str, sha256: str, local: Path) -> None:
+        """Copy a snapshot here and check it is the one that was named."""
+        self._try(lambda: runtime_files.copy_file(self.root / "snapshots" / name, local))
+        if sha256_of(local) != sha256:
+            raise NotConfirmed("a snapshot on the share is not the one its author named")
+
+    def drop_old_snapshots(self, peer: str, keep: int) -> None:
+        """Delete this copy's own snapshots but the newest ``keep``."""
+        names = self._try(lambda: os.listdir(self.root / "snapshots"))
+        mine = sorted(n for n in names if n.startswith(f"{peer}-") and n.endswith(".db"))
+        for name in mine[:-keep]:
+            self._try(lambda name=name: (self.root / "snapshots" / name).unlink(missing_ok=True))  # type: ignore[misc]
 
     # ---- batches ------------------------------------------------------------------------
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -50,6 +51,16 @@ def make(tmp_path: Path, share: Path) -> Iterator[Callable[..., Copy]]:
 def _restart(copy: Copy) -> None:
     """The app starts again: a fresh engine on the same database."""
     copy.engine = Engine(copy.db, copy.engine.folder, copy.engine.name, PEOPLE)
+
+
+def _snapshots(share: Path) -> list[Path]:
+    return sorted((share / "task-os-sync" / "snapshots").glob("*.db"))
+
+
+def _drop_snapshots(share: Path) -> None:
+    """Leave only the queues to read, for a test of what reading them does."""
+    for file in _snapshots(share):
+        file.unlink()
 
 
 def _wait(check: Callable[[], bool], seconds: float = 15.0) -> None:
@@ -128,6 +139,7 @@ def test_a_batch_that_has_not_arrived_is_unknown_not_fine(make: Callable[..., Co
     a, b = make("Ana"), make("Ben")
     a.make("Kitchen")
     a.sync()
+    _drop_snapshots(share)
     batch = batches(share, a)[-1]
     hidden = batch.rename(batch.with_suffix(".late"))
     assert b.sync().problem
@@ -196,12 +208,13 @@ def test_a_crash_after_the_write_sends_nothing_twice(
 
 
 def test_a_crash_while_merging_loses_and_doubles_nothing(
-    make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+    make: Callable[..., Copy], share: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     a, b = make("Ana"), make("Ben")
     a.make("Kitchen")
     a.make("Garden")
     a.sync()
+    _drop_snapshots(share)
     real, calls = merge.Merger.event, []
 
     def crash(self: merge.Merger, event: Any) -> None:
@@ -266,6 +279,7 @@ def test_a_change_from_a_newer_version_stops_that_queue(make: Callable[..., Copy
     a, b = make("Ana"), make("Ben")
     a.make("Kitchen")
     a.sync()
+    _drop_snapshots(share)
     batch = batches(share, a)[-1]
     lines = batch.read_text(encoding="utf-8").splitlines()
     newer = json.dumps({**json.loads(lines[1]), "v": 99})
@@ -357,6 +371,150 @@ def test_another_folder_is_joined_afresh(tmp_path: Path, make: Callable[..., Cop
     same(a, b)
 
 
+# ---- snapshots ---------------------------------------------------------------------------
+
+
+def _lose_queue(share: Path, copy: Copy) -> None:
+    for batch in batches(share, copy):
+        batch.unlink()
+
+
+def test_a_joiner_starts_from_a_snapshot_when_the_batches_are_gone(make: Callable[..., Copy], share: Path) -> None:
+    a = make("Ana")
+    parent = a.make("Kitchen")
+    child = a.make("Tap", parent_id=parent)
+    repo.add_comment(a.conn, child, "Bring the wrench")
+    a.make("Gone")
+    a.sync()
+    repo.delete_task(a.conn, a.id_of("Gone"))
+    a.sync()
+    a.conn.execute("UPDATE sync_meta SET value = '-1000' WHERE key = 'snapshot_at'")
+    a.conn.commit()
+    a.sync()
+    _lose_queue(share, a)
+    a.engine._checked = True
+    b = make("Ben")
+    mine = b.make("Ben had this already")
+    assert b.sync().problem == ""
+    assert b.titles() == ["Ben had this already", "Kitchen", "Tap"]
+    assert b.get("Ben had this already")["id"] == mine
+    assert b.get("Tap")["parent_id"] == b.id_of("Kitchen")
+    assert len(repo.list_comments(b.conn, b.id_of("Tap"))) == 1
+    settle(b, a)
+    same(a, b)
+
+
+def test_a_long_offline_copy_catches_up_from_a_snapshot_and_keeps_its_edits(
+    make: Callable[..., Copy], share: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("src.team_sync.engine.SNAPSHOT_EVENTS", 1)
+    a, b, c = make("Ana"), make("Ben"), make("Cat")
+    a.make("Kitchen")
+    settle(a, b, c)
+    c.edit("Kitchen", next_action="Call the plumber")
+    c.make("Only Cat has this")
+    a.edit("Kitchen", priority="high")
+    b.make("Garden")
+    settle(a, b)
+    for copy in (a, b):
+        _lose_queue(share, copy)
+    assert c.sync().problem == ""
+    assert c.titles() == ["Garden", "Kitchen", "Only Cat has this"]
+    assert (c.get("Kitchen")["priority"], c.get("Kitchen")["next_action"]) == ("high", "Call the plumber")
+    settle(a, b, c)
+    same(a, b, c)
+
+
+def test_a_snapshot_holds_only_what_is_shared_and_each_copy_keeps_two(
+    make: Callable[..., Copy], share: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("src.team_sync.engine.SNAPSHOT_EVENTS", 1)
+    a, b = make("Ana"), make("Ben")
+    a.conn.execute("INSERT INTO settings(key, value) VALUES ('mine', 'private setting')")
+    a.conn.commit()
+    for n in range(4):
+        a.make(f"Task {n}")
+        settle(a, b, rounds=1)
+    mine = [p for p in _snapshots(share) if p.name.startswith(a.peer)]
+    theirs = [p for p in _snapshots(share) if p.name.startswith(b.peer)]
+    assert len(mine) == 2 and theirs
+    conn = sqlite3.connect(mine[-1])
+    try:
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        assert tables == {"meta", "rows", "touch", "tombs", "parked"}
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] != "wal"
+    finally:
+        conn.close()
+    assert not any(b"private setting" in p.read_bytes() for p in _snapshots(share))
+
+
+def test_a_broken_snapshot_is_never_taken_and_the_queue_is_read_instead(
+    make: Callable[..., Copy], share: Path,
+) -> None:
+    a = make("Ana")
+    a.make("Kitchen")
+    a.sync()
+    file = _snapshots(share)[-1]
+    file.write_bytes(file.read_bytes()[:-100])
+    b = make("Ben")
+    assert b.sync().problem == ""
+    assert b.titles() == ["Kitchen"]
+
+
+def test_a_crash_while_taking_a_snapshot_is_made_good_next_time(
+    make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a = make("Ana")
+    for n in range(4):
+        a.make(f"Task {n}")
+    a.sync()
+    monkeypatch.setattr("src.team_sync.snapshot.CHUNK", 2)
+    b = make("Ben")
+    real, calls = merge.Merger.row, []
+
+    def crash(self: merge.Merger, row: Any) -> None:
+        calls.append(1)
+        if len(calls) == 3:
+            raise RuntimeError("killed")
+        real(self, row)
+
+    monkeypatch.setattr(merge.Merger, "row", crash)
+    with pytest.raises(RuntimeError):
+        b.sync()
+    monkeypatch.undo()
+    b.sync()
+    assert b.titles() == [f"Task {n}" for n in range(4)]
+    settle(a, b)
+    same(a, b)
+
+
+def test_two_copies_publish_at_once_without_meeting(
+    make: Callable[..., Copy], share: Path,
+) -> None:
+    """There is no shared file to race for: each copy writes a name of its own."""
+    copies = [make("Ana"), make("Ben")]
+    for copy in copies:
+        copy.make(f"From {copy.engine.name}")
+    # SQLite connections stay on the thread that uses them here: one copy each.
+    errors: list[Exception] = []
+
+    def run(copy: Copy) -> None:
+        try:
+            copy.sync()
+        except Exception as exc:  # noqa: BLE001 -- reported below, on the test's thread
+            errors.append(exc)
+
+    workers = [threading.Thread(target=run, args=(c,)) for c in copies]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join(30)
+    assert errors == []
+    settle(*copies)
+    same(*copies)
+    assert len(_snapshots(share)) >= 2
+
+
 # ---- the service ------------------------------------------------------------------------
 
 
@@ -382,6 +540,8 @@ def service(
     yield _start
     for svc in running:
         svc.stop()
+    # A thread held by a slow share ends a little after the stop; the next test must not find it.
+    _wait(lambda: not any(t.name == "task-os-team-sync" for t in threading.enumerate()), 60.0)
 
 
 def test_a_local_write_is_sent_on_its_own(
@@ -420,6 +580,7 @@ def test_a_share_that_answers_wrongly_is_unknown(
     b = make("Ben")
     b.make("Kitchen")
     b.sync()
+    _drop_snapshots(share)
     batches(share, b)[-1].write_bytes(b"half a ba")
     _, svc = service()
     _wait(lambda: bool(svc.status()["problem"]))

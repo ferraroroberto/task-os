@@ -8,6 +8,7 @@ that applied the change, and a change already applied is skipped.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import sqlite3
@@ -20,12 +21,12 @@ from src import clock as process_clock
 from src.backup import copy_database
 from src.db import connect
 from src.runtime import files as runtime_files
-from src.team_sync import store, triggers
+from src.team_sync import snapshot, store, triggers
 from src.team_sync.capture import capture, fill_uids, reconcile
 from src.team_sync.events import Event, NewerVersion, parse_line
 from src.team_sync.materialise import Materialiser
 from src.team_sync.merge import Merger
-from src.team_sync.share import NotConfirmed, Share
+from src.team_sync.share import NotConfirmed, Share, sha256_of
 from src.team_sync.state import Members
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,8 @@ BATCH_EVENTS = 500
 #: How many of this copy's own batches are kept locally and checked on the share at the first cycle.
 KEEP_BATCHES = 20
 KEEP_BACKUPS = 5
+#: A copy publishes a new snapshot after this many changes since its last one; its newest few are kept.
+SNAPSHOT_EVENTS, KEEP_SNAPSHOTS = 500, 2
 #: An unchanged heartbeat is written again after this long.
 HEARTBEAT_SECONDS = 600
 
@@ -97,14 +100,18 @@ class Engine:
         with store.write(conn) as tx:
             capture(tx, me, self.members)
         self._check_sent(conn, me)
-        reading = self._pull(conn, me)
+        reading = Reading()
+        self._bootstrap(conn, me, reading)
+        self._pull(conn, me, reading)
         with store.write(conn) as tx:
             Merger(tx, me).parked()
         Materialiser(conn, me, self.members).run()
         self._have_read(conn, reading.clocks)
         report.problem, report.applied = reading.problem, reading.applied
         report.sent = self._push(conn, me)
-        self._heartbeat(conn, store.get_meta(conn, "peer"))
+        me = store.get_meta(conn, "peer")
+        self._publish(conn, me)
+        self._heartbeat(conn, me)
         with store.write(conn) as tx:
             store.set_meta(tx, "last_pull", process_clock.now_iso())
         return report
@@ -182,16 +189,20 @@ class Engine:
             store.set_meta(tx, "seq", len(events))
             store.set_meta(tx, "batch", 0)
             store.set_meta(tx, "peer", fresh)
+            store.set_meta(tx, "bootstrapped", fresh)  # it has read positions of its own already
+            tx.execute("DELETE FROM sync_meta WHERE key IN ('snapshot', 'snapshot_at')")
 
     # ---- reading ------------------------------------------------------------------------
 
-    def _pull(self, conn: sqlite3.Connection, me: str) -> Reading:
+    def _pull(self, conn: sqlite3.Connection, me: str, reading: Reading) -> None:
         """Merge every other copy's new batches into the shared state."""
-        reading = Reading()
         for peer in self.share.peers():
-            if peer != me:
-                reading.problem = self._pull_peer(conn, me, peer, reading) or reading.problem
-        return reading
+            if peer == me:
+                continue
+            problem = self._pull_peer(conn, me, peer, reading)
+            if problem and self._catch_up(conn, me, peer, reading):
+                problem = self._pull_peer(conn, me, peer, reading)
+            reading.problem = problem or reading.problem
 
     def _pull_peer(self, conn: sqlite3.Connection, me: str, peer: str, reading: Reading) -> str:
         """One copy's batches, in order; its heartbeat says how far they go, so nothing is listed.
@@ -230,6 +241,79 @@ class Engine:
         reading.applied += len(fresh)
         reading.clocks[peer] = max([reading.clocks.get(peer, 0), *(e.clock for e in events)])
         return True
+
+    # ---- snapshots ----------------------------------------------------------------------
+
+    def _offers(self, me: str) -> list[snapshot.Offer]:
+        """Every other copy's newest snapshot, the fullest first."""
+        found = [snapshot.offer_of(p, self.share.read_peer(p)) for p in self.share.peers() if p != me]
+        return sorted([o for o in found if o is not None], key=lambda o: -o.size)
+
+    def _bootstrap(self, conn: sqlite3.Connection, me: str, reading: Reading) -> None:
+        """The first time, start from a snapshot rather than from everyone's whole queue."""
+        if store.get_meta(conn, "bootstrapped") == me:
+            return
+        if not store.cursors(conn):
+            for offer in self._offers(me):
+                if self._adopt(conn, me, offer, reading):
+                    break
+        with store.write(conn) as tx:
+            store.set_meta(tx, "bootstrapped", me)
+
+    def _catch_up(self, conn: sqlite3.Connection, me: str, peer: str, reading: Reading) -> bool:
+        """Take over a snapshot that holds the batch this copy cannot read; ``False`` when there is none."""
+        wanted = store.cursors(conn).get(peer, store.Cursor()).batch + 1
+        for offer in self._offers(me):
+            if offer.covers(peer, wanted) and self._adopt(conn, me, offer, reading):
+                return True
+        return False
+
+    def _adopt(self, conn: sqlite3.Connection, me: str, offer: snapshot.Offer, reading: Reading) -> bool:
+        """Merge a snapshot and move past what it contains; ``False`` when it cannot be read."""
+        local = self._work_file(f"fetched-{uuid.uuid4().hex[:8]}.db")
+        try:
+            self.share.fetch_snapshot(offer.name, offer.sha256, local)
+            self._backup()
+            snapshot.merge(conn, me, local)
+        except (OSError, NotConfirmed, sqlite3.DatabaseError):
+            logger.warning("⚠️ team sync: a snapshot could not be used")
+            return False
+        finally:
+            local.unlink(missing_ok=True)
+        with store.write(conn) as tx:
+            read = store.cursors(tx)
+            for peer, given in offer.cursors.items():
+                known = read.get(peer, store.Cursor())
+                if peer != me and given.last_seq > known.last_seq:
+                    store.put_cursor(tx, peer, store.Cursor(given.last_seq, max(given.batch, known.batch), known.clock))
+                    reading.clocks[peer] = max(reading.clocks.get(peer, 0), given.clock)
+        reading.applied += 1
+        logger.info("✅ team sync: took over another copy's snapshot")
+        return True
+
+    def _publish(self, conn: sqlite3.Connection, me: str) -> None:
+        """This copy's own snapshot, when enough has changed since its last one."""
+        held = store.get_int(conn, "seq") + sum(c.last_seq for c in store.cursors(conn).values())
+        published = store.get_meta(conn, "snapshot")
+        if not held or (published and held - store.get_int(conn, "snapshot_at") < SNAPSHOT_EVENTS):
+            return
+        local = self._work_file(f"built-{uuid.uuid4().hex[:8]}.db")
+        try:
+            read = snapshot.build(conn, me, local)
+            if read is None:
+                return  # an edit is on its way out; the next cycle is soon enough
+            # Numbered, so the newest is known by its name however fast they follow each other.
+            number = store.get_int(conn, "snapshot_n") + 1
+            name = f"{me}-{number:08d}-{uuid.uuid4().hex[:8]}.db"
+            digest = sha256_of(local)
+            self.share.put_snapshot(local, name)
+            self.share.drop_old_snapshots(me, KEEP_SNAPSHOTS)
+        finally:
+            local.unlink(missing_ok=True)
+        with store.write(conn) as tx:
+            store.set_meta(tx, "snapshot", store.dumps({"name": name, "sha256": digest, "cursors": read}))
+            store.set_meta(tx, "snapshot_at", held)
+            store.set_meta(tx, "snapshot_n", number)
 
     def _have_read(self, conn: sqlite3.Connection, clocks: dict[str, int]) -> None:
         """What was merged now shows in the local tables, so a deletion made from here on has seen it."""
@@ -292,6 +376,7 @@ class Engine:
         )).fetchone()
         body = {
             "name": self.name, "batch": store.get_int(conn, "batch"), "seq": int(sent["seq"]),
+            "snapshot": json.loads(store.get_meta(conn, "snapshot", "null")),
             "read": {peer: c.last_seq for peer, c in sorted(store.cursors(conn).items())},
         }
         now = process_clock.now().timestamp()
@@ -305,10 +390,13 @@ class Engine:
 
     # ---- local files --------------------------------------------------------------------
 
+    def _work_file(self, name: str) -> Path:
+        runtime_files.make_dir(self.work_dir)
+        return self.work_dir / name
+
     def _backup(self) -> None:
         """Copy the database before anything from a share is merged into it; keep the newest few."""
-        runtime_files.make_dir(self.work_dir)
         stamp = process_clock.now().strftime("%Y%m%d-%H%M%S-%f")
-        copy_database(self.db_file, self.work_dir / f"tasks-before-{stamp}.db")
+        copy_database(self.db_file, self._work_file(f"tasks-before-{stamp}.db"))
         for old in sorted(self.work_dir.glob("tasks-before-*.db"))[:-KEEP_BACKUPS]:
             old.unlink(missing_ok=True)
