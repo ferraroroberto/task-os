@@ -208,22 +208,47 @@ secrets = ["config/config.json", "config/app_password.json", ".env", "webapp/cer
 shared  = ["task-os"]
 start   = ["tray.bat"]
 
-# What the fleet worktree helper empties in a worktree's copy of config/config.json, so an app started there
-# never reaches this PC's real folders (the shared team folder among them). Naming a list turns off the
-# helper's own guess at what is a path, so every folder key belongs here: tests/gates/test_worktree_config.py
-# holds the list to the sample's. The last three are retired keys an older config may still carry. The helper
-# empties named strings and lists only; the entries of a map the install names itself (placeholders.sharepoint)
-# are out of its reach.
+# What the fleet worktree helper takes out of a worktree's copy of config/config.json, so an app started
+# there never acts on this PC's real folders, mail or outside services. Naming a list turns off the helper's
+# own guess at what is a path, so every such key belongs here; tests/gates/test_worktree_config.py holds both
+# lists. `blank_config_keys` empties strings and lists only, and only keys the file has. An absent
+# search.folder_explorer_url would mean this PC's folder-explorer, so src/config.py reads it as blank in a
+# linked worktree's own config. A switch cannot be emptied: `secret_config_keys` removes it instead (not
+# only for secrets), which leaves the app's default. The entries of a map the install names itself
+# (placeholders.sharepoint) are out of the helper's reach.
+#
+# Kept on purpose: the model hub addresses (voice.*, enrich.url, ai.base_url) answer a request and change
+# nothing, and a walk needs them; web_roots and placeholders.user only build text and links;
+# issues.provider / assignee / host do nothing without an owner; capture.email_poll_minutes reaches only
+# folder-explorer; auth and team hashes guard the test copy itself.
 [worktree]
 blank_config_keys = [
+  # the real synced folder, and what renders or copies into it
   "placeholders.onedrive",
   "mirror.dir",
   "mirror.backup_dir",
+  # files and folders other PCs read
   "network_sharing.host_ip_file",
   "team_sync.folder",
+  # folder-explorer: search, mail capture and Inbox archiving; and the link to its page
+  "search.folder_explorer_url",
+  "search.email_deep_url",
+  # the real forge owner: issue sync, and `tasks issue create` opening real issues
+  "issues.owner",
+  # a secret address that reads a real calendar
+  "calendar.ics_url",
+  # a real message to a real chat on a sign-in lock-out
+  "alerts.notifier",
+  "alerts.telegram_bot_token",
+  "alerts.telegram_chat_id",
+  # retired keys an older config may still carry
   "search.folder_roots",
   "search.email_db",
   "archive.repo",
+]
+secret_config_keys = [
+  # moves real Outlook mail when on; removed, it is off
+  "archive.enabled",
 ]
 
 [static_ratchet]

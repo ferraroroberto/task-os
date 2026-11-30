@@ -69,9 +69,10 @@ class SearchConfig:
     ``folder_explorer_url``  folder-explorer's address: the Folders and Emails
                         groups ask its v1 search API, task-os keeps no index of
                         its own. Absent from the file = folder-explorer on this
-                        PC (``https://127.0.0.1:8453``); set = that address;
-                        set blank = off, both groups say so. (The dataclass
-                        default is blank so a hand-built config never reaches out.)
+                        PC (``https://127.0.0.1:8453``), or off in a linked git
+                        worktree's own config; set = that address; set blank =
+                        off, both groups say so. (The dataclass default is blank
+                        so a hand-built config never reaches out.)
     ``email_deep_url``  folder-explorer's page (``https://<your-host>.ts.net:8453/``).
                         Set, the Emails group links to its own email search with
                         the same words, where operators, facets and Show all live;
@@ -624,11 +625,19 @@ def _mirror_block(src: Path, mirror: dict[str, Any]) -> dict[str, Any]:
     return {"dir": "", "backup_dir": ""}
 
 
-def _folder_explorer_url(search: dict[str, Any]) -> str:
-    """The configured address; the local default when the key is absent, blank when set blank."""
+def _is_worktree_config(src: Path) -> bool:
+    """``src`` is this checkout's own config (or the sample beside it) and the
+    checkout is a linked git worktree, whose ``.git`` is a file."""
+    return (PROJECT_ROOT / ".git").is_file() and src.resolve().parent == CONFIG_DIR.resolve()
+
+
+def _folder_explorer_url(search: dict[str, Any], src: Path) -> str:
+    """The configured address, blank when set blank. Absent = the local default,
+    except in a linked worktree's own config: a test copy never reaches this
+    PC's folder-explorer, which searches and files real mail, unless told to."""
     value = search.get("folder_explorer_url")
     if value is None:
-        return DEFAULT_FOLDER_EXPLORER_URL
+        return "" if _is_worktree_config(src) else DEFAULT_FOLDER_EXPLORER_URL
     return str(value).strip()
 
 
@@ -699,7 +708,7 @@ def load_config(path: Path | None = None) -> AppConfig:
             backup_dir=str(mirror.get("backup_dir", MirrorConfig.backup_dir)),
         ),
         search=SearchConfig(
-            folder_explorer_url=_folder_explorer_url(search),
+            folder_explorer_url=_folder_explorer_url(search, src),
             email_deep_url=str(search.get("email_deep_url", "") or "").strip(),
         ),
         capture=CaptureConfig(
