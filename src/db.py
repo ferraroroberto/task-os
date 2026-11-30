@@ -42,7 +42,7 @@ USAGE_DB_NAME = "usage.sqlite3"
 
 __all__ = [
     "SCHEMA_VERSION", "connect", "connect_read_only", "db_path", "get_db", "init_db",
-    "read_only_uri", "schema_version", "usage_db_path", "worktree_data_dir",
+    "private_db_refusal", "read_only_uri", "schema_version", "usage_db_path", "worktree_data_dir",
 ]
 
 
@@ -66,6 +66,31 @@ def db_path() -> Path:
         return Path(override)
     own = worktree_data_dir()
     return own / DEFAULT_DB_PATH.name if own else DEFAULT_DB_PATH
+
+
+def private_db_refusal(path: Path, label: str) -> str:
+    """Why the folder ``path`` may not take this database's files (the mirror, the backup), or ``""``.
+
+    A database that is not the everyday one (``TASKOS_DB_PATH``, or a linked
+    worktree's own) only writes beside itself. Rendered into the real synced
+    folder it overwrites the live files and the live watcher imports that as
+    human edits, so it is refused here whatever the config says.
+    """
+    override = os.environ.get(DB_PATH_ENV, "").strip()
+    if override:
+        root = Path(override).expanduser().resolve().parent
+        where, whose = f"the {DB_PATH_ENV} folder", "an instance on an overridden database"
+        way_out = f"put {label} under {root} or unset {DB_PATH_ENV}"
+    else:
+        own = worktree_data_dir()
+        if own is None:
+            return ""
+        root = own.resolve()
+        where, whose = "this linked worktree's data folder", "a worktree's own database"
+        way_out = f"put {label} under {root} or leave it blank"
+    if path.resolve().is_relative_to(root):
+        return ""
+    return f"{label}: {path} is outside {where} {root} — {whose} only mirrors beside it; {way_out}"
 
 
 def usage_db_path() -> Path:
