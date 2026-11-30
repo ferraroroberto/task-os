@@ -122,6 +122,7 @@ def merge(conn: sqlite3.Connection, me: str, source: Path) -> None:
             merger = Merger(tx, me)
             for uid, kind, task_uid, data, clocks, info in rows[start:start + CHUNK]:
                 merger.row(store.Row(uid, kind, task_uid, json.loads(data), json.loads(clocks), json.loads(info)))
+        store.let_others_write()
     with store.write(conn) as tx:
         for uid, peer, clock in touches:
             store.raise_touch(tx, uid, peer, clock)

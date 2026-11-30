@@ -221,6 +221,8 @@ class Engine:
                 return "a batch of changes on the share has not arrived yet"
             if not self._merge_batch(conn, me, peer, number, events, reading):
                 return "some changes of another copy are missing on the share"
+            if number < last:
+                store.let_others_write()
         return ""
 
     def _merge_batch(
