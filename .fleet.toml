@@ -467,11 +467,14 @@ docstrings = true
 # term from the machine-local list (~/.config/personal-data/terms.toml, never committed)
 # beyond .ratchets/personal-data.json, which is empty: this repo is published to other
 # people, so any hit fails. Every rule is on. A rule with no terms to read is `unknown`,
-# exit 3, which fails the gate; a machine that runs it needs the list. Mechanism + limits:
+# exit 3, which fails the gate; a machine that runs it needs the list. LICENSE alone is
+# excluded: this public repo keeps its owner's name as copyright holder, and the team copy
+# drops the file at publish time (Team Mirror's leave-out paths). Mechanism + limits:
 # project-scaffolding docs/personal-data-ratchet.md.
 [personal_data_ratchet]
 enabled  = true
 baseline = ".ratchets/personal-data.json"
+exclude  = ["LICENSE"]
 
 # /perf-review (fleet-config skills/perf-review): "ready" is Today's due list drawn, not
 # first contentful paint, which goes green on a painted shell before any task has loaded.

@@ -102,7 +102,8 @@
                              read) is NOT CONFIRMED and fails, never a pass or a skip.
      10i. personal data ratchet — no tracked file gains an absolute local path, a personal
                              email, the owner's handle used as a value or a term from the
-                             machine-local list beyond .ratchets/personal-data.json (empty),
+                             machine-local list beyond .ratchets/personal-data.json (empty;
+                             LICENSE alone is excluded),
                              through scripts/personal_data_ratchet_gate.py. Whole tree,
                              never routed; an exit 3 (no term list, or a file that cannot
                              be read) is NOT CONFIRMED and fails, never a pass or a skip.
