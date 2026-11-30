@@ -84,7 +84,7 @@
      native input/select is a replaced element that can't carry the .hit-target
      ::before expansion, so it gets the real 44px box and paints its 36px
      control inside a transparent --control-inset band (the
-     home-automation recipe). */
+     fleet's inset-control recipe). */
   --hit-min: 44px;
   --control-inset: calc((var(--hit-min) - var(--control-h)) / 2);
   --row-sm: 44px;
