@@ -208,6 +208,24 @@ secrets = ["config/config.json", "config/app_password.json", ".env", "webapp/cer
 shared  = ["task-os"]
 start   = ["tray.bat"]
 
+# What the fleet worktree helper empties in a worktree's copy of config/config.json, so an app started there
+# never reaches this PC's real folders (the shared team folder among them). Naming a list turns off the
+# helper's own guess at what is a path, so every folder key belongs here: tests/gates/test_worktree_config.py
+# holds the list to the sample's. The last three are retired keys an older config may still carry. The helper
+# empties named strings and lists only; the entries of a map the install names itself (placeholders.sharepoint)
+# are out of its reach.
+[worktree]
+blank_config_keys = [
+  "placeholders.onedrive",
+  "mirror.dir",
+  "mirror.backup_dir",
+  "network_sharing.host_ip_file",
+  "team_sync.folder",
+  "search.folder_roots",
+  "search.email_db",
+  "archive.repo",
+]
+
 [static_ratchet]
 enabled  = true
 baseline = ".ratchets/static.json"
