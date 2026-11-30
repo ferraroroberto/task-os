@@ -76,8 +76,12 @@ def _search_url(tmp_path: Path, search: dict | None) -> str:
     return load_config(p).search.folder_explorer_url
 
 
-def test_folder_explorer_address_defaults_to_this_pc_when_unset(tmp_path: Path) -> None:
+def test_folder_explorer_address_defaults_to_this_pc_when_unset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """No hand edit: an absent key (no search block, or a block without it) is the local https address."""
+    # A primary checkout (no ``.git`` file), wherever this run is: a linked worktree reads its own sample as off.
+    monkeypatch.setattr("src.config.PROJECT_ROOT", tmp_path)
     assert DEFAULT_FOLDER_EXPLORER_URL == "https://127.0.0.1:8453"
     assert _search_url(tmp_path, None) == DEFAULT_FOLDER_EXPLORER_URL
     assert _search_url(tmp_path, {"email_deep_url": ""}) == DEFAULT_FOLDER_EXPLORER_URL
