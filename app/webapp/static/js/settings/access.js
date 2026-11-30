@@ -44,7 +44,8 @@ export function renderAccessCard(ctx, st, team, me) {
     ...meRow(me),
     ...accessRow('HTTPS', st.https, st.https ? 'on — Tailscale certificate' : 'off — plain HTTP (run scripts/gen_tailscale_cert.py)'),
     ...accessRow('Access token', st.auth.enabled, st.auth.enabled ? 'configured — other devices sign in at /login' : 'not set — only this PC can use the app (scripts/gen_token.py)'),
-    ...accessRow('Password', null, st.auth.password ? 'set — accepted at /login' : 'not set (optional; scripts/set_password.py)'),
+    // This is the owner's password: scripts/set_password.py only sets a member's.
+    ...accessRow('Password', null, st.auth.password ? 'set — accepted at /login' : 'not set (optional; python -m src.password set — it only unlocks the token from scripts/gen_token.py)'),
     ...teamRow(team),
   );
   ctx.els.signOutBtn.hidden = st.auth.client !== 'token' && st.auth.client !== 'team';

@@ -849,6 +849,10 @@ def _login_page_and_token_sign_in(base: str, playwright: Playwright, browser: Br
         open_settings_sheet(page, "access", tap=True)
         expect(page.locator("#accessClient")).to_have_text("this PC")
         expect(page.locator("#accessRows")).to_contain_text("configured")
+        # With no password stored, the row names the command that sets the
+        # owner's: scripts/set_password.py only takes a member (`--person`).
+        expect(page.locator("#accessRows dt:text-is('Password') + dd")).to_have_text(
+            "not set (optional; python -m src.password set — it only unlocks the token from scripts/gen_token.py)")
         expect(page.locator(SIGNED_IN_AS)).to_have_text("Person 1")   # the owner's token (#474)
         st = page.request.get(f"{base}/api/status").json()
         assert st["auth"]["enabled"] is True and st["https"] is False
