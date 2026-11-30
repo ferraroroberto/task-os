@@ -76,7 +76,6 @@ import re
 import tomllib
 from datetime import timedelta
 from pathlib import Path
-from urllib.parse import quote
 
 import pytest
 from playwright.sync_api import Browser, Page, Playwright, expect
@@ -94,6 +93,7 @@ from tests.e2e._geometry import (
     effective_rects,
 )
 from tests.e2e._history_steps import walk_history
+from tests.e2e._login_steps import walk_login
 from tests.e2e._sheet_fit import walk_sheets_fit
 from tests.e2e._ui import (
     SWIPE_JS,
@@ -104,15 +104,12 @@ from tests.e2e._ui import (
     close_filter_sheet,
     leave_settings,
     open_filter_sheet,
-    open_settings_sheet,
 )
-from tests.e2e.conftest import E2E_ANCHOR, E2E_P2_TOKEN, E2E_TOKEN, dismiss_toasts, settle, shot
+from tests.e2e.conftest import E2E_ANCHOR, dismiss_toasts, settle, shot
 
 PHONE = {"width": 390, "height": 844}
 PHONE_LG = {"width": 430, "height": 932}
-DESKTOP = {"width": 1440, "height": 900}
 COLUMNS = ["inbox", "todo", "standby", "done"]
-SIGNED_IN_AS = "#accessRows dt:text-is('Signed in as') + dd"
 # E2E_HEADED=1 shows the WebKit window — the headed walk of the same story.
 HEADLESS = os.environ.get("E2E_HEADED", "") != "1"
 
@@ -431,7 +428,8 @@ def test_phone_install_metadata_and_story(
     # The /login walk rides the same test function on its own token-configured
     # instance: folded in so the e2e suite stays within its node budget (#457,
     # the #96 / #279 precedent) — same steps, same shots.
-    _login_page_and_token_sign_in(authed_webapp, playwright, browser, shots)
+    walk_login(playwright.webkit.launch(headless=HEADLESS), lambda b: _phone_context(b, PHONE),
+               authed_webapp, browser, shots)
 
 
 def _assert_features_note_clear_of_card(page: Page) -> None:
@@ -816,84 +814,3 @@ def _phone_story(base: str, playwright: Playwright, shots: Path) -> None:
         _geometry_across_widths(page, context, base, wk)
     finally:
         wk.close()
-
-
-# ------------------------------------------------------------- login page
-
-def _login_page_and_token_sign_in(base: str, playwright: Playwright, browser: Browser, shots: Path) -> None:
-    # phone: the page renders (vendored card, one field) and a wrong secret is refused
-    wk = playwright.webkit.launch(headless=HEADLESS)
-    try:
-        context = _phone_context(wk, PHONE)
-        page = context.new_page()
-        page.goto(f"{base}/login?next=%2F%23task%2F1")
-        expect(page.locator("#loginForm.card")).to_be_visible()
-        expect(page.locator("#loginSecret")).to_be_focused()
-        assert_min_target(page.locator("#loginSubmit"))
-        assert_no_horizontal_overflow(page)
-        shot(page, shots / "story-07-phone-7-phone.png")
-        page.fill("#loginSecret", "not-the-token")
-        page.locator("#loginSubmit").tap()
-        expect(page.locator("#loginError")).to_have_text("wrong token or password")
-        # the token → cookie → the shell, deep link preserved
-        page.fill("#loginSecret", E2E_TOKEN)
-        page.locator("#loginSubmit").tap()
-        expect(page.locator("nav.tabs .tab.active")).to_be_visible()
-        assert page.url == f"{base}/#task/1"
-        names = {c["name"]: c for c in context.cookies()}
-        assert "taskos_token" in names and names["taskos_token"]["httpOnly"] is True
-        expect(page.locator("#taskDrawer")).to_be_visible()
-        # Settings → Phone access: the token is configured; this browser is on
-        # loopback, so it reads as the owner ("this PC") — a phone reads "signed in".
-        page.locator("#taskDrawer .drawer-close").tap()
-        open_settings_sheet(page, "access", tap=True)
-        expect(page.locator("#accessClient")).to_have_text("this PC")
-        expect(page.locator("#accessRows")).to_contain_text("configured")
-        expect(page.locator(SIGNED_IN_AS)).to_have_text("Person 1")   # the owner's token (#474)
-        st = page.request.get(f"{base}/api/status").json()
-        assert st["auth"]["enabled"] is True and st["https"] is False
-        context.close()
-        # A second member signs in with their own token (#474): the cookie
-        # carries them, and Settings names them.
-        context = _phone_context(wk, PHONE)
-        page = context.new_page()
-        page.goto(f"{base}/login")
-        page.fill("#loginSecret", E2E_P2_TOKEN)
-        page.locator("#loginSubmit").tap()
-        expect(page.locator("nav.tabs .tab.active")).to_be_visible()
-        open_settings_sheet(page, "access", tap=True)
-        expect(page.locator(SIGNED_IN_AS)).to_have_text("Person 2")
-        assert page.request.get(f"{base}/api/me").json()["id"] == "p2"
-        context.close()
-    finally:
-        wk.close()
-    # The destination carried in ?next= is caller-supplied, so signing in may
-    # only ever land on a path of *this* origin. The page settles that with the
-    # URL parser rather than a string pattern, because the parser is what the
-    # navigation itself uses — these are the shapes the two readings disagreed
-    # on, and each one must come out on `base`.
-    for payload in ("/\\host.invalid", "/\t/host.invalid", "/\n/host.invalid",
-                    "/\r/host.invalid", "//host.invalid", "https://host.invalid/x",
-                    "/..//host.invalid", "/%2e//host.invalid", "/./\\host.invalid"):
-        # browser-per-iteration-exempt: each payload signs in on its own, so it must start with no session cookie
-        context = browser.new_context(viewport=DESKTOP, color_scheme="light")
-        try:
-            page = context.new_page()
-            page.goto(f"{base}/login?next={quote(payload, safe='')}")
-            expect(page.locator("#loginForm.card")).to_be_visible()
-            page.fill("#loginSecret", E2E_TOKEN)
-            page.locator("#loginSubmit").click()
-            expect(page.locator("nav.tabs .tab.active")).to_be_visible()
-            assert page.url.startswith(f"{base}/"), (payload, page.url)
-        finally:
-            context.close()
-
-    # desktop shot of the same page
-    context = browser.new_context(viewport=DESKTOP, color_scheme="light")
-    try:
-        page = context.new_page()
-        page.goto(f"{base}/login")
-        expect(page.locator("#loginForm.card")).to_be_visible()
-        shot(page, shots / "story-07-phone-8-desktop.png")
-    finally:
-        context.close()
