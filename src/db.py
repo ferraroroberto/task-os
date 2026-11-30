@@ -19,7 +19,6 @@ import os
 import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Optional
 
 from src.runtime import files as runtime_files
 from src.runtime.checkout import is_linked_worktree
@@ -47,7 +46,7 @@ __all__ = [
 ]
 
 
-def worktree_data_dir() -> Optional[Path]:
+def worktree_data_dir() -> Path | None:
     """This linked worktree's own ``data/`` folder; ``None`` in a primary checkout or
     a plain clone, and when ``TASK_OS_DATA_DIR`` names the data folder.
 
