@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -28,6 +29,15 @@ def write(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
     except BaseException:
         conn.rollback()
         raise
+
+
+#: Longer than a waiting writer sleeps between two tries at the lock, so it always gets its turn.
+GAP_SECONDS = 0.15
+
+
+def let_others_write() -> None:
+    """Between two of many transactions: without a gap the next one takes the lock back first every time."""
+    time.sleep(GAP_SECONDS)
 
 
 @dataclass

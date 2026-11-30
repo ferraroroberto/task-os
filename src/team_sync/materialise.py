@@ -42,6 +42,7 @@ class Materialiser:
                 self.touched = set()
             if not more:
                 return
+            store.let_others_write()
 
     def _chunk(self, tx: sqlite3.Connection) -> bool:
         changed = [r["uid"] for r in tx.execute("SELECT uid FROM sync_changed").fetchall()]
@@ -50,10 +51,10 @@ class Materialiser:
             return False
         found = graph.build(tx)
         missing, gone = self._presence(tx, found)
-        created = self._create(tx, missing)
+        self._create(tx, missing[:CHUNK])
         self._parents(tx, found)
-        self._delete(tx, gone)
-        waiting = len(missing) > created
+        self._delete(tx, gone[:CHUNK])
+        waiting = max(len(missing), len(gone)) > CHUNK
         settled = changed if not waiting else []
         for uid in {*settled[:CHUNK], *held}:
             self._fields(tx, uid, found)
@@ -63,7 +64,7 @@ class Materialiser:
 
     # ---- rows ---------------------------------------------------------------------------
 
-    def _presence(self, tx: sqlite3.Connection, found: graph.Graph) -> tuple[list[store.Row], list[tuple[str, str]]]:
+    def _presence(self, tx: sqlite3.Connection, found: graph.Graph) -> tuple[list[str], list[tuple[str, str]]]:
         """Living rows with no local one, in the order they depend on each other; local rows no longer alive."""
         missing: list[str] = []
         gone: list[tuple[str, str]] = []
@@ -76,15 +77,13 @@ class Materialiser:
                     missing.append(r["uid"])
                 elif not alive and r["uid"] in here:
                     gone.append((kind, r["uid"]))
-        rows = [store.get_row(tx, uid) for uid in missing]
-        return [row for row in rows if row is not None], gone
+        return missing, gone
 
-    def _create(self, tx: sqlite3.Connection, missing: list[store.Row]) -> int:
-        """Make the first chunk of missing rows.
-
-        :returns: how many were made or refused.
-        """
-        for row in missing[:CHUNK]:
+    def _create(self, tx: sqlite3.Connection, missing: list[str]) -> None:
+        """Make the local rows of these shared ones."""
+        for uid in missing:
+            row = store.get_row(tx, uid)
+            assert row is not None  # read from the same table in this transaction
             row_id = writes.create(
                 tx, row.kind, row.uid, row.task_uid, row.data, row.info, self.members, ts=process_clock.now_iso(),
             )
@@ -92,7 +91,6 @@ class Materialiser:
                 self._put_back(tx, row, row_id)
                 self.touched.add(row_id)
             self._hold(tx, row)
-        return len(missing[:CHUNK])
 
     def _put_back(self, tx: sqlite3.Connection, row: store.Row, row_id: int) -> None:
         """What hung on a task here when it was deleted, for one that came back."""

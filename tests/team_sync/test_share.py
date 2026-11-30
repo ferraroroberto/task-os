@@ -14,6 +14,7 @@ import pytest
 
 from src import tasks_repo as repo
 from src.config import AppConfig
+from src.db import connect
 from src.features import TEAM_SYNC
 from src.sharing.settings import TeamSyncConfig
 from src.team_sync import merge, store
@@ -624,3 +625,37 @@ def test_a_share_that_answers_after_the_switch_off_changes_nothing(make: Callabl
         a.sync()
     found = a.conn.execute("SELECT COUNT(*) AS n FROM sqlite_master WHERE name GLOB 'sync_mark_*'").fetchone()
     assert found["n"] == 0 and a.conn.execute("SELECT COUNT(*) AS n FROM sync_meta").fetchone()["n"] == 0
+
+
+def test_a_tap_is_written_while_a_copy_joins_a_large_folder(make: Callable[..., Copy]) -> None:
+    a = make("Ana")
+    a.conn.executemany(
+        "INSERT INTO tasks(title, created_at, updated_at) VALUES (?, ?, ?)",
+        [(f"Task {n}", "2026-01-01T00:00:00+00:00", "2026-01-01T00:00:00+00:00") for n in range(3000)],
+    )
+    a.conn.commit()
+    a.sync()
+    b = make("Ben")
+    waits: list[float] = []
+    joined = threading.Event()
+
+    def tap() -> None:
+        conn = connect(b.db)
+        try:
+            while not joined.is_set():
+                started = time.monotonic()
+                repo.create_task(conn, "Tapped")
+                waits.append(time.monotonic() - started)
+                time.sleep(0.05)
+        finally:
+            conn.close()
+
+    worker = threading.Thread(target=tap)
+    worker.start()
+    try:
+        b.sync()
+    finally:
+        joined.set()
+        worker.join(60)
+    assert len(b.titles()) >= 3000
+    assert max(waits) < 1.0, f"a tap waited {max(waits):.1f} s"
