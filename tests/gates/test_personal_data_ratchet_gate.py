@@ -1,8 +1,9 @@
 """The gate's personal-data-ratchet stage maps the vendored script's exit codes.
 
 The committed baseline is pinned empty: the repo is published to other people, so a
-finding is fixed or exempted with its reason, never recorded. Nothing here reads the
-machine-local term list.
+finding is fixed or exempted with its reason, never recorded. `LICENSE` is the one file
+out of scope, because it keeps its copyright holder's name and a published team copy
+leaves it out. Nothing here reads the machine-local term list.
 """
 
 from __future__ import annotations
@@ -46,8 +47,9 @@ def test_the_stage_is_enabled_vendored_and_routed_to_no_browser_suite() -> None:
     check_stage_enabled_vendored_and_unrouted("personal_data_ratchet")
 
 
-def test_every_rule_is_on_and_the_baseline_is_empty() -> None:
+def test_every_rule_is_on_only_the_licence_is_excluded_and_the_baseline_is_empty() -> None:
     table = FLEET["personal_data_ratchet"]
-    assert "rules" not in table and "exclude" not in table
+    assert "rules" not in table
+    assert table["exclude"] == ["LICENSE"]
     baseline = json.loads((REPO_ROOT / table["baseline"]).read_text(encoding="utf-8"))
     assert baseline["entries"] == []
