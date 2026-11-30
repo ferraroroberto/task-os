@@ -59,13 +59,10 @@ def list_backups(dest_dir: Path) -> list[Path]:
     return sorted(files, key=lambda p: p.name)
 
 
-def run_backup(source: Path, dest_dir: Path, *, keep: int = KEEP, day: date | None = None) -> Path:
-    """Copy ``source`` to ``dest_dir/tasks-YYYYMMDD.db`` (consistent snapshot); prune to ``keep``."""
-    if not source.exists():
-        raise FileNotFoundError(f"database not found: {source}")
-    runtime_files.make_dir(dest_dir)
-    target = dest_dir / backup_name(day)
-    tmp = dest_dir / (target.name + ".tmp")
+def copy_database(source: Path, target: Path) -> Path:
+    """A consistent copy of the live ``source`` at ``target`` (SQLite's backup API, never a file copy)."""
+    runtime_files.make_dir(target.parent)
+    tmp = target.with_name(target.name + ".tmp")
     src = connect(source, pragmas=False)
     try:
         dst = connect(tmp, pragmas=False)
@@ -76,6 +73,14 @@ def run_backup(source: Path, dest_dir: Path, *, keep: int = KEEP, day: date | No
     finally:
         src.close()
     os.replace(tmp, target)
+    return target
+
+
+def run_backup(source: Path, dest_dir: Path, *, keep: int = KEEP, day: date | None = None) -> Path:
+    """Copy ``source`` to ``dest_dir/tasks-YYYYMMDD.db`` (consistent snapshot); prune to ``keep``."""
+    if not source.exists():
+        raise FileNotFoundError(f"database not found: {source}")
+    target = copy_database(source, dest_dir / backup_name(day))
     pruned = 0
     for old in list_backups(dest_dir)[:-keep] if keep > 0 else []:
         try:
@@ -199,6 +204,6 @@ class BackupScheduler:
 
 
 __all__ = [
-    "BACKUP_HOUR", "KEEP", "BackupScheduler", "backup_name", "list_backups", "next_run_after",
+    "BACKUP_HOUR", "KEEP", "BackupScheduler", "backup_name", "copy_database", "list_backups", "next_run_after",
     "run_backup",
 ]

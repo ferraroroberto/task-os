@@ -4,9 +4,9 @@ A block is one coherent part of the app that sits on one source or primitive (an
 integration, a data source, a background poller, a whole tab), never a single
 button. Every block is **on by default**; the machine-local choice is the
 ``features`` block of ``config/config.json`` (gitignored), ``{"<key>": false}``
-for each block that is off. One block is the exception: it writes outside this
-install (a shared folder), so it is **off by default** and a machine opts in with
-``{"<key>": true}``. The code is identical on every machine — only that
+for each block that is off. Two blocks are the exception: they write outside
+this install (a shared folder), so they are **off by default** and a machine opts in
+with ``{"<key>": true}``. The code is identical on every machine — only that
 config and Settings → Available features differ.
 
 Off means three things at once, all from this one table: the block's UI is
@@ -24,6 +24,8 @@ from dataclasses import dataclass
 
 #: The opt-in block that publishes this PC's address to a shared-folder file.
 PUBLISH_ADDRESS = "publish_address"
+#: The opt-in block that shares the tasks with other copies through a folder.
+TEAM_SYNC = "team_sync"
 
 #: The reason every surface of a switched-off block gives.
 OFF_REASON = "switched off in Settings → Available features"
@@ -75,6 +77,11 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         PUBLISH_ADDRESS, "Publish host address",
         "At startup, writes this PC's address to the file named in network_sharing.host_ip_file.",
+        default_on=False,
+    ),
+    Feature(
+        TEAM_SYNC, "Shared folder",
+        "Shares tasks, comments and links with other copies through a shared folder.",
         default_on=False,
     ),
 )

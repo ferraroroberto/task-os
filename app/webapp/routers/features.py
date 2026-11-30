@@ -9,9 +9,10 @@
         → the same list. Writes the machine-local ``features`` block of the config
           file the app loaded and applies it live: the block's UI hides (the page
           reads ``data-features-off``), its background services start or stop and its
-          routes answer 409 ``feature_off``. No restart. The one opt-in block
-          (``publish_address``, off by default) is written as ``true`` and publishes once
-          when it is switched on; its row also carries ``detail`` (the last outcome). 409 ``config_readonly`` when
+          routes answer 409 ``feature_off``. No restart. An opt-in block
+          (``publish_address``, ``team_sync``; off by default) is written as ``true``; its
+          row also carries ``detail`` (the last outcome), and ``publish_address`` publishes
+          once when it is switched on. 409 ``config_readonly`` when
           the app runs on the committed sample, which is never written.
 """
 

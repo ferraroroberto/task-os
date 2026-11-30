@@ -112,7 +112,7 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 | [History](#history) | 2 |
 | [Search and command palette](#search-and-command-palette) | 3 |
 | [Done journal](#done-journal) | 1 |
-| [Settings](#settings) | 22 |
+| [Settings](#settings) | 24 |
 | [Sign-in and team name](#sign-in-and-team-name) | 2 |
 | [Overlay catalog](#overlay-catalog) | 2 |
 
@@ -203,16 +203,16 @@ flowchart LR
   s14(["Top strip · Shared strip above every list"])
   s21(["Row · The task row"])
   s49(["Command palette · Search and command palette"])
-  s76(["Sign-in · Sign-in and team name"])
-  s77(["Name picker · Sign-in and team name"])
+  s78(["Sign-in · Sign-in and team name"])
+  s79(["Name picker · Sign-in and team name"])
   s1 --> s6
   s6 --> s14
   s6 --> s8
   s6 --> s21
   s6 -->|"desktop"| s7
   s49 --> s6
-  s76 --> s6
-  s77 --> s6
+  s78 --> s6
+  s79 --> s6
 ```
 
 ### `today.list` List
@@ -323,7 +323,7 @@ flowchart LR
   s6(["List · Today"])
   s9(["Planner · Planner"])
   s25(["Date sheet / popover · The task row"])
-  s78(["Confirm dialog · Overlay catalog"])
+  s80(["Confirm dialog · Overlay catalog"])
   s40(["Folder picker · Task drawer"])
   s48(["Search tab · Search and command palette"])
   s53(["Journal · Done journal"])
@@ -334,7 +334,7 @@ flowchart LR
   s14 --> s19
   s17 -->|"+N more"| s18
   s19 --> s25
-  s19 --> s78
+  s19 --> s80
   s20 --> s40
   s48 --> s16
   s53 --> s14
@@ -496,18 +496,18 @@ flowchart LR
   s20(["Quick-add dialog · Shared strip above every list"])
   s21(["Row · The task row"])
   s24(["Row menu (⋯) · The task row"])
-  s78(["Confirm dialog · Overlay catalog"])
-  s79(["Folder and conversation popover · Overlay catalog"])
+  s80(["Confirm dialog · Overlay catalog"])
+  s81(["Folder and conversation popover · Overlay catalog"])
   s48(["Search tab · Search and command palette"])
   s49(["Command palette · Search and command palette"])
   s51(["History · History"])
-  s74(["Email archiving report · Settings"])
+  s76(["Email archiving report · Settings"])
   s20 --> s40
   s21 -->|"tap / Enter"| s27
   s24 --> s27
   s27 --> s36
   s27 --> s40
-  s27 --> s78
+  s27 --> s80
   s27 -->|"a block inside the drawer"| s31
   s27 -->|"a block inside the drawer"| s33
   s27 -->|"a block inside the drawer"| s29
@@ -522,12 +522,12 @@ flowchart LR
   s28 -->|"the breadcrumb"| s36
   s28 -->|"···"| s39
   s31 -->|"the Parent row"| s36
-  s32 -->|"a folder or conversation chip"| s79
+  s32 -->|"a folder or conversation chip"| s81
   s32 -->|"Find in folder index"| s40
   s48 --> s27
   s49 --> s27
   s51 --> s27
-  s74 --> s40
+  s76 --> s40
 ```
 
 ### `drawer.panel` Task drawer
@@ -838,7 +838,9 @@ flowchart LR
 | | **Folder opener** | on / not installed | the install command with **Copy command**, whether the opener is installed on this PC, and a disclosure *Uninstall · folder paths for each PC* with **Copy** |
 | | **Voice quick-add** | on / off | the transcription chain, its state and reason |
 | | **AI Inbox triage** | on / off | the local-AI state and reason, what triage sends and that suggestions stay staged |
-| Available features | one switch per block (Time tracker · Calendar lane · Issue sync · Email and folders · Local AI · Mirror and backups · Publish host address, off until opted in) | on / off, or *on, unavailable here: reason*; the opt-in row reads its last outcome (*Published* · *Unchanged* · *Unavailable* · *Failed*, with the reason) | a switch that applies at once, no reload; a block whose dependency is missing says why; turning the opt-in row on publishes once |
+| Available features | one switch per block (Time tracker · Calendar lane · Issue sync · Email and folders · Local AI · Mirror and backups · Publish host address and Shared folder, both off until opted in) | on / off, or *on, unavailable here: reason*; the opt-in row reads its last outcome (*Published* · *Unchanged* · *Unavailable* · *Failed*, with the reason) | a switch that applies at once, no reload; a block whose dependency is missing says why; turning Publish host address on publishes once, turning Shared folder on shows its group |
+| Shared folder (only while that feature is on) | **Folder and sync** | connected / unreachable / unknown / not set up | the folder, this copy's name, the check interval, what was last read and sent and what waits, **Sync now** |
+| | **Conflicts** | none / how many | what two people set at once: **Keep mine · Take theirs · Leave as is**; a deletion that met a change: **Keep it · Delete it** |
 | This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks) |
 | This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
 | | **Database** | schema version | where config and data live, the schema version |
@@ -865,52 +867,56 @@ flowchart LR
   s68["Team members sheet"]
   s69["Team members menu (⋮)"]
   s70["You are sheet"]
-  s71["Database sheet"]
-  s72["Mirror and backup sheet"]
-  s73["Time categories menu (⋮)"]
-  s74["Email archiving report"]
-  s75["Report row menu (⋮)"]
+  s71["Folder and sync sheet"]
+  s72["Conflicts sheet"]
+  s73["Database sheet"]
+  s74["Mirror and backup sheet"]
+  s75["Time categories menu (⋮)"]
+  s76["Email archiving report"]
+  s77["Report row menu (⋮)"]
   s0(["Header · Chrome"])
   s49(["Command palette · Search and command palette"])
   s46(["Time dialogs · Time"])
-  s78(["Confirm dialog · Overlay catalog"])
+  s80(["Confirm dialog · Overlay catalog"])
   s40(["Folder picker · Task drawer"])
   s0 --> s54
   s49 --> s54
   s54 --> s55
-  s55 --> s74
+  s55 --> s76
   s55 --> s63
   s55 --> s49
   s55 --> s56
   s55 --> s68
   s55 --> s70
+  s55 --> s71
+  s55 --> s72
   s55 --> s65
   s55 --> s60
   s55 --> s57
   s55 --> s58
   s55 --> s67
-  s55 --> s71
+  s55 --> s73
   s55 --> s66
   s55 --> s59
   s55 --> s64
-  s55 --> s72
+  s55 --> s74
   s55 --> s62
   s55 --> s61
-  s62 -->|"the report below"| s74
+  s62 -->|"the report below"| s76
   s63 --> s46
-  s63 -->|"the ⋮ beside an area or category"| s73
+  s63 -->|"the ⋮ beside an area or category"| s75
   s68 -->|"Add member, Rename, and Remove of a member who owns tasks"| s46
-  s68 -->|"Remove of a member who owns no task"| s78
+  s68 -->|"Remove of a member who owns no task"| s80
   s68 -->|"the ⋮ beside a member"| s69
-  s74 --> s40
-  s74 --> s78
-  s74 -->|"the ⋮ on a desktop row"| s75
+  s76 --> s40
+  s76 --> s80
+  s76 -->|"the ⋮ on a desktop row"| s77
 ```
 
 ### `settings.pane` Settings
 
 - **Root:** `data-surface`
-- **Reach:** the header gear · palette *Go to Settings* · `#settings`. The fleet's full Settings page (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape returns to the tab, which stays as it was under it. Under the header a line names what needs attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then six inset groups with sentence-case labels; each row shows its lead glyph, label, its current value (in the attention or danger tone when it is an exception) and a chevron. A row opens its **sheet**, a modal over the page on every width (the Email archiving report's sheet spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
+- **Reach:** the header gear · palette *Go to Settings* · `#settings`. The fleet's full Settings page (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape returns to the tab, which stays as it was under it. Under the header a line names what needs attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then six inset groups (seven while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current value (in the attention or danger tone when it is an exception) and a chevron. A row opens its **sheet**, a modal over the page on every width (the Email archiving report's sheet spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
 - **Leads to:** [Settings sheet](#settingssheet-settings-sheet)
 
 ### `settings.sheet` Settings sheet
@@ -928,6 +934,8 @@ flowchart LR
   - [Row actions sheet](#settingsrow-actions-row-actions-sheet)
   - [Team members sheet](#settingsmembers-team-members-sheet)
   - [You are sheet](#settingsyour-name-you-are-sheet)
+  - [Folder and sync sheet](#settingsshared-folder-folder-and-sync-sheet)
+  - [Conflicts sheet](#settingsshared-conflicts-conflicts-sheet)
   - [Folder opener sheet](#settingsopener-folder-opener-sheet)
   - [Calendar sheet](#settingscalendar-calendar-sheet)
   - [Command palette sheet](#settingspalette-command-palette-sheet)
@@ -1035,6 +1043,20 @@ flowchart LR
 - **Reach:** Settings → You are · `#settings/yourname`.
 - **Holds:** a pick from the members, applied at once, and the name new comments are signed with.
 
+### `settings.shared-folder` Folder and sync sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings → Folder and sync · `#settings/sharedfolder`.
+- **Holds:** what is shared and what stays here, the shared folder, this copy's name and the check interval (each saved as it changes), the folder's state, what was last read and sent, how many changes wait, and **Sync now**.
+- **States:** gone unless Shared folder is on.
+
+### `settings.shared-conflicts` Conflicts sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings → Conflicts · `#settings/sharedconflicts`.
+- **Holds:** one row per thing two people set at once, with both values: **Keep mine**, **Take theirs**, **Leave as is**; and per deletion that met a change: **Keep it**, **Delete it**. It only reports: every copy already shows the same value.
+- **States:** gone unless Shared folder is on; empty says there is nothing to look at.
+
 ### `settings.database` Database sheet
 
 - **Root:** `data-surface`
@@ -1074,12 +1096,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s76["Sign-in"]
-  s77["Name picker"]
+  s78["Sign-in"]
+  s79["Name picker"]
   s6(["List · Today"])
-  s76 --> s77
-  s76 --> s6
-  s77 --> s6
+  s78 --> s79
+  s78 --> s6
+  s79 --> s6
 ```
 
 ### `login.card` Sign-in
@@ -1120,18 +1142,18 @@ A modal hides the phone's floating nav while it is open.
 
 ```mermaid
 flowchart LR
-  s78["Confirm dialog"]
-  s79["Folder and conversation popover"]
+  s80["Confirm dialog"]
+  s81["Folder and conversation popover"]
   s19(["Select mode and bulk bar · Shared strip above every list"])
   s27(["Task drawer · Task drawer"])
   s32(["Links · Task drawer"])
   s68(["Team members sheet · Settings"])
-  s74(["Email archiving report · Settings"])
-  s19 --> s78
-  s27 --> s78
-  s32 -->|"a folder or conversation chip"| s79
-  s68 -->|"Remove of a member who owns no task"| s78
-  s74 --> s78
+  s76(["Email archiving report · Settings"])
+  s19 --> s80
+  s27 --> s80
+  s32 -->|"a folder or conversation chip"| s81
+  s68 -->|"Remove of a member who owns no task"| s80
+  s76 --> s80
 ```
 
 ### `confirm.dialog` Confirm dialog
@@ -1230,6 +1252,8 @@ flowchart LR
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Row actions sheet](#settingsrow-actions-row-actions-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Team members sheet](#settingsmembers-team-members-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [You are sheet](#settingsyour-name-you-are-sheet) |
+| [Settings sheet](#settingssheet-settings-sheet) |  | [Folder and sync sheet](#settingsshared-folder-folder-and-sync-sheet) |
+| [Settings sheet](#settingssheet-settings-sheet) |  | [Conflicts sheet](#settingsshared-conflicts-conflicts-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Folder opener sheet](#settingsopener-folder-opener-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Calendar sheet](#settingscalendar-calendar-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Command palette sheet](#settingspalette-command-palette-sheet) |

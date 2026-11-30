@@ -20,7 +20,8 @@ from typing import Any
 
 from fastapi import FastAPI
 
-from src.features import FEATURES, OFF_REASON, PUBLISH_ADDRESS
+from app.webapp.team_sync import apply_team_sync
+from src.features import FEATURES, OFF_REASON, PUBLISH_ADDRESS, TEAM_SYNC
 from src.sharing.publisher import path_problem
 
 logger = logging.getLogger(__name__)
@@ -46,6 +47,7 @@ def apply_features(app: FastAPI) -> None:
                 service.stop()
             else:
                 service.start()
+    apply_team_sync(app)
     if off:
         logger.info("ℹ️ features: off on this machine — %s", ", ".join(sorted(off)))
 
@@ -87,6 +89,8 @@ def unavailable_reason(app: FastAPI, key: str) -> str | None:
         return _problem(state.ai.status(), state.voice.status())
     if key == PUBLISH_ADDRESS:
         return path_problem(app.state.config.network_sharing.host_ip_file)
+    if key == TEAM_SYNC:
+        return state.team_sync.unavailable()
     if key == "mirror":
         return _problem(
             {"enabled": state.mirror.enabled, "reason": state.mirror.reason},
@@ -98,7 +102,7 @@ def unavailable_reason(app: FastAPI, key: str) -> str | None:
 def feature_rows(app: FastAPI) -> list[dict[str, Any]]:
     """Every block, in order: ``{key, label, summary, enabled, opt_in, available, reason}``.
 
-    An opt-in block that is on also carries ``detail`` (the last publish outcome),
+    An opt-in block that is on also carries ``detail`` (its last outcome),
     ``attention`` and ``pending``: an enabled switch never reads as success on its own."""
     config = app.state.config
     rows: list[dict[str, Any]] = []
@@ -112,5 +116,7 @@ def feature_rows(app: FastAPI) -> list[dict[str, Any]]:
         }
         if f.key == PUBLISH_ADDRESS and enabled and reason is None:
             row.update(app.state.publisher.row_fields())
+        if f.key == TEAM_SYNC and enabled and reason is None:
+            row.update(app.state.team_sync.row_fields())
         rows.append(row)
     return rows

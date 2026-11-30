@@ -26,15 +26,18 @@
 .settings-sheet-section .card-meta { margin: 0; font-size: var(--font-body-sm); line-height: 1.5; }
 .settings-sheet-body .icon { width: var(--icon-inline); height: var(--icon-inline); }
 .your-name-field { display: grid; gap: var(--space-xs); }
+.shared-folder-field { display: grid; gap: var(--space-xs); }
+.shared-conflict { flex-direction: column; align-items: stretch; gap: var(--space-sm); padding: var(--space-md); }
+.shared-conflict :is(.action-row-title, .action-row-meta) { display: block; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 .settings-sheet-body .button-ghost, .settings-sheet-body .button-surface { font-size: var(--font-body-sm); }
 /* Wider sheets for wider content: the opener's commands and the Time
    categories admin read better at the palette's width; the Email archiving
    report is a nine-column table, two-dimensional, so its sheet spans the
    window (design.md: width follows the shape of the view). */
-dialog.settings-sheet:is([data-sheet="opener"], [data-sheet="timecats"], [data-sheet="rows"]) { width: min(640px, 94vw); }
+dialog.settings-sheet:is([data-sheet="opener"], [data-sheet="sharedconflicts"], [data-sheet="timecats"], [data-sheet="rows"]) { width: min(640px, 94vw); }
 dialog.settings-sheet[data-sheet="archive"] { width: min(1400px, 96vw); }
 @media (max-width: 520px) {
-  dialog.settings-sheet:is([data-sheet="opener"], [data-sheet="timecats"], [data-sheet="rows"], [data-sheet="archive"]) { width: 92vw; }
+  dialog.settings-sheet:is([data-sheet="opener"], [data-sheet="sharedconflicts"], [data-sheet="timecats"], [data-sheet="rows"], [data-sheet="archive"]) { width: 92vw; }
 }
 
 .status-rows { margin: 0; display: grid; gap: var(--space-xs); }

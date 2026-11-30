@@ -59,6 +59,7 @@ One line each; the full reference for a feature is the page it links to.
 | [CLI](docs/cli.md) | `tasks.bat`: the whole app from a terminal, over HTTP when the app is up and directly on the database when it is not |
 | [API](docs/api.md) | The JSON API under `/api/`, one error envelope everywhere |
 | [Phone access, sign-in and team mode](docs/access.md) | Tailscale HTTPS, token / password sign-in, the installable PWA, and a shared install for a small team |
+| [Shared folder](docs/team-sync.md) | Opt-in: several people share tasks, comments and links through a network folder, each on their own database, with no server |
 | [Importing from Notion](docs/import-notion.md) | The one-shot, idempotent Notion importer |
 | [Importing from SharePoint](docs/sharepoint-import.md) | The one-shot, idempotent SharePoint list importer: items, comments with replies, and the history of append-changes columns, from a browser export |
 

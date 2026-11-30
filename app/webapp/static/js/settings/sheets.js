@@ -26,6 +26,7 @@ export function createSheets(ctx) {
     if (!bodies[key]) return false;
     const owner = rowFor(key) && rowFor(key).dataset.feature;
     if (owner && !featureOn(owner)) return false;   // its block is switched off here
+    if (!rowFor(key) || rowFor(key).closest('[hidden]')) return false;   // an opt-in block that is off
     if (openKey === key && dialog.open) return true;
     // Another row's sheet is up (a link inside a sheet): close it first, so the
     // usage log records the new one as its own view when it opens.

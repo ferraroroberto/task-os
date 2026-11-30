@@ -1,0 +1,272 @@
+/* task-os — Settings → Shared folder: the group that is there only while the opt-in
+ * block (src/features.py `team_sync`) is on.
+ *
+ *   Folder and sync   the shared folder, this copy's name and how often to check;
+ *                     what the last sync did; Sync now.
+ *   Conflicts         what two people set at once and what a deletion met. The list
+ *                     only reports: every copy already agrees, and a choice is an
+ *                     ordinary edit.
+ *
+ * While the block is on, a visible page asks for a sync when it opens and every
+ * `check_seconds` after; a change from elsewhere then reloads the task lists
+ * (`opts.onSynced`). While it is off nothing here runs or asks the server anything.
+ * The helpers take `view`: the elements, the last answer and the caller's `opts`. */
+
+'use strict';
+
+import { icon } from '../../_vendored/icons/icons.js';
+import { startPoll } from '../../_vendored/poll/poll.js';
+import { api } from '../../api.js';
+import { fmtTsShort, statusPart } from '../../format.js';
+import { toast } from '../../toast.js';
+
+const PATH = '/api/team-sync';
+//: The pause between two reads while a sync asked for by hand is still going.
+const WATCH_MS = 2000;
+const TONES = { connected: 'ok', unreachable: 'warn', unknown: 'warn' };
+
+const SYNC_HTML = `
+  <p class="card-meta">Share tasks, people, comments and links with everyone who uses the same folder, such as one on a network drive. The time tracker, email archiving, issues and settings stay on this computer.</p>
+  <p class="card-meta">Joining keeps the tasks you have here and adds them to everyone's.</p>
+  <label class="shared-folder-field"><span class="row-actions-label">Shared folder</span>
+    <input data-track="settings.shared-folder" id="sharedFolderPath" class="input-native" type="text" autocomplete="off" spellcheck="false" placeholder="\\\\server\\share\\folder"></label>
+  <label class="shared-folder-field"><span class="row-actions-label">Your name for the others</span>
+    <input data-track="settings.shared-name" id="sharedFolderName" class="input-native" type="text" autocomplete="off" maxlength="60"></label>
+  <label class="shared-folder-field"><span class="row-actions-label">Check every (seconds)</span>
+    <input data-track="settings.shared-interval" id="sharedFolderEvery" class="input-native" type="number" min="30" max="3600" step="10" inputmode="numeric"></label>
+  <dl class="status-rows" id="sharedFolderStatus" aria-live="polite">
+    <div class="status-row"><dt>Folder</dt><dd id="sharedFolderState" class="muted">Loading…</dd></div>
+    <div class="status-row"><dt>Last read</dt><dd id="sharedFolderPull" class="muted">–</dd></div>
+    <div class="status-row"><dt>Last sent</dt><dd id="sharedFolderPush" class="muted">–</dd></div>
+    <div class="status-row"><dt>Not sent yet</dt><dd id="sharedFolderPending" class="muted">–</dd></div>
+  </dl>
+  <div class="card-actions">
+    <button type="button" id="sharedFolderSync" data-track="shared-folder.sync" class="button-surface"></button>
+  </div>`;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/** One row of the group, in the settings-group's own shape. */
+function rowEl(key, label, glyph, valueId) {
+  const row = el('button', 'settings-row');
+  row.type = 'button';
+  // dynamic-id-exempt: key is one of this group's two sheet names
+  row.dataset.track = 'settings-link.' + key;
+  row.dataset.settingsSheet = key;
+  row.setAttribute('aria-haspopup', 'dialog');
+  const value = el('span', 'settings-row-value');
+  value.id = valueId;
+  row.innerHTML = icon(glyph, 'settings-row-icon');
+  row.append(el('span', 'settings-row-label', label), value);
+  row.insertAdjacentHTML('beforeend', icon('chevron-right', 'settings-row-chevron'));
+  return row;
+}
+
+function sheetSection(key) {
+  const section = el('section', 'settings-sheet-section');
+  section.dataset.sheet = key;
+  section.hidden = true;
+  return section;
+}
+
+// ------------------------------------------------------------- drawing
+/** A value as the list shows it: a cleared field says so. */
+function shown(value) {
+  return value === null || value === '' ? 'nothing' : String(value);
+}
+
+function choiceButton(view, entry, choice, label, aria) {
+  const b = el('button', choice === 'leave' ? 'button-ghost' : 'button-surface', label);
+  b.type = 'button';
+  // dynamic-id-exempt: mine, theirs or leave
+  b.dataset.track = 'shared-folder.choose-' + choice;
+  b.setAttribute('aria-label', aria);
+  b.addEventListener('click', async function () {
+    try {
+      render(view, await api(PATH + '/conflicts/' + entry.id, { method: 'POST', body: { choice: choice } }));
+      view.opts.onSynced();
+    } catch (err) { toast(err.message || 'Could not save the choice', 'error'); }
+  });
+  return b;
+}
+
+/** One entry: which task and field, both values, and the choices. */
+function conflictRow(view, entry) {
+  const li = el('li', 'action-row shared-conflict');
+  const text = el('div', 'action-row-text');
+  const title = entry.title || 'A task that is gone';
+  const other = entry.peer || 'someone';
+  text.append(el('span', 'action-row-title', title));
+  const detail = entry.kind === 'delete' ? (entry.mine === 'deleted' ? 'You deleted it while ' + other + ' changed it. It was kept.' : other + ' deleted it while you changed it. It was kept.')
+    : entry.kind === 'cycle' ? 'Two moves met and would put a task inside itself. This one is not applied: under ' + shown(entry.theirs) + '.'
+      : entry.field.replace('_', ' ') + ': you set ' + shown(entry.mine) + ', ' + other + ' set ' + shown(entry.theirs) + '.';
+  text.append(el('span', 'action-row-meta', detail));
+  const actions = el('div', 'card-actions');
+  if (entry.kind === 'delete') {
+    actions.append(choiceButton(view, entry, entry.mine === 'kept' ? 'mine' : 'theirs', 'Keep it', 'Keep ' + title),
+      choiceButton(view, entry, entry.mine === 'deleted' ? 'mine' : 'theirs', 'Delete it', 'Delete ' + title + ' for everyone'));
+  } else {
+    actions.append(choiceButton(view, entry, 'mine', 'Keep mine', 'Keep my value on ' + title),
+      choiceButton(view, entry, 'theirs', 'Take theirs', 'Take the other value on ' + title),
+      choiceButton(view, entry, 'leave', 'Leave as is', 'Leave ' + title + ' as it is'));
+  }
+  li.append(text, actions);
+  return li;
+}
+
+function renderConflicts(view, entries) {
+  view.els.conflictsMeta.textContent = entries.length ? String(entries.length) : 'none';
+  if (entries.length) view.els.conflictsMeta.dataset.tone = 'attention';
+  else delete view.els.conflictsMeta.dataset.tone;
+  const parts = [el('p', 'card-meta', entries.length
+    ? 'Two people set the same thing at once. Everyone already has the same value; choose the other one here to change it for everyone.'
+    : 'Nothing to look at. When two people change the same thing at once, it is listed here.')];
+  if (entries.length) {
+    const ul = el('ul', 'action-rows');
+    ul.setAttribute('aria-label', 'Conflicts');
+    entries.forEach(function (entry) { ul.append(conflictRow(view, entry)); });
+    const card = el('section', 'card action-list');
+    card.append(ul);
+    parts.push(card);
+  }
+  view.els.conflicts.replaceChildren.apply(view.els.conflicts, parts);
+}
+
+/** The status rows, each fact in its own words: an unknown state is never shown as connected. */
+function render(view, st) {
+  const els = view.els;
+  if (!st) {
+    [els.state, els.pull, els.push, els.pending].forEach(function (dd) { dd.textContent = 'unknown'; });
+    els.meta.textContent = 'unknown';
+    els.meta.dataset.tone = 'attention';
+    return;
+  }
+  if (view.changes !== null && st.changes !== view.changes) view.opts.onSynced();
+  view.changes = st.changes;
+  [['folder', els.path], ['name', els.name], ['check_seconds', els.every]].forEach(function (pair) {
+    if (document.activeElement !== pair[1]) pair[1].value = st[pair[0]];
+  });
+  const word = st.unavailable ? 'not set up' : st.state;
+  els.meta.textContent = word;
+  if (word === 'connected') delete els.meta.dataset.tone;
+  else els.meta.dataset.tone = 'attention';
+  els.state.replaceChildren(statusPart(st.unavailable ? 'off' : TONES[st.state], word));
+  const why = st.unavailable || st.problem;
+  if (why) els.state.append(' — ' + why);
+  els.pull.textContent = st.last_pull ? fmtTsShort(st.last_pull) : 'never';
+  els.push.textContent = st.last_push ? fmtTsShort(st.last_push) : 'never';
+  els.pending.textContent = st.pending === null ? 'unknown' : st.pending === 1 ? '1 change' : st.pending + ' changes';
+  els.sync.disabled = !!st.unavailable;
+  renderConflicts(view, st.conflicts);
+  if (view.every !== st.check_seconds) startChecking(view, st.check_seconds);
+}
+
+// ------------------------------------------------------------- asking
+async function ask(view, path, opts) {
+  try {
+    render(view, await api(path, opts));
+    return true;
+  } catch (err) {
+    render(view, null);
+    throw err;
+  }
+}
+
+/** Check every `seconds` while the page is visible and the block is on. */
+function startChecking(view, seconds) {
+  if (view.poll) view.poll.stop();
+  view.every = seconds;
+  view.poll = startPoll(function () { return ask(view, PATH + '/run', { method: 'POST', body: {} }); },
+    seconds * 1000, { activeWhile: function () { return view.on; } });
+}
+
+/** Ask for a sync and, while it is still going (a slow share), read again a few times. */
+async function syncAndWatch(view) {
+  let st = await api(PATH + '/run', { method: 'POST', body: {} });
+  render(view, st);
+  for (let left = 5; st.running && left > 0; left -= 1) {
+    await new Promise(function (done) { setTimeout(done, WATCH_MS); });
+    st = await api(PATH);
+    render(view, st);
+  }
+}
+
+function wire(view) {
+  const els = view.els;
+  async function save(body, input) {
+    try {
+      await ask(view, PATH, { method: 'PUT', body: body });
+      toast('Saved', 'success');
+    } catch (err) {
+      toast(err.message || 'Could not save', 'error');
+      ask(view, PATH).catch(function () {});
+      input.focus();
+    }
+  }
+  els.path.addEventListener('change', function () { save({ folder: els.path.value }, els.path); });
+  els.name.addEventListener('change', function () { save({ name: els.name.value }, els.name); });
+  els.every.addEventListener('change', function () { save({ check_seconds: Number(els.every.value) }, els.every); });
+  els.sync.addEventListener('click', async function () {
+    els.sync.disabled = true;
+    try {
+      await syncAndWatch(view);
+    } catch (err) { toast(err.message || 'Sync failed', 'error'); }
+    els.sync.disabled = false;
+  });
+}
+
+/** Build the group and its two sheets; the first `setOn` shows or removes it. Call it after the sheet is filled and
+ *  before the sheets are wired. `setOn(on)` follows the block's switch. */
+export function mountSharedFolder(ctx) {
+  const heading = el('h3', 'settings-group-label', 'Shared folder');
+  heading.id = 'settingsGroupShared';
+  const list = el('section', 'card settings-group');
+  list.setAttribute('aria-labelledby', heading.id);
+  list.append(rowEl('sharedfolder', 'Folder and sync', 'folder', 'sharedFolderMeta'),
+    rowEl('sharedconflicts', 'Conflicts', 'list-checks', 'sharedConflictsMeta'));
+  heading.hidden = list.hidden = true;
+  document.getElementById('settingsGroupInstall').before(heading, list);
+  const sync = sheetSection('sharedfolder');
+  sync.dataset.surface = 'settings.shared-folder';
+  sync.innerHTML = SYNC_HTML;
+  const conflicts = sheetSection('sharedconflicts');
+  conflicts.dataset.surface = 'settings.shared-conflicts';
+  const body = ctx.els.sheet.querySelector('.settings-sheet-body');
+  body.append(sync, conflicts);
+  const byId = function (id) { return document.getElementById(id); };
+  const view = {
+    opts: ctx.opts, on: null, poll: null, every: 0, changes: null,
+    els: {
+      path: byId('sharedFolderPath'), name: byId('sharedFolderName'), every: byId('sharedFolderEvery'),
+      state: byId('sharedFolderState'), pull: byId('sharedFolderPull'), push: byId('sharedFolderPush'),
+      pending: byId('sharedFolderPending'), sync: byId('sharedFolderSync'),
+      meta: byId('sharedFolderMeta'), conflictsMeta: byId('sharedConflictsMeta'), conflicts: conflicts,
+    },
+  };
+  view.els.sync.innerHTML = icon('refresh-cw') + ' Sync now';
+  wire(view);
+  return {
+    setOn: function (on) {
+      if (on === view.on) return;
+      view.on = on;
+      heading.hidden = list.hidden = !on;
+      // Off leaves nothing of it on the page; the rows keep their wiring for a switch back on.
+      if (!on) {
+        heading.remove();
+        list.remove();
+        if (view.poll) view.poll.stop();
+        view.poll = null;
+        view.every = 0;
+        view.changes = null;
+        return;
+      }
+      document.getElementById('settingsGroupFeatures').before(heading, list);
+      ask(view, PATH + '/run', { method: 'POST', body: {} }).catch(function () {});
+    },
+  };
+}

@@ -817,6 +817,8 @@ function wireSettings() {
     // until they reload — same follow-up an issue sync does after it creates.
     onCaptured: function () { refreshAll(); },
     onFeatures: app.featuresChanged,
+    // Another copy's change arrived through the shared folder.
+    onSynced: function () { refreshAll(); },
     // Team members or You are changed: re-read the members, then redraw the
     // person row, the owner chips and an open drawer (its author).
     onMembers: async function () {

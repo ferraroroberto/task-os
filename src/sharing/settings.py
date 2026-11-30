@@ -1,7 +1,8 @@
-"""The ``network_sharing`` config block, parsed.
+"""The ``network_sharing`` and ``team_sync`` config blocks, parsed.
 
-Kept beside the publisher rather than in ``src/config.py`` (which imports it), so
-the block has no dependency on the config loader and the loader stays small.
+Kept here rather than in ``src/config.py`` (which imports them), so the blocks have
+no dependency on the config loader and the loader stays small. Parsing a block
+imports none of the code that acts on it.
 """
 
 from __future__ import annotations
@@ -29,3 +30,43 @@ class NetworkSharingConfig:
         if not isinstance(raw, dict):
             return cls()
         return cls(host_ip_file=str(raw.get("host_ip_file", "") or "").strip())
+
+
+#: How often an open, visible page asks for a sync, and the range Settings accepts.
+CHECK_SECONDS_DEFAULT = 120
+#: The range Settings accepts for each number; a value outside it is brought to the nearest end.
+BOUNDS: dict[str, tuple[int, int]] = {"check_seconds": (30, 3600)}
+
+
+@dataclass(frozen=True)
+class TeamSyncConfig:
+    """How this copy shares its tasks through a folder (the ``team_sync`` block).
+
+    ``folder``         the shared folder every copy points at; machine-local, so
+                       kept out of this dataclass's ``repr``. Blank = not set up.
+    ``name``           what the other copies call this one. Blank = the name this
+                       install acts as.
+    ``check_seconds``  how often a visible page checks for other copies' changes.
+    """
+
+    folder: str = field(default="", repr=False)
+    name: str = ""
+    check_seconds: int = CHECK_SECONDS_DEFAULT
+
+    @classmethod
+    def from_raw(cls, raw: Any) -> TeamSyncConfig:
+        """The block from its raw config value; anything but an object is the defaults."""
+        if not isinstance(raw, dict):
+            return cls()
+        numbers: dict[str, int] = {}
+        for key, (low, high) in BOUNDS.items():
+            value = raw.get(key)
+            if isinstance(value, int) and not isinstance(value, bool):
+                numbers[key] = min(max(value, low), high)
+        return cls(
+            folder=str(raw.get("folder", "") or "").strip(), name=str(raw.get("name", "") or "").strip(), **numbers,
+        )
+
+    def to_raw(self) -> dict[str, Any]:
+        """The config value :meth:`from_raw` reads back."""
+        return {"folder": self.folder, "name": self.name, **{key: getattr(self, key) for key in BOUNDS}}

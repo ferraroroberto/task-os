@@ -10,6 +10,7 @@ or a temp dir, never beside the code that writes it.
 
 from __future__ import annotations
 
+import os
 import shutil
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -55,6 +56,21 @@ def open_append(path: Path | str, *, binary: bool = False) -> IO[str] | IO[bytes
     target = checked(path)
     # runtime-write-exempt: checked() above refuses any path under a code folder
     return target.open("ab") if binary else target.open("a", encoding="utf-8")
+
+
+def open_new(path: Path | str) -> IO[bytes]:
+    """Create ``path`` for writing, or ``FileExistsError`` when it is already there; the caller closes it."""
+    target = checked(path)
+    # runtime-write-exempt: checked() above refuses any path under a code folder
+    return target.open("xb")
+
+
+def replace_file(source: Path | str, destination: Path | str) -> Path:
+    """Rename ``source`` over ``destination`` in one step."""
+    target = checked(destination)
+    # runtime-write-exempt: checked() above refuses any path under a code folder
+    os.replace(source, target)
+    return target
 
 
 def rotating_file_handler(path: Path | str, *, max_bytes: int, backups: int) -> RotatingFileHandler:
