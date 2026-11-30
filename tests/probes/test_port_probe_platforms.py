@@ -53,10 +53,17 @@ def test_only_an_accepted_connect_counts_as_a_port_in_use(
     answer = 0 if outcome == "listening" else CONNECT_EX_ERRNOS[platform][outcome]
     dialled: list[tuple[tuple[str, int], float]] = []
     monkeypatch.setattr(mgr, "socket", _manager_socket(answer, dialled))
+    manager = mgr.WebappManager(mgr.WebappManagerConfig(port=18448))
 
-    assert mgr.WebappManager(mgr.WebappManagerConfig(port=18448)).is_port_in_use() is in_use
+    assert manager.is_port_in_use() is in_use
     # The wildcard bind address is not dialable everywhere, so the check goes to loopback, bounded.
     assert dialled == [(("127.0.0.1", 18448), 0.2)]
+
+    # With `/healthz` silent, the same connect answer alone decides whose webapp `status` reports.
+    monkeypatch.setattr(manager, "is_reachable", lambda: False)
+    status = manager.status()
+    assert status.running is in_use
+    assert status.ownership == (mgr.OWNERSHIP_EXTERNAL if in_use else mgr.OWNERSHIP_NONE)
 
 
 def _hub_socket(error: OSError | None, dialled: list[tuple[tuple[str, int], float]]) -> SimpleNamespace:
