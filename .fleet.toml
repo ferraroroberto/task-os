@@ -410,6 +410,12 @@ function   = "Poller._run"
 interval_s = 60
 why        = "issue sync and email capture land work in the Inbox while nobody is viewing; the interval is a setting in minutes, one at the least"
 
+[[request_budget.loops]]
+path       = "src/team_sync/service.py"
+function   = "TeamSyncService._run"
+interval_s = 3
+why        = "sends local edits while nobody is viewing; it waits on an event with no timer, and the 3 s is one pause after a write so neighbouring edits go together (60 s between tries while unsent edits wait for the folder)"
+
 # [install_standard_ratchet] -- scripts/install_standard_ratchet.py fails when an installer module is missing,
 # undeclared or behind the scaffold's, [install.migrate] does not parse, or docs/install.md lacks its Install,
 # Update or Migrate section. Exit 3 fails the gate. Mechanism: project-scaffolding docs/install-standard-ratchet.md.

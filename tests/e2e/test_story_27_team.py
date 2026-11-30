@@ -31,6 +31,8 @@ Shots:
     docs/screenshots/story-27-team-4-phone.png    pick your name on the phone (dark)
     docs/screenshots/story-27-team-5-desktop.png  Settings -> Team members, a member added (dark)
     docs/screenshots/story-27-team-6-phone.png    Settings -> Team members on the phone (light)
+    docs/screenshots/story-27-team-7-desktop.png  Settings -> Shared folder -> Conflicts, one to choose (light)
+    docs/screenshots/story-27-team-8-phone.png    Settings -> Shared folder -> Folder and sync on the phone (dark)
 
 The owner's browser also walks Settings -> Team members and You are: it adds a
 member, picks them as who this install acts as, answers under that name, renames
@@ -171,7 +173,9 @@ def _park_on_comments(page: Page) -> None:
     raise AssertionError("the drawer never settled with Comments at its top")
 
 
-def test_teammate_signs_in_picks_a_name_and_comments(team_webapp: str, browser: Browser, shots: Path) -> None:
+def test_teammate_signs_in_picks_a_name_and_comments(
+    team_webapp: str, browser: Browser, shots: Path, tmp_path: Path,
+) -> None:
     base = team_webapp
     quotes = _task_id(base, "Get three quotes")
 
@@ -257,6 +261,7 @@ def test_teammate_signs_in_picks_a_name_and_comments(team_webapp: str, browser: 
         phone.close()
 
     _phone_names_themselves(browser, base, shots)
+    _two_copies_share_a_folder(browser, base, shots, tmp_path)
 
 
 def _owner_names_themselves(browser: Browser, base: str, quotes: int, shots: Path) -> None:
@@ -327,3 +332,77 @@ def _phone_names_themselves(browser: Browser, base: str, shots: Path) -> None:
         shot(page, shots / "story-27-team-6-phone.png")
     finally:
         light.close()
+
+
+def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_path: Path) -> None:
+    """Settings -> Shared folder: switched on, pointed at a folder a second copy uses too. Each
+    sees the other's task; an edit that met another is listed and the other value taken."""
+    from tests.team_sync._copies import Copy
+
+    other = Copy(tmp_path, tmp_path / "shared", "Robin")
+    window = browser.new_context(viewport=DESKTOP, color_scheme="light")
+    try:
+        page = window.new_page()
+        page.goto(f"{base}/#settings")
+        expect(page.locator("#settingsGroupShared")).to_be_hidden()
+        page.locator("[data-feature-key='team_sync'] .toggle").click()
+        expect(page.locator("#settingsGroupShared")).to_be_visible()
+        expect(page.locator("#sharedFolderMeta")).to_have_text("not set up")
+        _sheet(page, "sharedfolder")
+        page.locator("#sharedFolderName").fill("Alex")
+        page.locator("#sharedFolderName").blur()
+        page.locator("#sharedFolderPath").fill(str(tmp_path / "shared"))
+        page.locator("#sharedFolderPath").blur()
+        expect(page.locator("#sharedFolderState")).to_have_text("connected", timeout=20_000)
+        expect(page.locator("#sharedFolderPending")).to_have_text("0 changes")
+
+        other.make("Borrow the ladder")
+        other.sync()
+        assert "Get three quotes" in other.titles()
+        page.locator("#sharedFolderSync").click()
+        page.wait_for_function(
+            "() => fetch('/api/tasks?q=Borrow').then(r => r.json()).then(b => b.count === 1)", timeout=20_000)
+
+        # both set the priority before either read the other; the other copy's edit is the later one
+        ladder = _task_id(base, "Borrow the ladder")
+        assert page.request.patch(f"{base}/api/tasks/{ladder}", data={"priority": "low"}).ok
+        other.edit("Borrow the ladder", priority="high")
+        other.sync()
+        page.locator("#sharedFolderSync").click()
+        expect(page.locator("#sharedConflictsMeta")).to_have_text("1", timeout=20_000)
+        _sheet(page, "sharedconflicts")
+        entry = page.locator("[data-sheet='sharedconflicts'] .shared-conflict")
+        expect(entry).to_contain_text("priority: you set low, robin set high.")
+        surface(page, "settings.shared-conflicts")
+        dismiss_toasts(page)
+        # the folder's path is this run's own, so no shot holds it
+        page.locator("#sharedFolderPath").evaluate("el => { el.value = ''; }")
+        shot(page, shots / "story-27-team-7-desktop.png")
+        entry.get_by_role("button", name="Keep my value on Borrow the ladder").click()
+        expect(page.locator("#sharedConflictsMeta")).to_have_text("none")
+        for _ in range(40):
+            other.sync()
+            if other.get("Borrow the ladder")["priority"] == "low":
+                break
+            page.wait_for_timeout(250)
+        assert other.get("Borrow the ladder")["priority"] == "low"
+    finally:
+        window.close()
+        other.conn.close()
+
+    phone = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark")
+    try:
+        page = phone.new_page()
+        page.goto(f"{base}/#settings")
+        expect(page.locator("#settingsGroupShared")).to_be_visible()
+        open_settings_sheet(page, "sharedfolder", tap=True)
+        expect(page.locator("#sharedFolderState")).to_have_text("connected", timeout=20_000)
+        assert_min_target(page.locator("#sharedFolderSync"))
+        assert_no_horizontal_overflow(page)
+        page.locator("#sharedFolderPath").evaluate("el => { el.value = ''; }")
+        surface(page, "settings.shared-folder")
+        dismiss_toasts(page)
+        shot(page, shots / "story-27-team-8-phone.png")
+        leave_settings(page, tap=True)
+    finally:
+        phone.close()

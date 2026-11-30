@@ -9,5 +9,11 @@ _Avoid_: gizmo panel\
 _Spellings_: widget sheet
 -->
 
+**Copy**: One person's task-os with its own database, among those sharing one folder.\
+_Avoid_: sync node, sync replica
+
+**Batch**: A file of one copy's changes on the shared folder; it never changes once written.\
+_Avoid_: sync segment
+
 **Planner**: This app's own task view: a week planner, with the status columns behind a segment.\
 _Avoid_: task board, board tab, board view

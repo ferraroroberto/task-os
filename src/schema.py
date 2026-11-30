@@ -122,6 +122,9 @@ Version history:
        ``comments`` (ids kept, so ``comments_fts`` stays valid) and recreates
        its indexes and FTS triggers; v2's DDL stays frozen on the shipped
        origin list.
+    22 tasks / comments / links / people gain ``uid`` (TEXT, nullable) + the sync_*
+       tables — team sync's id shared between copies and its own bookkeeping
+       (``src/team_sync/``). All empty until the block is switched on.
 
 Contract (plan §04): a task with children is a project; ``coding`` ⇔ an
 ``issue_refs`` row exists (enforced in ``src/tasks_repo.py``); every due /
@@ -703,11 +706,92 @@ CREATE INDEX idx_comments_task ON comments(task_id, ts);
 CREATE UNIQUE INDEX idx_comments_external_id ON comments(external_id) WHERE external_id IS NOT NULL;
 {_COMMENTS_FTS_TRIGGERS}"""
 
+# Team sync. An integer id means something in one copy only, so a shared row
+# also carries a ``uid``, filled when the block is switched on. Every ``sync_``
+# table is local bookkeeping: ``sync_rows`` is the shared state of each row, the
+# deleted ones too, ``sync_dirty`` the local edits since (written by triggers that
+# exist only while the block is on), ``sync_outbox`` the numbered events and the
+# batch each went out in, ``sync_cursors`` how far each other copy was read,
+# ``sync_touch`` each copy's newest change to a row and ``sync_tombs`` its
+# deletions, ``sync_trash`` what hung on a deleted task and never travels,
+# ``sync_changed`` the rows to bring the local tables to, ``sync_held`` a shared
+# value this copy cannot show, ``sync_parked`` events whose row has not arrived.
+_V22 = """
+ALTER TABLE tasks ADD COLUMN uid TEXT;
+ALTER TABLE comments ADD COLUMN uid TEXT;
+ALTER TABLE links ADD COLUMN uid TEXT;
+ALTER TABLE people ADD COLUMN uid TEXT;
+CREATE UNIQUE INDEX idx_tasks_uid ON tasks(uid) WHERE uid IS NOT NULL;
+CREATE UNIQUE INDEX idx_comments_uid ON comments(uid) WHERE uid IS NOT NULL;
+CREATE UNIQUE INDEX idx_links_uid ON links(uid) WHERE uid IS NOT NULL;
+CREATE UNIQUE INDEX idx_people_uid ON people(uid) WHERE uid IS NOT NULL;
+CREATE TABLE sync_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE sync_rows (
+    uid      TEXT PRIMARY KEY,
+    kind     TEXT NOT NULL CHECK (kind IN ('person', 'task', 'comment', 'link')),
+    task_uid TEXT,
+    parent   TEXT,
+    data     TEXT NOT NULL,
+    clocks   TEXT NOT NULL,
+    info     TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX idx_sync_rows_task ON sync_rows(task_uid);
+CREATE TABLE sync_dirty (
+    uid   TEXT NOT NULL,
+    field TEXT NOT NULL,
+    kind  TEXT NOT NULL,
+    clock INTEGER NOT NULL,
+    PRIMARY KEY (uid, field)
+);
+CREATE TABLE sync_outbox (seq INTEGER PRIMARY KEY, line TEXT NOT NULL, batch INTEGER);
+CREATE TABLE sync_cursors (
+    peer     TEXT PRIMARY KEY,
+    last_seq INTEGER NOT NULL DEFAULT 0,
+    batch    INTEGER NOT NULL DEFAULT 0,
+    clock    INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE sync_held (
+    uid    TEXT NOT NULL,
+    field  TEXT NOT NULL,
+    local  TEXT NOT NULL,
+    remote TEXT NOT NULL,
+    PRIMARY KEY (uid, field)
+);
+CREATE TABLE sync_conflicts (
+    id     INTEGER PRIMARY KEY,
+    uid    TEXT NOT NULL,
+    field  TEXT NOT NULL,
+    kind   TEXT NOT NULL CHECK (kind IN ('edit', 'delete', 'cycle')),
+    mine   TEXT NOT NULL,
+    theirs TEXT NOT NULL,
+    peer   TEXT NOT NULL,
+    ts     TEXT NOT NULL,
+    UNIQUE (uid, field)
+);
+CREATE TABLE sync_changed (uid TEXT PRIMARY KEY);
+CREATE TABLE sync_touch (
+    uid   TEXT NOT NULL,
+    peer  TEXT NOT NULL,
+    clock INTEGER NOT NULL,
+    PRIMARY KEY (uid, peer)
+);
+CREATE TABLE sync_tombs (
+    uid     TEXT NOT NULL,
+    peer    TEXT NOT NULL,
+    clock   INTEGER NOT NULL,
+    seen    TEXT NOT NULL,
+    flagged INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (uid, peer)
+);
+CREATE TABLE sync_trash (uid TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE sync_parked (id INTEGER PRIMARY KEY, uid TEXT NOT NULL, line TEXT NOT NULL);
+"""
+
 #: version → SQL script that upgrades from version - 1.
 MIGRATIONS: dict[int, str] = {
     1: _V1, 2: _V2, 3: _V3, 4: _V4, 5: _V5, 6: _V6, 7: _V7, 8: _V8, 9: _V9, 10: _V10, 11: _V11,
     12: _V12, 13: _V13, 14: _V14, 15: _V15, 16: _V16, 17: _V17, 18: _V18, 19: _V19,
-    20: _V20, 21: _V21,
+    20: _V20, 21: _V21, 22: _V22,
 }
 
 #: The version a freshly migrated database carries.

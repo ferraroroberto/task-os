@@ -1,0 +1,465 @@
+"""Team sync on a share that misbehaves: lost, torn and late files, crashes, an unreachable or slow folder."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from src import tasks_repo as repo
+from src.config import AppConfig
+from src.features import TEAM_SYNC
+from src.sharing.settings import TeamSyncConfig
+from src.team_sync import merge, store
+from src.team_sync.engine import Engine
+from src.team_sync.events import NewerVersion, parse_line
+from src.team_sync.service import CONNECTED, UNKNOWN, UNREACHABLE, TeamSyncService
+from src.team_sync.share import NotConfirmed, Share
+from tests.team_sync._copies import PEOPLE, Copy, batches, same, settle
+
+
+@pytest.fixture(autouse=True)
+def quick_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("src.team_sync.share.WAIT_SECONDS", 0.01)
+
+
+@pytest.fixture
+def share(tmp_path: Path) -> Path:
+    return tmp_path / "share"
+
+
+@pytest.fixture
+def make(tmp_path: Path, share: Path) -> Iterator[Callable[..., Copy]]:
+    made: list[Copy] = []
+
+    def _make(name: str, **kw: Any) -> Copy:
+        copy = Copy(tmp_path, share, name, **kw)
+        made.append(copy)
+        return copy
+
+    yield _make
+    for copy in made:
+        copy.conn.close()
+
+
+def _restart(copy: Copy) -> None:
+    """The app starts again: a fresh engine on the same database."""
+    copy.engine = Engine(copy.db, copy.engine.folder, copy.engine.name, PEOPLE)
+
+
+def _wait(check: Callable[[], bool], seconds: float = 15.0) -> None:
+    deadline = time.monotonic() + seconds
+    while not check():
+        assert time.monotonic() < deadline, "timed out"
+        time.sleep(0.02)
+
+
+# ---- what is on the share ---------------------------------------------------------------
+
+
+def test_a_batch_never_changes_once_written(make: Callable[..., Copy], share: Path) -> None:
+    a = make("Ana")
+    a.make("Kitchen")
+    a.sync()
+    first = {f: f.read_bytes() for f in batches(share, a)}
+    a.edit("Kitchen", priority="high")
+    a.sync()
+    assert {f: f.read_bytes() for f in first} == first
+    assert len(batches(share, a)) == len(first) + 1
+    assert not list(share.rglob("*.tmp"))
+
+
+def test_each_copy_writes_only_its_own_files(make: Callable[..., Copy], share: Path) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    b.make("Garden")
+    settle(a, b)
+    before = {f: f.read_bytes() for f in batches(share, a) + [share / "task-os-sync" / "peers" / f"{a.peer}.json"]}
+    b.edit("Kitchen", priority="high")
+    settle(b, rounds=3)
+    assert {f: f.read_bytes() for f in before} == before
+
+
+def test_only_what_is_shared_leaves_this_copy(make: Callable[..., Copy], share: Path) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    for copy in (a, b):
+        copy.conn.execute(
+            "INSERT INTO time_entries(person, category_id, day, minutes, note, created_at, updated_at)"
+            " VALUES ('me', 1, '2030-01-01', 30, 'private note', 'x', 'x')"
+        )
+        copy.conn.execute("INSERT INTO settings(key, value) VALUES ('mine', 'private setting')")
+        copy.conn.commit()
+    settle(a, b)
+    written = b"".join(f.read_bytes() for f in share.rglob("*") if f.is_file())
+    assert b"private" not in written and b"Kitchen" in written
+    assert b.conn.execute("SELECT COUNT(*) AS n FROM time_entries").fetchone()["n"] == 1
+    assert list(b.engine.work_dir.glob("tasks-before-*.db")), "the database is copied before the first merge"
+
+
+# ---- torn, late and lost files ----------------------------------------------------------
+
+
+def test_a_torn_batch_is_never_half_applied_and_read_once_whole(make: Callable[..., Copy], share: Path) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    settle(a, b)
+    a.edit("Kitchen", priority="high")
+    a.edit("Kitchen", due="2030-01-01")
+    a.sync()
+    batch = batches(share, a)[-1]
+    whole = batch.read_bytes()
+    for cut in (25, len(whole) // 2, len(whole) - 3):
+        batch.write_bytes(whole[:-cut])
+        assert b.sync().problem
+        assert (b.get("Kitchen")["priority"], b.get("Kitchen")["due"]) == ("none", None)
+    batch.write_bytes(whole)
+    assert b.sync().problem == ""
+    assert (b.get("Kitchen")["priority"], b.get("Kitchen")["due"]) == ("high", "2030-01-01")
+    same(a, b)
+
+
+def test_a_batch_that_has_not_arrived_is_unknown_not_fine(make: Callable[..., Copy], share: Path) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    a.sync()
+    batch = batches(share, a)[-1]
+    hidden = batch.rename(batch.with_suffix(".late"))
+    assert b.sync().problem
+    assert b.titles() == []
+    hidden.rename(batch)
+    assert b.sync().problem == ""
+    assert b.titles() == ["Kitchen"]
+
+
+@pytest.mark.parametrize("damage", ["gone", "torn"])
+def test_a_batch_the_share_lost_is_written_again(make: Callable[..., Copy], share: Path, damage: str) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    a.sync()
+    batch = batches(share, a)[-1]
+    whole = batch.read_bytes()
+    if damage == "gone":
+        batch.unlink()
+    else:
+        batch.write_bytes(whole[:-10])
+    _restart(a)
+    a.sync()
+    assert batch.read_bytes() == whole
+    b.sync()
+    assert b.titles() == ["Kitchen"]
+
+
+def test_a_write_that_cannot_be_read_back_is_not_sent(
+    make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a = make("Ana")
+    a.sync()
+    a.make("Kitchen")
+    monkeypatch.setattr(Share, "read_batch", lambda *_: None)
+    with pytest.raises(NotConfirmed):
+        a.sync()
+    monkeypatch.undo()
+    assert a.unsent() == 1
+    a.sync()
+    assert a.unsent() == 0
+
+
+def test_a_crash_after_the_write_sends_nothing_twice(
+    make: Callable[..., Copy], share: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a, b = make("Ana"), make("Ben")
+    settle(a, b)
+    a.make("Kitchen")
+    real = store.set_meta
+
+    def crash(conn: sqlite3.Connection, key: str, value: Any) -> None:
+        if key == "batch":
+            raise RuntimeError("killed")
+        real(conn, key, value)
+
+    monkeypatch.setattr(store, "set_meta", crash)
+    with pytest.raises(RuntimeError):
+        a.sync()
+    monkeypatch.undo()
+    assert a.unsent() == 1 and len(batches(share, a)) == 1
+    a.make("Garden")
+    peer = a.peer
+    settle(a, b)
+    assert a.peer == peer and b.titles() == ["Garden", "Kitchen"]
+    same(a, b)
+
+
+def test_a_crash_while_merging_loses_and_doubles_nothing(
+    make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    a.make("Garden")
+    a.sync()
+    real, calls = merge.Merger.event, []
+
+    def crash(self: merge.Merger, event: Any) -> None:
+        calls.append(1)
+        if len(calls) == 2:
+            raise RuntimeError("killed")
+        real(self, event)
+
+    monkeypatch.setattr(merge.Merger, "event", crash)
+    with pytest.raises(RuntimeError):
+        b.sync()
+    monkeypatch.undo()
+    assert b.titles() == []
+    b.sync()
+    assert b.titles() == ["Garden", "Kitchen"]
+    same(a, b)
+
+
+def test_a_crash_before_the_rows_are_made_makes_them_next_time(
+    make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    a.sync()
+
+    def crash(_self: object) -> None:
+        raise RuntimeError("killed")
+
+    monkeypatch.setattr("src.team_sync.materialise.Materialiser.run", crash)
+    with pytest.raises(RuntimeError):
+        b.sync()
+    monkeypatch.undo()
+    assert b.titles() == []
+    b.sync()
+    assert b.titles() == ["Kitchen"]
+
+
+def test_a_rename_refused_for_a_moment_is_tried_again(
+    make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a, b = make("Ana"), make("Ben")
+    settle(a, b)
+    a.make("Kitchen")
+    import os
+
+    real, refused = os.rename, []
+
+    def busy(source: Any, target: Any) -> None:
+        if len(refused) < 2:
+            refused.append(1)
+            raise PermissionError(13, "another reader has it open")
+        real(source, target)
+
+    monkeypatch.setattr(os, "rename", busy)
+    a.sync()
+    assert len(refused) == 2
+    b.sync()
+    assert b.titles() == ["Kitchen"]
+
+
+def test_a_change_from_a_newer_version_stops_that_queue(make: Callable[..., Copy], share: Path) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    a.sync()
+    batch = batches(share, a)[-1]
+    lines = batch.read_text(encoding="utf-8").splitlines()
+    newer = json.dumps({**json.loads(lines[1]), "v": 99})
+    batch.write_text("\n".join([lines[0], newer, *lines[2:]]) + "\n", encoding="utf-8", newline="\n")
+    assert "newer version" in b.sync().problem
+    with pytest.raises(NewerVersion):
+        parse_line('{"v": 2}')
+
+
+# ---- databases and folders that change under it -----------------------------------------
+
+
+def test_an_offline_copy_catches_up_without_losing_its_own_edits(make: Callable[..., Copy]) -> None:
+    a, b, c = make("Ana"), make("Ben"), make("Cat")
+    a.make("Kitchen")
+    settle(a, b, c)
+    c.edit("Kitchen", next_action="Call the plumber")
+    c.make("Only Cat has this")
+    a.edit("Kitchen", priority="high")
+    b.make("Garden")
+    settle(a, b)
+    c.sync()
+    assert c.titles() == ["Garden", "Kitchen", "Only Cat has this"]
+    assert (c.get("Kitchen")["priority"], c.get("Kitchen")["next_action"]) == ("high", "Call the plumber")
+    settle(a, b, c)
+    same(a, b, c)
+    assert [x.conflicts() for x in (a, b, c)] == [[], [], []]
+
+
+def test_a_database_restored_from_a_backup_goes_on_as_a_new_copy(tmp_path: Path, make: Callable[..., Copy]) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    settle(a, b)
+    backup = tmp_path / "backup.db"
+    a.conn.execute("VACUUM INTO ?", (str(backup),))
+    a.edit("Kitchen", priority="high")
+    settle(a, b)
+    old_peer = a.peer
+    a.conn.close()
+    for suffix in ("", "-wal", "-shm"):
+        Path(f"{a.db}{suffix}").unlink(missing_ok=True)
+    backup.replace(a.db)
+    a = make("Ana")
+    assert a.get("Kitchen")["priority"] == "none"
+    settle(a, b)
+    assert a.peer != old_peer
+    assert a.get("Kitchen")["priority"] == "high"
+    a.edit("Kitchen", due="2030-01-01")
+    settle(a, b)
+    assert b.get("Kitchen")["due"] == "2030-01-01"
+    same(a, b)
+
+
+def test_one_database_copied_to_two_machines_never_writes_as_one(tmp_path: Path, make: Callable[..., Copy]) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    settle(a, b)
+    (tmp_path / "twin").mkdir()
+    a.conn.execute("VACUUM INTO ?", (str(tmp_path / "twin" / "tasks.db"),))
+    twin = make("Twin")
+    a.make("Made in A")
+    twin.make("Made in the twin")
+    settle(twin, a, b)
+    assert a.peer != twin.peer
+    assert a.titles() == twin.titles() == b.titles() == ["Kitchen", "Made in A", "Made in the twin"]
+    same(a, b, twin)
+
+
+def test_a_wiped_share_is_never_mistaken_for_a_new_one(make: Callable[..., Copy], share: Path) -> None:
+    a = make("Ana")
+    a.make("Kitchen")
+    a.sync()
+    (share / "task-os-sync").rename(share / "moved")
+    with pytest.raises(OSError):
+        a.sync()
+    assert not (share / "task-os-sync").exists()
+
+
+def test_another_folder_is_joined_afresh(tmp_path: Path, make: Callable[..., Copy]) -> None:
+    a, b = make("Ana"), make("Ben")
+    a.make("Kitchen")
+    settle(a, b)
+    (tmp_path / "other").mkdir()
+    for copy in (a, b):
+        copy.engine = Engine(copy.db, str(tmp_path / "other"), copy.engine.name, PEOPLE)
+    b.edit("Kitchen", priority="high")
+    settle(b, a)
+    assert a.titles() == b.titles() == ["Kitchen"]
+    same(a, b)
+
+
+# ---- the service ------------------------------------------------------------------------
+
+
+@pytest.fixture
+def service(
+    share: Path, make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[Callable[..., tuple[Copy, TeamSyncService]]]:
+    monkeypatch.setattr("src.team_sync.service.DEBOUNCE_SECONDS", 0.05)
+    monkeypatch.setattr("src.team_sync.service.RETRY_SECONDS", 0.2)
+    running: list[TeamSyncService] = []
+
+    def _start(touch: Callable[[], None] | None = None, folder: str | None = None) -> tuple[Copy, TeamSyncService]:
+        copy = make("Ana")
+        config = AppConfig(
+            features_on=frozenset({TEAM_SYNC}),
+            team_sync=TeamSyncConfig(folder=str(share) if folder is None else folder, name="Ana"),
+        )
+        svc = TeamSyncService(lambda: config, db_file=copy.db, touch=touch)
+        running.append(svc)
+        svc.start()
+        return copy, svc
+
+    yield _start
+    for svc in running:
+        svc.stop()
+
+
+def test_a_local_write_is_sent_on_its_own(
+    service: Callable[..., tuple[Copy, TeamSyncService]], make: Callable[..., Copy],
+) -> None:
+    a, svc = service()
+    _wait(lambda: svc.status()["state"] == CONNECTED)
+    a.make("Kitchen")
+    b = make("Ben")
+    _wait(lambda: b.sync() is not None and b.titles() == ["Kitchen"])
+    _wait(lambda: svc.status()["pending"] == 0)
+
+
+def test_an_unreachable_share_is_its_own_state_and_the_outbox_drains_when_it_is_back(
+    service: Callable[..., tuple[Copy, TeamSyncService]], make: Callable[..., Copy], share: Path,
+) -> None:
+    a, svc = service()
+    _wait(lambda: svc.status()["state"] == CONNECTED)
+    share.rename(share.with_name("gone"))
+    a.make("Kitchen")
+    _wait(lambda: svc.status()["state"] == UNREACHABLE)
+    a.make("Garden")
+    status = svc.status()
+    assert status["pending"] == 2
+    assert str(share) not in status["problem"], "the path never reaches a message"
+    share.with_name("gone").rename(share)
+    _wait(lambda: svc.status()["state"] == CONNECTED and svc.status()["pending"] == 0)
+    b = make("Ben")
+    b.sync()
+    assert b.titles() == ["Garden", "Kitchen"]
+
+
+def test_a_share_that_answers_wrongly_is_unknown(
+    service: Callable[..., tuple[Copy, TeamSyncService]], make: Callable[..., Copy], share: Path,
+) -> None:
+    b = make("Ben")
+    b.make("Kitchen")
+    b.sync()
+    batches(share, b)[-1].write_bytes(b"half a ba")
+    _, svc = service()
+    _wait(lambda: bool(svc.status()["problem"]))
+    assert svc.status()["state"] == UNKNOWN
+
+
+def test_the_state_is_unknown_before_a_folder_is_set(
+    service: Callable[..., tuple[Copy, TeamSyncService]],
+) -> None:
+    _, svc = service(folder="")
+    svc.wait(1.0)
+    status = svc.status()
+    assert status["state"] == UNKNOWN and status["unavailable"] == "no shared folder set"
+
+
+def test_a_tap_never_waits_on_a_slow_share(service: Callable[..., tuple[Copy, TeamSyncService]]) -> None:
+    calls: list[float] = []
+
+    def slow() -> None:
+        calls.append(time.monotonic())
+        time.sleep(0.5)
+
+    a, svc = service(touch=slow)
+    _wait(lambda: len(calls) >= 2)
+    slowest = 0.0
+    for n in range(20):
+        started = time.monotonic()
+        repo.create_task(a.conn, f"Task {n}")
+        svc.status()
+        svc.check()
+        slowest = max(slowest, time.monotonic() - started)
+        time.sleep(0.1)
+    assert len(calls) > 2, "the share was in use meanwhile"
+    assert slowest < 0.45, f"a tap took {slowest:.2f} s"
+
+
+def test_a_share_that_answers_after_the_switch_off_changes_nothing(make: Callable[..., Copy]) -> None:
+    a = make("Ana")
+    a.engine.cancelled = lambda: True
+    with pytest.raises(NotConfirmed):
+        a.sync()
+    found = a.conn.execute("SELECT COUNT(*) AS n FROM sqlite_master WHERE name GLOB 'sync_mark_*'").fetchone()
+    assert found["n"] == 0 and a.conn.execute("SELECT COUNT(*) AS n FROM sync_meta").fetchone()["n"] == 0

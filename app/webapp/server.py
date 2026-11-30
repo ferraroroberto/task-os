@@ -39,6 +39,9 @@ Route families (each in ``app/webapp/routers/``):
     time_tracker /api/time/…     → the Time tab: timers (start / switch / stop /
                                    discard), entries, summary, CSV, guesses, area +
                                    category admin; every rule in src/time_repo.py
+    team_sync /api/team-sync…    → Settings → Shared folder: status, settings, sync now,
+                                   the Conflicts list. Mounted, and imported, only while
+                                   the opt-in block is on (app/webapp/team_sync.py)
     auth    GET /login · POST /api/login|logout — the token / password →
             cookie swap (Step 7); GET /api/team · POST /api/team/name ·
             GET /api/team/avatars/{i} — team mode's pick-your-name (Step 12)
@@ -121,6 +124,7 @@ from app.webapp.routers import (
     voice,
 )
 from app.webapp.routers._helpers import BUILD_INFO, STATIC_DIR, error_response, require_signed_in
+from app.webapp.team_sync import stop_team_sync
 from src import placeholders
 from src import tasks_repo as repo
 from src.ai import AIClient, AIError
@@ -298,6 +302,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.backup.stop()
         app.state.issues.stop()
         app.state.capture.stop()
+        stop_team_sync(app)
         # Not a poller to stop — this waits for an archiving run that is mid-
         # flight, so shutdown never lands between a mail's files and its move.
         app.state.archive.stop()

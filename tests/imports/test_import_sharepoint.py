@@ -243,7 +243,7 @@ def test_v21_keeps_comments_and_their_search_across_the_rebuild(db: Path) -> Non
     conn.commit()
     conn.close()
 
-    assert dbmod.init_db(db) == schema.SCHEMA_VERSION == 21
+    assert dbmod.init_db(db) == schema.SCHEMA_VERSION == 22
     conn = dbmod.connect(db)
     try:
         kept = conn.execute("SELECT id, author, body, origin, external_id FROM comments").fetchall()

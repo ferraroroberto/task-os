@@ -46,6 +46,9 @@
  *   Members        Team members (add, rename, remove) and You are (who
  *                  this install acts as): js/settings/members.js, which tells
  *                  the app through `opts.onMembers` so its lists follow.
+ *   Shared folder  the opt-in team sync: js/settings/sharedfolder.js, a group of its
+ *                  own that is there only while the block is on; a change from
+ *                  another copy reloads the lists through `opts.onSynced`.
  *   Search         which of the four indexes this install can query (Step 10);
  *                  the Search tab's own idle view is refreshed through
  *                  `opts.onSearchStatus`.
@@ -81,6 +84,7 @@ import { fillSettingsSheet } from './js/settings/markup.js';
 import { wireMirrorEventsClear } from './js/settings/mirror.js';
 import { wireRowActions } from './js/settings/rowactions.js';
 import { refreshSearchStatus } from './js/settings/search.js';
+import { mountSharedFolder } from './js/settings/sharedfolder.js';
 import { createSheets } from './js/settings/sheets.js';
 import { refreshStatus } from './js/settings/status.js';
 import { headParts } from './js/settings/words.js';
@@ -92,7 +96,7 @@ import { headParts } from './js/settings/words.js';
  *          onCaptured: () => void, onArchiveRun: () => void,
  *          onCalendar: (group: object) => void, onHead: () => void,
  *          onOpenSheet: (key: string) => void, onCloseSheet: () => void,
- *          onFeatures: (key: string, on: boolean) => void,
+ *          onFeatures: (key: string, on: boolean) => void, onSynced: () => void,
  *          onMembers: () => Promise<void>}} opts
  * @returns {{refreshStatus: () => Promise<void>, refreshSearchStatus: () => Promise<void>,
  *            renderArchive: (st: object|null) => void,
@@ -122,6 +126,7 @@ export function mountSettings(opts) {
   wireCaptureRunNow(ctx);
   wireCalendarRefresh(ctx);
   ctx.members = mountMembers(ctx);
+  ctx.sharedFolder = mountSharedFolder(ctx);
   const features = mountFeatures(ctx);
   const sheets = createSheets(ctx);
 

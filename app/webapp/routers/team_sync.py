@@ -1,0 +1,101 @@
+"""Shared folder — Settings → Shared folder. Mounted only while the block is on
+(``app/webapp/team_sync.py``), so every path here is a plain 404 otherwise.
+
+    GET  /api/team-sync                    → folder, name, check_seconds, state, problem, pending,
+                                             last_push, last_pull, conflicts; never touches the share
+    PUT  /api/team-sync                    {"folder"?, "name"?, "check_seconds"?} → the same
+    POST /api/team-sync/run                → asks for a sync, waits a moment, answers the same
+    POST /api/team-sync/conflicts/{id}     {"choice": "mine" | "theirs" | "leave"} → the same
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+from dataclasses import replace
+from typing import Any, Literal
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.webapp.routers._helpers import error_response, require_signed_in
+from src.config import can_write_config, save_team_sync
+from src.sharing.settings import BOUNDS, TeamSyncConfig
+from src.team_sync.share import folder_problem
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/team-sync", tags=["team-sync"], dependencies=[Depends(require_signed_in)])
+
+#: How long a sync asked for by hand is given before the answer goes out.
+_RUN_WAIT_SECONDS = 1.5
+#: Two fields saved one after the other must not each write the file as it was before both.
+_saving = threading.Lock()
+_LOW, _HIGH = BOUNDS["check_seconds"]
+
+
+class SettingsBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    folder: str | None = Field(default=None, max_length=500)
+    name: str | None = Field(default=None, max_length=60)
+    check_seconds: int | None = Field(default=None, ge=_LOW, le=_HIGH)
+
+
+class ChoiceBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    choice: Literal["mine", "theirs", "leave"]
+
+
+@router.get("")
+def read(request: Request) -> dict[str, Any]:
+    return request.app.state.team_sync.status()
+
+
+@router.put("")
+def save(body: SettingsBody, request: Request) -> Any:
+    with _saving:
+        refused = _save(body, request)
+    if refused is not None:
+        return refused
+    service = request.app.state.team_sync
+    service.reset()
+    service.wait(_RUN_WAIT_SECONDS)
+    return service.status()
+
+
+def _save(body: SettingsBody, request: Request) -> JSONResponse | None:
+    """Write the changed settings to the config file and the running app; why not, else ``None``."""
+    config = request.app.state.config
+    if not can_write_config(config.source_path):
+        return error_response(
+            409, "config_readonly",
+            "this install is running without its own config file, so there is nowhere to save this",
+        )
+    changes = {k: v.strip() if isinstance(v, str) else v for k, v in body.model_dump(exclude_none=True).items()}
+    problem = folder_problem(changes["folder"]) if changes.get("folder") else None
+    if problem:
+        return error_response(422, "validation_error", problem)
+    settings = TeamSyncConfig.from_raw({**config.team_sync.to_raw(), **changes})
+    try:
+        save_team_sync(settings, path=config.source_path)
+    except OSError as exc:
+        logger.warning("⚠️ could not save the shared folder settings (%s)", type(exc).__name__)
+        return error_response(500, "config_write_failed", "the config file could not be written")
+    request.app.state.config = replace(config, team_sync=settings)
+    return None
+
+
+@router.post("/run")
+def run(request: Request) -> dict[str, Any]:
+    service = request.app.state.team_sync
+    service.check()
+    service.wait(_RUN_WAIT_SECONDS)
+    return service.status()
+
+
+@router.post("/conflicts/{conflict_id}")
+def choose(conflict_id: int, body: ChoiceBody, request: Request) -> dict[str, Any]:
+    service = request.app.state.team_sync
+    service.resolve(conflict_id, body.choice)
+    return service.status()

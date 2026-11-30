@@ -80,7 +80,7 @@ def test_every_default_on_block_is_on_by_default(make_client: Callable[..., Test
     rows = client.get("/api/features").json()["features"]
     assert [r["key"] for r in rows] == list(KEYS)
     # The one opt-in block (it writes outside this install) is the only row that starts off.
-    assert [r["key"] for r in rows if not r["enabled"]] == ["publish_address"]
+    assert [r["key"] for r in rows if not r["enabled"]] == ["publish_address", "team_sync"]
     assert all(r["enabled"] for r in rows if not r["opt_in"])
     assert all(r["summary"] for r in rows)
     assert client.app.state.config.features_off == frozenset()

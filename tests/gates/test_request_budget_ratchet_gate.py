@@ -53,7 +53,9 @@ def test_the_tree_holds_no_request_budget_debt_and_every_declared_loop_is_real()
     tree = ratchet.scan_tree(REPO_ROOT, cfg, vendored)
     assert tree.found == {}
     assert tree.stale_loops == []
-    assert set(cfg.loops) == {"app/tray/tray.py", "app/webapp/manager.py", "src/mirror.py", "src/poller.py"}
+    assert set(cfg.loops) == {
+        "app/tray/tray.py", "app/webapp/manager.py", "src/mirror.py", "src/poller.py", "src/team_sync/service.py",
+    }
     assert {(path, rule) for path, _line, rule, _why in tree.exempted} == {
         ("app/webapp/static/js/time/frame.js", "fixed-rate-poll"),
         ("app/webapp/static/js/time/frame.js", "poll-floor"),

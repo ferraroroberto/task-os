@@ -69,7 +69,7 @@ function rowEl(f, onToggle) {
   meta.append(state);
   text.append(title, meta);
   const sw = switchEl(f.enabled, { label: f.label, onToggle: onToggle });
-  // dynamic-id-exempt: the id is the block key, a fixed set of seven
+  // dynamic-id-exempt: the id is the block key, a fixed set of eight
   sw.dataset.track = 'settings.feature-' + f.key;
   row.append(text, sw);
   return row;
@@ -142,6 +142,7 @@ export function mountFeatures(ctx) {
       setTimeout(refresh, 1500);
     }
     syncEmptyGroups(ctx.els.pane);
+    ctx.sharedFolder.setOn(features.some(function (f) { return f.key === 'team_sync' && f.enabled; }));
   }
 
   async function toggle(f, next) {
@@ -156,7 +157,7 @@ export function mountFeatures(ctx) {
       const again = list.querySelector('[data-feature-key="' + f.key + '"] .toggle');
       if (again) again.focus({ preventScroll: true });
       note.textContent = f.label + (next ? ' is on.' : f.opt_in
-        ? ' is off: the shared file is left as it is.'
+        ? ' is off: what is already shared is left as it is.'
         : ' is off: its screens are hidden and its background work has stopped.');
       ctx.opts.onFeatures(f.key, next);
     } catch (err) {

@@ -46,8 +46,8 @@ def assert_group_labels_back(page: Page) -> None:
 
 
 def assert_default_feature_rows(group: Locator) -> None:
-    """Seven rows; every block is on by default but the opt-in one, which writes outside this install."""
-    expect(group.locator(".settings-feature")).to_have_count(7)
+    """Eight rows; every block is on by default but the two opt-in ones, which write outside this install."""
+    expect(group.locator(".settings-feature")).to_have_count(8)
     expect(group.locator(".toggle[aria-checked='true']")).to_have_count(6)
     publish = group.locator("[data-feature-key='publish_address']")
     expect(publish.locator(".toggle")).to_have_attribute("aria-checked", "false")
