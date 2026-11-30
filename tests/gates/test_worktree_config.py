@@ -1,4 +1,4 @@
-"""A git worktree's copy of the config reaches none of this PC's real folders, mail or services.
+"""A git worktree reaches none of this PC's real database, folders, mail or services.
 
 The fleet worktree helper copies ``config/config.json`` into a new worktree,
 removes the keys ``.fleet.toml [worktree] secret_config_keys`` names and empties

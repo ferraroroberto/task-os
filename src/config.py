@@ -26,6 +26,7 @@ from src import password
 from src.features import features_block, off_keys, on_keys
 from src.members.people import IMPLICIT_PERSON, Person, resolve_you
 from src.runtime import files as runtime_files
+from src.runtime.checkout import is_linked_worktree
 from src.sharing.settings import NetworkSharingConfig, TeamSyncConfig
 
 logger = logging.getLogger(__name__)
@@ -627,8 +628,8 @@ def _mirror_block(src: Path, mirror: dict[str, Any]) -> dict[str, Any]:
 
 def _is_worktree_config(src: Path) -> bool:
     """``src`` is this checkout's own config (or the sample beside it) and the
-    checkout is a linked git worktree, whose ``.git`` is a file."""
-    return (PROJECT_ROOT / ".git").is_file() and src.resolve().parent == CONFIG_DIR.resolve()
+    checkout is a linked git worktree."""
+    return is_linked_worktree(PROJECT_ROOT) and src.resolve().parent == CONFIG_DIR.resolve()
 
 
 def _folder_explorer_url(search: dict[str, Any], src: Path) -> str:

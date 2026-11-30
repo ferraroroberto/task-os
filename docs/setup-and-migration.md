@@ -31,7 +31,9 @@ Edit `config\config.json` **before the first run** (the keys are in [Configurati
 
 Without a `config.json` the app boots on the committed sample with the mirror and backup off, and Settings cannot save anything.
 
-**Where the database goes.** The database defaults to `C:\sqlite\task-os\tasks.db` (see the table below for the full order), a per-machine folder, not the checkout. Two checkouts on one machine therefore open the same database. For a trial clone beside a running install, set `TASK_OS_DATA_DIR` (a folder) or `TASKOS_DB_PATH` (a file) for that clone's process; with `TASKOS_DB_PATH` set, the mirror and backup only run in the database's own folder.
+**Where the database goes.** The database defaults to `C:\sqlite\task-os\tasks.db` (see the table below for the full order), a per-machine folder, not the checkout. Two clones on one machine therefore open the same database. For a trial clone beside a running install, set `TASK_OS_DATA_DIR` (a folder) or `TASKOS_DB_PATH` (a file) for that clone's process; with `TASKOS_DB_PATH` set, the mirror and backup only run in the database's own folder.
+
+**A linked git worktree has its own database.** A checkout made with `git worktree add` (its `.git` is a file, not a folder) is a test copy, so it opens `data\tasks.db` inside itself, gitignored, with the usage log and the restart status beside it. The app and the `tasks` CLI's direct (app-down) path both follow it, and it starts empty. `TASKOS_DB_PATH` and `TASK_OS_DATA_DIR` still win; `FLEET_DATA_ROOT` is ignored there, because it places the everyday database. While a worktree is on its own database, its mirror and backup only run inside that `data\` folder, whatever its config names. Removing the worktree removes the database with it.
 
 **Switch off what cannot run here, before the first start.** Nothing is detected automatically: a block is on until this machine's `config.json` says otherwise, and its background work (Issue sync, flagged-mail capture) starts within seconds of the first run. To keep a block from ever starting, add a `features` object to `config\config.json` now:
 
@@ -79,7 +81,7 @@ Stop the app on the old machine first (tray menu → Quit), so the database is c
 | --- | --- | --- |
 | Settings | `config/config.json` | Required. Holds the machine-local choices, including the secrets below. Copy it, then edit it (next section). |
 | Sign-in password hash | `config/app_password.json` | Optional. Without it, set a password again with `python -m src.password set`. Never commit it. |
-| The database | `tasks.db` in the runtime-data folder: `TASKOS_DB_PATH` if set, else `<TASK_OS_DATA_DIR>`, else `<FLEET_DATA_ROOT>\task-os`, else `C:\sqlite\task-os` on Windows | Required. This is all your tasks, comments and activity. Copy `tasks.db` alone: the `-wal` and `-shm` files next to it are empty after a clean stop. `tasks backup` makes a consistent copy while the app runs. |
+| The database | `tasks.db` in the runtime-data folder: `TASKOS_DB_PATH` if set, else `<TASK_OS_DATA_DIR>`, else `<FLEET_DATA_ROOT>\task-os`, else `C:\sqlite\task-os` on Windows (a linked worktree differs: above) | Required. This is all your tasks, comments and activity. Copy `tasks.db` alone: the `-wal` and `-shm` files next to it are empty after a clean stop. `tasks backup` makes a consistent copy while the app runs. |
 | The usage log | `usage.sqlite3` beside the database | Optional. Local view and tap counts only. |
 | Dated database copies | the folder `mirror.backup_dir` names | Optional. Already on a synced folder, they are not copied; the new machine points at the same folder. |
 | The markdown mirror | the folder `mirror.dir` names | Do not copy. It is rebuilt from the database on the first start, and a folder another install wrote into is treated as foreign edits. Point the new machine's `mirror.dir` at the same synced folder, or at an empty one. |

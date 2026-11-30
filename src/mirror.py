@@ -87,8 +87,8 @@ whose parent exists — the leaf is created; otherwise :attr:`Mirror.enabled`
 is ``False`` with a one-line reason surfaced by the log, ``/api/status`` and
 ``tasks mirror status``, never a silent no-op. Two boundaries keep a
 *disposable* instance out of the real folder by construction: an instance on
-an overridden database (``TASKOS_DB_PATH``) only mirrors / backs up to a
-folder beside that database, and the committed sample config never enables
+an overridden database (``TASKOS_DB_PATH``) or on a linked worktree's own only
+mirrors / backs up to a folder beside that database, and the committed sample config never enables
 either service (``src.config.load_config``).
 """
 
@@ -108,7 +108,7 @@ from typing import Any
 from src import tasks_repo as repo
 from src.config import AppConfig
 from src.dates import DateParseError, IntervalError, parse_date, parse_interval
-from src.db import DB_PATH_ENV, connect
+from src.db import connect, private_db_refusal
 from src.mirror_format import FILE_RE, MirrorParseError, ParsedFile, file_name, parse_file, render
 from src.placeholders import resolve_placeholders, unresolved_placeholders
 from src.runtime import files as runtime_files
@@ -157,21 +157,9 @@ def resolve_dir(raw: str, placeholders: dict[str, str], *, label: str) -> tuple[
     if missing:
         return None, f"{label}: unresolved placeholder(s) {', '.join('{' + m + '}' for m in missing)} — add them to config.placeholders"
     path = Path(resolved).expanduser()
-    override = os.environ.get(DB_PATH_ENV, "").strip()
-    if override:
-        # A harness / disposable instance (the one thing TASKOS_DB_PATH is for)
-        # only mirrors beside its own database. One pointed at the real synced
-        # folder rendered a temp DB over the live files, and the live watcher
-        # imported that as human edits — so this is refused, loudly,
-        # rather than left to whoever copies the sample config next.
-        root = Path(override).expanduser().resolve().parent
-        try:
-            path.resolve().relative_to(root)
-        except ValueError:
-            return None, (
-                f"{label}: {path} is outside the {DB_PATH_ENV} folder {root} — an instance on an "
-                f"overridden database only mirrors beside it; put {label} under {root} or unset {DB_PATH_ENV}"
-            )
+    refused = private_db_refusal(path, label)
+    if refused:
+        return None, refused
     if path.is_dir():
         return path, ""
     if path.parent.is_dir():

@@ -1,13 +1,15 @@
 """SQLite lifecycle — one ``get_db()`` dependency, WAL, ``sqlite3.Row``.
 
 Opens the task database — ``<fleet runtime-data root>/task-os/tasks.db``, resolved
-by ``src/runtime_data.py`` — and brings it to the current schema through the
+by ``src/runtime_data.py``, or a linked git worktree's own ``data/tasks.db`` — and brings it to the current schema through the
 versioned migrations in ``src/schema.py`` (``settings.schema_version`` is the
 marker). Every handler takes ``db: sqlite3.Connection = Depends(get_db)`` —
 never a per-handler ``sqlite3.connect`` (the fleet's one-dependency rule).
 
 ``TASKOS_DB_PATH`` overrides the file location — the e2e harness and unit
-tests point at a temp file so no test ever touches the real database.
+tests point at a temp file so no test ever touches the real database. A linked
+worktree is a test copy and needs no override to stay off it: its database is
+inside the checkout unless ``TASK_OS_DATA_DIR`` names a folder for it.
 """
 
 from __future__ import annotations
@@ -19,7 +21,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from src.runtime import files as runtime_files
-from src.runtime_data import runtime_db_path
+from src.runtime.checkout import is_linked_worktree
+from src.runtime_data import app_dir_env_var, runtime_db_path
 from src.schema import SCHEMA_VERSION, migrate
 
 logger = logging.getLogger(__name__)
@@ -30,25 +33,70 @@ logger = logging.getLogger(__name__)
 # here is a spinning HDD.
 DEFAULT_DB_PATH = runtime_db_path("task-os", "tasks.db")
 DB_PATH_ENV = "TASKOS_DB_PATH"
+#: The app's own data-folder override (``src/runtime_data.py`` reads it).
+DATA_DIR_ENV = app_dir_env_var("task-os")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 #: The usage log's file (vendored ``src/usage_log.py``), its own SQLite
 #: beside the task database — never a table in it, so losing it loses history only.
 USAGE_DB_NAME = "usage.sqlite3"
 
 __all__ = [
     "SCHEMA_VERSION", "connect", "connect_read_only", "db_path", "get_db", "init_db",
-    "read_only_uri", "schema_version", "usage_db_path",
+    "private_db_refusal", "read_only_uri", "schema_version", "usage_db_path", "worktree_data_dir",
 ]
 
 
+def worktree_data_dir() -> Path | None:
+    """This linked worktree's own ``data/`` folder; ``None`` in a primary checkout or
+    a plain clone, and when ``TASK_OS_DATA_DIR`` names the data folder.
+
+    ``FLEET_DATA_ROOT`` does not count: it places the everyday database, which a
+    worktree must not open.
+    """
+    if os.environ.get(DATA_DIR_ENV, "").strip() or not is_linked_worktree(PROJECT_ROOT):
+        return None
+    return PROJECT_ROOT / "data"
+
+
 def db_path() -> Path:
-    """The database file this process uses: env override → the fleet runtime-data root."""
+    """The database file this process uses: env override → a linked worktree's own
+    ``data/`` → the fleet runtime-data root."""
     override = os.environ.get(DB_PATH_ENV, "").strip()
-    return Path(override) if override else DEFAULT_DB_PATH
+    if override:
+        return Path(override)
+    own = worktree_data_dir()
+    return own / DEFAULT_DB_PATH.name if own else DEFAULT_DB_PATH
+
+
+def private_db_refusal(path: Path, label: str) -> str:
+    """Why the folder ``path`` may not take this database's files (the mirror, the backup), or ``""``.
+
+    A database that is not the everyday one (``TASKOS_DB_PATH``, or a linked
+    worktree's own) only writes beside itself. Rendered into the real synced
+    folder it overwrites the live files and the live watcher imports that as
+    human edits, so it is refused here whatever the config says.
+    """
+    override = os.environ.get(DB_PATH_ENV, "").strip()
+    if override:
+        root = Path(override).expanduser().resolve().parent
+        where, whose = f"the {DB_PATH_ENV} folder", "an instance on an overridden database"
+        way_out = f"put {label} under {root} or unset {DB_PATH_ENV}"
+    else:
+        own = worktree_data_dir()
+        if own is None:
+            return ""
+        root = own.resolve()
+        where, whose = "this linked worktree's data folder", "a worktree's own database"
+        way_out = f"put {label} under {root} or leave it blank"
+    if path.resolve().is_relative_to(root):
+        return ""
+    return f"{label}: {path} is outside {where} {root} — {whose} only mirrors beside it; {way_out}"
 
 
 def usage_db_path() -> Path:
     """The usage log's file: beside :func:`db_path`, so an instance on ``TASKOS_DB_PATH``
-    (the e2e instance, a unit test) never writes into the real runtime-data folder."""
+    (the e2e instance, a unit test) or in a linked worktree never writes into the real
+    runtime-data folder."""
     return db_path().with_name(USAGE_DB_NAME)
 
 
