@@ -57,7 +57,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           team_sync/ (opt-in, imported only while on: other copies' changes through a shared folder — its `__init__` names each module; docs/team-sync.md) · tasks/shared_rows.py (the raw writes it makes)
                           install/ (the per-PC install: config_merge.py — configs from samples, missing keys only when harmless · machine.py — opener + opt-in sign-in start · requirements.py · checklist.py · __main__.py)
                           ps_script.py (starts a repo .ps1 under any execution policy, AllSigned included, without overriding it)
-                          runtime/files.py (the one writer for runtime files whose path a caller names: refuses any path under a code folder at run time) · logger.py · static_versioning.py
+                          runtime/ (files.py: the one writer for runtime files whose path a caller names, refusing any path under a code folder at run time · checkout.py: whether this is a linked git worktree) · logger.py · static_versioning.py
 assets/opener/            the per-PC folder opener: opener.ps1 (the registered launcher) · opener.cmd (the handler) · install.txt (one-line PowerShell
                           install / uninstall) · install_opener.py (same via winreg) · README.md
 scripts/                  launcher.py (entrypoint: `tray` (default) | `webapp` | `port`), webapp.bat (the foreground dev server, a venv-finding wrapper over `launcher.py webapp`), verify-before-ship.ps1, classify_e2e.py, e2e_record_path.py (where the gate writes the e2e timing record), shot_determinism.py, gen_icons.py, import_notion.py (+ .bat), import_sharepoint.bat, import_time_prototype.py (#457),
