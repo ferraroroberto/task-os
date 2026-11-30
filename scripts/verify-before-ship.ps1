@@ -100,6 +100,12 @@
                              scripts/install_standard_ratchet_gate.py. Whole tree, never
                              routed; an exit 3 (a module or the playbook that cannot be
                              read) is NOT CONFIRMED and fails, never a pass or a skip.
+     10i. personal data ratchet — no tracked file gains an absolute local path, a personal
+                             email, the owner's handle used as a value or a term from the
+                             machine-local list beyond .ratchets/personal-data.json (empty),
+                             through scripts/personal_data_ratchet_gate.py. Whole tree,
+                             never routed; an exit 3 (no term list, or a file that cannot
+                             be read) is NOT CONFIRMED and fails, never a pass or a skip.
      11. pytest (unit)    — hermetic suite, tests/e2e excluded; a runtime write
                              --snapshot is taken first
      12. pytest (e2e)      — diff-proportionate: the browser slice is routed by
@@ -232,6 +238,9 @@ Invoke-Stage "probe fake ratchet"      { & $py -m scripts.probe_fake_ratchet_gat
 # Same wrapper shape: it maps the install standard script's exit 3 to NOT CONFIRMED
 # (tests/gates/test_install_standard_ratchet_gate.py pins it). Whole tree, never routed.
 Invoke-Stage "install standard ratchet" { & $py -m scripts.install_standard_ratchet_gate }
+# Same wrapper shape: it maps the personal data script's exit 3 to NOT CONFIRMED
+# (tests/gates/test_personal_data_ratchet_gate.py pins it). Whole tree, never routed.
+Invoke-Stage "personal data ratchet"   { & $py -m scripts.personal_data_ratchet_gate }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.

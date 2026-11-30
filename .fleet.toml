@@ -90,7 +90,7 @@ request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }
 # Not (yet) scaffold-owned — copied from the fleet reference apps the scaffold's
 # CLAUDE.md nominates; source repo noted in the key comment.
-# home-automation (25a80d144d3198b1a903499a94f93cc1ba3f4ba1): src/static_versioning.py (canonical
+# a reference app (25a80d144d3198b1a903499a94f93cc1ba3f4ba1): src/static_versioning.py (canonical
 #   BuildInfo/stamp_html/stamp_js; only the no_window import path adapted)
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
@@ -462,6 +462,17 @@ baseline = ".ratchets/comment.json"
 history_phrases = true
 docstrings = true
 
+# [personal_data_ratchet] -- scripts/personal_data_ratchet.py fails when a tracked file gains
+# an absolute local path, a personal email address, the owner's handle used as a value or a
+# term from the machine-local list (~/.config/personal-data/terms.toml, never committed)
+# beyond .ratchets/personal-data.json, which is empty: this repo is published to other
+# people, so any hit fails. Every rule is on. A rule with no terms to read is `unknown`,
+# exit 3, which fails the gate; a machine that runs it needs the list. Mechanism + limits:
+# project-scaffolding docs/personal-data-ratchet.md.
+[personal_data_ratchet]
+enabled  = true
+baseline = ".ratchets/personal-data.json"
+
 # /perf-review (fleet-config skills/perf-review): "ready" is Today's due list drawn, not
 # first contentful paint, which goes green on a painted shell before any task has loaded.
 # The review measures a phone profile, whose landing tab is Today (app.js defaultTab,
@@ -649,6 +660,9 @@ path = ".ratchets/install-standard.json"
 [[e2e.rule]]
 tier = "none"
 path = ".ratchets/comment.json"
+[[e2e.rule]]
+tier = "none"
+path = ".ratchets/personal-data.json"
 [[e2e.rule]]
 tier = "none"
 path = "LICENSE"

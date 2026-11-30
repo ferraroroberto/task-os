@@ -1,6 +1,6 @@
 """Webapp process manager — race-safe adopt-or-spawn for the HTTP/2 webapp child.
 
-Same shape as the sister trays (photo-ocr / voice-transcriber / app-launcher):
+Same shape as the sister trays (voice-transcriber / app-launcher):
 
 - ``status()`` — a real ``GET /healthz`` round-trip plus a TCP probe.
 - ``start()``  — adopts an already-listening webapp (no second spawn) or
