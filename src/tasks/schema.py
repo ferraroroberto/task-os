@@ -88,13 +88,22 @@ class CaptureDismissed(RepoError):
 #: the app's lifespan and the CLI's local backend. Unset = the one implicit
 #: member ``me`` (``src.config.IMPLICIT_PERSON``), the install on its own.
 _members: tuple[str, ...] = (DEFAULT_ACTOR,)
+#: The member this copy acts as, when that is not the install owner.
+_acting: str | None = None
 
 
-def set_members(ids: Sequence[str] | None) -> None:
-    """Plug in the members an ``owner`` may name, the install owner first;
-    ``None`` (or an empty list) restores the one implicit member."""
-    global _members
+def set_members(ids: Sequence[str] | None, *, you: str | None = None) -> None:
+    """Plug in the members an ``owner`` may name, the install owner first, and the
+    one this copy acts as; ``None`` (or an empty list) restores the one implicit member."""
+    global _members, _acting
     _members = tuple(str(i) for i in ids) if ids else (DEFAULT_ACTOR,)
+    _acting = you if you in _members[1:] else None
+
+
+def default_owner() -> str | None:
+    """Who owns a new task nobody gave an owner (a capture, an import, the CLI): the
+    member this copy acts as; ``None`` when that is the install owner, whom NULL names."""
+    return _acting
 
 
 def install_owner() -> str:

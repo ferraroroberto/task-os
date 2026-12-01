@@ -59,8 +59,8 @@ weekend``, ``in 2 weeks``, ISO) — resolved here through
 unknown phrase is a 422, never a silently unset date.
 
 A new task's ``owner`` is the body's, else the viewer's — the member
-whose credential made the request (``src.auth.resolve_viewer``: the install
-owner on plain loopback). A subtask is its creator's, never its parent's.
+whose credential made the request (``src.auth.resolve_viewer``: the member
+this install acts as on plain loopback). A subtask is its creator's, never its parent's.
 
 The actor written to ``activity`` / ``comments`` is the body's ``actor`` /
 ``author`` field, else the ``X-Actor`` header, else the configured default

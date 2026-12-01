@@ -383,8 +383,9 @@ class AppConfig:
     auth: AuthConfig = field(default_factory=AuthConfig)
     alerts: AlertsConfig = field(default_factory=AlertsConfig)
     people: tuple[Person, ...] = (IMPLICIT_PERSON,)
-    # Who acts on this PC, as a member id: the author of what the web app and
-    # the CLI write when no one else is named. Blank = the first team member, else none.
+    # Who "you" are on this copy, as a member id: the author of what the web app and
+    # the CLI write when no one else is named, whose tasks the mine view shows, and the
+    # name other copies know this one by. Blank = the first team member, else none.
     you: str = ""
     features_off: frozenset[str] = frozenset()
     features_on: frozenset[str] = frozenset()
@@ -401,6 +402,26 @@ class AppConfig:
         if picked is not None:
             return picked.name
         return self.team.people[0] if self.team.people else None
+
+    @property
+    def acting(self) -> Person:
+        """The member this copy is: the one ``you`` picks, else the install owner."""
+        return self.person(self.you) or self.owner
+
+    @property
+    def sync_name(self) -> str:
+        """What the other copies call this one: a name stored before it was tied to
+        ``you``, else :attr:`install_name`; blank when neither is set."""
+        return self.team_sync.name or self.install_name or ""
+
+    @property
+    def name_mismatch(self) -> tuple[str, str] | None:
+        """``(stored shared-folder name, the name this copy acts as)`` when an existing
+        config says two different people. Never settled on its own: the user picks."""
+        shared, acting = self.team_sync.name, self.install_name
+        if not shared or not acting or shared.casefold() == acting.casefold():
+            return None
+        return shared, acting
 
     @property
     def owner(self) -> Person:
@@ -836,12 +857,15 @@ def can_write_config(src: Path | None) -> bool:
     return src is not None and not _is_sample(src) and src.exists()
 
 
-def save_members(people: tuple[Person, ...], you: str, *, path: Path | None = None) -> Path:
+def save_members(
+    people: tuple[Person, ...], you: str, *, team_sync: TeamSyncConfig | None = None, path: Path | None = None,
+) -> Path:
     """Write the top-level ``people`` block and ``you`` into the **real** config —
     the same contract as :func:`save_auth` (every other key is preserved; the
     sample is never written). ``you`` replaces the legacy ``your_name``. A
     ``time.people`` that only spelled the same members a second time goes too, so
-    Time follows the one list; one naming other people stays. The caller passes
+    Time follows the one list; one naming other people stays. ``team_sync`` is written
+    with them when given, so a name and who it belongs to never part. The caller passes
     the file the running app loaded (``AppConfig.source_path``) and reloads it."""
     target, raw = _read_for_secret_write(path)
     time_block = _as_dict(raw.get("time"))
@@ -852,6 +876,8 @@ def save_members(people: tuple[Person, ...], you: str, *, path: Path | None = No
     raw["people"] = [{"id": p.id, "name": p.name} for p in people]
     raw.pop("your_name", None)
     raw["you"] = you
+    if team_sync is not None:
+        raw["team_sync"] = team_sync.to_raw()
     return _write_secret_config(target, raw)
 
 

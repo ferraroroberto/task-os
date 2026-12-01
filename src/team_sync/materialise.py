@@ -14,7 +14,7 @@ from src import clock as process_clock
 from src.tasks import shared_rows
 from src.team_sync import graph, store, writes
 from src.team_sync.capture import capture
-from src.team_sync.state import KINDS, ORIGIN_NAMES, Members, load, shared_fields
+from src.team_sync.state import KINDS, ORIGIN_NAMES, Members, load, nobodys, shared_fields
 
 #: The two sides of a flagged deletion, as the Conflicts list stores them.
 KEPT, DELETED = "kept", "deleted"
@@ -111,7 +111,7 @@ class Materialiser:
             return
         mine = shared_fields(row.kind, local, self.members)
         for name in row.settled_fields():
-            if mine[name] != row.data.get(name):
+            if mine[name] != row.data.get(name) and not nobodys(name, local, row.data.get(name)):
                 store.put_held(tx, row.uid, name, mine[name], row.data.get(name))
         if row.kind in ("comment", "link"):
             self.touched.add(int(local["task_id"]))
@@ -170,7 +170,7 @@ class Materialiser:
         mine, row_id = shared_fields(known.kind, local, self.members), int(local["id"])
         for name in known.settled_fields():
             value = known.data.get(name)
-            if mine[name] == value:
+            if mine[name] == value or nobodys(name, local, value):
                 store.drop_held(tx, uid, name)
                 continue
             if name == "parent":  # written with the rest of the tree

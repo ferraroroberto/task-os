@@ -839,7 +839,7 @@ flowchart LR
 | | **Voice quick-add** | on / off | the transcription chain, its state and reason |
 | | **AI Inbox triage** | on / off | the local-AI state and reason, what triage sends and that suggestions stay staged |
 | Available features | one switch per block (Time tracker · Calendar lane · Issue sync · Email and folders · Local AI · Mirror and backups · Publish host address and Shared folder, both off until opted in) | on / off, or *on, unavailable here: reason*, or *on, status unknown: reason* when that block's status cannot be read (the other rows stay); the opt-in row reads its last outcome (*Published* · *Unchanged* · *Unavailable* · *Failed*, with the reason) | a switch that applies at once, no reload; a block whose dependency is missing says why; turning Publish host address on publishes once, turning Shared folder on shows its group |
-| Shared folder (only while that feature is on) | **Folder and sync** | connected / unreachable / unknown / not set up | the folder, this copy's name, the check interval, what was last read and sent and what waits, **Sync now** |
+| Shared folder (only while that feature is on) | **Folder and sync** | connected / unreachable / unknown / not set up / who are you? | the folder, this copy's name, the check interval, what was last read and sent and what waits, **Sync now** |
 | | **Conflicts** | none / how many | what two people set at once: **Keep mine · Take theirs · Leave as is**; a deletion that met a change: **Keep it · Delete it** |
 | This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks); **Names in the data** with **Reassign** |
 | This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
@@ -1048,14 +1048,16 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings → You are · `#settings/yourname`.
-- **Holds:** a pick from the members, applied at once, and the name new comments are signed with.
+- **Holds:** a pick from the members, applied at once: whose tasks Mine shows, the name new comments are signed with and, with a shared folder, the name the others see.
 
 ### `settings.shared-folder` Folder and sync sheet
 
 - **Root:** `data-surface`
 - **Reach:** Settings → Folder and sync · `#settings/sharedfolder`.
-- **Holds:** what is shared and what stays here, the shared folder, this copy's name and the check interval (each saved as it changes), the folder's state, what was last read and sent, how many changes wait, **Sync now**, and How sync works, the model in plain words, with what the folder holds, its oldest batch and when each other copy last synced.
-- **States:** gone unless Shared folder is on.
+- **Holds:** what is shared and what stays here, the shared folder, this copy's name (the same setting as You are) and the check interval (each saved as it changes), the folder's state, what was last read and sent, how many changes wait, **Sync now**, and How sync works, the model in plain words, with what the folder holds, its oldest batch and when each other copy last synced.
+- **States:**
+  - gone unless Shared folder is on.
+  - a stored name and You are that are two people: both are named, with **I am …** for each.
 
 ### `settings.shared-conflicts` Conflicts sheet
 

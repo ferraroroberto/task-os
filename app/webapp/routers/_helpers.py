@@ -44,7 +44,7 @@ def resolve_actor(request: Request, explicit: str | None = None) -> str:
         if picked:
             return picked
     viewer = getattr(request.state, "viewer", None)
-    if viewer is not None and viewer.name and config is not None and viewer.id != config.owner.id:
+    if viewer is not None and viewer.name and config is not None and not viewer.owner:
         return viewer.name
     return getattr(config, "install_name", None) or DEFAULT_ACTOR
 

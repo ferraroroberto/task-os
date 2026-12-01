@@ -87,6 +87,12 @@ def shared_fields(kind: str, row: sqlite3.Row, members: Members) -> dict[str, An
     return out
 
 
+def nobodys(name: str, local: sqlite3.Row, shared: Any) -> bool:
+    """Whether this is the owner of a task nobody owns, here and in the shared state. It
+    reads as this install's own, so naming the install must not turn it into an edit."""
+    return name == "owner" and shared is None and local["owner"] is None
+
+
 def load(conn: sqlite3.Connection, kind: str, uid: str) -> sqlite3.Row | None:
     """The local row with this uid, with what :func:`shared_fields` needs joined in."""
     row: sqlite3.Row | None = conn.execute(f"{_SQL[kind]} WHERE c.uid = ?", (uid,)).fetchone()

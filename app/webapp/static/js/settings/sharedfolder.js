@@ -33,6 +33,8 @@ const SYNC_HTML = `
     <input data-track="settings.shared-folder" id="sharedFolderPath" class="input-native" type="text" autocomplete="off" spellcheck="false" placeholder="\\\\server\\share\\folder"></label>
   <label class="shared-folder-field"><span class="row-actions-label">Your name for the others</span>
     <input data-track="settings.shared-name" id="sharedFolderName" class="input-native" type="text" autocomplete="off" maxlength="60"></label>
+  <p class="card-meta">The same setting as You are, under This install: a name that is not a member yet is added to Team members. To fix a spelling, rename there.</p>
+  <div id="sharedFolderMismatch" role="status" hidden></div>
   <label class="shared-folder-field"><span class="row-actions-label">Check every (seconds)</span>
     <input data-track="settings.shared-interval" id="sharedFolderEvery" class="input-native" type="number" min="30" max="3600" step="10" inputmode="numeric"></label>
   <dl class="status-rows" id="sharedFolderStatus" aria-live="polite">
@@ -148,6 +150,26 @@ function renderConflicts(view, entries) {
   view.els.conflicts.replaceChildren.apply(view.els.conflicts, parts);
 }
 
+/** Two names for one person, from before they were one setting: which one is meant is the user's to say. */
+function renderMismatch(view, found) {
+  const host = view.els.mismatch;
+  host.hidden = !found;
+  if (!found) { host.replaceChildren(); return; }
+  if (host.dataset.names === found.shared + '|' + found.you && host.childElementCount) return;
+  host.dataset.names = found.shared + '|' + found.you;
+  const actions = el('div', 'card-actions');
+  [found.shared, found.you].forEach(function (name, at) {
+    const b = el('button', 'button-surface', 'I am ' + name);
+    b.type = 'button';
+    // dynamic-id-exempt: shared or you, the two sides
+    b.dataset.track = 'shared-folder.i-am-' + (at ? 'you' : 'shared');
+    b.addEventListener('click', function () { view.saveName(name); });
+    actions.append(b);
+  });
+  host.replaceChildren(el('p', 'card-meta', 'The others know this copy as ' + found.shared
+    + ', but here You are ' + found.you + ', so Mine shows the tasks of ' + found.you + '. Which one are you?'), actions);
+}
+
 /** The status rows, each fact in its own words: an unknown state is never shown as connected. */
 function render(view, st) {
   const els = view.els;
@@ -155,6 +177,7 @@ function render(view, st) {
     [els.state, els.pull, els.push, els.pending].forEach(function (dd) { dd.textContent = 'unknown'; });
     els.meta.textContent = 'unknown';
     els.meta.dataset.tone = 'attention';
+    renderMismatch(view, null);
     renderFolder(view, null, null);
     return;
   }
@@ -163,9 +186,10 @@ function render(view, st) {
   [['folder', els.path], ['name', els.name], ['check_seconds', els.every]].forEach(function (pair) {
     if (document.activeElement !== pair[1]) pair[1].value = st[pair[0]];
   });
+  renderMismatch(view, st.mismatch);
   const word = st.unavailable ? 'not set up' : st.state;
-  els.meta.textContent = word;
-  if (word === 'connected') delete els.meta.dataset.tone;
+  els.meta.textContent = st.mismatch ? 'who are you?' : word;
+  if (word === 'connected' && !st.mismatch) delete els.meta.dataset.tone;
   else els.meta.dataset.tone = 'attention';
   els.state.replaceChildren(statusPart(st.unavailable ? 'off' : TONES[st.state], word));
   const why = st.unavailable || st.problem;
@@ -240,14 +264,22 @@ function wire(view) {
     try {
       await ask(view, PATH, { method: 'PUT', body: body });
       toast('Saved', 'success');
+      return true;
     } catch (err) {
       toast(err.message || 'Could not save', 'error');
       ask(view, PATH).catch(function () {});
       input.focus();
+      return false;
     }
   }
+  // The name is who You are: the members, the You are row and Mine follow it.
+  view.saveName = async function (name) {
+    if (await save({ name: name }, els.name)) {
+      await Promise.all([view.opts.onMembers(), view.refreshMembers()]);
+    }
+  };
   els.path.addEventListener('change', function () { save({ folder: els.path.value }, els.path); });
-  els.name.addEventListener('change', function () { save({ name: els.name.value }, els.name); });
+  els.name.addEventListener('change', function () { view.saveName(els.name.value); });
   els.every.addEventListener('change', function () { save({ check_seconds: Number(els.every.value) }, els.every); });
   els.sync.addEventListener('click', async function () {
     els.sync.disabled = true;
@@ -278,9 +310,9 @@ export function mountSharedFolder(ctx) {
   body.append(sync, conflicts);
   const byId = function (id) { return document.getElementById(id); };
   const view = {
-    opts: ctx.opts, on: null, poll: null, every: 0, changes: null,
+    opts: ctx.opts, refreshMembers: function () { return ctx.members.refresh(); }, saveName: null, on: null, poll: null, every: 0, changes: null,
     els: {
-      path: byId('sharedFolderPath'), name: byId('sharedFolderName'), every: byId('sharedFolderEvery'),
+      path: byId('sharedFolderPath'), name: byId('sharedFolderName'), mismatch: byId('sharedFolderMismatch'), every: byId('sharedFolderEvery'),
       state: byId('sharedFolderState'), pull: byId('sharedFolderPull'), push: byId('sharedFolderPush'),
       pending: byId('sharedFolderPending'), sync: byId('sharedFolderSync'),
       keep: byId('sharedFolderKeep'), size: byId('sharedFolderSize'), oldest: byId('sharedFolderOldest'),
@@ -291,6 +323,7 @@ export function mountSharedFolder(ctx) {
   view.els.sync.innerHTML = icon('refresh-cw') + ' Sync now';
   wire(view);
   return {
+    refresh: function () { if (view.on) ask(view, PATH).catch(function () {}); },
     setOn: function (on) {
       if (on === view.on) return;
       view.on = on;

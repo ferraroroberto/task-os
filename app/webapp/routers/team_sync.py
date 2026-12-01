@@ -3,8 +3,10 @@
 
     GET  /api/team-sync                    → folder, name, check_seconds, state, problem, pending,
                                              last_push, last_pull, conflicts, counted (what the folder
-                                             held when last counted), others; never touches the share
-    PUT  /api/team-sync                    {"folder"?, "name"?, "check_seconds"?} → the same
+                                             held when last counted), others, mismatch; never touches the share
+    PUT  /api/team-sync                    {"folder"?, "name"?, "check_seconds"?} → the same; a name is who
+                                             "you" are: it picks that member, or adds them (the install
+                                             owner only, 403 ``owner_only``); blank follows ``you``
     POST /api/team-sync/run                → asks for a sync, waits a moment, answers the same
     POST /api/team-sync/conflicts/{id}     {"choice": "mine" | "theirs" | "leave"} → the same
 """
@@ -21,7 +23,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.webapp.routers._helpers import error_response, require_signed_in
-from src.config import can_write_config, save_team_sync
+from app.webapp.routers.members import apply_members, not_owner
+from src.config import AppConfig, can_write_config, save_team_sync
+from src.members import edit
 from src.sharing.settings import BOUNDS, TeamSyncConfig
 from src.team_sync.share import folder_problem
 
@@ -78,6 +82,8 @@ def _save(body: SettingsBody, request: Request) -> JSONResponse | None:
     if problem:
         return error_response(422, "validation_error", problem)
     settings = TeamSyncConfig.from_raw({**config.team_sync.to_raw(), **changes})
+    if changes.get("name"):
+        return _save_name(request, config, settings)
     try:
         save_team_sync(settings, path=config.source_path)
     except OSError as exc:
@@ -85,6 +91,16 @@ def _save(body: SettingsBody, request: Request) -> JSONResponse | None:
         return error_response(500, "config_write_failed", "the config file could not be written")
     request.app.state.config = replace(config, team_sync=settings)
     return None
+
+
+def _save_name(request: Request, config: AppConfig, settings: TeamSyncConfig) -> JSONResponse | None:
+    """Save ``settings`` with their name as the member this copy acts as, the one place it is kept."""
+    if edit.member_named(config, settings.name) is None:
+        refused = not_owner(request)
+        if refused is not None:
+            return refused
+    done = apply_members(request, edit.pick_name(config, settings.name), team_sync=replace(settings, name=""))
+    return done if isinstance(done, JSONResponse) else None
 
 
 @router.post("/run")

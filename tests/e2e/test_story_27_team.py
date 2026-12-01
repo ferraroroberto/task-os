@@ -302,7 +302,9 @@ def _owner_names_themselves(browser: Browser, base: str, quotes: int, shots: Pat
         leave_settings(page)
         page.locator("nav.tabs .tab[data-tab='board']").click()
         whose = open_filter_sheet(page, "paneBoard").locator(".owner-switch [data-owner='ada-example']")
-        expect(whose).to_have_text("Ada Lovelace")
+        # You are is who Mine is, so the picked member has no segment of their own name
+        expect(whose).to_have_text("Mine")
+        assert _get(base, "/api/me")["name"] == "Ada Lovelace"
         close_filter_sheet(page)
         _back_to_the_task(page, base, quotes)
         drawer.locator(".comment-input").fill("Noted.")
@@ -393,8 +395,11 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         expect(page.locator("#settingsGroupShared")).to_be_visible()
         expect(page.locator("#sharedFolderMeta")).to_have_text("not set up")
         _sheet(page, "sharedfolder")
-        page.locator("#sharedFolderName").fill("Alex")
+        page.locator("#sharedFolderName").fill("Alex Chen")
         page.locator("#sharedFolderName").blur()
+        # the name is who You are: the row and the mine view's own answer follow it
+        expect(page.locator("#yourNameMeta")).to_have_text("Alex Chen")
+        assert _get(base, "/api/me")["name"] == "Alex Chen"
         page.locator("#sharedFolderPath").fill(str(tmp_path / "shared"))
         page.locator("#sharedFolderPath").blur()
         expect(page.locator("#sharedFolderState")).to_have_text("connected", timeout=20_000)

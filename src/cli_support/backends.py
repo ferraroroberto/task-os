@@ -249,7 +249,8 @@ class LocalBackend:
         self.actor = actor
         self._repo = tasks_repo
         # who an `owner` may name, and who a NULL one is — as the app's lifespan does
-        tasks_repo.set_members([p.id for p in load_config().people])
+        config = load_config()
+        tasks_repo.set_members([p.id for p in config.people], you=config.acting.id)
         init_db()
         self.conn: sqlite3.Connection = connect()
         # Writes made here bypass the app's debounced exporter, so collect the
