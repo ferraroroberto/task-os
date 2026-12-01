@@ -59,7 +59,7 @@ class EmailsAdapter:
         assert self.client is not None
         state, reason, detail = self.client.part_state("emails")
         note = f"{detail['count']} mail(s)" if state == OK and detail.get("count") is not None else None
-        return state, reason, note
+        return self.client.name_mismatch(state, reason, note)
 
     def search(self, q: str, limit: int) -> list[Hit]:
         assert self.client is not None

@@ -1179,6 +1179,10 @@ surfaces:
     root: data-surface
     reach:
       - "Settings → Search · `#settings/search`."
+    states:
+      - >-
+        folder-explorer answering on http while the setting says https: the Folders and Emails
+        rows add that, with the address to set.
   - id: settings.opener
     area: settings
     title: Folder opener sheet
