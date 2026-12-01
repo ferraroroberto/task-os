@@ -1065,8 +1065,8 @@ surfaces:
         (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a
         centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape
         returns to the tab, which stays as it was under it. Under the header a line names what needs
-        attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then six
-        inset groups (seven while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current
+        attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then seven
+        inset groups (eight while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current
         value (in the attention or danger tone when it is an exception) and a chevron. A row opens
         its **sheet**, a modal over the page on every width (the Email archiving report's sheet
         spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
@@ -1105,6 +1105,8 @@ surfaces:
       - to: settings.mirror
       - to: settings.archive
       - to: settings.capture
+      - to: settings.data-structure
+        via: the Data structure group
   - id: settings.row-actions
     area: settings
     title: Row actions sheet
@@ -1272,6 +1274,44 @@ surfaces:
       - "Settings → Mirror and backup · `#settings/mirror`."
     states:
       - gone when Mirror and backups is off.
+  - id: settings.data-structure
+    area: settings
+    title: Data structure group
+    root: data-surface
+    reach:
+      - "Settings → Data structure, the last group."
+    holds:
+      - >-
+        one row per database the app keeps, **Tasks** and **Usage log**, each saying how many
+        tables it has, or *Unknown*.
+    does:
+      - a tap opens that database's sheet.
+      - the files are read each time Settings opens, never on a poll.
+    states:
+      - "*Checking…* while an answer is awaited, when the row opens nothing."
+      - "*Unknown* when a database could not be read, never an empty one."
+    why: how the data is built is read from the files, so it cannot go stale as a drawing would.
+    links:
+      - to: settings.data-structure-sheet
+        via: a database row
+  - id: settings.data-structure-sheet
+    area: settings
+    title: Data structure sheet
+    root: data-surface
+    reach:
+      - "Settings → Data structure → a database."
+    holds:
+      - the tables as a list or as a diagram of their links.
+      - one table with its neighbours, columns, links and indexes.
+      - "**Copy Mermaid**, and *Try again* when the database could not be read."
+    does:
+      - a tap on a table opens it with the tables it links to; the back arrow returns to all tables.
+      - "**Copy Mermaid** copies what is shown, over plain HTTP too."
+      - "**Done**, **×** and Escape close it and leave Settings open."
+      - structure only, never a row of data.
+    states:
+      - a declared link is solid; one inferred from a column name is dashed and says so.
+      - a database that could not be read says why.
   - id: settings.time-menu
     area: settings
     title: Time categories menu (⋮)

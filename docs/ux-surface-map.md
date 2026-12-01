@@ -112,7 +112,7 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 | [History](#history) | 2 |
 | [Search and command palette](#search-and-command-palette) | 3 |
 | [Done journal](#done-journal) | 1 |
-| [Settings](#settings) | 24 |
+| [Settings](#settings) | 26 |
 | [Sign-in and team name](#sign-in-and-team-name) | 2 |
 | [Overlay catalog](#overlay-catalog) | 2 |
 
@@ -203,16 +203,16 @@ flowchart LR
   s14(["Top strip · Shared strip above every list"])
   s21(["Row · The task row"])
   s49(["Command palette · Search and command palette"])
-  s78(["Sign-in · Sign-in and team name"])
-  s79(["Name picker · Sign-in and team name"])
+  s80(["Sign-in · Sign-in and team name"])
+  s81(["Name picker · Sign-in and team name"])
   s1 --> s6
   s6 --> s14
   s6 --> s8
   s6 --> s21
   s6 -->|"desktop"| s7
   s49 --> s6
-  s78 --> s6
-  s79 --> s6
+  s80 --> s6
+  s81 --> s6
 ```
 
 ### `today.list` List
@@ -323,7 +323,7 @@ flowchart LR
   s6(["List · Today"])
   s9(["Planner · Planner"])
   s25(["Date sheet / popover · The task row"])
-  s80(["Confirm dialog · Overlay catalog"])
+  s82(["Confirm dialog · Overlay catalog"])
   s40(["Folder picker · Task drawer"])
   s48(["Search tab · Search and command palette"])
   s53(["Journal · Done journal"])
@@ -334,7 +334,7 @@ flowchart LR
   s14 --> s19
   s17 -->|"+N more"| s18
   s19 --> s25
-  s19 --> s80
+  s19 --> s82
   s20 --> s40
   s48 --> s16
   s53 --> s14
@@ -496,18 +496,18 @@ flowchart LR
   s20(["Quick-add dialog · Shared strip above every list"])
   s21(["Row · The task row"])
   s24(["Row menu (⋯) · The task row"])
-  s80(["Confirm dialog · Overlay catalog"])
-  s81(["Folder and conversation popover · Overlay catalog"])
+  s82(["Confirm dialog · Overlay catalog"])
+  s83(["Folder and conversation popover · Overlay catalog"])
   s48(["Search tab · Search and command palette"])
   s49(["Command palette · Search and command palette"])
   s51(["History · History"])
-  s76(["Email archiving report · Settings"])
+  s78(["Email archiving report · Settings"])
   s20 --> s40
   s21 -->|"tap / Enter"| s27
   s24 --> s27
   s27 --> s36
   s27 --> s40
-  s27 --> s80
+  s27 --> s82
   s27 -->|"a block inside the drawer"| s31
   s27 -->|"a block inside the drawer"| s33
   s27 -->|"a block inside the drawer"| s29
@@ -522,12 +522,12 @@ flowchart LR
   s28 -->|"the breadcrumb"| s36
   s28 -->|"···"| s39
   s31 -->|"the Parent row"| s36
-  s32 -->|"a folder or conversation chip"| s81
+  s32 -->|"a folder or conversation chip"| s83
   s32 -->|"Find in folder index"| s40
   s48 --> s27
   s49 --> s27
   s51 --> s27
-  s76 --> s40
+  s78 --> s40
 ```
 
 ### `drawer.panel` Task drawer
@@ -871,18 +871,20 @@ flowchart LR
   s72["Conflicts sheet"]
   s73["Database sheet"]
   s74["Mirror and backup sheet"]
-  s75["Time categories menu (⋮)"]
-  s76["Email archiving report"]
-  s77["Report row menu (⋮)"]
+  s75["Data structure group"]
+  s76["Data structure sheet"]
+  s77["Time categories menu (⋮)"]
+  s78["Email archiving report"]
+  s79["Report row menu (⋮)"]
   s0(["Header · Chrome"])
   s49(["Command palette · Search and command palette"])
   s46(["Time dialogs · Time"])
-  s80(["Confirm dialog · Overlay catalog"])
+  s82(["Confirm dialog · Overlay catalog"])
   s40(["Folder picker · Task drawer"])
   s0 --> s54
   s49 --> s54
   s54 --> s55
-  s55 --> s76
+  s55 --> s78
   s55 --> s63
   s55 --> s49
   s55 --> s56
@@ -902,21 +904,23 @@ flowchart LR
   s55 --> s74
   s55 --> s62
   s55 --> s61
-  s62 -->|"the report below"| s76
+  s55 -->|"the Data structure group"| s75
+  s62 -->|"the report below"| s78
   s63 --> s46
-  s63 -->|"the ⋮ beside an area or category"| s75
+  s63 -->|"the ⋮ beside an area or category"| s77
   s68 -->|"Add member, Rename, and Remove of a member who owns tasks"| s46
-  s68 -->|"Remove of a member who owns no task"| s80
+  s68 -->|"Remove of a member who owns no task"| s82
   s68 -->|"the ⋮ beside a member"| s69
-  s76 --> s40
-  s76 --> s80
-  s76 -->|"the ⋮ on a desktop row"| s77
+  s75 -->|"a database row"| s76
+  s78 --> s40
+  s78 --> s82
+  s78 -->|"the ⋮ on a desktop row"| s79
 ```
 
 ### `settings.pane` Settings
 
 - **Root:** `data-surface`
-- **Reach:** the header gear · palette *Go to Settings* · `#settings`. The fleet's full Settings page (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape returns to the tab, which stays as it was under it. Under the header a line names what needs attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then six inset groups (seven while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current value (in the attention or danger tone when it is an exception) and a chevron. A row opens its **sheet**, a modal over the page on every width (the Email archiving report's sheet spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
+- **Reach:** the header gear · palette *Go to Settings* · `#settings`. The fleet's full Settings page (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape returns to the tab, which stays as it was under it. Under the header a line names what needs attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then seven inset groups (eight while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current value (in the attention or danger tone when it is an exception) and a chevron. A row opens its **sheet**, a modal over the page on every width (the Email archiving report's sheet spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
 - **Leads to:** [Settings sheet](#settingssheet-settings-sheet)
 
 ### `settings.sheet` Settings sheet
@@ -948,6 +952,7 @@ flowchart LR
   - [Mirror and backup sheet](#settingsmirror-mirror-and-backup-sheet)
   - [Email archiving sheet](#settingsarchive-email-archiving-sheet)
   - [Capture into Inbox sheet](#settingscapture-capture-into-inbox-sheet)
+  - [Data structure group](#settingsdata-structure-data-structure-group) (the Data structure group)
 
 ### `settings.row-actions` Row actions sheet
 
@@ -1068,6 +1073,37 @@ flowchart LR
 - **Reach:** Settings → Mirror and backup · `#settings/mirror`.
 - **States:** gone when Mirror and backups is off.
 
+### `settings.data-structure` Data structure group
+
+- **Root:** `data-surface`
+- **Reach:** Settings → Data structure, the last group.
+- **Holds:** one row per database the app keeps, **Tasks** and **Usage log**, each saying how many tables it has, or *Unknown*.
+- **Does:**
+  - a tap opens that database's sheet.
+  - the files are read each time Settings opens, never on a poll.
+- **States:**
+  - *Checking…* while an answer is awaited, when the row opens nothing.
+  - *Unknown* when a database could not be read, never an empty one.
+- **Why:** how the data is built is read from the files, so it cannot go stale as a drawing would.
+- **Leads to:** [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) (a database row)
+
+### `settings.data-structure-sheet` Data structure sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings → Data structure → a database.
+- **Holds:**
+  - the tables as a list or as a diagram of their links.
+  - one table with its neighbours, columns, links and indexes.
+  - **Copy Mermaid**, and *Try again* when the database could not be read.
+- **Does:**
+  - a tap on a table opens it with the tables it links to; the back arrow returns to all tables.
+  - **Copy Mermaid** copies what is shown, over plain HTTP too.
+  - **Done**, **×** and Escape close it and leave Settings open.
+  - structure only, never a row of data.
+- **States:**
+  - a declared link is solid; one inferred from a column name is dashed and says so.
+  - a database that could not be read says why.
+
 ### `settings.time-menu` Time categories menu (⋮)
 
 - **Root:** `data-surface`
@@ -1096,12 +1132,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s78["Sign-in"]
-  s79["Name picker"]
+  s80["Sign-in"]
+  s81["Name picker"]
   s6(["List · Today"])
-  s78 --> s79
-  s78 --> s6
-  s79 --> s6
+  s80 --> s81
+  s80 --> s6
+  s81 --> s6
 ```
 
 ### `login.card` Sign-in
@@ -1142,18 +1178,18 @@ A modal hides the phone's floating nav while it is open.
 
 ```mermaid
 flowchart LR
-  s80["Confirm dialog"]
-  s81["Folder and conversation popover"]
+  s82["Confirm dialog"]
+  s83["Folder and conversation popover"]
   s19(["Select mode and bulk bar · Shared strip above every list"])
   s27(["Task drawer · Task drawer"])
   s32(["Links · Task drawer"])
   s68(["Team members sheet · Settings"])
-  s76(["Email archiving report · Settings"])
-  s19 --> s80
-  s27 --> s80
-  s32 -->|"a folder or conversation chip"| s81
-  s68 -->|"Remove of a member who owns no task"| s80
-  s76 --> s80
+  s78(["Email archiving report · Settings"])
+  s19 --> s82
+  s27 --> s82
+  s32 -->|"a folder or conversation chip"| s83
+  s68 -->|"Remove of a member who owns no task"| s82
+  s78 --> s82
 ```
 
 ### `confirm.dialog` Confirm dialog
@@ -1266,12 +1302,14 @@ flowchart LR
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Mirror and backup sheet](#settingsmirror-mirror-and-backup-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Email archiving sheet](#settingsarchive-email-archiving-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Capture into Inbox sheet](#settingscapture-capture-into-inbox-sheet) |
+| [Settings sheet](#settingssheet-settings-sheet) | the Data structure group | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Email archiving sheet](#settingsarchive-email-archiving-sheet) | the report below | [Email archiving report](#archivereport-email-archiving-report) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) |  | [Time dialogs](#timedialog-time-dialogs) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) | the ⋮ beside an area or category | [Time categories menu (⋮)](#settingstime-menu-time-categories-menu-) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | Add member, Rename, and Remove of a member who owns tasks | [Time dialogs](#timedialog-time-dialogs) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | Remove of a member who owns no task | [Confirm dialog](#confirmdialog-confirm-dialog) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | the ⋮ beside a member | [Team members menu (⋮)](#settingsmembers-menu-team-members-menu-) |
+| [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [Email archiving report](#archivereport-email-archiving-report) |  | [Folder picker](#folderpicker-folder-picker) |
 | [Email archiving report](#archivereport-email-archiving-report) |  | [Confirm dialog](#confirmdialog-confirm-dialog) |
 | [Email archiving report](#archivereport-email-archiving-report) | the ⋮ on a desktop row | [Report row menu (⋮)](#archiverow-menu-report-row-menu-) |

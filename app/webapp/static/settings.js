@@ -40,6 +40,9 @@
  *                  somewhere to be up.
  *   AI             whether the local hub used by staged Inbox triage is
  *                  enabled and reachable, plus the configured model.
+ *   Data structure one row per database of the app, opening its tables and
+ *                  diagram: js/settings/datastructure.js over the vendored
+ *                  data-structure; read when the page opens.
  *   Features       one switch per coarse feature block (src/features.py): off
  *                  hides its screens and stops its background work, machine-local,
  *                  no restart. The rows of an off block leave the other groups too.
@@ -75,6 +78,7 @@ import { wireSignOut } from './js/settings/access.js';
 import { renderArchive } from './js/settings/archive.js';
 import { wireCalendarRefresh } from './js/settings/calendar.js';
 import { wireCaptureRunNow } from './js/settings/capture.js';
+import { mountDataStructure } from './js/settings/datastructure.js';
 import { wireFullscreen, wirePaletteOpen, wireTextSize } from './js/settings/device.js';
 import { lookupEls } from './js/settings/elements.js';
 import { mountMembers } from './js/settings/members.js';
@@ -99,6 +103,7 @@ import { headParts } from './js/settings/words.js';
  *          onFeatures: (key: string, on: boolean) => void, onSynced: () => void,
  *          onMembers: () => Promise<void>}} opts
  * @returns {{refreshStatus: () => Promise<void>, refreshSearchStatus: () => Promise<void>,
+ *            refreshDataStructure: () => Promise<void>,
  *            renderArchive: (st: object|null) => void,
  *            renderIssues: (status: object|null) => void,
  *            showSheet: (key: string) => boolean, hideSheet: () => void,
@@ -129,10 +134,12 @@ export function mountSettings(opts) {
   ctx.sharedFolder = mountSharedFolder(ctx);
   const features = mountFeatures(ctx);
   const sheets = createSheets(ctx);
+  const refreshDataStructure = mountDataStructure();
 
   return {
     refreshStatus: ctx.refreshStatus,
     refreshFeatures: features.refresh,
+    refreshDataStructure: refreshDataStructure,
     renderArchive: function (st) { renderArchive(ctx, st); },
     refreshSearchStatus: function () { return refreshSearchStatus(ctx); },
     renderIssues: function (st) { renderIssues(ctx, st); },

@@ -54,4 +54,6 @@ All under `/api/`, JSON in and out; errors are one envelope everywhere: `{"error
 | | All four writes: 409 `config_readonly` when the app runs on the sample or without a config file; the member writes are the install owner's (403 `owner_only` for anyone else). `GET /api/status` carries `author: {you, author}` |
 | `GET /api/team` · `POST /api/team/name` `{name}` · `GET /api/team/avatars/{index}` | team mode: `{enabled, people: [{name, avatar}], you}` · pick this browser's name (the `taskos_name` cookie; 409 `team_disabled` when off, 422 for a name not in `team.people`) · that person's avatar image (404 without one) |
 
+`GET /api/schema` → `{databases: [{id, label, state ok|unknown, reason, tables, links}]}` for **Settings → Data structure**: the structure of `tasks.db` and `usage.sqlite3`, read-only, never a row or a path (see [Data structure](data-model.md#data-structure-in-settings)).
+
 Also `GET /` shell · `GET /login` sign-in page · `GET /healthz` liveness · `GET /opener/opener.cmd` and `GET /opener/opener.ps1` (the per-PC opener's handler and launcher, public so a second PC's install one-liner can download them). Every `/api/` route except `/api/version` and `/api/login` needs the caller to be loopback or to carry the token — or, in team mode, the team cookie (see "Phone access & auth" and "Team mode").

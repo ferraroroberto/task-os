@@ -94,6 +94,7 @@ One feature file per view, each with the exact pytest node that drives it. Read 
 | settings-archive | `features/settings-archive.md` | 1 | 0 |
 | settings-calendar | `features/settings-calendar.md` | 1 | 0 |
 | settings-capture | `features/settings-capture.md` | 1 | 0 |
+| settings-data-structure | `features/settings-data-structure.md` | 1 | 0 |
 | settings-install | `features/settings-install.md` | 1 | 0 |
 | settings-issues | `features/settings-issues.md` | 1 | 0 |
 | settings-mirror | `features/settings-mirror.md` | 1 | 0 |

@@ -32,6 +32,7 @@ The step-by-step user stories this map sits beside, with their screenshots, test
 | [settings-archive](settings-archive.md) | 1 | 0 | extra_steps |
 | [settings-calendar](settings-calendar.md) | 1 | 0 | extra_steps |
 | [settings-capture](settings-capture.md) | 1 | 0 | extra_steps |
+| [settings-data-structure](settings-data-structure.md) | 1 | 0 | extra_steps |
 | [settings-install](settings-install.md) | 1 | 0 | extra_steps |
 | [settings-issues](settings-issues.md) | 1 | 0 | extra_steps |
 | [settings-mirror](settings-mirror.md) | 1 | 0 | extra_steps |
@@ -52,9 +53,18 @@ The step-by-step user stories this map sits beside, with their screenshots, test
 - `tests/e2e/_board_walks.py::_journal_days_and_filters`: `journal.pane` is called outside a test function
 - `tests/e2e/_board_walks.py::_keys_set_search_and_help`: `keys.help` is called outside a test function
 - `tests/e2e/_board_walks.py::_keys_set_search_and_help`: `search.palette` is called outside a test function
+- `tests/e2e/_board_walks.py::_walk_many_members`: `strip.people-sheet` is called outside a test function
+- `tests/e2e/_data_structure_steps.py::walk_data_structure_phone`: `settings.data-structure-sheet` is called outside a test function
+- `tests/e2e/_data_structure_steps.py::walk_data_structure`: `settings.data-structure-sheet` is called outside a test function
+- `tests/e2e/_history_steps.py::_walk`: `history.kinds` is called outside a test function
+- `tests/e2e/_history_steps.py::_walk`: `history.pane` is called outside a test function
 - `tests/e2e/test_story_04_triage.py::_walk_phone_rows_and_drawer_sheet`: `row.date` is called outside a test function
 - `tests/e2e/test_story_04_triage.py::_walk_starts_and_snooze`: `row.menu` is called outside a test function
 - `tests/e2e/test_story_04_triage.py::_walk_today_split`: `today.detail-split` is called outside a test function
 - `tests/e2e/test_story_05_board.py::_walk_delete_task`: `confirm.dialog` is called outside a test function
+- `tests/e2e/test_story_10_search.py::_weaker_matches_sit_under_a_label`: `search.weaker` is called outside a test function
+- `tests/e2e/test_story_27_team.py::_owner_names_themselves`: `settings.members` is called outside a test function
 - `tests/e2e/test_story_27_team.py::_owner_names_themselves`: `settings.your-name` is called outside a test function
+- `tests/e2e/test_story_27_team.py::_two_copies_share_a_folder`: `settings.shared-conflicts` is called outside a test function
+- `tests/e2e/test_story_27_team.py::_two_copies_share_a_folder`: `settings.shared-folder` is called outside a test function
 <!-- gen:end index -->

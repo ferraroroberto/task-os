@@ -2,7 +2,8 @@
 
     Tray icon appears → the browser opens http://127.0.0.1:8448 → an empty
     state says "Add your first task" → the theme toggle flips light/dark (and
-    persists) → the footer shows the git SHA from /api/version.
+    persists) → the footer shows the git SHA from /api/version → Settings →
+    Data structure shows the app's two databases and copies a diagram.
 
 Walks the story against a disposable instance (see conftest) at 1440×900
 desktop (the pytest-playwright browser — Chromium by default) and at 390×844
@@ -11,6 +12,8 @@ and dark, saving the numbered proof shots the validation record links to:
 
     docs/screenshots/story-01-open-{1,2}-desktop.png   (light, dark)
     docs/screenshots/story-01-open-{1,2}-phone.png     (light, dark)
+    docs/screenshots/story-01-open-3-desktop.png       (Tasks diagram, light)
+    docs/screenshots/story-01-open-3-phone.png         (Tasks tables, dark)
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ import pytest
 from playwright.sync_api import Browser, Page, Playwright, expect
 
 from src.schema import SCHEMA_VERSION
+from tests.e2e._data_structure_steps import walk_data_structure, walk_data_structure_phone
 from tests.e2e._geometry import (
     assert_min_target,
     assert_no_horizontal_overflow,
@@ -218,6 +222,7 @@ def _desktop_leg(webapp: str, browser: Browser, shots: Path, sha: str) -> None:
         page.click("#themeToggle")
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
         assert _stored_theme(page) == "light"
+        walk_data_structure(page, shots / "story-01-open-3-desktop.png")
 
         # Today leads the nav at 1280 as at 1440 and 390, and a deep link still
         # beats the landing tab (#319).
@@ -453,6 +458,8 @@ def _phone_leg(webapp: str, playwright: Playwright, shots: Path, sha: str) -> No
         assert_min_target(page.locator("#paneSettings [data-settings-sheet]"))
         _open_palette_from_settings(page, tap=True)
         _walk_text_size(page, tap=True)
+        page.locator("#paneSettings .settings-page-close").tap()
+        walk_data_structure_phone(page, shots / "story-01-open-3-phone.png")
         context.close()
     finally:
         wk.close()

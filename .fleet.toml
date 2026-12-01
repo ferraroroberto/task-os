@@ -88,6 +88,8 @@ request_timing = { src = "src/request_timing.py", sha = "2e2a4cca9d3180980db6f8c
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }
+schema_routes  = { src = "src/schema_routes.py", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "src/schema_routes.py" }
+data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "app/webapp/static/_vendored/data-structure" }
 # Not (yet) scaffold-owned — copied from the fleet reference apps the scaffold's
 # CLAUDE.md nominates; source repo noted in the key comment.
 # a reference app (25a80d144d3198b1a903499a94f93cc1ba3f4ba1): src/static_versioning.py (canonical
@@ -942,6 +944,12 @@ overlay = true
 tab = "today"
 id = "settings-install"
 clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='install']"]
+overlay = true
+
+[[design.review.extra_steps]]
+tab = "today"
+id = "settings-data-structure"
+clicks = ["#settingsBtn", "#paneSettings #dataStructure .data-structure-row"]
 overlay = true
 
 [[design.review.extra_steps]]

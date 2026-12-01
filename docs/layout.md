@@ -15,6 +15,7 @@ app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{c
                           · ai (/api/ai/triage, staged suggestion list + individual accept/reject)
                           · archive (/api/archive/run, /api/archive/runs[/{id}], per-item revert|move|accept|retry)
                           · search (/api/search — federated, /api/search/status)
+                          · data_structure (GET /api/schema — Settings → Data structure; the reading is the vendored src/schema_routes.py)
                           · features (GET /api/features, PUT /api/features/{key} — Settings → Available features: the machine-local switches, src/features.py, applied live by app/webapp/features.py)
                           · team_sync (/api/team-sync… — Settings → Shared folder; mounted by app/webapp/team_sync.py only while the opt-in block is on)
                           · usage (/api/usage/events|summary — the vendored src/usage_log.py, see Usage log)
@@ -35,7 +36,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           hub_probe.py (the cached TCP reachability probe the AI, voice and enrich clients share) · voice.py (voice quick-add: the hub transcribes, local whisper only as fallback) · enrich.py (the
                           spoken sentence → title + description through the hub's light model; dates stay src/dates.py's)
                           clock.py (the one process clock, pinned by TASKOS_CLOCK) · runtime_data.py (resolves where the SQLite
-                          file lives) · installer.py + installer_migrate.py · installer_declaration.py · installer_inplace.py · ports_scan.py (vendored: what setup.bat runs to install, and to move an existing install onto a fresh clone) · no_window.py (the one CREATE_NO_WINDOW flag for subprocess spawns) · compression.py (the vendored stream-safe gzip middleware, registered last so it is the outermost layer)
+                          file lives) · installer.py + installer_migrate.py · installer_declaration.py · installer_inplace.py · ports_scan.py (vendored: what setup.bat runs to install, and to move an existing install onto a fresh clone) · no_window.py (the one CREATE_NO_WINDOW flag for subprocess spawns) · compression.py (the vendored stream-safe gzip middleware, registered last so it is the outermost layer) · schema_routes.py (vendored: the read-only structure of a SQLite file, behind Settings → Data structure)
                           mirror.py (markdown mirror: export / watcher import) · watch/ (dir_change.py, the OS folder-change signal the mirror watcher waits on) · mirror_format.py (the file format: render / parse, pure text) · backup.py (dated .db copies, daily job)
                           auth.py (loopback owner · bearer / cookie gate · team sign-in) · team.py (team mode's picked name + avatars) · certs.py (cert pair, auto-renew hook)
                           issues/ (IssueProvider contract + the one CLI runner · github.py via gh · gitlab.py via glab api · fake.py for tests) · issue_sync.py (sync pass + scheduler) · poller.py (the one background-poller base both schedulers share)

@@ -35,6 +35,7 @@ flowchart LR
     voicer["routers/voice (#92, #146)<br/>POST /api/transcribe → {text, parse}<br/>POST /api/transcribe?parse=0 → {text}<br/>(the rolling partial pass; raw audio body)"]
     timer["routers/time_tracker (#457)<br/>/api/time/meta · timers (start · switch · stop · discard)<br/>entries · entries.csv · recent · summary · guesses<br/>areas · categories (admin)<br/>hands it config.time.people — no rule here"]
     featuresr["routers/features<br/>GET /api/features · PUT /api/features/{key}<br/>the machine-local switches: config.features → src/features.py (the six blocks + the opt-in publish_address and team_sync)<br/>off = 409 feature_off on the block's routes · its pollers stopped (app/webapp/features.py) · its UI hidden (html data-features-off)"]
+    schemar["routers/data_structure<br/>GET /api/schema — Settings → Data structure<br/>tasks.db + usage.sqlite3, structure only, opened read-only<br/>(vendored src/schema_routes.py)"]
     teamsyncr["routers/team_sync<br/>/api/team-sync… — mounted and imported by app/webapp/team_sync.py only while the opt-in block is on"]
     errors["JSON error envelope<br/>{error:{code,message,detail?}}"]
     lifespan["lifespan → Mirror.start() · BackupScheduler.start()<br/>· IssueSyncService.start()<br/>· EmailCaptureService.start()<br/>· build_federated() → app.state.search<br/>· repo.set_folder_resolver() · set_folder_web_resolver()"]
@@ -121,6 +122,7 @@ ${LINE}
   authmw --> authr
   authmw --> tasksr
   authmw --> usager
+  authmw --> schemar
   authr --> config
   authr --> team
   tasksr -->|"resolve_actor"| team
