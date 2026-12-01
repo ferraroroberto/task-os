@@ -14,21 +14,10 @@ from playwright.sync_api import Locator, Page, expect
 from tests.e2e._geometry import assert_no_horizontal_overflow
 from tests.e2e._sheet_fit import assert_sheet_fits
 from tests.e2e._surface import surface
+from tests.e2e._ui import copy_without_clipboard
 from tests.e2e.conftest import shot
 
 SHEET = ".data-structure-sheet"
-
-# A plain-http page has no clipboard API, so the copy goes through a selected
-# textarea. What was taken is recorded on the copy event: nothing, when the
-# textarea sits in the page the modal sheet made inert.
-_PLAIN_HTTP_JS = """() => {
-  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
-  window.__copied = null;
-  document.addEventListener('copy', () => {
-    window.__copied = (document.activeElement && document.activeElement.value) || '';
-  });
-}"""
-
 
 def _open_settings(page: Page, *, tap: bool) -> Locator:
     """Settings, freshly opened: the databases are read as the page opens."""
@@ -52,12 +41,9 @@ def walk_data_structure(page: Page, shots: Path) -> None:
     surface(page, "settings.data-structure-sheet")
     shot(page, shots / "story-01-open-3-desktop.png")
 
-    page.evaluate(_PLAIN_HTTP_JS)
-    sheet.locator(".schema-copy").click()
+    copied = copy_without_clipboard(page, sheet.locator(".schema-copy"))
     expect(sheet.locator(".schema-status")).to_have_text("Mermaid copied")
-    copied = page.evaluate("window.__copied")
-    assert copied.startswith("erDiagram") and "comments" in copied, repr(copied)[:200]
-    page.evaluate("delete navigator.clipboard")
+    assert copied and copied.startswith("erDiagram") and "comments" in copied, repr(copied)[:200]
 
     sheet.locator('.schema-box[data-table="comments"]').click()
     expect(sheet.locator(".schema-title")).to_have_text("comments")

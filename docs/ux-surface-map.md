@@ -1013,6 +1013,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings → Folder opener · `#settings/opener`.
+- **Does:** **Copy command** and **Copy** copy their block, over plain HTTP too.
 
 ### `settings.voice` Voice quick-add sheet
 
@@ -1205,7 +1206,9 @@ flowchart LR
 - **Root:** `data-surface`
 - **Reach:** a folder chip, or an AI-conversation chip, on a fine pointer; on a phone a folder with no web address shows the path to copy here.
 - **Holds:** the resolved path with **Copy**, or **Open conversation** and, for a Claude Code session, **Resume in CLI on this PC**.
-- **Does:** Escape or an outside click closes it without closing the drawer under it.
+- **Does:**
+  - Escape or an outside click closes it without closing the drawer under it.
+  - **Copy path** copies the path, over plain HTTP too.
 
 ## Link index
 

@@ -287,16 +287,56 @@ function placeFolderPopover(el, row, anchor) {
   popAnchorAt = { top: r.top, left: r.left };
 }
 
-/** Clipboard write with the button flashing "Copied" (exported for the drawer + Settings). */
+/** Plain HTTP has no clipboard API: copy through a selected textarea. `host`
+ *  must be inside the open modal when there is one, because the page behind a
+ *  modal is inert and a copy made out there takes nothing. */
+function copyThroughSelection(text, host) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.setAttribute('aria-hidden', 'true');
+  area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+  const previous = document.activeElement;
+  host.appendChild(area);
+  try {
+    area.focus({ preventScroll: true });
+    area.select();
+    area.setSelectionRange(0, text.length);
+    return document.activeElement === area && document.execCommand('copy');
+  } finally {
+    area.remove();
+    if (previous && previous.focus) previous.focus({ preventScroll: true });
+  }
+}
+
+/** Put `text` on the clipboard; rejects when nothing was copied. With no
+ *  clipboard API the fallback runs before the first await, still inside the tap.
+ *  `host` is where its textarea goes, the page body by default. */
+export async function writeClipboard(text, host) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch (err) {
+      console.warn('Clipboard API refused:', err && err.message);
+    }
+  }
+  if (!copyThroughSelection(text, host || document.body)) {
+    throw new Error('the browser blocked the clipboard');
+  }
+}
+
+/** A Copy button's write: the button flashes "Copied", or says it failed. */
 export async function copyText(text, btn) {
   try {
-    await navigator.clipboard.writeText(text);
+    await writeClipboard(text, btn && btn.closest('dialog[open]'));
     if (btn) {
       const prev = btn.innerHTML;
       btn.innerHTML = icon('check') + ' Copied';
       setTimeout(function () { btn.innerHTML = prev; }, 1200);
     }
-  } catch (_) {
+  } catch (err) {
+    console.warn('Copy failed:', err && err.message);
     if (btn) btn.textContent = 'Copy failed';
   }
 }

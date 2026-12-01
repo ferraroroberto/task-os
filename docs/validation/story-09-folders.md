@@ -157,3 +157,9 @@ The cause, confirmed in `src/imports/sharepoint.py`: the import writes a `web` l
 
 - [x] Automated: step 5 of `tests/e2e/test_story_09_folders.py`.
 - [ ] Not verified: a hand walk of the picker against the real folder-explorer.
+
+**2026-12-01 (#930).** Steps 2, 3 and 7 gain a plain-HTTP leg (no new test function): with no clipboard API, **Copy command** and the `opener.env` **Copy** inside the Settings sheet, and **Copy path** in the phone's folder popover, copy their text and say *Copied*.
+
+- [x] Automated: `tests/e2e/test_story_09_folders.py`, which failed against the pre-fix `format.js` (**Copy command** copied nothing) and passes with the fix. With the textarea left outside the open sheet it fails too.
+- [x] Walked headless in Chromium against a disposable instance on the synthetic seed, opened under a host name that is not localhost (a real insecure page, no clipboard API), 1440 wide light and 390 wide dark: the folder popover's **Copy path**, both Folder opener buttons and **Copy Mermaid** each pasted back by Ctrl+V. Before the fix the first three said *Copy failed* and pasted nothing new.
+- [ ] Not verified: a real second device over plain HTTP, and Safari on an iPhone.

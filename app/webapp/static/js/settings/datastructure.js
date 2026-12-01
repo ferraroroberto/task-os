@@ -7,44 +7,12 @@
 'use strict';
 
 import { api } from '../../api.js';
+import { writeClipboard } from '../../format.js';
 import { initDataStructure } from '../../_vendored/data-structure/data-structure.js';
 
-/** Plain HTTP has no clipboard API: copy through a selected textarea. It sits
- *  inside the open sheet, because the page behind a modal is inert and a copy
- *  made out there takes nothing. */
-function copyThroughSelection(text, host) {
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.setAttribute('aria-hidden', 'true');
-  area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
-  const previous = document.activeElement;
-  host.appendChild(area);
-  try {
-    area.focus();
-    area.select();
-    area.setSelectionRange(0, text.length);
-    return document.activeElement === area && document.execCommand('copy');
-  } finally {
-    area.remove();
-    if (previous && previous.focus) previous.focus();
-  }
-}
-
-/** Rejects when nothing was copied, so the sheet says so. With no clipboard API
- *  the fallback runs before the first await, still inside the tap. */
-async function copyInSheet(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return;
-    } catch (err) {
-      console.warn('Clipboard API refused:', err && err.message);
-    }
-  }
-  if (!copyThroughSelection(text, document.querySelector('.data-structure-sheet'))) {
-    throw new Error('the browser blocked the clipboard');
-  }
+/** The sheet is a modal, so a copy without the clipboard API is made inside it. */
+function copyInSheet(text) {
+  return writeClipboard(text, document.querySelector('.data-structure-sheet'));
 }
 
 /** Wire the group once; the returned function reads the databases again. */
