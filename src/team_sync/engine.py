@@ -12,6 +12,7 @@ import json
 import logging
 import re
 import sqlite3
+import time
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
@@ -21,9 +22,11 @@ from src import clock as process_clock
 from src.backup import copy_database
 from src.db import connect
 from src.runtime import files as runtime_files
+from src.sharing.settings import KEEP_DAYS_DEFAULT
 from src.team_sync import snapshot, store, triggers
 from src.team_sync.capture import capture, fill_uids, reconcile
 from src.team_sync.events import Event, NewerVersion, parse_line
+from src.team_sync.housekeeping import Folder, count, prune, read_of
 from src.team_sync.materialise import Materialiser
 from src.team_sync.merge import Merger
 from src.team_sync.share import NotConfirmed, Share, sha256_of
@@ -40,6 +43,8 @@ KEEP_BACKUPS = 5
 SNAPSHOT_EVENTS, KEEP_SNAPSHOTS = 500, 2
 #: An unchanged heartbeat is written again after this long.
 HEARTBEAT_SECONDS = 600
+#: The folder is listed, and old batches removed, no more often than this.
+TIDY_SECONDS = 600
 
 
 @dataclass
@@ -58,6 +63,7 @@ class Reading:
     applied: int = 0
     problem: str = ""
     clocks: dict[str, int] = field(default_factory=dict)
+    others: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 def slug(name: str) -> str:
@@ -74,7 +80,7 @@ class Engine:
 
     def __init__(
         self, db_file: Path, folder: str, name: str, people: Sequence[tuple[str, str]],
-        *, touch: Callable[[], None] | None = None,
+        *, keep_days: int = KEEP_DAYS_DEFAULT, touch: Callable[[], None] | None = None,
     ) -> None:
         self.db_file = db_file
         self.folder = folder
@@ -82,7 +88,13 @@ class Engine:
         self.members = Members.build(people, name)
         self.share = Share(folder, touch=touch)
         self.work_dir = db_file.parent / "team-sync"
+        self.keep_days = keep_days
         self._checked = False
+        self._tidied: float | None = None
+        #: What is on the share, as last counted; ``None`` = not established.
+        self.counted: Folder | None = None
+        #: Every other copy as last read: its name and when it last synced.
+        self.others: list[dict[str, str]] | None = None
         #: Whether the block was switched off while a call to the share was still out.
         self.cancelled: Callable[[], bool] = lambda: False
 
@@ -114,6 +126,8 @@ class Engine:
         self._heartbeat(conn, me)
         with store.write(conn) as tx:
             store.set_meta(tx, "last_pull", process_clock.now_iso())
+        self.others = list(reading.others.values())
+        self._tidy(conn, me)
         return report
 
     def _still_wanted(self) -> None:
@@ -168,7 +182,11 @@ class Engine:
         """
         me, seq = store.get_meta(conn, "peer"), store.get_int(conn, "seq")
         beat = self.share.read_peer(me)
-        if beat is None or int(beat.get("seq", 0)) <= seq:
+        # With no heartbeat of its own left, what the others read of it still tells.
+        known = int(beat.get("seq", 0)) if beat is not None else max(
+            (read_of(self.share.read_peer(peer), me) for peer in self.share.peers()), default=0,
+        )
+        if known <= seq:
             return
         self._become_new(conn)
 
@@ -210,6 +228,8 @@ class Engine:
         :returns: why one could not be read, else ``""``.
         """
         beat = self.share.read_peer(peer)
+        if beat is not None:
+            reading.others[peer] = {"name": str(beat.get("name") or peer), "seen": str(beat.get("seen") or "")}
         last = int((beat or {}).get("batch", 0))
         start = store.cursors(conn).get(peer, store.Cursor()).batch
         for number in range(start + 1, last + 1):
@@ -365,7 +385,7 @@ class Engine:
                 kept = self.share.read_batch(me, number) is not None
             except NotConfirmed:
                 kept = False
-                self.share.drop_broken_batch(me, number)
+                self.share.drop_batch(me, number)
             if not kept:
                 logger.warning("⚠️ team sync: the share lost a batch; writing it again")
                 self.share.write_batch(me, number, [r["line"] for r in rows if r["batch"] == number])
@@ -389,6 +409,23 @@ class Engine:
         with store.write(conn) as tx:
             store.set_meta(tx, "beat", text)
             store.set_meta(tx, "beat_at", int(now))
+
+    # ---- keeping the folder small -------------------------------------------------------
+
+    def _tidy(self, conn: sqlite3.Connection, me: str) -> None:
+        """Remove this copy's own batches nobody needs any more, then count what is left.
+
+        The sync itself is done by now, so a failure here is logged and tried again later.
+        """
+        if self._tidied is not None and time.monotonic() - self._tidied < TIDY_SECONDS:
+            return
+        self._tidied = time.monotonic()
+        self.counted = None
+        try:
+            prune(self.share, conn, me, self.keep_days, self.cancelled)
+            self.counted = count(self.share)
+        except (OSError, NotConfirmed) as exc:
+            logger.warning("⚠️ team sync: the shared folder could not be tidied (%s)", type(exc).__name__)
 
     # ---- local files --------------------------------------------------------------------
 

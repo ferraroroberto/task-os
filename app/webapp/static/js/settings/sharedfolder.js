@@ -2,7 +2,8 @@
  * block (src/features.py `team_sync`) is on.
  *
  *   Folder and sync   the shared folder, this copy's name and how often to check;
- *                     what the last sync did; Sync now.
+ *                     what the last sync did; Sync now; how sync works, with
+ *                     what the folder holds and each other copy's last sync.
  *   Conflicts         what two people set at once and what a deletion met. The list
  *                     only reports: every copy already agrees, and a choice is an
  *                     ordinary edit.
@@ -42,7 +43,17 @@ const SYNC_HTML = `
   </dl>
   <div class="card-actions">
     <button type="button" id="sharedFolderSync" data-track="shared-folder.sync" class="button-surface"></button>
-  </div>`;
+  </div>
+  <h4 class="row-actions-sub">How sync works</h4>
+  <p class="card-meta">Your database on this computer is the real copy. The shared folder only carries changes: while it cannot be reached you go on working, and your changes wait here.</p>
+  <p class="card-meta">Each sync writes your changes to the folder as a batch, a small file, and adds the others' batches to your database at once. Snapshots let a new computer, or one that was away for long, catch up.</p>
+  <p class="card-meta">Each computer removes its own old batches: only once everyone has read them, its newest snapshot holds them and they are more than <span id="sharedFolderKeep">30</span> days old. A computer that has not synced for long holds back what it has not read. The folder usually stays at a few megabytes per person.</p>
+  <dl class="status-rows" id="sharedFolderCounts">
+    <div class="status-row"><dt>In the folder</dt><dd id="sharedFolderSize" class="muted">–</dd></div>
+    <div class="status-row"><dt>Oldest batch</dt><dd id="sharedFolderOldest" class="muted">–</dd></div>
+  </dl>
+  <h4 class="row-actions-sub">Last sync of the others</h4>
+  <dl class="status-rows" id="sharedFolderOthers"></dl>`;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -144,6 +155,7 @@ function render(view, st) {
     [els.state, els.pull, els.push, els.pending].forEach(function (dd) { dd.textContent = 'unknown'; });
     els.meta.textContent = 'unknown';
     els.meta.dataset.tone = 'attention';
+    renderFolder(view, null, null);
     return;
   }
   if (view.changes !== null && st.changes !== view.changes) view.opts.onSynced();
@@ -162,8 +174,34 @@ function render(view, st) {
   els.push.textContent = st.last_push ? fmtTsShort(st.last_push) : 'never';
   els.pending.textContent = st.pending === null ? 'unknown' : st.pending === 1 ? '1 change' : st.pending + ' changes';
   els.sync.disabled = !!st.unavailable;
+  els.keep.textContent = String(st.keep_days);
+  renderFolder(view, st.counted, st.others);
   renderConflicts(view, st.conflicts);
   if (view.every !== st.check_seconds) startChecking(view, st.check_seconds);
+}
+
+/** A size in the largest unit that keeps it readable. */
+function sizeText(bytes) {
+  if (bytes < 1000000) return Math.max(1, Math.round(bytes / 1000)) + ' KB';
+  return (bytes / 1000000).toFixed(1) + ' MB';
+}
+
+function statusRow(label, value) {
+  const row = el('div', 'status-row');
+  row.append(el('dt', '', label), el('dd', 'muted', value));
+  return row;
+}
+
+/** What the folder holds and when each other copy last synced; a count that was not made is never a zero. */
+function renderFolder(view, counted, others) {
+  const els = view.els;
+  els.size.textContent = !counted ? 'unknown'
+    : (counted.batches === 1 ? '1 batch' : counted.batches + ' batches') + ', ' + sizeText(counted.size)
+      + ' in all (counted ' + fmtTsShort(counted.counted_at) + ')';
+  els.oldest.textContent = !counted ? 'unknown' : counted.oldest ? 'from ' + fmtTsShort(counted.oldest) : 'none';
+  els.others.replaceChildren.apply(els.others, !others ? [statusRow('Others', 'unknown')]
+    : !others.length ? [statusRow('Others', 'nobody else yet')]
+      : others.map(function (o) { return statusRow(o.name, o.seen ? fmtTsShort(o.seen) : 'unknown'); }));
 }
 
 // ------------------------------------------------------------- asking
@@ -245,6 +283,8 @@ export function mountSharedFolder(ctx) {
       path: byId('sharedFolderPath'), name: byId('sharedFolderName'), every: byId('sharedFolderEvery'),
       state: byId('sharedFolderState'), pull: byId('sharedFolderPull'), push: byId('sharedFolderPush'),
       pending: byId('sharedFolderPending'), sync: byId('sharedFolderSync'),
+      keep: byId('sharedFolderKeep'), size: byId('sharedFolderSize'), oldest: byId('sharedFolderOldest'),
+      others: byId('sharedFolderOthers'),
       meta: byId('sharedFolderMeta'), conflictsMeta: byId('sharedConflictsMeta'), conflicts: conflicts,
     },
   };

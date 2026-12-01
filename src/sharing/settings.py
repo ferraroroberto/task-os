@@ -34,8 +34,10 @@ class NetworkSharingConfig:
 
 #: How often an open, visible page asks for a sync, and the range Settings accepts.
 CHECK_SECONDS_DEFAULT = 120
-#: The range Settings accepts for each number; a value outside it is brought to the nearest end.
-BOUNDS: dict[str, tuple[int, int]] = {"check_seconds": (30, 3600)}
+#: How many days a batch stays on the share at least, however long ago everyone read it.
+KEEP_DAYS_DEFAULT = 30
+#: The range accepted for each number; a value outside it is brought to the nearest end.
+BOUNDS: dict[str, tuple[int, int]] = {"check_seconds": (30, 3600), "keep_days": (7, 3650)}
 
 
 @dataclass(frozen=True)
@@ -47,11 +49,13 @@ class TeamSyncConfig:
     ``name``           what the other copies call this one. Blank = the name this
                        install acts as.
     ``check_seconds``  how often a visible page checks for other copies' changes.
+    ``keep_days``      how many days this copy's batches stay on the share at least.
     """
 
     folder: str = field(default="", repr=False)
     name: str = ""
     check_seconds: int = CHECK_SECONDS_DEFAULT
+    keep_days: int = KEEP_DAYS_DEFAULT
 
     @classmethod
     def from_raw(cls, raw: Any) -> TeamSyncConfig:

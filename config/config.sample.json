@@ -18,6 +18,6 @@
   "time":    { "people": [{ "id": "p1", "name": "Person 1" }, { "id": "p2", "name": "Person 2" }], "compare_area": "home", "long_timer_minutes": 180 },
   "auth":    { "token": "", "password_hash": "" },
   "network_sharing": { "host_ip_file": "" },
-  "team_sync": { "folder": "", "name": "", "check_seconds": 120 },
+  "team_sync": { "folder": "", "name": "", "check_seconds": 120, "keep_days": 30 },
   "alerts":  { "notifier": "none", "telegram_bot_token": "", "telegram_chat_id": "" }
 }

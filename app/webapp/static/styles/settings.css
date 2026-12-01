@@ -45,7 +45,7 @@ dialog.settings-sheet[data-sheet="archive"] { width: min(1400px, 96vw); }
 
 .status-rows { margin: 0; display: grid; gap: var(--space-xs); }
 .status-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--space-sm); align-items: baseline; }
-.status-row dt { color: var(--muted); font-size: var(--font-body-sm); }
+.status-row dt { color: var(--muted); font-size: var(--font-body-sm); overflow-wrap: anywhere; }
 .status-row dd { margin: 0; font-size: var(--font-body-sm); overflow-wrap: anywhere; }
 /* A state word in its tone (design.md status chip tone map): a plain "on" is
    ink, never success green as text; broken is danger. */

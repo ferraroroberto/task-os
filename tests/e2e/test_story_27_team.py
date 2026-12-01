@@ -33,6 +33,7 @@ Shots:
     docs/screenshots/story-27-team-6-phone.png    Settings -> Team members on the phone (light)
     docs/screenshots/story-27-team-7-desktop.png  Settings -> Shared folder -> Conflicts, one to choose (light)
     docs/screenshots/story-27-team-8-phone.png    Settings -> Shared folder -> Folder and sync on the phone (dark)
+    docs/screenshots/story-27-team-10-phone.png   the same sheet, How sync works (dark)
     docs/screenshots/story-27-team-9-desktop.png  Settings -> Team members -> Reassign, the name typed (light)
 
 The owner's browser also walks Settings -> Team members and You are: it adds a
@@ -420,6 +421,8 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         dismiss_toasts(page)
         # the folder's path is this run's own, so no shot holds it
         page.locator("#sharedFolderPath").evaluate("el => { el.value = ''; }")
+        # where the page stood behind the sheet depends on which row was clicked first
+        page.locator("#settingsGroupShared").evaluate("el => el.scrollIntoView({ block: 'center' })")
         shot(page, shots / "story-27-team-7-desktop.png")
         entry.get_by_role("button", name="Keep my value on Borrow the ladder").click()
         expect(page.locator("#sharedConflictsMeta")).to_have_text("none")
@@ -443,9 +446,21 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         assert_min_target(page.locator("#sharedFolderSync"))
         assert_no_horizontal_overflow(page)
         page.locator("#sharedFolderPath").evaluate("el => { el.value = ''; }")
+        expect(page.locator("#sharedFolderSize")).to_contain_text("batch", timeout=20_000)
+        expect(page.locator("#sharedFolderOldest")).to_contain_text("from ")
+        expect(page.locator("#sharedFolderKeep")).to_have_text("30")
+        expect(page.locator("#sharedFolderOthers dt")).to_have_text("Robin")
+        # what was counted, and when the other copy synced, are this run's own: the shots hold fixed ones
+        page.evaluate('''() => {
+            document.getElementById('sharedFolderSize').textContent = '5 batches, 64 KB in all (counted 7/9/26, 9:00)';
+            document.getElementById('sharedFolderOldest').textContent = 'from 7/9/26, 9:00';
+            document.querySelector('#sharedFolderOthers dd').textContent = '7/9/26, 9:00';
+        }''')
         surface(page, "settings.shared-folder")
         dismiss_toasts(page)
         shot(page, shots / "story-27-team-8-phone.png")
+        page.locator("#sharedFolderOthers").scroll_into_view_if_needed()
+        shot(page, shots / "story-27-team-10-phone.png")
         leave_settings(page, tap=True)
     finally:
         phone.close()

@@ -11,6 +11,7 @@ import logging
 import sqlite3
 import threading
 from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -71,13 +72,22 @@ class TeamSyncService:
 
     def _engine(self) -> Engine:
         """The engine for the current settings; kept until they change."""
+        engine = self._current()
+        if engine is None:
+            path, folder, name, people, keep_days = key = self._key()
+            engine = Engine(path, folder, name, people, keep_days=keep_days, touch=self._touch)
+            self._cached = (key, engine)
+        return engine
+
+    def _key(self) -> tuple[Path, str, str, tuple[tuple[str, str], ...], int]:
         config = self._get_config()
         people = tuple((p.id, p.name) for p in config.people)
-        key = (self._path(), config.team_sync.folder, self.name(), people)
-        if self._cached is None or self._cached[0] != key:
-            engine = Engine(key[0], key[1], key[2], people, touch=self._touch)
-            self._cached = (key, engine)
-        return self._cached[1]
+        return self._path(), config.team_sync.folder, self.name(), people, config.team_sync.keep_days
+
+    def _current(self) -> Engine | None:
+        """The engine in use, ``None`` when the settings moved on from it."""
+        cached = self._cached
+        return cached[1] if cached is not None and cached[0] == self._key() else None
 
     def _path(self) -> Path:
         return self._db_file or db_path()
@@ -195,10 +205,14 @@ class TeamSyncService:
         finally:
             conn.close()
         unavailable = self.unavailable()
+        engine = self._current()
+        counted = engine.counted if engine else None
         return {
             **sync.to_raw(), "name": self.name(), "unavailable": unavailable,
             "state": UNKNOWN if unavailable else self._state, "problem": self._problem, "running": self._running,
             "changes": self._changes, **found,
+            # ``None`` = not established: not counted yet, or the last count failed.
+            "counted": asdict(counted) if counted else None, "others": engine.others if engine else None,
         }
 
     def row_fields(self) -> dict[str, Any]:
