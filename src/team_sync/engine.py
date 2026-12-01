@@ -190,7 +190,7 @@ class Engine:
             store.set_meta(tx, "batch", 0)
             store.set_meta(tx, "peer", fresh)
             store.set_meta(tx, "bootstrapped", fresh)  # it has read positions of its own already
-            tx.execute("DELETE FROM sync_meta WHERE key IN ('snapshot', 'snapshot_at')")
+            tx.execute("DELETE FROM sync_meta WHERE key IN ('snapshot', 'snapshot_at', 'beat', 'beat_at')")
 
     # ---- reading ------------------------------------------------------------------------
 

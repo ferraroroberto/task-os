@@ -227,12 +227,9 @@ class TeamSyncService:
 
 def _local_facts(conn: sqlite3.Connection) -> dict[str, Any]:
     """What this copy's own bookkeeping says."""
-    pending = conn.execute(
-        "SELECT (SELECT COUNT(*) FROM sync_outbox WHERE batch IS NULL) + (SELECT COUNT(*) FROM sync_dirty) AS n"
-    ).fetchone()["n"]
     return {
         # Before the first join nothing is known to be unsent or sent.
-        "pending": int(pending) if store.get_meta(conn, "share_id") else None,
+        "pending": store.pending(conn) if store.get_meta(conn, "share_id") else None,
         "last_push": store.get_meta(conn, "last_push") or None,
         "last_pull": store.get_meta(conn, "last_pull") or None, "conflicts": listing(conn),
     }

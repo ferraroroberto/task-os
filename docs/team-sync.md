@@ -35,7 +35,7 @@ queue/<copy>/<nnnnn>/<n>.jsonl    one copy's batches of changes
 snapshots/<copy>-<n>-<id>.db      one copy's own snapshot of the shared state
 ```
 
-Only the copy a file is named after ever writes it. A batch is written whole under a temporary name, renamed, read back and then never changes. A reader takes the batch numbers from the heartbeat, so nothing is listed and a check costs one small file per person. A batch that is not complete, or not there yet, is not applied at all and is asked for again. No database is ever opened on the share and no lock is needed there.
+Only the copy a file is named after ever writes it. A batch is written whole under a temporary name, renamed, read back and then never changes. A reader takes the batch numbers from the heartbeat, so nothing is listed and a check costs one small file per person. A change counts as not sent until the heartbeat naming its batch is written, and a heartbeat that fails is tried again. A batch that is not complete, or not there yet, is not applied at all and is asked for again. No database is ever opened on the share and no lock is needed there.
 
 **Snapshots.** Each copy publishes one of its own after its first sync and then every 500 changes, and keeps its newest two. It holds the shared state only, built from the list above, never a copy of the database. A copy that joins starts from the fullest one; a copy whose next batch is gone takes one that holds it. It is merged by the same rules as a batch, so it adds what is missing and takes nothing back. Nothing has to be consolidated and nobody has to agree on it.
 

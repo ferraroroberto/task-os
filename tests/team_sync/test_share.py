@@ -18,6 +18,7 @@ from src.db import connect
 from src.features import TEAM_SYNC
 from src.sharing.settings import TeamSyncConfig
 from src.team_sync import merge, store
+from src.team_sync.capture import capture
 from src.team_sync.engine import Engine
 from src.team_sync.events import NewerVersion, parse_line
 from src.team_sync.service import CONNECTED, UNKNOWN, UNREACHABLE, TeamSyncService
@@ -573,6 +574,71 @@ def test_an_unreachable_share_is_its_own_state_and_the_outbox_drains_when_it_is_
     b = make("Ben")
     b.sync()
     assert b.titles() == ["Garden", "Kitchen"]
+
+
+def test_a_batch_no_one_can_see_yet_is_still_pending(
+    service: Callable[..., tuple[Copy, TeamSyncService]], make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The others take the batch numbers from the heartbeat: a batch before it is written, not delivered."""
+    a, svc = service()
+    _wait(lambda: svc.status()["state"] == CONNECTED)
+    write_peer, held, release = Share.write_peer, threading.Event(), threading.Event()
+
+    def slow(self: Share, peer: str, body: dict[str, Any]) -> None:
+        if peer.startswith("ana-"):
+            held.set()
+            assert release.wait(15)
+        write_peer(self, peer, body)
+
+    monkeypatch.setattr(Share, "write_peer", slow)
+    try:
+        a.make("Kitchen")
+        assert held.wait(15)
+        b = make("Ben")
+        b.sync()
+        assert a.unsent() == 0 and b.titles() == []
+        assert svc.status()["pending"] == 1
+    finally:
+        release.set()
+    _wait(lambda: svc.status()["pending"] == 0)
+    b.sync()
+    assert b.titles() == ["Kitchen"]
+
+
+def test_a_batch_whose_heartbeat_failed_is_announced_by_the_retry(
+    service: Callable[..., tuple[Copy, TeamSyncService]], make: Callable[..., Copy], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """No page is open and no further edit is made: the change still reaches the others."""
+    a, svc = service()
+    _wait(lambda: svc.status()["state"] == CONNECTED)
+    write_peer, refused = Share.write_peer, threading.Event()
+
+    def refuse_once(self: Share, peer: str, body: dict[str, Any]) -> None:
+        if not refused.is_set():
+            refused.set()
+            raise OSError(5, "refused")
+        write_peer(self, peer, body)
+
+    monkeypatch.setattr(Share, "write_peer", refuse_once)
+    a.make("Kitchen")
+    assert refused.wait(15)
+    b = make("Ben")
+    _wait(lambda: b.sync() is not None and b.titles() == ["Kitchen"])
+
+
+def test_a_copy_going_on_under_a_new_id_has_announced_nothing_yet(make: Callable[..., Copy]) -> None:
+    a, b = make("Ana"), make("Ben")
+    for title in ("Kitchen", "Garden", "Cellar"):
+        a.make(title)
+        a.sync()
+    a.make("Attic")
+    with store.write(a.conn) as tx:
+        capture(tx, a.peer, a.engine.members)
+    a.engine._become_new(a.conn)
+    a.engine._push(a.conn, a.peer)
+    assert (a.unsent(), store.pending(a.conn)) == (0, 1)
+    settle(a, b)
+    assert store.pending(a.conn) == 0 and b.titles() == ["Attic", "Cellar", "Garden", "Kitchen"]
 
 
 def test_a_share_that_answers_wrongly_is_unknown(
