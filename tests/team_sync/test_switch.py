@@ -200,17 +200,15 @@ def test_a_conflict_is_settled_over_http(tmp_path: Path, make_client: Callable[.
         task = client.post("/api/tasks", json={"title": "Report"}).json()
         _wait(lambda: client.get("/api/team-sync").json()["pending"] == 0)
         ben.sync()
-        ben.edit("Report", priority="high")
         client.patch(f"/api/tasks/{task['id']}", json={"priority": "low"})
+        ben.edit("Report", priority="high")  # later, and before Ben reads: Ana's value always loses
         ben.sync()
-        _wait(lambda: bool(client.post("/api/team-sync/run", json={}).json()["conflicts"]) or bool(ben.sync().applied))
-        _wait(lambda: bool(client.get("/api/team-sync").json()["conflicts"]) or bool(ben.conflicts()))
+        _wait(lambda: bool(client.post("/api/team-sync/run", json={}).json()["conflicts"]))
         listed = client.get("/api/team-sync").json()["conflicts"]
-        if listed:
-            assert listed[0]["title"] == "Report" and listed[0]["field"] == "priority"
-            assert client.post(f"/api/team-sync/conflicts/{listed[0]['id']}", json={"choice": "other"}).status_code == 422
-            after = client.post(f"/api/team-sync/conflicts/{listed[0]['id']}", json={"choice": "theirs"}).json()
-            assert after["conflicts"] == []
+        assert listed[0]["title"] == "Report" and listed[0]["field"] == "priority"
+        assert client.post(f"/api/team-sync/conflicts/{listed[0]['id']}", json={"choice": "other"}).status_code == 422
+        after = client.post(f"/api/team-sync/conflicts/{listed[0]['id']}", json={"choice": "theirs"}).json()
+        assert after["conflicts"] == []
         assert client.post("/api/team-sync/conflicts/999", json={"choice": "mine"}).status_code == 404
     finally:
         ben.conn.close()

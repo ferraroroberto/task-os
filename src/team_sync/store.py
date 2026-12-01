@@ -76,6 +76,18 @@ def get_int(conn: sqlite3.Connection, key: str) -> int:
     return int(get_meta(conn, key, "0"))
 
 
+def pending(conn: sqlite3.Connection) -> int:
+    """How many changes the other copies cannot see yet.
+
+    A batch counts until the heartbeat that names it is written: a reader takes the
+    batch numbers from there. One statement, so a batch on its way out is never missed.
+    """
+    return int(conn.execute(
+        "SELECT (SELECT COUNT(*) FROM sync_dirty) + (SELECT COUNT(*) FROM sync_outbox WHERE batch IS NULL OR batch >"
+        " COALESCE((SELECT json_extract(value, '$.batch') FROM sync_meta WHERE key = 'beat'), 0)) AS n"
+    ).fetchone()["n"])
+
+
 def see_clock(conn: sqlite3.Connection, clock: int) -> None:
     """Remember the highest clock this copy has met."""
     if clock > get_int(conn, "clock"):
