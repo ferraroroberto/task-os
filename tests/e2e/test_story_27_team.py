@@ -346,7 +346,7 @@ def _reassign_the_old_name(browser: Browser, base: str, quotes: int, shots: Path
         typed.fill("Ada Lovelace")
         expect(confirm).to_be_enabled()
         dismiss_toasts(page)
-        surface(page, "settings.members-reassign")
+        surface(page, "time.dialog")
         shot(page, shots / "story-27-team-9-desktop.png")
         confirm.click()
         expect(page.locator("#namesStatus")).to_contain_text("Ada Example → Ada Lovelace: 1 comment.")
