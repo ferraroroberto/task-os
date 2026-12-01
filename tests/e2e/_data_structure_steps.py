@@ -40,7 +40,7 @@ def _open_settings(page: Page, *, tap: bool) -> Locator:
     return rows
 
 
-def walk_data_structure(page: Page, proof: Path) -> None:
+def walk_data_structure(page: Page, shots: Path) -> None:
     """Desktop: rows → the Tasks sheet's list and diagram → Copy Mermaid over
     plain HTTP → one table. Leaves the page as it found it, Settings closed."""
     rows = _open_settings(page, tap=False)
@@ -50,7 +50,7 @@ def walk_data_structure(page: Page, proof: Path) -> None:
     sheet.locator('[data-view="diagram"]').click()
     expect(sheet.locator('.schema-box[data-table="comments"]')).to_be_visible()
     surface(page, "settings.data-structure-sheet")
-    shot(page, proof)
+    shot(page, shots / "story-01-open-3-desktop.png")
 
     page.evaluate(_PLAIN_HTTP_JS)
     sheet.locator(".schema-copy").click()
@@ -69,7 +69,7 @@ def walk_data_structure(page: Page, proof: Path) -> None:
     expect(page.locator("#paneSettings")).to_be_hidden()
 
 
-def walk_data_structure_phone(page: Page, proof: Path) -> None:
+def walk_data_structure_phone(page: Page, shots: Path) -> None:
     """Phone: the sheet fits the screen with Done in view. Leaves Settings closed."""
     rows = _open_settings(page, tap=True)
     rows.nth(0).tap()
@@ -78,7 +78,7 @@ def walk_data_structure_phone(page: Page, proof: Path) -> None:
     assert_sheet_fits(page, SHEET, f"{SHEET} .schema-done", "data structure")
     assert_no_horizontal_overflow(page)
     surface(page, "settings.data-structure-sheet")
-    shot(page, proof)
+    shot(page, shots / "story-01-open-3-phone.png")
     sheet.locator(".schema-done").tap()
     expect(sheet).to_be_hidden()
     page.locator("#paneSettings .settings-page-close").tap()

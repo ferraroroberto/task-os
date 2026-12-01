@@ -222,7 +222,7 @@ def _desktop_leg(webapp: str, browser: Browser, shots: Path, sha: str) -> None:
         page.click("#themeToggle")
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
         assert _stored_theme(page) == "light"
-        walk_data_structure(page, shots / "story-01-open-3-desktop.png")
+        walk_data_structure(page, shots)
 
         # Today leads the nav at 1280 as at 1440 and 390, and a deep link still
         # beats the landing tab (#319).
@@ -459,7 +459,7 @@ def _phone_leg(webapp: str, playwright: Playwright, shots: Path, sha: str) -> No
         _open_palette_from_settings(page, tap=True)
         _walk_text_size(page, tap=True)
         page.locator("#paneSettings .settings-page-close").tap()
-        walk_data_structure_phone(page, shots / "story-01-open-3-phone.png")
+        walk_data_structure_phone(page, shots)
         context.close()
     finally:
         wk.close()
