@@ -421,6 +421,8 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         dismiss_toasts(page)
         # the folder's path is this run's own, so no shot holds it
         page.locator("#sharedFolderPath").evaluate("el => { el.value = ''; }")
+        # where the page stood behind the sheet depends on which row was clicked first
+        page.locator("#settingsGroupShared").evaluate("el => el.scrollIntoView({ block: 'center' })")
         shot(page, shots / "story-27-team-7-desktop.png")
         entry.get_by_role("button", name="Keep my value on Borrow the ladder").click()
         expect(page.locator("#sharedConflictsMeta")).to_have_text("none")
