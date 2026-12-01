@@ -76,8 +76,9 @@ function rowEl(f, onToggle) {
 }
 
 /** The state on a row's one meta line: off closes it after the summary; on but unavailable
- *  here replaces the summary with the reason, the part to act on (the summary stays in the
- *  tooltip); a block that is simply on says nothing more, the switch already shows it. */
+ *  here, or with a status that could not be read, replaces the summary with the reason, the
+ *  part to act on (the summary stays in the tooltip); a block that is simply on says nothing
+ *  more, the switch already shows it. */
 function paintState(row, f) {
   const state = row.querySelector('.settings-feature-state');
   const meta = state.parentElement;
@@ -93,7 +94,7 @@ function paintState(row, f) {
     else delete state.dataset.tone;
     if (f.attention) row.dataset.state = 'error';
   } else if (!f.available) {
-    state.textContent = 'On, unavailable here: ' + f.reason;
+    state.textContent = (f.unknown ? 'On, status unknown: ' : 'On, unavailable here: ') + f.reason;
     state.dataset.tone = 'attention';
     row.dataset.state = 'error';
     meta.title = f.summary + ' ' + state.textContent;

@@ -113,7 +113,7 @@ Stop the app on the old machine first (tray menu → Quit), so the database is c
 
 ## Available features
 
-Settings → Available features lists the coarse blocks of the app that sit on one source or primitive. Every block is on by default except one opt-in block (below). Switching one off hides its screens, stops its background work and polling, and makes its backend routes answer `409 feature_off`; switching it on restores all three with no restart. A block that is on but has nothing to run on here (no address configured, the CLI missing) says why on its row instead of failing silently.
+Settings → Available features lists the coarse blocks of the app that sit on one source or primitive. Every block is on by default except one opt-in block (below). Switching one off hides its screens, stops its background work and polling, and makes its backend routes answer `409 feature_off`; switching it on restores all three with no restart. A block that is on but has nothing to run on here (no address configured, the CLI missing) says why on its row instead of failing silently. A block whose status cannot be read says *status unknown* with the error class, and the other rows and every switch still work; the traceback is in the webapp log.
 
 | Block | Covers |
 | --- | --- |

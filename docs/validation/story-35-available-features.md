@@ -22,3 +22,16 @@ Per block, the unit tests prove the same three effects: routes answer `409 featu
 | 4 Time off, the tab and its row gone (dark) | [story-07-phone-13-phone.png](../screenshots/story-07-phone-13-phone.png) |
 
 **Result:** verified in the browser (e2e phone, light and dark, scripted walk) and by unit tests. **Not verified:** a headed walk by hand, a real calendar feed, real folder-explorer or a real hub going away under a live switch; the Today lane, the quick-add mic and the Planner's triage button are hidden by the same `data-feature` rule and are covered by the unit tests and the CSS-rule test, not by a screenshot. **Date:** 2026-11-16.
+
+## A status that cannot be read (#934)
+
+**Tests:** `tests/features/test_unreadable_row.py` and `test_a_read_during_the_switch_waits_for_it` in `tests/team_sync/test_switch.py`.
+
+**Steps → expected**
+
+1. With Shared folder on and its status read forced to raise, Settings → *Available features* lists every block; Shared folder reads *On, status unknown: the status could not be read (…)* in the attention tone.
+2. Switch it off → *Off on this machine*. Switch it on → *status unknown* again.
+3. Two copies sharing a temp folder, each a real server process, with edit, delete and cycle conflicts listed, restarts and repeated off/on switching → `GET /api/features` answers 200 on both, read continuously throughout.
+
+**Result:** 1 and 2 walked in a scripted headless Chromium on the synthetic seed (desktop light, phone dark), screenshots not kept; 3 run twice with no 5xx and no traceback, after the same script on the unfixed code answered 500 (`AttributeError`) while Shared folder was being switched on. **Not verified:** the install that reported the 500: its log was not read, so its exception is not known. **Date:** 2026-12-01.
+

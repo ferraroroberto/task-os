@@ -339,6 +339,7 @@ def create_app() -> FastAPI:
     configure_logging()
     app = FastAPI(title="task-os", version="0.2.0", lifespan=_lifespan)
     app.state.config = load_config()
+    app.state.feature_read_failures = {}  # block key → the error already logged
     app.state.build_info = BUILD_INFO
     # In memory only: a restart forgets every streak. Built here, not in the
     # lifespan, so a client that is not run as a context manager still has one.
