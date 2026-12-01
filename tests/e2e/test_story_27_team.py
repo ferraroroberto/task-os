@@ -123,6 +123,7 @@ def _members_settled(page: Page, base: str, *, tap: bool = False) -> None:
     for event in ("request", "requestfinished"):
         page.on(event, lambda _request: last.__setitem__(0, time.monotonic()))
     page.goto(f"{base}/")
+    expect(page.locator("#buildReadout")).to_contain_text("Build:", timeout=20_000)   # a busy box boots slowly
     open_settings_sheet(page, "members", tap=tap)
     deadline = time.monotonic() + 20
     while time.monotonic() - last[0] < 1.0:
