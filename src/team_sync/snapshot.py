@@ -17,12 +17,16 @@ from typing import Any
 
 from src.db import connect, connect_read_only
 from src.team_sync import store
+from src.team_sync.events import ORIGIN_VERSION, parse_line
 from src.team_sync.merge import Merger
 from src.team_sync.share import NotConfirmed
+from src.team_sync.state import ORIGIN_NAMES
 
 #: How many rows one transaction merges, so a tap never waits long for the write lock.
 CHUNK = 500
 _FORMAT = 1
+#: One that holds an edit to who made a row: a copy that cannot apply it must not move past it.
+_ORIGIN_FORMAT = 2
 _DDL = """
 CREATE TABLE meta (body TEXT NOT NULL);
 CREATE TABLE rows (uid TEXT, kind TEXT, task_uid TEXT, data TEXT, clocks TEXT, info TEXT);
@@ -95,7 +99,7 @@ def build(conn: sqlite3.Connection, me: str, target: Path) -> dict[str, list[int
     out = connect(target, pragmas=False)
     try:
         out.executescript(_DDL)
-        out.execute("INSERT INTO meta VALUES (?)", (store.dumps({"format": _FORMAT, "cursors": read}),))
+        out.execute("INSERT INTO meta VALUES (?)", (store.dumps({"format": _format_of(found), "cursors": read}),))
         for table, rows in found.items():
             if rows:
                 out.executemany(f"INSERT INTO {table} VALUES ({', '.join('?' * len(rows[0]))})", rows)
@@ -105,11 +109,20 @@ def build(conn: sqlite3.Connection, me: str, target: Path) -> dict[str, list[int
     return read
 
 
+def _format_of(found: dict[str, list[tuple[Any, ...]]]) -> int:
+    """The oldest format whose readers can apply everything in it."""
+    clocks = [json.loads(row[_COLUMNS["rows"][1].split(", ").index("clocks")]) for row in found["rows"]]
+    if any(c[name][0] for c in clocks for name in ORIGIN_NAMES & c.keys()):
+        return _ORIGIN_FORMAT
+    waiting = [parse_line(line) for _, line in found["parked"]]
+    return _ORIGIN_FORMAT if any(e is not None and e.version == ORIGIN_VERSION for e in waiting) else _FORMAT
+
+
 def merge(conn: sqlite3.Connection, me: str, source: Path) -> None:
     """Merge the local file ``source`` into the shared state, a chunk per transaction."""
     snap = connect_read_only(source)
     try:
-        if json.loads(snap.execute("SELECT body FROM meta").fetchone()[0]).get("format") != _FORMAT:
+        if json.loads(snap.execute("SELECT body FROM meta").fetchone()[0]).get("format") not in (_FORMAT, _ORIGIN_FORMAT):
             raise NotConfirmed("a snapshot was written by another version of task-os")
         rows = snap.execute(f"SELECT {_COLUMNS['rows'][1]} FROM rows").fetchall()
         touches = snap.execute("SELECT uid, peer, clock FROM touch").fetchall()

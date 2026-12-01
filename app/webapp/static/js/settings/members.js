@@ -10,7 +10,8 @@
  * whole list each time; every change then asks the app to re-read its members
  * (`opts.onMembers`), so owner chips and the person filter follow without a
  * reload. Rows store member ids, so a rename shows everywhere; comments and
- * activity already written keep the name they were written with.
+ * activity already written keep the name they were written with, until the names
+ * section under the list (names.js) hands them to a member.
  *
  * The helpers below take `view`: the sheets' elements (`els`), the row menu,
  * the last answer (`body`) and `write(path, method, payload, done)`. */
@@ -23,6 +24,7 @@ import { api } from '../../api.js';
 import { confirmDialog } from '../../confirm.js';
 import { pickOption, promptText } from '../../time-dialogs.js';
 import { toast } from '../../toast.js';
+import { mountNames } from './names.js';
 
 const HISTORY_NOTE = 'Comments and activity already written keep the name they were written with.';
 
@@ -177,6 +179,7 @@ function render(view, body) {
   view.els.youMeta.textContent = picked ? picked.name : 'not set';
   renderYou(view, picked);
   renderList(view);
+  view.names.refresh();
 }
 
 /** Fill both sheets' sections, which the markup leaves empty. Call it after the
@@ -207,6 +210,7 @@ export function mountMembers(ctx) {
     },
   };
 
+  view.names = mountNames({ members: function () { return view.body.members; }, onDone: ctx.opts.onMembers });
   view.els.you.addEventListener('change', async function () {
     const id = view.els.you.value;
     if (!id) return;

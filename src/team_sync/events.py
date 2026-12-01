@@ -15,7 +15,12 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+from src.team_sync.state import ORIGIN_NAMES
+
 VERSION = 1
+#: The format of an edit to who made a row. A copy that cannot apply one must stop there
+#: and say so: passing over it would leave that copy with the old name for good.
+ORIGIN_VERSION = 2
 
 #: The operations a queue may carry.
 OPS = frozenset({
@@ -57,12 +62,17 @@ class Event:
         return self.op.partition(".")[2]
 
     @property
+    def version(self) -> int:
+        """The oldest format whose readers can apply this change."""
+        return ORIGIN_VERSION if self.verb == "set" and self.name in ORIGIN_NAMES else VERSION
+
+    @property
     def stamp(self) -> tuple[int, str]:
         return (self.clock, self.peer)
 
     def to_line(self) -> str:
         body = {
-            "v": VERSION, "peer": self.peer, "seq": self.seq, "ts": self.ts, "op": self.op, "uid": self.uid,
+            "v": self.version, "peer": self.peer, "seq": self.seq, "ts": self.ts, "op": self.op, "uid": self.uid,
             "field": self.name, "old": self.old, "new": self.new,
             "clock": self.clock, "base": self.base, "seen": self.seen, "task": self.task, "by": self.by,
         }
@@ -78,11 +88,13 @@ def parse_line(raw: bytes | str) -> Event | None:
     if not isinstance(body, dict):
         return None
     version = body.get("v")
-    if isinstance(version, int) and version > VERSION:
+    if isinstance(version, int) and version > ORIGIN_VERSION:
         raise NewerVersion(f"a change was written by a newer version of task-os (format {version})")
     op, uid, peer = body.get("op"), body.get("uid"), body.get("peer")
     seq, clock = body.get("seq"), body.get("clock")
-    if version != VERSION or op not in OPS or not (isinstance(uid, str) and isinstance(peer, str)):
+    if version not in (VERSION, ORIGIN_VERSION) or op not in OPS:
+        return None
+    if not (isinstance(uid, str) and isinstance(peer, str)):
         return None
     if not (isinstance(seq, int) and isinstance(clock, int)):
         return None

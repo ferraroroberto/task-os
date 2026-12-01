@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from src import clock as process_clock
+from src.team_sync.state import FIELDS, ORIGIN
 
 
 @contextmanager
@@ -51,9 +52,18 @@ class Row:
     clocks: dict[str, list[Any]]
     info: dict[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        for name, key in ORIGIN.get(self.kind, {}).items():
+            self.data.setdefault(name, self.info.get(key))
+
     def stamp(self, name: str) -> tuple[int, str]:
         found = self.clocks.get(name)
         return (int(found[0]), str(found[1])) if found else (0, "")
+
+    def settled_fields(self) -> list[str]:
+        """The fields the local row follows; who made it only once someone set that."""
+        never_set = {name for name in ORIGIN.get(self.kind, {}) if not self.stamp(name)[0]}
+        return [name for name in FIELDS[self.kind] if name not in never_set]
 
 
 def dumps(value: Any) -> str:

@@ -16,7 +16,7 @@ from src.tasks import shared_rows
 from src.tasks_repo import NotFound, RepoError, ValidationError
 from src.team_sync import store, writes
 from src.team_sync.materialise import DELETED
-from src.team_sync.state import Members, load, shared_fields
+from src.team_sync.state import ORIGIN_NAMES, Members, load, shared_fields
 
 MINE, THEIRS, LEAVE = "mine", "theirs", "leave"
 
@@ -93,7 +93,9 @@ def _set(conn: sqlite3.Connection, kind: str, local: sqlite3.Row, name: str, val
     row_id = int(local["id"])
     try:
         column, stored = writes.column_value(conn, kind, name, value, members)
-        if kind == "task" and name != "done_at":
+        if name in ORIGIN_NAMES:
+            _name_maker(conn, kind, local, column, stored)
+        elif kind == "task" and name != "done_at":
             repo.update_task(conn, row_id, **{column: stored})
         elif kind == "person":
             repo.update_person(conn, row_id, **{name: value})
@@ -106,3 +108,13 @@ def _set(conn: sqlite3.Connection, kind: str, local: sqlite3.Row, name: str, val
             conn.commit()
     except (RepoError, writes.NotHere) as exc:
         raise ChoiceRefused(f"that value cannot be set here: {exc}") from exc
+
+
+def _name_maker(conn: sqlite3.Connection, kind: str, local: sqlite3.Row, column: str, stored: Any) -> None:
+    """Who made a row, set as it is; a task logs it like any of its fields."""
+    row_id = int(local["id"])
+    shared_rows.update(conn, kind, row_id, {column: stored})
+    if kind == "task":
+        shared_rows.log(conn, row_id, None, column, local[column], stored)
+    conn.commit()
+    shared_rows.notify([row_id if kind == "task" else int(local["task_id"])])

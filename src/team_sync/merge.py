@@ -14,7 +14,7 @@ from typing import Any
 
 from src.team_sync import store
 from src.team_sync.events import Event, parse_line
-from src.team_sync.state import FIELDS
+from src.team_sync.state import FIELDS, ORIGIN
 
 
 class Merger:
@@ -50,11 +50,12 @@ class Merger:
         if not isinstance(data, dict) or not isinstance(clocks, dict):
             return
         names = FIELDS[event.kind]
-        stamps = {n: clocks.get(n) or [event.clock, event.peer, 0] for n in names}
+        made_by = ORIGIN.get(event.kind, {})
+        stamps = {n: clocks.get(n) or [0 if n in made_by else event.clock, event.peer, 0] for n in names}
         known = store.get_row(self.tx, event.uid)
         if known is None:
             store.put_row(self.tx, store.Row(
-                event.uid, event.kind, event.task, {n: data.get(n) for n in names}, stamps,
+                event.uid, event.kind, event.task, {n: data.get(n) for n in names if n in data or n not in made_by}, stamps,
                 info if isinstance(info, dict) else {},
             ))
         else:
