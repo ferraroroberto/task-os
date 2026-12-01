@@ -46,6 +46,7 @@ in the data hands that old name to the member, typed to confirm.
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import quote
@@ -113,6 +114,26 @@ def _sheet(page: Page, key: str) -> None:
         expect(sheet).to_be_hidden()
     if not sheet.is_visible():
         open_settings_sheet(page, key)
+
+
+def _members_settled(page: Page, base: str, *, tap: bool = False) -> None:
+    """The Team members sheet with every read landed. The boot, the page's opening and the
+    sheet's each read the members again, and a late answer redraws the rows being measured."""
+    last = [time.monotonic()]
+    for event in ("request", "requestfinished"):
+        page.on(event, lambda _request: last.__setitem__(0, time.monotonic()))
+    page.goto(f"{base}/")
+    expect(page.locator("#buildReadout")).to_contain_text("Build:", timeout=20_000)   # a busy box boots slowly
+    open_settings_sheet(page, "members", tap=tap)
+    deadline = time.monotonic() + 20
+    while time.monotonic() - last[0] < 1.0:
+        assert time.monotonic() < deadline, "the page never stopped reading"
+        page.wait_for_timeout(100)
+
+
+def _behind(page: Page) -> None:
+    """The page under a sheet at one place, whatever was on screen when its row was pressed."""
+    page.locator("#settingsGroupInstall").evaluate("el => el.scrollIntoView({ block: 'center' })")
 
 
 def _add_member(page: Page, name: str) -> None:
@@ -302,7 +323,9 @@ def _owner_names_themselves(browser: Browser, base: str, quotes: int, shots: Pat
         leave_settings(page)
         page.locator("nav.tabs .tab[data-tab='board']").click()
         whose = open_filter_sheet(page, "paneBoard").locator(".owner-switch [data-owner='ada-example']")
-        expect(whose).to_have_text("Ada Lovelace")
+        # You are is who Mine is, so the picked member has no segment of their own name
+        expect(whose).to_have_text("Mine")
+        assert _get(base, "/api/me")["name"] == "Ada Lovelace"
         close_filter_sheet(page)
         _back_to_the_task(page, base, quotes)
         drawer.locator(".comment-input").fill("Noted.")
@@ -324,8 +347,7 @@ def _reassign_the_old_name(browser: Browser, base: str, quotes: int, shots: Path
     light = browser.new_context(viewport=DESKTOP, color_scheme="light")
     try:
         page = light.new_page()
-        page.goto(f"{base}/")
-        _sheet(page, "members")
+        _members_settled(page, base)
         old = page.locator("#namesHost [data-name='Ada Example']")
         expect(old.locator(".action-row-meta")).to_have_text("1 comment · not a member")
         reassign = old.get_by_role("button", name="Reassign Ada Example")
@@ -348,6 +370,7 @@ def _reassign_the_old_name(browser: Browser, base: str, quotes: int, shots: Path
         expect(confirm).to_be_enabled()
         dismiss_toasts(page)
         surface(page, "time.dialog")
+        _behind(page)
         shot(page, shots / "story-27-team-9-desktop.png")
         confirm.click()
         expect(page.locator("#namesStatus")).to_contain_text("Ada Example → Ada Lovelace: 1 comment.")
@@ -363,8 +386,7 @@ def _phone_names_themselves(browser: Browser, base: str, shots: Path) -> None:
     light = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")
     try:
         page = light.new_page()
-        page.goto(f"{base}/")
-        open_settings_sheet(page, "members", tap=True)
+        _members_settled(page, base, tap=True)
         rows = page.locator("#membersHost .action-row")
         expect(rows).to_have_count(4)
         expect(rows.first.locator(".action-row-meta")).to_have_text("Owner")
@@ -373,6 +395,7 @@ def _phone_names_themselves(browser: Browser, base: str, shots: Path) -> None:
         assert_min_target(page.locator("#namesHost [data-track='members.reassign']").first)
         assert_no_horizontal_overflow(page)
         dismiss_toasts(page)
+        _behind(page)
         shot(page, shots / "story-27-team-6-phone.png")
     finally:
         light.close()
@@ -393,8 +416,11 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         expect(page.locator("#settingsGroupShared")).to_be_visible()
         expect(page.locator("#sharedFolderMeta")).to_have_text("not set up")
         _sheet(page, "sharedfolder")
-        page.locator("#sharedFolderName").fill("Alex")
+        page.locator("#sharedFolderName").fill("Alex Chen")
         page.locator("#sharedFolderName").blur()
+        # the name is who You are: the row and the mine view's own answer follow it
+        expect(page.locator("#yourNameMeta")).to_have_text("Alex Chen")
+        assert _get(base, "/api/me")["name"] == "Alex Chen"
         page.locator("#sharedFolderPath").fill(str(tmp_path / "shared"))
         page.locator("#sharedFolderPath").blur()
         expect(page.locator("#sharedFolderState")).to_have_text("connected", timeout=20_000)

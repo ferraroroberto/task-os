@@ -26,6 +26,7 @@ from src.team_sync.state import (
     Members,
     load,
     load_all,
+    nobodys,
     row_info,
     shared_fields,
     task_uid_of,
@@ -209,7 +210,7 @@ def reconcile(tx: sqlite3.Connection, me: str, members: Members, *, joining: boo
                 standin = held.get((known.uid, name))
                 if standin is not None and standin.local == values[name] and standin.remote == known.data.get(name):
                     continue
-                if values[name] != known.data.get(name):
+                if values[name] != known.data.get(name) and not nobodys(name, local, known.data.get(name)):
                     recorder.change(known, name, values[name], store.next_clock(tx), int(local["id"]))
     missing = [row for row in shared.values() if found.alive(row.kind, row.uid, row.task_uid)]
     _delete_all(recorder, [(row, store.next_clock(tx)) for row in missing])

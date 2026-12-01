@@ -60,8 +60,7 @@ class TeamSyncService:
 
     def name(self) -> str:
         """What the other copies call this one."""
-        config = self._get_config()
-        return config.team_sync.name or config.install_name or ""
+        return self._get_config().sync_name
 
     def unavailable(self) -> str | None:
         """Why there is nothing to sync with, read from the settings alone, else ``None``."""
@@ -198,7 +197,8 @@ class TeamSyncService:
 
     def status(self) -> dict[str, Any]:
         """Everything known without touching the share."""
-        sync = self._get_config().team_sync
+        config = self._get_config()
+        sync, mismatch = config.team_sync, config.name_mismatch
         conn = connect(self._path())
         try:
             found = _local_facts(conn)
@@ -209,6 +209,8 @@ class TeamSyncService:
         counted = engine.counted if engine else None
         return {
             **sync.to_raw(), "name": self.name(), "unavailable": unavailable,
+            # The stored name and who this copy acts as, when they are two people.
+            "mismatch": dict(zip(("shared", "you"), mismatch, strict=True)) if mismatch else None,
             "state": UNKNOWN if unavailable else self._state, "problem": self._problem, "running": self._running,
             "changes": self._changes, **found,
             # ``None`` = not established: not counted yet, or the last count failed.

@@ -12,7 +12,7 @@ member by name.
 from __future__ import annotations
 
 from src.config import AppConfig
-from src.members.people import Person, clean_member_name, new_member_id
+from src.members.people import IMPLICIT_PERSON, Person, clean_member_name, new_member_id
 from src.tasks.schema import NotFound, RepoError, ValidationError
 
 Members = tuple[tuple[Person, ...], str]
@@ -80,6 +80,24 @@ def check_reassign_target(config: AppConfig, member_id: str, target: str) -> Per
     if person is None or target == member_id:
         raise ValidationError("reassign_to must be another member")
     return person
+
+
+def member_named(config: AppConfig, name: str) -> Person | None:
+    """The member called ``name``, ignoring case."""
+    return next((p for p in config.people if p.name.casefold() == name.casefold()), None)
+
+
+def pick_name(config: AppConfig, name: str) -> Members:
+    """This copy's own name as You are: the member called that, else the unnamed
+    member of an install on its own takes it, else it joins as a new member."""
+    found = member_named(config, name)
+    if found is not None:
+        return config.people, found.id
+    clean = _unique_name(config, name)
+    if config.people == (IMPLICIT_PERSON,):
+        return (Person(IMPLICIT_PERSON.id, clean),), IMPLICIT_PERSON.id
+    (people, _), person = add_member(config, clean)
+    return people, person.id
 
 
 def pick_you(config: AppConfig, member_id: str) -> Members:

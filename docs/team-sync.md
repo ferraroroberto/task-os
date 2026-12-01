@@ -7,10 +7,12 @@ It is opt-in: Settings → Available features → **Shared folder**. While it is
 ## Set it up
 
 1. Make a folder everyone can read and write (`\\server\share\folder`, or a drive letter mapped to it).
-2. On each computer: Settings → Available features → switch **Shared folder** on, then Settings → Shared folder → **Folder and sync**: type the folder's path and your name.
+2. On each computer: Settings → Available features → switch **Shared folder** on, then Settings → Shared folder → **Folder and sync**: type the folder's path and your name. The name is who *You are* on that computer (see below).
 3. The first copy creates `task-os-sync` in it. Each further copy keeps the tasks it already had, adds them to everyone's, and receives everyone else's.
 
 A copy of the database is written to the `team-sync` folder beside the database before the first merge with a share (the newest five are kept). Every copy sharing a folder needs a task-os version that reads the others' changes; one that meets a change from a newer version stops reading that copy and says so.
+
+**Your name is one setting.** *Your name for the others* and Settings → *You are* are the same thing, kept as the member `you` picks: a name that is a member picks them, a name nobody has joins Team members (an install on its own gives it to its one unnamed member), and picking *You are* or renaming that member changes what the others see. *Mine* shows that member's tasks, and a new task, a captured email included, is theirs. A config written before that can hold two different names: nothing is changed by itself, **Folder and sync** says which two and asks which one you are.
 
 When the members of each install are named the same (Settings → Team members), a task's owner is the same person in every copy. An owner one copy does not list is kept for the others and shown there as that install's own.
 
@@ -61,6 +63,8 @@ The same look counts the folder for Settings: how many batches, the size, the ol
 **Conflicts** only report. When two people set the same field without having seen each other, the later value is already in place everywhere, and the copy whose value lost, or had not left yet, lists both: **Keep mine** or **Take theirs** is an ordinary edit that everyone receives, **Leave as is** just clears the entry.
 
 **Who made it.** A new comment or task carries the name of its author. Settings → Team members → **Names in the data** can change that name; the change travels as an ordinary edit to the same rows, so no copy deletes or recreates one. It is written in a newer change format (2; every other change stays at 1): a copy of task-os that cannot apply it stops reading that queue, says so, and reads on from the same place once it is updated. A name set while Shared folder is off is sent when it is on again.
+
+**Nobody's tasks.** A task nobody owns reads as each install's own, and naming or renaming an install never makes that an edit: it stays nobody's for everyone until someone sets an owner.
 
 **Raw values.** A change from elsewhere is written as it is. The rules that run on an edit (a start date carrying the due date, the closing time) already ran in the copy that made it and do not run again.
 

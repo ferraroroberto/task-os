@@ -822,8 +822,10 @@ function wireSettings() {
     // Team members or You are changed: re-read the members, then redraw the
     // person row, the owner chips and an open drawer (its author).
     onMembers: async function () {
+      const before = state.viewer;
       await loadMembers();
-      renderAll();
+      if (state.viewer !== before) refreshAll();   // the mine view is someone else's now
+      else renderAll();
       if (drawer && drawer.currentId() != null) drawer.refresh();
     },
     // Refresh now on the Calendar card answers the fresh lane: Today

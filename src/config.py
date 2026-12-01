@@ -27,6 +27,7 @@ from src.features import features_block, off_keys, on_keys
 from src.members.people import IMPLICIT_PERSON, Person, resolve_you
 from src.runtime import files as runtime_files
 from src.runtime.checkout import is_linked_worktree
+from src.settings.hub import AIConfig, ArchiveConfig, EnrichConfig, VoiceConfig
 from src.sharing.settings import NetworkSharingConfig, TeamSyncConfig
 
 logger = logging.getLogger(__name__)
@@ -94,139 +95,6 @@ class CaptureConfig:
     """
 
     email_poll_minutes: int = 10
-
-
-@dataclass(frozen=True)
-class VoiceConfig:
-    """Voice quick-add — where a recorded phrase goes to become text.
-
-    Two endpoints, the pattern ``voice-transcriber`` already uses:
-
-    ``transcribe_url``  the **hub** (``local-llm-hub`` on :8000). No model is
-                        named in the request, so the hub applies its
-                        ``roles.audio.transcribe`` chain — parakeet on the
-                        Mac's ANE first, whisper behind it — and the call
-                        lands in its observability ring. Blank = voice off,
-                        with that as the visible reason everywhere.
-    ``fallback_url``    an optional direct whisper-server, tried **only**
-                        when the primary could not be reached at all (the hub
-                        process is down). Blank by default — the hub owns
-                        which machine runs whisper, so a direct fallback is
-                        an opt-in per install, never a default path around
-                        the hub.
-
-    The app forwards the clip server-side either way, so the phone needs
-    nothing but the HTTPS endpoint it already has.
-
-    ``partial_interval_seconds`` is how often the page re-posts the take it has
-    accumulated so far, so the transcript appears *while* you speak.
-    Every pass transcribes the whole recording again — that is what
-    ``voice-transcriber``'s rolling worker does too, and it is affordable
-    because parakeet answers a short clip in a fraction of a second. ``0``
-    turns partials off: one transcription on stop.
-    """
-
-    transcribe_url: str = "http://127.0.0.1:8000/v1/audio/transcriptions"
-    fallback_url: str = ""
-    partial_interval_seconds: float = 1.5
-
-
-@dataclass(frozen=True)
-class EnrichConfig:
-    """Turning a spoken sentence into title + description.
-
-    ``url``    the hub's OpenAI-shape chat endpoint. Blank = enrichment off,
-               with that as the visible reason; the transcript still lands and
-               still gets the deterministic quick-add parse.
-    ``model``  named on purpose, unlike transcription. ``agentic_light`` and
-               ``agentic_light_nothink`` are the same llama-server here and
-               both reject schema-constrained decoding (their template injects
-               a ``<think>`` prefix the grammar cannot accommodate), so the
-               JSON is asked for in the prompt and validated in
-               :mod:`src.enrich` instead.
-    """
-
-    url: str = "http://127.0.0.1:8000/v1/chat/completions"
-    model: str = "agentic_light_nothink"
-    timeout_seconds: float = 30.0
-
-
-@dataclass(frozen=True)
-class AIConfig:
-    """Staged AI inbox triage through the local LLM hub.
-
-    ``enabled`` is the explicit off switch. ``base_url`` is the hub root used
-    by the Anthropic SDK; ``model`` is deliberately configuration, never a
-    client constant, because the hub's model catalogue changes independently
-    of task-os.
-    """
-
-    enabled: bool = True
-    base_url: str = "http://127.0.0.1:8000"
-    model: str = "claude_haiku"
-    timeout_seconds: float = 30.0
-
-
-@dataclass(frozen=True)
-class ArchiveConfig:
-    """Batch archiving of the Outlook Inbox through folder-explorer's v1 archive API.
-
-    task-os never imports the archiver and never spawns it: it calls
-    ``POST /api/v1/archive/<verb>`` at ``search.folder_explorer_url`` (the one
-    folder-explorer address this install names) and reads back one JSON
-    document, so a hung Outlook COM call is a typed ``timeout`` answer from
-    folder-explorer rather than a blocked webapp.
-
-    ``candidates``            ranked folders ``plan`` reports per mail.
-    ``confidence_threshold``  a mail whose best candidate scores below this
-                 stays in the Inbox as *needs you* (the archiver blends its
-                 score into [0, 1]).
-    ``timeout_seconds``       how long one archive call is waited for; a full-Inbox
-                 ``plan`` walks every mail over COM, so this is minutes, not
-                 seconds. It stays above folder-explorer's own 600 s budget
-                 per verb so a stuck Outlook returns as its typed ``timeout``
-                 answer instead of this side giving up first.
-    ``enabled``  the explicit off switch, and **false in the committed
-                 sample**: no checkout without its own config — a fresh clone,
-                 a worktree, the disposable e2e instance — may drive the real
-                 Outlook. On with no ``search.folder_explorer_url`` reads as off,
-                 with that as the visible reason.
-    ``renumber`` ask the archiver to re-sequence every folder an ``apply`` or a
-                 ``revert`` disturbed, so its ``NNN`` prefixes stay contiguous
-                 and in sent-date order. On by default: the
-                 renaming is the archiver's own repair of a folder *this* app's
-                 filing broke, and every path it renames is healed here from
-                 the map it returns (:func:`~src.archive_renumber.apply_renumber_map`).
-                 Off leaves both verbs behaving exactly as they did.
-
-    The ranking reaches the same hub ``ai.base_url`` names, with its own
-    model: ``model`` is deliberately not ``ai.model``, because triage and
-    archiving are different jobs and may want different models — and a second
-    :class:`~src.ai.client.AIClient` bound to it means the triage lock and this
-    one never serialise each other. ``batch_size`` is the mails per hub
-    request, ``examples`` the stored corrections carried as few-shot lines.
-    ``ai_timeout_seconds`` is that request's own bound: ranking a batch is
-    minutes-scale work next to a triage (measured 29–64 s for 7 mails), so the
-    30 s of ``ai.timeout_seconds`` would classify a working model as a dead hub.
-
-    The default model is ``claude_haiku`` on measurement, not on taste: over
-    three live runs of the same 7-mail Inbox it answered validly 3/3 (29–60 s),
-    while ``agentic_light_nothink`` answered 2/3 — an open-weight model emits
-    its reasoning as output tokens and sometimes never reaches the JSON — and
-    plain ``agentic_light`` never finished reasoning inside any sane budget.
-    Both remain one config edit away for an install that wants to stay
-    entirely local.
-    """
-
-    enabled: bool = False
-    candidates: int = 10
-    confidence_threshold: float = 0.7
-    timeout_seconds: float = 660.0
-    model: str = "claude_haiku"
-    batch_size: int = 8
-    examples: int = 20
-    ai_timeout_seconds: float = 180.0
-    renumber: bool = True
 
 
 @dataclass(frozen=True)
@@ -383,8 +251,9 @@ class AppConfig:
     auth: AuthConfig = field(default_factory=AuthConfig)
     alerts: AlertsConfig = field(default_factory=AlertsConfig)
     people: tuple[Person, ...] = (IMPLICIT_PERSON,)
-    # Who acts on this PC, as a member id: the author of what the web app and
-    # the CLI write when no one else is named. Blank = the first team member, else none.
+    # Who "you" are on this copy, as a member id: the author of what the web app and
+    # the CLI write when no one else is named, whose tasks the mine view shows, and the
+    # name other copies know this one by. Blank = the first team member, else none.
     you: str = ""
     features_off: frozenset[str] = frozenset()
     features_on: frozenset[str] = frozenset()
@@ -401,6 +270,26 @@ class AppConfig:
         if picked is not None:
             return picked.name
         return self.team.people[0] if self.team.people else None
+
+    @property
+    def acting(self) -> Person:
+        """The member this copy is: the one ``you`` picks, else the install owner."""
+        return self.person(self.you) or self.owner
+
+    @property
+    def sync_name(self) -> str:
+        """What the other copies call this one: a name stored before it was tied to
+        ``you``, else :attr:`install_name`; blank when neither is set."""
+        return self.team_sync.name or self.install_name or ""
+
+    @property
+    def name_mismatch(self) -> tuple[str, str] | None:
+        """``(stored shared-folder name, the name this copy acts as)`` when an existing
+        config says two different people. Never settled on its own: the user picks."""
+        shared, acting = self.team_sync.name, self.install_name
+        if not shared or not acting or shared.casefold() == acting.casefold():
+            return None
+        return shared, acting
 
     @property
     def owner(self) -> Person:
@@ -836,12 +725,15 @@ def can_write_config(src: Path | None) -> bool:
     return src is not None and not _is_sample(src) and src.exists()
 
 
-def save_members(people: tuple[Person, ...], you: str, *, path: Path | None = None) -> Path:
+def save_members(
+    people: tuple[Person, ...], you: str, *, team_sync: TeamSyncConfig | None = None, path: Path | None = None,
+) -> Path:
     """Write the top-level ``people`` block and ``you`` into the **real** config —
     the same contract as :func:`save_auth` (every other key is preserved; the
     sample is never written). ``you`` replaces the legacy ``your_name``. A
     ``time.people`` that only spelled the same members a second time goes too, so
-    Time follows the one list; one naming other people stays. The caller passes
+    Time follows the one list; one naming other people stays. ``team_sync`` is written
+    with them when given, so a name and who it belongs to never part. The caller passes
     the file the running app loaded (``AppConfig.source_path``) and reloads it."""
     target, raw = _read_for_secret_write(path)
     time_block = _as_dict(raw.get("time"))
@@ -852,6 +744,8 @@ def save_members(people: tuple[Person, ...], you: str, *, path: Path | None = No
     raw["people"] = [{"id": p.id, "name": p.name} for p in people]
     raw.pop("your_name", None)
     raw["you"] = you
+    if team_sync is not None:
+        raw["team_sync"] = team_sync.to_raw()
     return _write_secret_config(target, raw)
 
 

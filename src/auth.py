@@ -23,7 +23,9 @@ itself says who signed in. Each passes the gate exactly as the owner's does,
 ``/login`` hands a member back their own token as the cookie, and a member
 removed from the config has no token any more (401). :func:`resolve_viewer`
 reads the member — only from a credential that already passed — onto
-``scope["state"]["viewer"]`` (``GET /api/me``). A person binding is never a
+``scope["state"]["viewer"]`` (``GET /api/me``). The install owner's own credential
+(their token, or this PC) is whoever the install acts as (``you``): that is whose
+tasks "mine" shows, and it keeps the owner's rights. A person binding is never a
 credential by itself.
 
 **Team mode** (``team.enabled``, Step 12) adds one more way through the same
@@ -211,33 +213,39 @@ class Viewer:
     token, as a bearer header or the cookie a token or password sign-in set),
     ``"team"`` (the team sign-in: the name it picked, ``id`` ``None`` when
     that name is no member, both ``None`` before a pick) or ``"loopback"``
-    (this PC with no credential: the install owner)."""
+    (this PC with no credential). ``owner``: the request has the install owner's
+    rights, whichever member it acts as."""
 
     id: str | None
     name: str | None
     via: str
+    owner: bool = False
 
 
 def resolve_viewer(
-    scope: Scope, verdict: str, auth: AuthConfig, team: TeamConfig, people: Sequence[Person]
+    scope: Scope, verdict: str, auth: AuthConfig, team: TeamConfig, people: Sequence[Person], you: str = "",
 ) -> Viewer | None:
     """The member behind a request the gate let through (``verdict`` is
     :func:`classify`'s), read only from a credential that passed it: a
     member's token on any client, loopback included → that member; a team
     sign-in → the member its name step picked; plain loopback → the install
-    owner (the first member). A denied or anonymous public request is nobody."""
+    owner. The owner's credential acts as ``you`` when that is a member, else as
+    the first member. A denied or anonymous public request is nobody."""
     names = {p.id: p.name for p in people}
+    first = people[0].id if people else None
+    acting = you if you in names else first
     headers = scope.get("headers", [])
     for presented in (_bearer_value(headers), _cookie_value(headers)):
         person = token_person(presented, auth)
         if person is not None and person in names:
-            return Viewer(person, names[person], "token")
+            shown = acting if person == first and acting is not None else person
+            return Viewer(shown, names[shown], "token", owner=person == first)
     if verdict == "team":
         picked = member_from_cookie(_cookie_value(headers, NAME_COOKIE), team)
         member = next((p.id for p in people if p.name == picked), None) if picked else None
-        return Viewer(member, picked, "team")
-    if verdict == "loopback" and people:
-        return Viewer(people[0].id, people[0].name, "loopback")
+        return Viewer(member, picked, "team", owner=member is not None and member == first)
+    if verdict == "loopback" and acting is not None:
+        return Viewer(acting, names[acting], "loopback", owner=True)
     return None
 
 
@@ -257,11 +265,13 @@ class AuthMiddleware:
         get_auth: Callable[[], AuthConfig],
         get_team: Callable[[], TeamConfig] = TeamConfig,
         get_people: Callable[[], Sequence[Person]] = lambda: (IMPLICIT_PERSON,),
+        get_you: Callable[[], str] = lambda: "",
     ) -> None:
         self.app = app
         self._get_auth = get_auth
         self._get_team = get_team
         self._get_people = get_people
+        self._get_you = get_you
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -272,7 +282,7 @@ class AuthMiddleware:
         verdict = classify(scope, auth, team)
         state = scope.setdefault("state", {})
         state["auth"] = verdict
-        state["viewer"] = resolve_viewer(scope, verdict, auth, team, self._get_people())
+        state["viewer"] = resolve_viewer(scope, verdict, auth, team, self._get_people(), self._get_you())
         path: str = scope.get("path", "")
         if verdict == "team" and not path.startswith("/api/") and not is_public_path(path):
             # A teammate names themselves before any page loads, so nothing

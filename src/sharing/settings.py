@@ -46,8 +46,9 @@ class TeamSyncConfig:
 
     ``folder``         the shared folder every copy points at; machine-local, so
                        kept out of this dataclass's ``repr``. Blank = not set up.
-    ``name``           what the other copies call this one. Blank = the name this
-                       install acts as.
+    ``name``           what the other copies call this one, from before the name
+                       followed ``you``; saving a name or picking You are blanks it.
+                       Blank = the name this install acts as.
     ``check_seconds``  how often a visible page checks for other copies' changes.
     ``keep_days``      how many days this copy's batches stay on the share at least.
     """

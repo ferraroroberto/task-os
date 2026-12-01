@@ -41,6 +41,7 @@ from src.tasks.schema import (
     _validate_enum,
     _validate_interval,
     _validate_owner,
+    default_owner,
 )
 
 
@@ -93,8 +94,7 @@ def create_task(
         _require_task(conn, int(values["parent_id"]))
     if values["person_id"] is not None:
         _require_person(conn, int(values["person_id"]))
-    if values["owner"] is not None:
-        values["owner"] = _validate_owner(values["owner"])
+    values["owner"] = default_owner() if values["owner"] is None else _validate_owner(values["owner"])
 
     ts = now_iso()
     actor = actor or DEFAULT_ACTOR

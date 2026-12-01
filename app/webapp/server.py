@@ -295,7 +295,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.warning("⚠️ search: folders and emails off — search.folder_explorer_url not configured")
     repo.set_folder_resolver(_folder_resolver_for(config.placeholders))
     repo.set_folder_web_resolver(lambda ref: placeholders.web_url(ref, config.web_roots))
-    repo.set_members([p.id for p in config.people])
+    repo.set_members([p.id for p in config.people], you=config.acting.id)
     # Starts the pollers of every block that is on; a switched-off block's stay down.
     apply_features(app)
     app.state.publisher.run()
@@ -350,6 +350,7 @@ def create_app() -> FastAPI:
         get_auth=lambda: app.state.config.auth,
         get_team=lambda: app.state.config.team,
         get_people=lambda: app.state.config.people,
+        get_you=lambda: app.state.config.you,
     )
     # Outside the gate, so a request's Server-Timing and slow-request line include
     # the time the gate spent on it.

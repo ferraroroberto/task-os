@@ -4,7 +4,8 @@
  *                  Rename and Remove (the owner stays). Removing someone who
  *                  owns tasks asks who takes them over; no task is deleted.
  *   You are        which member this install acts as: the author of the
- *                  comments and activity it writes. A pick, applied at once.
+ *                  comments and activity it writes, whose tasks Mine shows, and the
+ *                  name the others of a shared folder see. A pick, applied at once.
  *
  * Both read and write `/api/members` (and `PUT /api/you`), which answer the
  * whole list each time; every change then asks the app to re-read its members
@@ -29,7 +30,7 @@ import { mountNames } from './names.js';
 const HISTORY_NOTE = 'Comments and activity already written keep the name they were written with.';
 
 const YOU_HTML = `
-  <p class="card-meta">The member this install acts as: new comments and activity are signed with their name, and a rename in Team members changes it too. A name picked in team mode, or a member signed in with their own token, still wins.</p>
+  <p class="card-meta">The member this install acts as: Mine shows their tasks, new comments and activity are signed with their name, and with a shared folder it is your name for the others. A rename in Team members changes it too. A name picked in team mode, or a member signed in with their own token, still wins.</p>
   <label class="your-name-field">
     <span class="row-actions-label">You are</span>
     <select data-track="settings.you" id="youSelect" class="select-native"></select>
@@ -200,6 +201,7 @@ export function mountMembers(ctx) {
       try {
         render(view, await api(path, { method: method, body: payload }));
         await ctx.opts.onMembers();
+        ctx.sharedFolder.refresh();   // its name follows You are
         if (done) toast(done, 'success');
         return true;
       } catch (err) {

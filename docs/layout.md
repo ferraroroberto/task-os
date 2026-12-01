@@ -54,6 +54,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           calendar_lane.py (the Today calendar lane: bounded ICS fetch, last good copy kept) · ics.py (just enough iCalendar
                           to say what is on today) · pooled_http.py (keep-alive outbound HTTP client, vendored verbatim)
                           imports/ (one-shot importers over an export file: sharepoint.py — `python -m src.imports.sharepoint`, `scripts\import_sharepoint.bat`)
+                          settings/ (config blocks parsed into classes: hub.py — voice, enrichment, AI triage and archiving, what reaches the local hub)
                           sharing/ (the host address, published to a shared-folder file: address.py — the source address of the route to the share's server · publisher.py — write only on change, last outcome, off-thread)
                           team_sync/ (opt-in, imported only while on: other copies' changes through a shared folder — its `__init__` names each module; docs/team-sync.md) · tasks/shared_rows.py (the raw writes it makes)
                           install/ (the per-PC install: config_merge.py — configs from samples, missing keys only when harmless · machine.py — opener + opt-in sign-in start · requirements.py · checklist.py · __main__.py)

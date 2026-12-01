@@ -29,8 +29,8 @@
 
 Every rule is in ``src/time_repo.py``; the routes only hand it the configured
 people (``config.time``). Gated by ``AuthMiddleware`` like every ``/api/``
-route. A write is for the viewer (their own token, or the install owner
-on loopback) unless the body names someone, so the owner can still edit the
+route. A write is for the viewer (their own token, or the member
+this install acts as on loopback) unless the body names someone, so the owner can still edit the
 other person's entry from the PC; the person is a label, never a credential. Named
 ``time_tracker`` so the module can never shadow the stdlib ``time``.
 """

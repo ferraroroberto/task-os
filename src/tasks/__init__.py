@@ -40,8 +40,9 @@ Rules enforced here (plan §04):
   source to land it again;
 - a task's ``owner`` is a member id from the config, plugged in by
   :func:`set_members`; a NULL owner means the install owner (the first
-  member), so a task nobody gave one — every task from before v20, a synced
-  issue, an email capture — is the owner's without a data write. Every task
+  member), so a task nobody gave one — every task from before v20 — is the
+  owner's without a data write. A new one nobody gave an owner (a synced issue, an
+  email capture) is whoever this copy acts as (``you``). Every task
   shape carries the *effective* owner (never null), the ``owner`` filter of
   :func:`list_tasks` counts NULL as the install owner's, and setting one that
   is no member is a :class:`ValidationError`. ``owner`` is not ``person_id``,
