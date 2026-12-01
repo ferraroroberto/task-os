@@ -174,7 +174,7 @@ def test_status_carries_folders_opener_and_placeholders(client: TestClient) -> N
     # which registration shape is in use is its own state, never folded into
     # installed_here — the fallback hands the URL to a command interpreter,
     # "launcher-stale" is a pre-#130 launcher that still flashes a console
-    assert st["opener"]["mode"] in ("launcher", "launcher-stale", "fallback", None)
+    assert st["opener"]["mode"] in ("launcher", "powershell", "launcher-stale", "fallback", None)
 
 
 def test_opener_handler_is_served_publicly(client: TestClient) -> None:
@@ -185,9 +185,12 @@ def test_opener_handler_is_served_publicly(client: TestClient) -> None:
     body = client.get("/opener/opener.cmd")
     assert body.status_code == 200 and body.text.startswith("@echo off")
     # the launcher is what actually gets registered, so it has to be downloadable too
-    launcher = client.get("/opener/opener.ps1")
-    assert launcher.status_code == 200 and "param(" in launcher.text
+    launcher = client.get("/opener/opener.js")
+    assert launcher.status_code == 200 and "TASKOS_OPENER_JS_OK" in launcher.text
+    powershell = client.get("/opener/opener.ps1")
+    assert powershell.status_code == 200 and "param(" in powershell.text
     with TC(create_app(), client=("100.64.0.9", 1)) as remote:
         assert remote.get("/opener/opener.cmd").status_code == 200
+        assert remote.get("/opener/opener.js").status_code == 200
         assert remote.get("/opener/opener.ps1").status_code == 200
         assert remote.get("/api/status").status_code == 401

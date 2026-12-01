@@ -172,6 +172,14 @@ def _chip_and_first_click(page: Page, base: str, shots: Path, inst, kitchen):
 
 def _opener_card_in_settings(page: Page, base: str, shots: Path, chip, pop) -> None:
     """Step 3: the hint's link to the Folder opener card in Settings."""
+    # Which shape is registered is this machine's own registry, not the instance's:
+    # frame the installed state, so the shot is the same on any PC.
+    def registered(route) -> None:
+        body = route.fetch().json()
+        body["opener"].update(installed_here=True, mode="launcher")
+        route.fulfill(json=body)
+
+    page.route("**/api/status", registered)
     # 3. the hint's link → Settings → Folder opener card with the command for this address
     page.evaluate("localStorage.removeItem('task-os.opener-hint')")
     chip.click()
@@ -203,7 +211,9 @@ def _opener_card_in_settings(page: Page, base: str, shots: Path, chip, pop) -> N
                  [base.removeprefix("http://"), "127.0.0.1:8448"])
     # The Folder search row names the fake folder-explorer's ephemeral port; frame it on the real one's.
     card.locator("#statusIndex code").evaluate("el => { el.textContent = el.textContent.replace(/:\\d+$/, ':8453'); }")
+    expect(card.locator("#statusOpener")).to_contain_text("launcher mode")
     shot(page, shots / "story-09-folders-3-desktop.png")   # the sheet scrolls itself, a modal over the page
+    page.unroute("**/api/status", registered)
     # both Copy buttons work over plain HTTP, from inside the modal sheet
     for selector, text in (("#openerCopy", command), ("#openerEnvCopy", env)):
         button = card.locator(selector)

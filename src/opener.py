@@ -1,7 +1,8 @@
 """What the app knows about the per-PC folder opener (``assets/opener/``) — Step 9.
 
-The handler itself is ``assets/opener/opener.cmd``, the launcher Windows actually
-registers is ``assets/opener/opener.ps1``, and the install one-liner lives in
+The launcher Windows registers is ``assets/opener/opener.js`` (run by the windowless
+``wscript.exe``); ``opener.ps1`` and ``opener.cmd`` stand in where a policy blocks
+it, and ``opener.ps1`` resumes sessions. The install one-liner lives in
 ``assets/opener/install.txt`` (single source: the first non-comment line is the
 install command, the second the uninstall command). This module reads them for
 ``GET /api/status`` → ``opener`` so the Settings *Folder opener* card can show
@@ -13,8 +14,8 @@ edits the paths).
 Whether the opener is installed on the machine that runs the server is a
 fact the server can establish (``HKCU\\Software\\Classes\\taskos``); for any
 other client it is unknown, and the API says so (``installed_here`` only).
-The same key also says *which* registration shape is in use (``mode``) —
-``launcher`` or the ``fallback`` a locked-down PC falls back to.
+The same key also says *which* registration shape is in use (``mode``, see
+:func:`registration_mode`).
 """
 
 from __future__ import annotations
@@ -30,7 +31,8 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OPENER_DIR = PROJECT_ROOT / "assets" / "opener"
 HANDLER_PATH = OPENER_DIR / "opener.cmd"
-LAUNCHER_PATH = OPENER_DIR / "opener.ps1"
+POWERSHELL_PATH = OPENER_DIR / "opener.ps1"
+LAUNCHER_PATH = OPENER_DIR / "opener.js"
 INSTALL_TXT = OPENER_DIR / "install.txt"
 BASE_URL_TOKEN = "<base-url>"
 
@@ -88,24 +90,27 @@ def installed_here() -> bool | None:
     if sys.platform != "win32":
         return None
     command = (_registered_command() or "").lower()
-    return "opener.ps1" in command or "opener.cmd" in command
+    return any(name in command for name in ("opener.js", "opener.ps1", "opener.cmd"))
 
 
 def registration_mode() -> str | None:
-    """Which shape is registered here: ``"launcher"``, ``"launcher-stale"``,
-    ``"fallback"``, or ``None``.
+    """Which shape is registered here: ``"launcher"``, ``"powershell"``,
+    ``"launcher-stale"``, ``"fallback"``, or ``None``.
 
     ``None`` covers both "not installed" and "not this OS" — the caller already
-    has :func:`installed_here` for that distinction. ``"fallback"`` matters
-    because it hands the URL to a command interpreter as a string, which
-    re-parses it (see ``assets/opener/opener.ps1``). ``"launcher-stale"``
-    is a launcher registered before the ``conhost.exe --headless`` wrap landed —
-    still safe, but every open flashes a console window; reported so the PC can
-    be told to re-run the install command, same as a fallback install.
+    has :func:`installed_here` for that distinction. ``"launcher"`` is the
+    windowless ``opener.js``. ``"powershell"`` is ``opener.ps1`` behind a headless
+    console: no window, but each link waits for PowerShell — what an older install
+    registered, and what a PC with Windows Script Host off still gets.
+    ``"launcher-stale"`` is ``opener.ps1`` with a visible console. ``"fallback"``
+    hands the URL to a command interpreter as a string, which re-parses it, in a
+    console that cannot be hidden (see ``assets/opener/README.md``).
     """
     command = (_registered_command() or "").lower()
+    if "opener.js" in command:
+        return "launcher"
     if "opener.ps1" in command:
-        return "launcher" if "conhost.exe" in command and "--headless" in command else "launcher-stale"
+        return "powershell" if "conhost.exe" in command and "--headless" in command else "launcher-stale"
     if "opener.cmd" in command:
         return "fallback"
     return None
@@ -114,7 +119,7 @@ def registration_mode() -> str | None:
 def status(placeholders: Mapping[str, str]) -> dict[str, Any]:
     install, uninstall = install_commands()
     return {
-        "handler_available": HANDLER_PATH.exists() and LAUNCHER_PATH.exists(),
+        "handler_available": all(p.exists() for p in (LAUNCHER_PATH, POWERSHELL_PATH, HANDLER_PATH)),
         "install": install,
         "uninstall": uninstall,
         "base_url_token": BASE_URL_TOKEN,

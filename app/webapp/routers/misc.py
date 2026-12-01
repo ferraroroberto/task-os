@@ -8,11 +8,12 @@
                          the build-identity contract the restart recipe
                          verifies against (a stale process passes /healthz;
                          it cannot fake this)
-    GET /opener/opener.cmd → the per-PC folder opener handler (Step 9), served
-    GET /opener/opener.ps1   as text so a second PC's install one-liner can
-                         Invoke-WebRequest them (public — see src/auth.py).
-                         Both: the launcher is what gets registered, the
-                         handler is what it calls.
+    GET /opener/opener.js  → the per-PC folder opener (Step 9), served as text
+    GET /opener/opener.ps1   so a second PC's install one-liner can
+    GET /opener/opener.cmd   Invoke-WebRequest them (public — see src/auth.py).
+                         All three: opener.js is what gets registered, opener.ps1
+                         resumes sessions, and the last two stand in where a
+                         policy blocks the first.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from app.webapp.routers._helpers import BUILD_INFO, STATIC_DIR
 from src.db import get_db, schema_version
 from src.health_routes import health_router
-from src.opener import HANDLER_PATH, LAUNCHER_PATH
+from src.opener import HANDLER_PATH, LAUNCHER_PATH, POWERSHELL_PATH
 
 router = APIRouter()
 # The fleet's standard liveness and build identity routes (vendored).
@@ -92,6 +93,11 @@ async def opener_handler() -> FileResponse:
 
 
 @router.get("/opener/opener.ps1", include_in_schema=False)
+async def opener_powershell() -> FileResponse:
+    return _opener_file(POWERSHELL_PATH)
+
+
+@router.get("/opener/opener.js", include_in_schema=False)
 async def opener_launcher() -> FileResponse:
     return _opener_file(LAUNCHER_PATH)
 

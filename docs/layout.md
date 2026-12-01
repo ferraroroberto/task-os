@@ -5,7 +5,7 @@ tray.bat                  tray lifecycle (from the fleet template)
 tasks.bat                 the `tasks` CLI (→ python -m src.cli)
 app/webapp/               FastAPI app: server.py (create_app, CachingStaticFiles, AuthMiddleware, JSON error envelope),
                           manager.py (adopt-or-spawn the serve.py launch; cert --check → --ssl-* when a cert exists)
-app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{cmd,ps1}) · auth (/login, /api/login|logout, /api/team…) · tasks
+app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{js,ps1,cmd}) · auth (/login, /api/login|logout, /api/team…) · tasks
                           (/api/tasks…, /api/activity) · people · members (/api/members…, /api/you) · views (/api/board, /api/today)
                           · mirror (/api/status — install status incl. https + auth + folders + opener, /api/mirror/export|import,
                           GET/DELETE /api/mirror/events, /api/backup) · folders (/api/resolve, /api/folders/search)
@@ -59,7 +59,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           install/ (the per-PC install: config_merge.py — configs from samples, missing keys only when harmless · machine.py — opener + opt-in sign-in start · requirements.py · checklist.py · __main__.py)
                           ps_script.py (starts a repo .ps1 under any execution policy, AllSigned included, without overriding it)
                           runtime/ (files.py: the one writer for runtime files whose path a caller names, refusing any path under a code folder at run time · checkout.py: whether this is a linked git worktree) · logger.py · static_versioning.py
-assets/opener/            the per-PC folder opener: opener.ps1 (the registered launcher) · opener.cmd (the handler) · install.txt (one-line PowerShell
+assets/opener/            the per-PC folder opener: opener.js (the registered launcher) · opener.ps1 (resume; the launcher without Script Host) · opener.cmd (the fallback) · install.txt (one-line PowerShell
                           install / uninstall) · install_opener.py (same via winreg) · README.md
 scripts/                  launcher.py (entrypoint: `tray` (default) | `webapp` | `port`), webapp.bat (the foreground dev server, a venv-finding wrapper over `launcher.py webapp`), verify-before-ship.ps1, classify_e2e.py, e2e_record_path.py (where the gate writes the e2e timing record), shot_determinism.py, gen_icons.py, import_notion.py (+ .bat), import_sharepoint.bat, import_time_prototype.py (#457),
                           gen_tailscale_cert.py (copy-to-adapt from the scaffold, not vendor-verbatim), gen_token.py, set_password.py (members), set_team_password.py,

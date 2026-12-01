@@ -4,28 +4,34 @@
 The same steps ``install.txt``'s one-liner does, through ``winreg`` — for a PC
 that has Python (the server itself, a dev box):
 
-    1. copy ``opener.cmd`` + ``opener.ps1`` (next to this script) to
-       ``%LOCALAPPDATA%\\task-os\\``
+    1. copy ``opener.js`` + ``opener.ps1`` + ``opener.cmd`` (next to this script)
+       to ``%LOCALAPPDATA%\\task-os\\``
     2. create ``opener.env`` there when missing (placeholder lines, ``name=path``)
     3. register ``HKCU\\Software\\Classes\\taskos`` — ``URL Protocol``, ``DefaultIcon``,
        ``shell\\open\\command``
 
-**Which command gets registered is decided by a probe, not assumed.** The
-preferred shape runs the launcher, which takes the URL as an argument and hands
-it to ``opener.cmd`` through the environment::
+**Which command gets registered is decided by a probe, not assumed.** In order
+of preference:
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<dest>\\opener.ps1" -Url "%1"
+``launcher``
+    ``wscript.exe //nologo //E:JScript "<dest>\\opener.js" "%1"`` — a windowless
+    host that does the whole job itself, so no console appears and no shell starts.
+``powershell``
+    ``opener.ps1`` behind a headless console, where Windows Script Host is off.
+    No console either, but every link waits for PowerShell to start.
+``fallback``
+    ``opener.cmd`` directly, where a policy blocks both. Windows then hands the
+    URL to a command interpreter as a *string*, which re-parses it: a quote in
+    the URL ends the argument and starts a second command (measured on Windows
+    11 against every cmd registration shape, all of them injectable). It also
+    shows a console, which cannot be hidden: the headless console drops the
+    quotes around the URL, so a plain ``&`` in it would start a second command.
 
-Registering ``opener.cmd`` directly instead makes Windows hand the URL to a
-command interpreter as a *string*, which re-parses it: a quote in the URL ends
-the argument and starts a second command (measured on Windows 11
-against every cmd registration shape, all of them injectable). So that shape is
-the **fallback**, used only where a machine policy blocks running a script file,
-and when it is used the installer says so out loud — a degraded install is a
-visible state, never a silent one.
+A shape other than ``launcher`` is announced — a degraded install is a visible
+state, never a silent one.
 
 No admin: everything lives under the current user. ``--dry-run`` prints the plan
-and touches nothing; ``--uninstall`` removes the key and both handler files (the
+and touches nothing; ``--uninstall`` removes the key and the handler files (the
 ``opener.env`` you may have edited stays). Stdlib only.
 
     python opener\\install_opener.py --dry-run
@@ -44,11 +50,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HANDLER_NAME = "opener.cmd"
-LAUNCHER_NAME = "opener.ps1"
+POWERSHELL_NAME = "opener.ps1"
+LAUNCHER_NAME = "opener.js"
+FILE_NAMES = (LAUNCHER_NAME, POWERSHELL_NAME, HANDLER_NAME)
 ENV_NAME = "opener.env"
 SCHEME = "taskos"
 SELFTEST_URL = "taskos://selftest"
-SELFTEST_OK = "TASKOS_OPENER_PS_OK"
+LAUNCHER_OK = "TASKOS_OPENER_JS_OK"
+POWERSHELL_OK = "TASKOS_OPENER_PS_OK"
+MODE_NOTES = {
+    "launcher": "launcher (no console; the URL reaches the handler as an argument)",
+    "powershell": "POWERSHELL — Windows Script Host is off on this PC, so each link waits for PowerShell to start",
+    "fallback": "FALLBACK — this PC cannot run either launcher, so the URL reaches a command interpreter "
+                "as a string and a console shows on every link (see assets/opener/README.md 'Caveats')",
+}
 
 
 def key_path(scheme: str = SCHEME) -> str:
@@ -66,99 +81,109 @@ def default_dest() -> Path:
     return Path(base) / "task-os"
 
 
-def launcher_command_line(dest: Path) -> str:
-    """The preferred registration: an executable that takes the URL as an argument.
+def system_exe(name: str) -> str:
+    """Full path of a Windows system program, so no folder on PATH can stand in for it."""
+    return str(Path(os.environ.get("SystemRoot", "")) / "System32" / name)
 
-    Wrapped in ``conhost.exe --headless`` so ShellExecute allocates no visible
-    console — measured on this PC: plain ``powershell.exe``, even
-    with ``-WindowStyle Hidden``, still flashes a Windows Terminal window
-    because WT is the default terminal here; the headless pseudo-console does
-    not. The undocumented switch also swallows stdout on the *caller* side, so
-    :func:`launcher_runs` deliberately keeps probing the bare ``powershell.exe
-    -File`` form below, unwrapped — the probe only needs to know whether the
-    script *runs*, not whether ShellExecute would hide its console.
-    """
+
+def launcher_command_line(dest: Path) -> str:
+    """The preferred registration: a windowless host that takes the URL as an argument."""
+    return f'{system_exe("wscript.exe")} //nologo //E:JScript "{dest / LAUNCHER_NAME}" "%1"'
+
+
+def powershell_command_line(dest: Path) -> str:
+    """Where Windows Script Host is off. ``conhost.exe --headless`` because
+    ``ShellExecute`` gives plain ``powershell.exe`` a visible console, even with
+    ``-WindowStyle Hidden``."""
     return (
         'conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File '
-        f'"{dest / LAUNCHER_NAME}" -Url "%1"'
+        f'"{dest / POWERSHELL_NAME}" -Url "%1"'
     )
 
 
 def fallback_command_line(dest: Path) -> str:
-    """Used only where the launcher cannot run — see the module docstring."""
+    """Used only where neither launcher can run — see the module docstring."""
     return f'cmd.exe /c ""{dest / HANDLER_NAME}" "%1""'
 
 
-def command_line(dest: Path, *, launcher: bool) -> str:
-    return launcher_command_line(dest) if launcher else fallback_command_line(dest)
+def command_line(dest: Path, mode: str) -> str:
+    return {"launcher": launcher_command_line, "powershell": powershell_command_line,
+            "fallback": fallback_command_line}[mode](dest)
 
 
-def launcher_runs(launcher: Path) -> bool:
-    """Can this PC run the launcher? Ask it, don't assume.
-
-    A machine policy can block script files outright, in which case
-    ``-ExecutionPolicy Bypass`` does not help and the fallback registration is
-    the only one that works. ``opener.ps1 -Url taskos://selftest`` prints a
-    token and exits, so the probe runs the exact file that would be registered.
-    """
-    if sys.platform != "win32" or not launcher.exists():
-        return False
+def _probe(argv: list[str], token: str) -> bool:
     try:
-        proc = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-             "-File", str(launcher), "-Url", SELFTEST_URL],
-            capture_output=True, timeout=60,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
+        proc = subprocess.run(argv, capture_output=True, timeout=60,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError) as exc:
         print(f"note: launcher probe could not run ({exc})", file=sys.stderr)
         return False
-    return SELFTEST_OK in proc.stdout.decode("utf-8", "replace")
+    return token in proc.stdout.decode("utf-8", "replace")
 
 
-def plan(dest: Path, *, uninstall: bool, launcher: bool, scheme: str = SCHEME) -> list[str]:
+def launcher_runs(launcher: Path) -> bool:
+    """Can this PC run ``opener.js``? Ask it, don't assume: Windows Script Host can
+    be switched off. Probed under ``cscript`` — the console twin of the registered
+    ``wscript``, under the same switch — because only that one can print."""
+    if sys.platform != "win32" or not launcher.exists():
+        return False
+    return _probe([system_exe("cscript.exe"), "//nologo", "//E:JScript", str(launcher), SELFTEST_URL], LAUNCHER_OK)
+
+
+def powershell_runs(script: Path) -> bool:
+    """Can this PC run ``opener.ps1``? A machine policy can block script files
+    outright. Probed without the headless console the registration adds, which
+    swallows the output read here."""
+    if sys.platform != "win32" or not script.exists():
+        return False
+    return _probe(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                   "-File", str(script), "-Url", SELFTEST_URL], POWERSHELL_OK)
+
+
+def pick_mode(folder: Path) -> str:
+    """The best shape this PC can run, from the files in ``folder``."""
+    if launcher_runs(folder / LAUNCHER_NAME):
+        return "launcher"
+    return "powershell" if powershell_runs(folder / POWERSHELL_NAME) else "fallback"
+
+
+def plan(dest: Path, *, uninstall: bool, mode: str, scheme: str = SCHEME) -> list[str]:
     """Human-readable steps — what --dry-run prints and the real run follows."""
     key = rf"HKCU\{key_path(scheme)}"
     if uninstall:
         return [
             f"delete registry key {key} (recursive)",
-            f"delete {dest / HANDLER_NAME}",
-            f"delete {dest / LAUNCHER_NAME}",
+            *(f"delete {dest / name}" for name in FILE_NAMES),
             f"keep   {dest / ENV_NAME} (your placeholders)",
         ]
     return [
         f"mkdir  {dest}",
-        f"copy   {HERE / HANDLER_NAME} -> {dest / HANDLER_NAME}",
-        f"copy   {HERE / LAUNCHER_NAME} -> {dest / LAUNCHER_NAME}",
+        *(f"copy   {HERE / name} -> {dest / name}" for name in FILE_NAMES),
         f"create {dest / ENV_NAME} (only when missing)",
         f"set    {key} (default) = 'URL:task-os opener' · 'URL Protocol' = ''",
         f"set    {key}\\DefaultIcon (default) = 'explorer.exe,0'",
-        f"set    {key}\\shell\\open\\command (default) = {command_line(dest, launcher=launcher)}",
-        "mode   " + ("launcher (the URL reaches the handler as an argument)"
-                     if launcher else
-                     "FALLBACK — this PC cannot run the launcher, so the URL reaches a "
-                     "command interpreter as a string (see assets/opener/README.md)"),
+        f"set    {key}\\shell\\open\\command (default) = {command_line(dest, mode)}",
+        "mode   " + MODE_NOTES[mode],
     ]
 
 
-def install(dest: Path, scheme: str = SCHEME) -> bool:
-    """Copy the handler pair, register the scheme. Returns ``True`` when the
-    preferred (launcher) shape was registered, ``False`` for the fallback."""
+def install(dest: Path, scheme: str = SCHEME) -> str:
+    """Copy the handler files, register the scheme. Returns the registered mode."""
     import winreg  # Windows only — imported here so --dry-run works anywhere
 
-    for name in (HANDLER_NAME, LAUNCHER_NAME):
+    for name in FILE_NAMES:
         if not (HERE / name).exists():
             raise SystemExit(f"error: {HERE / name} not found (run from the repo's assets/opener/ folder)")
     # runtime-write-exempt: the install folder is the user's own per-user choice outside the checkout; this installer is stdlib-only and cannot import the repo's guarded writer
     dest.mkdir(parents=True, exist_ok=True)
-    for name in (HANDLER_NAME, LAUNCHER_NAME):
+    for name in FILE_NAMES:
         # runtime-write-exempt: copies into the same user-chosen install folder (stdlib-only installer)
         shutil.copyfile(HERE / name, dest / name)
     env_file = dest / ENV_NAME
     if not env_file.exists():
         # runtime-write-exempt: seeds the env file in the same user-chosen install folder (stdlib-only installer)
         env_file.write_text(ENV_TEMPLATE, encoding="utf-8")
-    launcher = launcher_runs(dest / LAUNCHER_NAME)
+    mode = pick_mode(dest)
     key = key_path(scheme)
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
         winreg.SetValueEx(k, None, 0, winreg.REG_SZ, "URL:task-os opener")
@@ -166,8 +191,8 @@ def install(dest: Path, scheme: str = SCHEME) -> bool:
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key + r"\DefaultIcon") as k:
         winreg.SetValueEx(k, None, 0, winreg.REG_SZ, "explorer.exe,0")
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key + r"\shell\open\command") as k:
-        winreg.SetValueEx(k, None, 0, winreg.REG_SZ, command_line(dest, launcher=launcher))
-    return launcher
+        winreg.SetValueEx(k, None, 0, winreg.REG_SZ, command_line(dest, mode))
+    return mode
 
 
 def _delete_tree(root: int, path: str) -> None:
@@ -192,7 +217,7 @@ def uninstall(dest: Path, scheme: str = SCHEME) -> None:
     import winreg
 
     _delete_tree(winreg.HKEY_CURRENT_USER, key_path(scheme))
-    for name in (HANDLER_NAME, LAUNCHER_NAME):
+    for name in FILE_NAMES:
         try:
             (dest / name).unlink()
         except FileNotFoundError:
@@ -208,8 +233,8 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     dest = args.dest.expanduser()
     # dry run has nothing copied yet, so probe the repo's own copy — same file
-    launcher = args.uninstall or launcher_runs(HERE / LAUNCHER_NAME)
-    steps = plan(dest, uninstall=args.uninstall, launcher=launcher, scheme=args.scheme)
+    mode = "launcher" if args.uninstall else pick_mode(HERE)
+    steps = plan(dest, uninstall=args.uninstall, mode=mode, scheme=args.scheme)
     print(("uninstall" if args.uninstall else "install") + " plan" + (" (dry run)" if args.dry_run else "") + ":")
     for step in steps:
         print("  " + step)
@@ -220,15 +245,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.uninstall:
         uninstall(dest, args.scheme)
-        print(f"removed: {args.scheme}:// scheme + {dest / HANDLER_NAME} + {dest / LAUNCHER_NAME}")
+        print(f"removed: {args.scheme}:// scheme + " + " + ".join(str(dest / name) for name in FILE_NAMES))
     else:
-        used_launcher = install(dest, args.scheme)
-        print(f"installed: {dest / HANDLER_NAME} — placeholders in {dest / ENV_NAME}")
-        if used_launcher:
-            print(f"mode:      launcher ({dest / LAUNCHER_NAME})")
-        else:
-            print("mode:      FALLBACK — this PC cannot run the launcher, so the URL reaches a")
-            print("           command interpreter as a string; see assets/opener/README.md 'Caveats'.")
+        used = install(dest, args.scheme)
+        print(f"installed: {dest} — placeholders in {dest / ENV_NAME}")
+        print(f"mode:      {MODE_NOTES[used]}")
         print(f"try it:    start {args.scheme}://open?ref=%7Bonedrive%7D")
     return 0
 

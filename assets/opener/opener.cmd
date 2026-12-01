@@ -1,5 +1,6 @@
 @echo off
-rem task-os opener — the per-PC handler behind the taskos:// URL scheme.
+rem task-os opener — the per-PC handler behind the taskos:// URL scheme, on a PC that
+rem cannot run opener.js (the first choice; same rules, no console).
 rem
 rem   Windows hands it the whole URL the folder chip carried:
 rem       taskos://open?ref=%7Bonedrive%7D%2Fhouse%2Fkitchen     (also taskos://open/<ref>)
@@ -32,6 +33,7 @@ rem   Known limits: a "!" inside a path is lost (delayed expansion). A percent
 rem   sequence outside the decoded set (accented letters, %C3%A9) hands the whole job
 rem   to ONE inline PowerShell command (same rules; still no script file).
 setlocal EnableExtensions EnableDelayedExpansion
+set "T0=%TIME%"
 title task-os opener
 rem The file types that open with their default app: documents, never programs.
 rem An allow-list, because a list of what runs is never complete - any installed
@@ -131,7 +133,9 @@ set "STILL=%ERRORLEVEL%"
 del "%PROBE%" >nul 2>&1
 if "%STILL%"=="0" (
   powershell -NoProfile -NonInteractive -Command "if([Console]::IsOutputRedirected){[Console]::OutputEncoding=[Text.Encoding]::UTF8}; $q=[char]34; $n=[Environment]::NewLine; function Refuse($p){ if($env:TASKOS_OPENER_DRYRUN){ Write-Output ('refused: '+$p); exit 0 }; Write-Host ($n+'  task-os opener'+$n+$n+'  The opener only opens folders and documents on this PC,'+$n+'  and this link points somewhere else:'+$n+$n+'      '+$p+$n+$n+'  Nothing was opened.'+$n); if(-not $env:VIAPS){ Read-Host 'Press Enter to close' | Out-Null }; exit 6 }; $r=[uri]::UnescapeDataString($env:RAW); if($r.Contains($q)){ Write-Host ($n+'  task-os opener'+$n+$n+'  This link carries a quote character, which the app never sends.'+$n+'  Nothing was opened.'+$n); if(-not $env:TASKOS_OPENER_DRYRUN -and -not $env:VIAPS){ Read-Host 'Press Enter to close' | Out-Null }; exit 3 }; $d=$r.Replace('/','\'); if($d.StartsWith('\\')){ Refuse $d }; $f=$env:ENVFILE; if($f -and (Test-Path -LiteralPath $f)){ Get-Content -LiteralPath $f | ForEach-Object { if($_ -match '^\s*([^#=][^=]*?)\s*=(.*)$'){ $k=[regex]::Escape($matches[1]); $v=[Environment]::ExpandEnvironmentVariables($matches[2]).Replace('$','$$'); $r=$r -replace ('(?i)\{sharepoint:'+$k+'\}'),$v -replace ('(?i)\{'+$k+'\}'),$v } } }; $od=$env:OneDriveCommercial; if(-not $od){$od=$env:OneDrive}; if($od){$r=$r -replace '(?i)\{onedrive\}',$od.Replace('$','$$')}; if($env:USERNAME){$r=$r -replace '(?i)\{user\}',$env:USERNAME}; $r=$r.Replace('/','\'); if($r -notmatch '^[A-Za-z]:\\$'){$r=$r.TrimEnd('\')}; $docs=@($env:DOCS -split ';' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ }); if($r -notmatch '(?i)\{sharepoint:' -and ($r.IndexOfAny([char[]]'*?') -ge 0 -or ($r.Length -ge 2 -and $r.IndexOf(':',2) -ge 0))){ Refuse $r }; $x=$null; if(Test-Path -LiteralPath $r){ try { $x=[IO.Path]::GetFullPath($r).TrimEnd('. ') } catch { }; if(-not $x){ Refuse $r } }; if(Test-Path -LiteralPath $r -PathType Container){ if($env:TASKOS_OPENER_DRYRUN){ 'open: '+$r; exit 0 }; Start-Process explorer.exe -ArgumentList ($q+$x+$q); exit 0 }; if(Test-Path -LiteralPath $r){ if($docs -contains [IO.Path]::GetExtension($x).ToLower()){ if($env:TASKOS_OPENER_DRYRUN){ 'open: '+$r; exit 0 }; Invoke-Item -LiteralPath $x; exit 0 }; if($env:TASKOS_OPENER_DRYRUN){ 'reveal: '+$x; exit 0 }; Start-Process explorer.exe -ArgumentList ('/select,'+$q+$x+$q); exit 0 }; if($env:TASKOS_OPENER_DRYRUN){ 'missing: '+$r; exit 0 }; Write-Host ($n+'  task-os opener'+$n+$n+'  This folder is not synced on this PC, or a placeholder is missing:'+$n+$n+'      '+$r+$n+$n+'  Copy the path above, sync the folder here, or add its placeholder to'+$n+'      '+$f+$n+'  - one name=path line per placeholder'+$n); if(-not $env:VIAPS){ Read-Host 'Press Enter to close' | Out-Null }; exit 1"
-  exit /b !ERRORLEVEL!
+  set "CODE=!ERRORLEVEL!"
+  call :log exit !CODE!
+  exit /b !CODE!
 )
 
 rem ---- 3. placeholders from what this PC knows ----------------------------
@@ -194,6 +198,7 @@ if defined TASKOS_OPENER_DRYRUN (
   exit /b 0
 )
 start "" explorer /select,"!FULL!"
+call :log reveal
 exit /b 0
 
 :open_file
@@ -202,6 +207,7 @@ if defined TASKOS_OPENER_DRYRUN (
   exit /b 0
 )
 start "" "!FULL!"
+call :log open
 exit /b 0
 
 :open_folder
@@ -210,6 +216,14 @@ if defined TASKOS_OPENER_DRYRUN (
   exit /b 0
 )
 start "" explorer "!FULL!"
+call :log open
+exit /b 0
+
+rem one info line per link; via opener.ps1 (VIAPS) that file writes it
+:log
+if defined VIAPS exit /b 0
+if defined TASKOS_OPENER_DRYRUN exit /b 0
+>>"%LOCALAPPDATA%\task-os\opener.log" 2>nul echo %DATE% %TIME% INFO fallback %* started %T0%
 exit /b 0
 
 :missing
