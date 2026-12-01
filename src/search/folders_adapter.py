@@ -61,7 +61,7 @@ class FoldersAdapter:
             note = f"{detail.get('scanned', '?')} of {detail.get('roots', '?')} root(s) scanned"
             if detail.get("scanning"):
                 note += " · scanning now"
-        return state, reason, note
+        return self.client.name_mismatch(state, reason, note)
 
     def search(self, q: str, limit: int) -> list[Hit]:
         assert self.client is not None

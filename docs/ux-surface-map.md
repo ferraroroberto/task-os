@@ -1008,6 +1008,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings → Search · `#settings/search`.
+- **States:** folder-explorer answering on http while the setting says https: the Folders and Emails rows add that, with the address to set.
 
 ### `settings.opener` Folder opener sheet
 

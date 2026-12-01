@@ -18,6 +18,10 @@ window's folder) answers: ``("ok", path)`` · ``("none", None)`` no folder windo
 open · ``("unavailable", None)`` Windows could not be asked · ``("not_this_pc",
 None)`` · ``("absent", None)`` a build with no such route. The window is never real.
 
+It serves plain http only, and answers a TLS handshake with an unencrypted 400,
+as folder-explorer does without a certificate. A ``POST`` is recorded and
+answered with an empty document (the archive routes have their own fake).
+
 ``stop()`` closes the connections it still serves (like :mod:`.loopback_fake`),
 so a stopped fake reads as folder-explorer *down* to a pooled client.
 
@@ -92,6 +96,23 @@ class FakeFolderExplorer:
             def finish(self) -> None:
                 fake._live.discard(self.connection)
                 super().finish()
+
+            def handle(self) -> None:
+                if self.connection.recv(1, socket.MSG_PEEK) == b"\x16":  # a TLS ClientHello
+                    self.connection.recv(65536)
+                    self.connection.sendall(
+                        b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                    return
+                super().handle()
+
+            def do_POST(self) -> None:  # noqa: N802 — BaseHTTPRequestHandler's name
+                fake.requests.append(f"POST {self.path}")
+                self.rfile.read(int(self.headers.get("Content-Length", "0") or 0))
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", "2")
+                self.end_headers()
+                self.wfile.write(b"{}")
 
             def do_GET(self) -> None:  # noqa: N802 — BaseHTTPRequestHandler's name
                 fake.requests.append(self.path)
