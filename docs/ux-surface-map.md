@@ -1054,7 +1054,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings → Folder and sync · `#settings/sharedfolder`.
-- **Holds:** what is shared and what stays here, the shared folder, this copy's name and the check interval (each saved as it changes), the folder's state, what was last read and sent, how many changes wait, and **Sync now**.
+- **Holds:** what is shared and what stays here, the shared folder, this copy's name and the check interval (each saved as it changes), the folder's state, what was last read and sent, how many changes wait, **Sync now**, and How sync works, the model in plain words, with what the folder holds, its oldest batch and when each other copy last synced.
 - **States:** gone unless Shared folder is on.
 
 ### `settings.shared-conflicts` Conflicts sheet

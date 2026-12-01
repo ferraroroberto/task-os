@@ -18,6 +18,7 @@ Nothing here is imported while the ``team_sync`` block is off
 - ``conflicts`` the list of what met, and the choices in it
 - ``share``     every file call on the shared folder
 - ``snapshot``  one copy's shared state, for someone joining or long offline
+- ``housekeeping`` this copy's old batches removed, and the folder counted
 - ``engine``    one sync cycle
 - ``service``   the background thread and the status Settings shows
 """

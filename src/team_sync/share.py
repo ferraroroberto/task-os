@@ -22,6 +22,7 @@ import os
 import time
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -39,6 +40,15 @@ T = TypeVar("T")
 
 class NotConfirmed(Exception):
     """The share answered, but not in a way that can be trusted; the text is fit for Settings."""
+
+
+@dataclass(frozen=True)
+class BatchFile:
+    """A batch as the folder lists it; ``modified`` is the share's own time of writing, in epoch seconds."""
+
+    number: int
+    size: int
+    modified: float
 
 
 def sha256_of(path: Path) -> str:
@@ -181,6 +191,16 @@ class Share:
         if sha256_of(local) != sha256:
             raise NotConfirmed("a snapshot on the share is not the one its author named")
 
+    def has_snapshot(self, name: str, sha256: str) -> bool:
+        """Whether the snapshot is on the share, byte for byte the one that was named."""
+        def read() -> str | None:
+            try:
+                return sha256_of(self.root / "snapshots" / name)
+            except FileNotFoundError:
+                return None
+
+        return self._try(read) == sha256
+
     def drop_old_snapshots(self, peer: str, keep: int) -> None:
         """Delete this copy's own snapshots but the newest ``keep``."""
         names = self._try(lambda: os.listdir(self.root / "snapshots"))
@@ -233,9 +253,42 @@ class Share:
             raise NotConfirmed("a batch was written to the share but cannot be read back")
         return True
 
-    def drop_broken_batch(self, peer: str, number: int) -> None:
-        """Remove this copy's own batch that the share did not keep whole, so it can be written again."""
+    def drop_batch(self, peer: str, number: int) -> None:
+        """Remove one of this copy's own batches."""
         self._try(lambda: self.batch_path(peer, number).unlink(missing_ok=True))
+
+    def batch_files(self, peer: str) -> list[BatchFile]:
+        """A copy's batches on the share, the oldest first; any other file there is not one."""
+        def read() -> list[BatchFile]:
+            found = []
+            for bucket in _entries(self.root / "queue" / peer):
+                for entry in _entries(Path(bucket.path)) if bucket.is_dir() else []:
+                    number = entry.name.removesuffix(".jsonl")
+                    if number.isdecimal() and self.batch_path(peer, int(number)) == Path(entry.path):
+                        info = entry.stat()
+                        found.append(BatchFile(int(number), info.st_size, info.st_mtime))
+            return sorted(found, key=lambda b: b.number)
+
+        return self._try(read)
+
+    # ---- what is there ------------------------------------------------------------------
+
+    def queues(self) -> list[str]:
+        """Every copy with a queue."""
+        return sorted(entry.name for entry in self._try(lambda: _entries(self.root / "queue")))
+
+    def size_of(self, part: str) -> int:
+        """The bytes of the files directly in one of the share's folders."""
+        return self._try(lambda: sum(e.stat().st_size for e in _entries(self.root / part) if e.is_file()))
+
+
+def _entries(folder: Path) -> list[os.DirEntry[str]]:
+    """What is in a folder; nothing when it was never made."""
+    try:
+        with os.scandir(folder) as found:
+            return list(found)
+    except FileNotFoundError:
+        return []
 
 
 def _rename_new(source: Path, target: Path) -> None:

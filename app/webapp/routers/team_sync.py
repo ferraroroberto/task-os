@@ -2,7 +2,8 @@
 (``app/webapp/team_sync.py``), so every path here is a plain 404 otherwise.
 
     GET  /api/team-sync                    → folder, name, check_seconds, state, problem, pending,
-                                             last_push, last_pull, conflicts; never touches the share
+                                             last_push, last_pull, conflicts, counted (what the folder
+                                             held when last counted), others; never touches the share
     PUT  /api/team-sync                    {"folder"?, "name"?, "check_seconds"?} → the same
     POST /api/team-sync/run                → asks for a sync, waits a moment, answers the same
     POST /api/team-sync/conflicts/{id}     {"choice": "mine" | "theirs" | "leave"} → the same
