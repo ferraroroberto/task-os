@@ -1,5 +1,6 @@
 """Story 04's drawer steps: the keys on the open task (the row keys and the
-drawer's own) on the desktop, and the full-screen drawer's targets on the phone.
+drawer's own) on the desktop, the full-screen drawer's targets on the phone, and
+where the comment field sits at each window width.
 
 Kept beside the story rather than in it: the story file is at its size cap.
 """
@@ -8,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Browser, Page, expect
 
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow, assert_no_overlap
 from tests.e2e._ui import assert_date_sheet, open_more_fields
@@ -148,3 +149,58 @@ def walk_phone_drawer_rows(page: Page, drawer) -> None:
     open_more_fields(drawer)
     assert_min_target(drawer.locator(".field-control"))
     assert_no_horizontal_overflow(page)
+
+
+#: The windows the composer is checked in, as (width, height): the phone, a
+#: third of a wide screen (past 720px the sheet lays out in two columns), the
+#: same third too short for the task, so it scrolls, half of a screen, and a
+#: window wide enough for the side panel, where the field heads the comments.
+_COMPOSER_WINDOWS = ((390, _PHONE_H), (853, _PHONE_H), (853, 500), (960, _PHONE_H), (1280, _PHONE_H))
+
+_COMPOSER_BOXES = """
+(drawer) => {
+  const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, width: r.width, top: r.top, bottom: r.bottom }; };
+  const composer = drawer.querySelector('.drawer-body .comment-composer:not(.comment-edit-wrap)');
+  const sheet = box(drawer);
+  sheet.width = drawer.clientWidth;
+  sheet.overflows = drawer.scrollHeight > drawer.clientHeight;
+  const others = [...drawer.querySelector('.drawer-body').children].filter((el) => el !== composer);
+  return { composer: box(composer), sheet: sheet, comments: box(drawer.querySelector('.drawer-comments')),
+           contentBottom: Math.max(...others.map((el) => el.getBoundingClientRect().bottom)) };
+}
+"""
+
+
+def walk_drawer_composer_widths(browser: Browser, base: str) -> None:
+    """At every width the comment field belongs to the task detail: on the
+    sheet it spans the sheet edge to edge, held to its foot when the task
+    scrolls and following the last block when it does not; in the side panel
+    it sits under the Comments heading."""
+    kitchen_id = next(int(t["id"]) for t in _get(base, "/api/tasks?q=Kitchen")["items"] if t["title"] == "Kitchen")
+    width, height = _COMPOSER_WINDOWS[0]
+    context = browser.new_context(viewport={"width": width, "height": height}, color_scheme="light")
+    try:
+        page = context.new_page()
+        page.goto(f"{base}/#task/{kitchen_id}")
+        drawer = page.locator("#taskDrawer")
+        expect(drawer.locator("#drawerTitle")).to_have_value("Kitchen")
+        for width, height in _COMPOSER_WINDOWS:
+            page.set_viewport_size({"width": width, "height": height})
+            sheet = width < 1024
+            # the drawer redraws as the window crosses the sheet breakpoint
+            expect(drawer.locator(".comment-composer-pinned")).to_have_count(1 if sheet else 0)
+            boxes = drawer.evaluate(_COMPOSER_BOXES)
+            composer = boxes["composer"]
+            frame = boxes["sheet"] if sheet else boxes["comments"]
+            at = (width, height, boxes)
+            assert abs(composer["left"] - frame["left"]) <= 1, at
+            assert abs(composer["width"] - frame["width"]) <= 1, at
+            if sheet and frame["overflows"]:
+                assert abs(composer["bottom"] - frame["bottom"]) <= 1, at
+            elif sheet:
+                assert 0 <= composer["top"] - boxes["contentBottom"] <= 32, at
+            if height < _PHONE_H:
+                assert frame["overflows"], at
+            assert_no_horizontal_overflow(page)
+    finally:
+        context.close()

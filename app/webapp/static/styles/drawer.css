@@ -163,12 +163,14 @@
 /* The properties span every content row and the last row takes the slack, so
    a long property column never stretches the gaps between the content blocks.
    Below 720px a column of four date chips beside a property column would
-   cut labels and values short, so the drawer stays one column there. */
+   cut labels and values short, so the drawer stays one column there. The
+   last row spans both columns for the sheet's pinned comment field: an area
+   it names but the template lacks would put it in a third column of its own. */
 @container (min-width: 720px) {
   .drawer-body {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    grid-template-areas: "status props" "due props" "comments props" "notes props" "more props" "activity props" ". props";
-    grid-template-rows: repeat(6, auto) 1fr;
+    grid-template-areas: "status props" "due props" "comments props" "notes props" "more props" "activity props" ". props" "composer composer";
+    grid-template-rows: repeat(6, auto) 1fr auto;
     column-gap: var(--space-lg);
     align-items: start;
   }

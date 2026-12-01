@@ -635,8 +635,9 @@ surfaces:
         comments, the property list, notes, more fields, activity. With a task open the row keys
         act on it (see the keyboard map).
     phone: >-
-      full-screen, one column, the comment field pinned to the foot. Escape or **Close** closes it
-      (then leaves Select mode).
+      full-screen sheet below 1024px, one column, two from 720px of sheet width; the comment field is
+      pinned to the foot across the whole sheet. Escape or **Close** closes it (then leaves Select
+      mode).
     desktop: >-
       side panel or split pane; one column, and from 720px of drawer width the content beside the
       property list. Each control shows its key, and a line under the property list lists them.
