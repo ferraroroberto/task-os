@@ -33,11 +33,13 @@ Shots:
     docs/screenshots/story-27-team-6-phone.png    Settings -> Team members on the phone (light)
     docs/screenshots/story-27-team-7-desktop.png  Settings -> Shared folder -> Conflicts, one to choose (light)
     docs/screenshots/story-27-team-8-phone.png    Settings -> Shared folder -> Folder and sync on the phone (dark)
+    docs/screenshots/story-27-team-9-desktop.png  Settings -> Team members -> Reassign, the name typed (light)
 
 The owner's browser also walks Settings -> Team members and You are: it adds a
 member, picks them as who this install acts as, answers under that name, renames
 them (the person row and You are follow without a reload) and answers again under
-the new name, while the earlier comment keeps the name it was written with.
+the new name, while the earlier comment keeps the name it was written with. Then Names
+in the data hands that old name to the member, typed to confirm.
 """
 
 from __future__ import annotations
@@ -313,6 +315,46 @@ def _owner_names_themselves(browser: Browser, base: str, quotes: int, shots: Pat
     assert thread == [
         ("Sam Rivera", COMMENT), ("Ada Example", "Thanks — booking the first one."), ("Ada Lovelace", "Noted."),
     ]
+    _reassign_the_old_name(browser, base, quotes, shots)
+
+
+def _reassign_the_old_name(browser: Browser, base: str, quotes: int, shots: Path) -> None:
+    """Settings -> Team members -> Names in the data: a cancelled Reassign changes nothing, a typed one does."""
+    light = browser.new_context(viewport=DESKTOP, color_scheme="light")
+    try:
+        page = light.new_page()
+        page.goto(f"{base}/")
+        _sheet(page, "members")
+        old = page.locator("#namesHost [data-name='Ada Example']")
+        expect(old.locator(".action-row-meta")).to_have_text("1 comment · not a member")
+        reassign = old.get_by_role("button", name="Reassign Ada Example")
+        dialog = page.locator("#timeDialog")
+        confirm = dialog.get_by_role("button", name="Reassign")
+
+        reassign.click()
+        expect(dialog).to_contain_text("This changes 1 comment.")
+        expect(confirm).to_be_disabled()
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(old).to_be_visible()
+
+        reassign.click()
+        dialog.locator("select").select_option("ada-example")
+        typed = dialog.get_by_label("Type the name to confirm")
+        typed.fill("ada lovelace")
+        expect(confirm).to_be_disabled()
+        typed.fill("Ada Lovelace")
+        expect(confirm).to_be_enabled()
+        dismiss_toasts(page)
+        surface(page, "time.dialog")
+        shot(page, shots / "story-27-team-9-desktop.png")
+        confirm.click()
+        expect(page.locator("#namesStatus")).to_contain_text("Ada Example → Ada Lovelace: 1 comment.")
+        expect(old).to_have_count(0)
+    finally:
+        light.close()
+    authors = [c["author"] for c in _get(base, f"/api/tasks/{quotes}")["comments"]][-3:]
+    assert authors == ["Sam Rivera", "Ada Lovelace", "Ada Lovelace"]
 
 
 def _phone_names_themselves(browser: Browser, base: str, shots: Path) -> None:
@@ -327,6 +369,7 @@ def _phone_names_themselves(browser: Browser, base: str, shots: Path) -> None:
         expect(rows.first.locator(".action-row-meta")).to_have_text("Owner")
         assert_min_target(page.locator("#membersHost [data-track='members.add']"))
         assert_min_target(rows.last.locator(".action-row-kebab"))
+        assert_min_target(page.locator("#namesHost [data-track='members.reassign']").first)
         assert_no_horizontal_overflow(page)
         dismiss_toasts(page)
         shot(page, shots / "story-27-team-6-phone.png")

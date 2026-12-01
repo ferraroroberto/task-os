@@ -31,6 +31,7 @@ from src.tasks.mutations import (
     set_status,
     update_task,
 )
+from src.tasks.names import name_inventory, reassign_name
 from src.tasks.queries import (
     BOARD_COLUMNS,
     board,

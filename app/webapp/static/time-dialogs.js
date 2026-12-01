@@ -10,6 +10,8 @@
  *   promptCategory    a category's name and subtitle (add / edit)
  *   pickOption        one choice from a list (move a category to an area,
  *                     or who takes over a leaving member's tasks)
+ *   pickAndType       one choice, then its label typed to confirm it (Settings →
+ *                     Team members, reassign a name)
  *   showInfo          a read-only explanation (the comparison's ⓘ)
  *
  * Every one has exactly one full-width primary (design.md `modal`); the ×,
@@ -447,6 +449,38 @@ export function pickOption(o) {
     sel.addEventListener('change', sync);
     go.button.addEventListener('click', function () { finish(sel.value); });
     card.append(row(o.label, sel), go.actions);
+    sync();
+    return sel;
+  });
+}
+
+/** One choice from `o.options`, enabled only once its label is typed. Resolves to
+ *  {value, typed} or null. */
+export function pickAndType(o) {
+  return openDialog(o.title, function (card, finish) {
+    textLines(card, o.lines);
+    const sel = document.createElement('select');
+    sel.dataset.track = 'time-dialog.option';
+    sel.className = 'select-native';
+    sel.setAttribute('aria-label', o.label);
+    o.options.forEach(function (opt) { sel.add(new Option(opt.label, String(opt.value))); });
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'input-native';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', 'Type the name to confirm');
+    const go = primary(o.action, 'time-dialog.confirm-typed');
+    const wanted = function () { return sel.selectedOptions[0].textContent; };
+    const sync = function () {
+      input.placeholder = wanted();
+      go.button.disabled = input.value.trim() !== wanted();
+    };
+    sel.addEventListener('change', function () { input.value = ''; sync(); });
+    input.addEventListener('input', sync);
+    const done = function () { finish({ value: sel.value, typed: input.value.trim() }); };
+    input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !go.button.disabled) done(); });
+    go.button.addEventListener('click', done);
+    card.append(row(o.label, sel), row('Type the name to confirm', input), go.actions);
     sync();
     return sel;
   });

@@ -37,6 +37,8 @@ from src.runtime import files as runtime_files
 logger = logging.getLogger(__name__)
 
 KEEP = 30
+#: How many copies made before one kind of change stay.
+KEEP_BEFORE = 10
 BACKUP_HOUR = 3
 FILE_RE = re.compile(r"^tasks-(\d{8})\.db$")
 
@@ -89,6 +91,20 @@ def run_backup(source: Path, dest_dir: Path, *, keep: int = KEEP, day: date | No
         except OSError as exc:
             logger.warning("⚠️ backup: could not prune %s (%s)", old, exc)
     logger.info("✅ backup: %s → %s (%d bytes, %d pruned, keeping %d)", source, target, target.stat().st_size, pruned, keep)
+    return target
+
+
+def backup_before(source: Path, change: str, *, keep: int = KEEP_BEFORE) -> Path:
+    """Copy ``source`` beside itself before ``change`` rewrites it; the newest ``keep`` of that change stay.
+
+    Beside the database rather than in ``mirror.backup_dir``: that one may be off, and its
+    one file a day would replace the copy from before an earlier change.
+    """
+    stamp = clock.now().strftime("%Y%m%d-%H%M%S-%f")
+    folder = source.parent / "backups"
+    target = copy_database(source, folder / f"tasks-before-{change}-{stamp}.db")
+    for old in sorted(folder.glob(f"tasks-before-{change}-*.db"))[:-keep]:
+        old.unlink(missing_ok=True)
     return target
 
 

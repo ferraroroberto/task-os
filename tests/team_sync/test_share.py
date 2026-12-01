@@ -288,7 +288,7 @@ def test_a_change_from_a_newer_version_stops_that_queue(make: Callable[..., Copy
     batch.write_text("\n".join([lines[0], newer, *lines[2:]]) + "\n", encoding="utf-8", newline="\n")
     assert "newer version" in b.sync().problem
     with pytest.raises(NewerVersion):
-        parse_line('{"v": 2}')
+        parse_line('{"v": 3}')
 
 
 # ---- databases and folders that change under it -----------------------------------------

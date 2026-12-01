@@ -64,6 +64,15 @@ def update(conn: sqlite3.Connection, kind: str, row_id: int, values: dict[str, A
     )
 
 
+def mark(conn: sqlite3.Connection, kind: str, row_id: int, field: str) -> None:
+    """Note an edit for the next sync when no trigger is there to (the block is off)."""
+    conn.execute(
+        "INSERT OR IGNORE INTO sync_dirty(uid, field, kind, clock) SELECT uid, ?, ?,"
+        " COALESCE((SELECT CAST(value AS INTEGER) FROM sync_meta WHERE key = 'clock'), 0)"
+        f" FROM {TABLES[kind]} WHERE id = ? AND uid IS NOT NULL", (field, kind, row_id),
+    )
+
+
 def delete(conn: sqlite3.Connection, kind: str, row_id: int) -> None:
     """Delete one row; what hangs on it goes with it."""
     conn.execute(f"DELETE FROM {TABLES[kind]} WHERE id = ?", (row_id,))

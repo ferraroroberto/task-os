@@ -9,6 +9,11 @@
                                   ``member_has_tasks`` with ``detail.tasks``
                                   otherwise), and those tasks move first — none
                                   is deleted
+    GET    /api/members/names  → {names: [{name, member, comments, created, owned}]}:
+                                  every name in the data with what it holds
+    POST   /api/members/names/reassign {source, target, confirm, counts} → the same
+                                  body plus ``moved`` (the counts) and ``backup`` (the
+                                  file's name); rules: ``src.tasks.names``
     PUT    /api/you            {id} → the same body: who this install acts as
 
 The members are the top-level ``people`` block of the config file the app
@@ -32,8 +37,9 @@ from pydantic import BaseModel
 
 from app.webapp.routers._helpers import error_response, resolve_actor
 from src import tasks_repo as repo
+from src.backup import backup_before
 from src.config import AppConfig, Person, can_write_config, load_config, save_members
-from src.db import get_db
+from src.db import db_path, get_db
 from src.members import edit
 from src.tasks_repo import DEFAULT_ACTOR
 
@@ -47,6 +53,17 @@ class NameBody(BaseModel):
 
 class YouBody(BaseModel):
     id: str = ""
+
+
+class ReassignBody(BaseModel):
+    source: str = ""
+    target: str = ""
+    confirm: str = ""
+    counts: dict[str, int] = {}
+
+
+def _pairs(config: AppConfig) -> list[tuple[str, str]]:
+    return [(p.id, p.name) for p in config.people]
 
 
 def _payload(config: AppConfig, conn: sqlite3.Connection) -> dict[str, Any]:
@@ -162,6 +179,24 @@ def remove_member(
         return fresh
     logger.info("👥 member %s removed, %d task(s) moved", member_id, moved)
     return _payload(fresh, db)
+
+
+@router.get("/api/members/names")
+def list_names(request: Request, db: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    return {"names": repo.name_inventory(db, _pairs(request.app.state.config))}
+
+
+@router.post("/api/members/names/reassign", response_model=None)
+def reassign_name(body: ReassignBody, request: Request, db: sqlite3.Connection = Depends(get_db)) -> Any:
+    config = request.app.state.config
+    refused = _not_owner(request, config)
+    if refused is not None:
+        return refused
+    moved, saved = repo.reassign_name(
+        db, _pairs(config), body.source, body.target, confirm=body.confirm, expected=body.counts,
+        backup=lambda: backup_before(db_path(), "reassign"), actor=resolve_actor(request),
+    )
+    return {"names": repo.name_inventory(db, _pairs(config)), "moved": moved, "backup": saved.name}
 
 
 @router.put("/api/you", response_model=None)

@@ -22,6 +22,7 @@ from src.team_sync.merge import touch
 from src.team_sync.state import (
     FIELDS,
     KINDS,
+    ORIGIN_NAMES,
     Members,
     load,
     load_all,
@@ -93,7 +94,8 @@ class Recorder:
         """A row the other copies do not have."""
         uid, task_uid = str(local["uid"]), task_uid_of(kind, local)
         data, info = shared_fields(kind, local, self.members), row_info(kind, local, self.members)
-        row = store.Row(uid, kind, task_uid, data, {name: [clock, self.me, 0] for name in FIELDS[kind]}, info)
+        clocks = {n: [0 if n in ORIGIN_NAMES else clock, self.me, 0] for n in FIELDS[kind]}
+        row = store.Row(uid, kind, task_uid, data, clocks, info)
         store.put_row(self.conn, row)
         touch(self.conn, uid, self.me, clock, task_uid, data.get("parent"))
         new = {"row": data, "clocks": row.clocks, "info": info}
@@ -161,7 +163,11 @@ def capture(tx: sqlite3.Connection, me: str, members: Members) -> int:
         values = shared_fields(kind, local, members)
         for mark in found:
             name = mark["field"]
-            if name in (ADDED, REMOVED) or values[name] == known.data.get(name):
+            if name in (ADDED, REMOVED):
+                continue
+            # A nameless row reads as each copy's own name there: naming it is a change for
+            # the others even when this copy's reading stays the same.
+            if values[name] == known.data.get(name) and name not in ORIGIN_NAMES:
                 continue
             recorder.change(known, name, values[name], int(mark["clock"]), int(local["id"]))
     _delete_all(recorder, removed)
@@ -187,6 +193,7 @@ def reconcile(tx: sqlite3.Connection, me: str, members: Members, *, joining: boo
     held = {(h.uid, h.name): h for h in store.all_held(tx)}
     found = graph.build(tx)
     recorder = Recorder(tx, me, members)
+    named = {(m["uid"], m["field"]) for m in tx.execute("SELECT uid, field FROM sync_dirty").fetchall()}
     for kind in KINDS:
         for local in load_all(tx, kind):
             known = shared.pop(str(local["uid"]), None)
@@ -195,6 +202,10 @@ def reconcile(tx: sqlite3.Connection, me: str, members: Members, *, joining: boo
                 continue
             values = shared_fields(kind, local, members)
             for name in FIELDS[kind]:
+                if name in ORIGIN_NAMES:
+                    if (known.uid, name) in named:
+                        recorder.change(known, name, values[name], store.next_clock(tx), int(local["id"]))
+                    continue
                 standin = held.get((known.uid, name))
                 if standin is not None and standin.local == values[name] and standin.remote == known.data.get(name):
                     continue

@@ -62,13 +62,19 @@ class Copy:
         return int(self.conn.execute("SELECT COUNT(*) AS n FROM sync_outbox WHERE batch IS NULL").fetchone()["n"])
 
     def shared(self) -> dict[str, Any]:
-        """Every row's shared fields, by uid: equal in two copies that agree."""
+        """Every row's shared fields, by uid: equal in two copies that agree.
+
+        Who made a row counts once someone set it; before, a nameless one is each copy's own.
+        """
         from src.team_sync.state import KINDS, load_all, shared_fields
 
-        return {
-            r["uid"]: shared_fields(kind, r, self.engine.members)
-            for kind in KINDS for r in load_all(self.conn, kind)
-        }
+        out: dict[str, Any] = {}
+        for kind in KINDS:
+            for r in load_all(self.conn, kind):
+                known = store.get_row(self.conn, r["uid"])
+                fields = shared_fields(kind, r, self.engine.members)
+                out[r["uid"]] = {n: fields[n] for n in (known.settled_fields() if known else fields)}
+        return out
 
 
 def settle(*copies: Copy, rounds: int = 3) -> None:

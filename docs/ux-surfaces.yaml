@@ -155,7 +155,7 @@ areas:
       | Available features | one switch per block (Time tracker · Calendar lane · Issue sync · Email and folders · Local AI · Mirror and backups · Publish host address and Shared folder, both off until opted in) | on / off, or *on, unavailable here: reason*, or *on, status unknown: reason* when that block's status cannot be read (the other rows stay); the opt-in row reads its last outcome (*Published* · *Unchanged* · *Unavailable* · *Failed*, with the reason) | a switch that applies at once, no reload; a block whose dependency is missing says why; turning Publish host address on publishes once, turning Shared folder on shows its group |
       | Shared folder (only while that feature is on) | **Folder and sync** | connected / unreachable / unknown / not set up | the folder, this copy's name, the check interval, what was last read and sent and what waits, **Sync now** |
       | | **Conflicts** | none / how many | what two people set at once: **Keep mine · Take theirs · Leave as is**; a deletion that met a change: **Keep it · Delete it** |
-      | This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks) |
+      | This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks); **Names in the data** with **Reassign** |
       | This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
       | | **Database** | schema version | where config and data live, the schema version |
       | | **Mirror and backup** | off / on | what is exported and backed up, import conflicts with **Clear import conflicts** |
@@ -912,8 +912,8 @@ surfaces:
         **Add time already spent / Edit entry** (person, category, day with Today and Yesterday,
         start, minutes with 15/30/45/60/90/120 chips, note), **A timer is running** (the switch
         choice), text prompts and option pickers for categories and for Settings → Team members
-        (add, rename, who takes over a leaving member's tasks), and a plain info dialog. Closed by
-        × or Escape.
+        (add, rename, who takes over a leaving member's tasks, reassign a name, confirmed by typing
+        the member's name), and a plain info dialog. Closed by × or Escape.
   - id: time.person-picker
     area: time
     title: Person picker
@@ -1212,10 +1212,17 @@ surfaces:
     holds:
       - >-
         every member, the owner first, each with its open-task count; **Add member** and each
-        row's ⋮. Without a config file of its own the list is read-only.
+        row's ⋮. Without a config file of its own the list is read-only. Under it **Names in the
+        data**: every name that made a comment or a task or owns one, the ones nobody has first,
+        with how many of each and **Reassign**.
+    does:
+      - >-
+        **Reassign** hands everything under one name to a member: the dialog says how much changes
+        and waits for the member's name to be typed; the database is copied first, and the line
+        under the list says what changed and where the copy is.
     links:
       - to: time.dialog
-        via: Add member, Rename, and Remove of a member who owns tasks
+        via: Add member, Rename, Reassign, and Remove of a member who owns tasks
       - to: confirm.dialog
         via: Remove of a member who owns no task
       - to: settings.members-menu

@@ -68,10 +68,10 @@ def create(
         values[column] = local
     if kind == "task":
         at = info.get("at") or ts
-        values |= {"created_by": info.get("by"), "created_at": at, "updated_at": ts or at}
+        values |= {"created_at": at, "updated_at": ts or at}
     elif kind == "comment":
         values |= {
-            "task_id": _linked(conn, "task", task_uid), "author": info.get("author"), "ts": info.get("ts") or ts,
+            "task_id": _linked(conn, "task", task_uid), "ts": info.get("ts") or ts,
             "origin": "sync",
         }
     elif kind == "link":

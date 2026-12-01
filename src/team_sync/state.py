@@ -17,13 +17,18 @@ from src.tasks.schema import DEFAULT_ACTOR
 TASK_FIELDS = (
     "title", "type", "status", "priority", "due", "starts", "recurrence", "recurrence_anchor",
     "recurrence_interval", "description", "folder_ref", "next_action", "code", "done_at",
-    "parent", "person", "owner",
+    "parent", "person", "owner", "created_by",
 )
 #: The fields that travel, per kind, in the order the kinds depend on each other.
 FIELDS: dict[str, tuple[str, ...]] = {
-    "person": ("name", "email"), "task": TASK_FIELDS, "comment": ("body",), "link": ("url", "label", "kind"),
+    "person": ("name", "email"), "task": TASK_FIELDS, "comment": ("body", "author"), "link": ("url", "label", "kind"),
 }
 KINDS = tuple(FIELDS)
+#: Who made a row: the field, and the key of :func:`row_info` its first value comes from.
+#: It is sent when someone sets it, never because two copies read a nameless row
+#: differently, so a row nobody reassigned keeps what each copy has.
+ORIGIN: dict[str, dict[str, str]] = {"comment": {"author": "author"}, "task": {"created_by": "by"}}
+ORIGIN_NAMES = frozenset(name for names in ORIGIN.values() for name in names)
 #: The task fields held in a column of another name.
 COLUMN = {"parent": "parent_id", "person": "person_id"}
 
@@ -72,11 +77,13 @@ class Members:
 def shared_fields(kind: str, row: sqlite3.Row, members: Members) -> dict[str, Any]:
     """The shared fields of a row read by :func:`load` or :func:`load_all`."""
     if kind != "task":
-        return {f: row[f] for f in FIELDS[kind]}
+        fields = {f: row[f] for f in FIELDS[kind]}
+        return fields | {f: members.author(fields[f]) for f in ORIGIN.get(kind, {})}
     out = {f: row[f] for f in TASK_FIELDS if f not in ("parent", "person", "owner")}
     out["parent"] = row["parent_uid"]
     out["person"] = row["person_uid"]
     out["owner"] = members.name_of(row["owner"])
+    out["created_by"] = members.author(row["created_by"])
     return out
 
 

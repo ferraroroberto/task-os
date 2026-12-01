@@ -14,7 +14,7 @@ from src import clock as process_clock
 from src.tasks import shared_rows
 from src.team_sync import graph, store, writes
 from src.team_sync.capture import capture
-from src.team_sync.state import FIELDS, KINDS, Members, load, shared_fields
+from src.team_sync.state import KINDS, ORIGIN_NAMES, Members, load, shared_fields
 
 #: The two sides of a flagged deletion, as the Conflicts list stores them.
 KEPT, DELETED = "kept", "deleted"
@@ -110,7 +110,7 @@ class Materialiser:
         if local is None:
             return
         mine = shared_fields(row.kind, local, self.members)
-        for name in FIELDS[row.kind]:
+        for name in row.settled_fields():
             if mine[name] != row.data.get(name):
                 store.put_held(tx, row.uid, name, mine[name], row.data.get(name))
         if row.kind in ("comment", "link"):
@@ -168,7 +168,7 @@ class Materialiser:
         if known is None or local is None:
             return
         mine, row_id = shared_fields(known.kind, local, self.members), int(local["id"])
-        for name in FIELDS[known.kind]:
+        for name in known.settled_fields():
             value = known.data.get(name)
             if mine[name] == value:
                 store.drop_held(tx, uid, name)
@@ -177,9 +177,9 @@ class Materialiser:
                 store.put_held(tx, uid, name, mine[name], value)
                 continue
             try:
-                writes.write_field(
-                    tx, known.kind, row_id, name, value, self.members, updated_at=process_clock.now_iso(),
-                )
+                # Naming who made a task is no work on the task.
+                at = "" if name in ORIGIN_NAMES else process_clock.now_iso()
+                writes.write_field(tx, known.kind, row_id, name, value, self.members, updated_at=at)
             except (writes.NotHere, sqlite3.IntegrityError):
                 store.put_held(tx, uid, name, mine[name], value)
                 continue

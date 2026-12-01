@@ -180,6 +180,7 @@ const CARD_HTML = `
       </section>
       <section class="settings-sheet-section" id="membersCard" data-sheet="members" data-surface="settings.members" hidden>
         <div id="membersHost" class="time-admin"></div>
+        <div id="namesHost" class="time-admin names-host"></div><!-- built by js/settings/names.js -->
       </section><!-- body built by js/settings/members.js -->
       <section class="settings-sheet-section" id="yourNameCard" data-sheet="yourname" data-surface="settings.your-name" hidden></section><!-- body built by js/settings/members.js -->
       <section class="settings-sheet-section" id="installCard" data-sheet="install" data-surface="settings.database" hidden>

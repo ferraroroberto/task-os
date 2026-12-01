@@ -19,6 +19,7 @@ When the members of each install are named the same (Settings → Team members),
 | Shared | Local to each copy |
 | --- | --- |
 | tasks: every field, subtasks, deletion | the issue behind a coding task (elsewhere it is a plain task), blockers |
+| who made a comment or a task, once someone sets it | who made a row with no name: each copy reads it as its own |
 | people (name and email) | a person's picture |
 | comments, links | activity: each copy logs a change from elsewhere under the person who made it |
 | | the source id of a captured or imported task, capture history |
@@ -50,6 +51,8 @@ Only the copy a file is named after ever writes it. A batch is written whole und
 **Moves.** Two moves that would put a task inside itself are settled the same way everywhere: the older one is not applied, and applies later if the loop goes.
 
 **Conflicts** only report. When two people set the same field without having seen each other, the later value is already in place everywhere, and the copy whose value lost, or had not left yet, lists both: **Keep mine** or **Take theirs** is an ordinary edit that everyone receives, **Leave as is** just clears the entry.
+
+**Who made it.** A new comment or task carries the name of its author. Settings → Team members → **Names in the data** can change that name; the change travels as an ordinary edit to the same rows, so no copy deletes or recreates one. It is written in a newer change format (2; every other change stays at 1): a copy of task-os that cannot apply it stops reading that queue, says so, and reads on from the same place once it is updated. A name set while Shared folder is off is sent when it is on again.
 
 **Raw values.** A change from elsewhere is written as it is. The rules that run on an edit (a start date carrying the due date, the closing time) already ran in the copy that made it and do not run again.
 

@@ -653,7 +653,7 @@ flowchart LR
   s44 --> s46
   s44 --> s45
   s63 --> s46
-  s68 -->|"Add member, Rename, and Remove of a member who owns tasks"| s46
+  s68 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s46
 ```
 
 ### `time.pane` Time
@@ -697,7 +697,7 @@ flowchart LR
 ### `time.dialog` Time dialogs
 
 - **Root:** `data-surface`
-- **Holds:** **Add time already spent / Edit entry** (person, category, day with Today and Yesterday, start, minutes with 15/30/45/60/90/120 chips, note), **A timer is running** (the switch choice), text prompts and option pickers for categories and for Settings → Team members (add, rename, who takes over a leaving member's tasks), and a plain info dialog. Closed by × or Escape.
+- **Holds:** **Add time already spent / Edit entry** (person, category, day with Today and Yesterday, start, minutes with 15/30/45/60/90/120 chips, note), **A timer is running** (the switch choice), text prompts and option pickers for categories and for Settings → Team members (add, rename, who takes over a leaving member's tasks, reassign a name, confirmed by typing the member's name), and a plain info dialog. Closed by × or Escape.
 
 ### `time.person-picker` Person picker
 
@@ -841,7 +841,7 @@ flowchart LR
 | Available features | one switch per block (Time tracker · Calendar lane · Issue sync · Email and folders · Local AI · Mirror and backups · Publish host address and Shared folder, both off until opted in) | on / off, or *on, unavailable here: reason*, or *on, status unknown: reason* when that block's status cannot be read (the other rows stay); the opt-in row reads its last outcome (*Published* · *Unchanged* · *Unavailable* · *Failed*, with the reason) | a switch that applies at once, no reload; a block whose dependency is missing says why; turning Publish host address on publishes once, turning Shared folder on shows its group |
 | Shared folder (only while that feature is on) | **Folder and sync** | connected / unreachable / unknown / not set up | the folder, this copy's name, the check interval, what was last read and sent and what waits, **Sync now** |
 | | **Conflicts** | none / how many | what two people set at once: **Keep mine · Take theirs · Leave as is**; a deletion that met a change: **Keep it · Delete it** |
-| This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks) |
+| This install | **Team members** | how many members | the list, the owner first: **Add member**, and each row's ⋮ with **Rename** and **Remove** (asks who takes over a member's tasks); **Names in the data** with **Reassign** |
 | This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
 | | **Database** | schema version | where config and data live, the schema version |
 | | **Mirror and backup** | off / on | what is exported and backed up, import conflicts with **Clear import conflicts** |
@@ -908,7 +908,7 @@ flowchart LR
   s62 -->|"the report below"| s78
   s63 --> s46
   s63 -->|"the ⋮ beside an area or category"| s77
-  s68 -->|"Add member, Rename, and Remove of a member who owns tasks"| s46
+  s68 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s46
   s68 -->|"Remove of a member who owns no task"| s82
   s68 -->|"the ⋮ beside a member"| s69
   s75 -->|"a database row"| s76
@@ -1031,9 +1031,10 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings → Team members · `#settings/members`.
-- **Holds:** every member, the owner first, each with its open-task count; **Add member** and each row's ⋮. Without a config file of its own the list is read-only.
+- **Holds:** every member, the owner first, each with its open-task count; **Add member** and each row's ⋮. Without a config file of its own the list is read-only. Under it **Names in the data**: every name that made a comment or a task or owns one, the ones nobody has first, with how many of each and **Reassign**.
+- **Does:** **Reassign** hands everything under one name to a member: the dialog says how much changes and waits for the member's name to be typed; the database is copied first, and the line under the list says what changed and where the copy is.
 - **Leads to:**
-  - [Time dialogs](#timedialog-time-dialogs) (Add member, Rename, and Remove of a member who owns tasks)
+  - [Time dialogs](#timedialog-time-dialogs) (Add member, Rename, Reassign, and Remove of a member who owns tasks)
   - [Confirm dialog](#confirmdialog-confirm-dialog) (Remove of a member who owns no task)
   - [Team members menu (⋮)](#settingsmembers-menu-team-members-menu-) (the ⋮ beside a member)
 
@@ -1309,7 +1310,7 @@ flowchart LR
 | [Email archiving sheet](#settingsarchive-email-archiving-sheet) | the report below | [Email archiving report](#archivereport-email-archiving-report) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) |  | [Time dialogs](#timedialog-time-dialogs) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) | the ⋮ beside an area or category | [Time categories menu (⋮)](#settingstime-menu-time-categories-menu-) |
-| [Team members sheet](#settingsmembers-team-members-sheet) | Add member, Rename, and Remove of a member who owns tasks | [Time dialogs](#timedialog-time-dialogs) |
+| [Team members sheet](#settingsmembers-team-members-sheet) | Add member, Rename, Reassign, and Remove of a member who owns tasks | [Time dialogs](#timedialog-time-dialogs) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | Remove of a member who owns no task | [Confirm dialog](#confirmdialog-confirm-dialog) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | the ⋮ beside a member | [Team members menu (⋮)](#settingsmembers-menu-team-members-menu-) |
 | [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
