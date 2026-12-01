@@ -63,7 +63,7 @@ from playwright.sync_api import Browser, Page, expect
 from tests.conftest import write_test_config
 from tests.e2e._geometry import assert_no_horizontal_overflow
 from tests.e2e._port_pool import post_json
-from tests.e2e._ui import leave_settings, open_links_editor
+from tests.e2e._ui import copy_without_clipboard, leave_settings, open_links_editor
 from tests.e2e._uniform import (
     assert_code_off_canvas_subtle,
     assert_focus_ring,
@@ -196,6 +196,7 @@ def _opener_card_in_settings(page: Page, base: str, shots: Path, chip, pop) -> N
         page.evaluate("t => { document.documentElement.dataset.theme = t; }", mode)
         assert_code_off_canvas_subtle(page, min_count=3)
     page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
+    command, env = (el.text_content() for el in (cmd, card.locator("#openerEnv")))
     # The command carries this instance's ephemeral port (asserted above against the real
     # `base`); the gallery frames it on the app's own port so two runs write the same bytes (#459).
     cmd.evaluate("(el, [real, shown]) => { el.textContent = el.textContent.replaceAll(real, shown); }",
@@ -203,6 +204,11 @@ def _opener_card_in_settings(page: Page, base: str, shots: Path, chip, pop) -> N
     # The Folder search row names the fake folder-explorer's ephemeral port; frame it on the real one's.
     card.locator("#statusIndex code").evaluate("el => { el.textContent = el.textContent.replace(/:\\d+$/, ':8453'); }")
     shot(page, shots / "story-09-folders-3-desktop.png")   # the sheet scrolls itself, a modal over the page
+    # both Copy buttons work over plain HTTP, from inside the modal sheet
+    for selector, text in (("#openerCopy", command), ("#openerEnvCopy", env)):
+        button = card.locator(selector)
+        assert copy_without_clipboard(page, button) == text.replace("\r\n", "\n"), selector
+        expect(button).to_have_text("Copied")
 
 
 def _drawer_folder_editor(page: Page, base: str, shots: Path, inst, kitchen):
@@ -512,6 +518,11 @@ def _ai_pill_dark_and_phone(page: Page, ctx, browser: Browser, base: str, shots:
     assert_no_horizontal_overflow(p)
     assert p.evaluate("document.querySelector('#taskDrawer a.chip-folder').getAttribute('href')").startswith("taskos://open?ref=")
     shot(p, shots / "story-09-folders-7-phone.png")
+    # Copy path over plain HTTP: the popover stays up to say so
+    copy = pop.locator("button.folder-pop-copy")
+    assert copy_without_clipboard(p, copy, tap=True) == inst.od_fwd + "/house/kitchen/plans"
+    expect(copy).to_have_text("Copied")
+    expect(pop).to_be_visible()
 
     # (issue #77) coarse pointer: the AI chip opens the conversation directly —
     # no popover, there is no CLI to resume into on a phone. Target stubbed.

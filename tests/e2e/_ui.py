@@ -110,6 +110,29 @@ SWIPE_JS = """(el, [x0, x1]) => {
 }"""
 
 
+# A page served over plain HTTP has no clipboard API, so a copy goes through a
+# selected textarea. What was taken is recorded on the copy event: nothing, when
+# the textarea sits in the page a modal made inert.
+_NO_CLIPBOARD_JS = """() => {
+  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+  window.__copied = null;
+  document.addEventListener('copy', () => {
+    window.__copied = (document.activeElement && document.activeElement.value) || '';
+  });
+}"""
+
+
+def copy_without_clipboard(page: Page, control: Locator, *, tap: bool = False) -> str | None:
+    """Press *control* on a page with no clipboard API; return what the copy took
+    (None when nothing was copied). The API is put back afterwards."""
+    page.evaluate(_NO_CLIPBOARD_JS)
+    try:
+        control.tap() if tap else control.click()
+        return page.evaluate("window.__copied")
+    finally:
+        page.evaluate("delete navigator.clipboard")
+
+
 def open_filter_sheet(page: Page, pane: str) -> Locator:
     """Open the one filter sheet from *pane*'s filter button, like a user would (#395).
 

@@ -1185,6 +1185,8 @@ surfaces:
     root: data-surface
     reach:
       - "Settings → Folder opener · `#settings/opener`."
+    does:
+      - "**Copy command** and **Copy** copy their block, over plain HTTP too."
   - id: settings.voice
     area: settings
     title: Voice quick-add sheet
@@ -1413,3 +1415,4 @@ surfaces:
         **Resume in CLI on this PC**.
     does:
       - Escape or an outside click closes it without closing the drawer under it.
+      - "**Copy path** copies the path, over plain HTTP too."
