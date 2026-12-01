@@ -37,6 +37,8 @@ export function openSettings(app) {
     if (!page.open) page.showModal();
     page.scrollTop = 0;
     app.renderHeadStatus();
+    // Read once per visit: the databases' structure does not change under the page.
+    app.settings.refreshDataStructure();
   }
   if (!isSettingsHash(location.hash)) {
     history.replaceState(null, '', location.pathname + location.search + SETTINGS_HASH);

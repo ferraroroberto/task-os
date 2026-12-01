@@ -42,6 +42,9 @@ Route families (each in ``app/webapp/routers/``):
     team_sync /api/team-sync…    → Settings → Shared folder: status, settings, sync now,
                                    the Conflicts list. Mounted, and imported, only while
                                    the opt-in block is on (app/webapp/team_sync.py)
+    data_structure GET /api/schema → the structure of tasks.db and usage.sqlite3
+                                   for Settings → Data structure (read by the
+                                   vendored src/schema_routes.py): never a row
     auth    GET /login · POST /api/login|logout — the token / password →
             cookie swap (Step 7); GET /api/team · POST /api/team/name ·
             GET /api/team/avatars/{i} — team mode's pick-your-name (Step 12)
@@ -110,6 +113,7 @@ from app.webapp.routers import (
     archive,
     auth,
     capture,
+    data_structure,
     features,
     folders,
     issues,
@@ -370,6 +374,7 @@ def create_app() -> FastAPI:
     app.include_router(ai.router)
     app.include_router(archive.router)
     app.include_router(time_tracker.router)
+    app.include_router(data_structure.router)
     # The local usage log: /api/usage/*, so AuthMiddleware gates it like
     # every other /api/ route — no per-route dependency.
     app.include_router(usage_router(usage_db_path()))

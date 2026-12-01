@@ -234,6 +234,12 @@ def _terminate(proc: subprocess.Popen | None) -> None:
         pass
 
 
+_FIRST_USAGE_EVENT = {
+    "session_id": "0f6c2a8e-4c1b-4d7e-9a35-2b9d1e7c5a10", "device_class": "desktop",
+    "os_class": "windows", "events": [{"kind": "session_start"}],
+}
+
+
 def _boot(work: Path, db_path: Path, config_path: Path | None = None,
           extra_env: dict[str, str] | None = None) -> tuple[subprocess.Popen, str, IO[str]]:
     """Start a disposable uvicorn on a free loopback port over ``db_path``.
@@ -301,6 +307,9 @@ def _boot(work: Path, db_path: Path, config_path: Path | None = None,
         log.close()
         tail = log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
         pytest.fail(f"disposable webapp did not answer {base}/healthz within 20s\n{tail}")
+    # The usage log's file appears with its first event. Logged here, so Settings →
+    # Data structure never reads Unknown or not by when a page's own batch landed.
+    post_json(base, "/api/usage/events", _FIRST_USAGE_EVENT)
     return proc, base, log
 
 
