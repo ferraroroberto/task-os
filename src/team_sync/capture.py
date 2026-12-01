@@ -22,7 +22,6 @@ from src.team_sync.merge import touch
 from src.team_sync.state import (
     FIELDS,
     KINDS,
-    ORIGIN,
     ORIGIN_NAMES,
     Members,
     load,
