@@ -535,7 +535,7 @@ flowchart LR
 - **Root:** `data-surface`
 - **Reach:** a row tap or Enter · menu *Open details* · `#task/<id>` · Today's auto-opened first task.
 - **Holds:** the blocks below, in the order of the usual flow on a task: head, title, status, due chips, comments, the property list, notes, more fields, activity. With a task open the row keys act on it (see the keyboard map).
-- **Phone:** full-screen, one column, the comment field pinned to the foot. Escape or **Close** closes it (then leaves Select mode).
+- **Phone:** full-screen sheet below 1024px, one column, two from 720px of sheet width; the comment field is pinned to the foot across the whole sheet. Escape or **Close** closes it (then leaves Select mode).
 - **Desktop:** side panel or split pane; one column, and from 720px of drawer width the content beside the property list. Each control shows its key, and a line under the property list lists them.
 - **Why:** the common edits take the fewest taps: status and the due moves are one tap, Owner, Person, Repeat and Priority two, a comment is always one tap away; Send is the only primary button.
 - **Leads to:**

@@ -74,6 +74,7 @@ import pytest
 from playwright.sync_api import Browser, Page, Playwright, expect
 
 from tests.e2e._drawer_key_steps import (
+    walk_drawer_composer_widths,
     walk_drawer_e_opens_folder,
     walk_phone_drawer_rows,
     walk_phone_drawer_top,
@@ -169,6 +170,9 @@ def test_desktop_triage(seeded_webapp: str, browser: Browser, playwright: Playwr
 
         # ---------------------------------- `e` opens the folder (#766) ----
         walk_drawer_e_opens_folder(page, base)
+
+        # --------------------- the comment field at every width (#944) ----
+        walk_drawer_composer_widths(browser, base)
 
         # -------------------------------------- today split view (#336) ----
         _walk_today_split(page, base, shots)
