@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import base64
 import importlib.util
-import inspect
 import os
+import re
 import subprocess
 import sys
 import time
@@ -26,7 +26,8 @@ from src.placeholders import opener_url
 
 REPO = Path(__file__).resolve().parents[1]
 HANDLER = REPO / "assets" / "opener" / "opener.cmd"
-LAUNCHER = REPO / "assets" / "opener" / "opener.ps1"
+POWERSHELL = REPO / "assets" / "opener" / "opener.ps1"
+LAUNCHER = REPO / "assets" / "opener" / "opener.js"
 INSTALLER = REPO / "assets" / "opener" / "install_opener.py"
 
 _not_windows = pytest.mark.skipif(sys.platform != "win32", reason="the opener is a Windows cmd handler")
@@ -74,6 +75,12 @@ def pc(tmp_path: Path) -> dict[str, str]:
     return {"od": str(od), "sp": str(sp), "la": str(la), "root": str(tmp_path)}
 
 
+def _ansi_code_page() -> int:
+    import ctypes
+
+    return int(ctypes.windll.kernel32.GetACP())
+
+
 def _pc_env(pc: dict[str, str], dryrun: bool, env_over: dict[str, str]) -> dict[str, str]:
     base = {k: v for k, v in os.environ.items()
             if k not in ("TASKOS_OPENER_ENV", "TASKOS_OPENER_URL")}
@@ -96,7 +103,7 @@ def run_opener(url: str, pc: dict[str, str], *, dryrun: bool = True, **env_over:
 
 
 def run_launcher(url: str, pc: dict[str, str], *, dryrun: bool = True, **env_over: str) -> subprocess.CompletedProcess:
-    """The preferred registration: ``powershell.exe -File opener.ps1 -Url "<url>"``.
+    """The registration where Windows Script Host is off: ``powershell.exe -File opener.ps1 -Url "<url>"``.
 
     ``subprocess`` with an argument **list** is what the shell does to an
     executable's command line — the URL arrives as one argv element, which is
@@ -105,10 +112,19 @@ def run_launcher(url: str, pc: dict[str, str], *, dryrun: bool = True, **env_ove
     env = _pc_env(pc, dryrun, env_over)
     return subprocess.run(
         ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-         "-File", str(LAUNCHER), "-Url", url],
+         "-File", str(POWERSHELL), "-Url", url],
         input=b"\r\n", capture_output=True, env=env, timeout=60,
         creationflags=NO_WINDOW,
     )
+
+
+def run_js(url: str, pc: dict[str, str], *, args: tuple[str, ...] = (),
+           **env_over: str) -> subprocess.CompletedProcess:
+    """The preferred registration, dry: ``opener.js`` under ``cscript``, the console
+    twin of the registered ``wscript``."""
+    return subprocess.run(["cscript.exe", "//nologo", "//E:JScript", str(LAUNCHER), url, *args],
+                          capture_output=True, env=_pc_env(pc, True, env_over), timeout=60,
+                          creationflags=NO_WINDOW)
 
 
 def _decode(raw: bytes) -> str:
@@ -251,14 +267,16 @@ def test_only_documents_open_anything_else_is_shown_in_its_folder(pc: dict[str, 
         ("{sharepoint:unmapped}/plans", "missing: {sharepoint:unmapped}\\plans"),
         ("{sharepoint:unmapped}/café", "missing: {sharepoint:unmapped}\\café"),
     ):
-        r = run_opener(opener_url(ref), pc)
-        assert r.returncode == 0 and _out(r) == line, f"{ref!r}: {_out(r)}"
+        for run in (run_opener, run_js):
+            r = run(opener_url(ref), pc)
+            assert r.returncode == 0 and _out(r) == line, f"{run.__name__} {ref!r}: {_out(r)}"
     assert _out(run_launcher(opener_url("{onedrive}/script.bat"), pc)) == f"reveal: {od / 'script.bat'}"
     # a wildcard names no one file: refused in both branches (raw in the URL → cmd)
     for url, shown in (("taskos://open?ref=%7Bonedrive%7D%2Ft*.exe", od / "t*.exe"),
                        ("taskos://open?ref=%7Bonedrive%7D%2Ftool.ex?", od / "tool.ex?"),
                        (opener_url("{onedrive}/caf*.exe"), od / "caf*.exe")):
         assert _out(run_opener(url, pc)) == f"refused: {shown}", url
+        assert _out(run_js(url, pc)) == f"refused: {shown}", url
     # the refusal for real: visible, nothing started, its own exit code
     for ref in ("//unreachable.invalid/share", "//unreachable.invalid/café"):
         r = run_opener(opener_url(ref), pc, dryrun=False)
@@ -287,6 +305,87 @@ def test_a_file_under_a_share_placeholder_is_a_file_not_a_folder(pc: dict[str, s
         ("{scr}/house", f"open: {share}\\house"),
     ):
         assert _out(run_opener(opener_url(ref), pc)) == line, ref
+        assert _out(run_js(opener_url(ref), pc)).lower() == line.lower(), ref   # Windows may recase the share name
+
+
+@windows_only
+def test_the_js_launcher_resolves_like_the_handler(pc: dict[str, str], tmp_path: Path) -> None:
+    """URL shapes, decoding and placeholders: the cases the cmd tests above pin."""
+    od, sp = pc["od"], pc["sp"]
+    for url, line in (
+        (opener_url("{onedrive}/house/kitchen (2024)"), f"open: {od}\\house\\kitchen (2024)"),
+        ("taskos://open/{onedrive}/task-os", f"open: {od}\\task-os"),
+        ("taskos://open/?ref=%7Bonedrive%7D%2Ftask-os", f"open: {od}\\task-os"),
+        ("taskos://open?ref=%7Bonedrive%7D%2Ftask-os%2F", f"open: {od}\\task-os"),
+        ("taskos://open?ref=%7BOneDrive%7D%2Ftask-os", f"open: {od}\\task-os"),
+        (opener_url(od + "\\task-os"), f"open: {od}\\task-os"),
+        (opener_url("{onedrive}/x/100% #tag a&b,c+d;e=f@g [h] ~i 'j'"),
+         f"missing: {od}\\x\\100% #tag a&b,c+d;e=f@g [h] ~i 'j'"),
+        (opener_url("{onedrive}/café"), f"missing: {od}\\café"),
+        ("taskos://open?ref=%7Bonedrive%7D%2F100%25 %zz", f"missing: {od}\\100% %zz"),
+        (opener_url("{sharepoint:docs}/plans/été"), f"missing: {sp}\\été"),
+        (opener_url("{user}/code"), "missing: tester\\code"),
+        (opener_url("{sharepoint:docs}/plans"), f"open: {sp}"),
+        (opener_url("{docs}/plans"), f"open: {sp}"),
+        (opener_url("{viaenv}/docs - Documents"), f"open: {pc['root']}\\sp\\docs - Documents"),
+        (opener_url("{nope}/x"), "missing: {nope}\\x"),
+        (opener_url("{onedrive}/a%TEMP%"), f"missing: {od}\\a%TEMP%"),
+        (opener_url("{onedrive}/wow!"), f"missing: {od}\\wow!"),
+    ):
+        r = run_js(url, pc)
+        assert r.returncode == 0 and _out(r) == line, f"{url!r}: {_out(r)}"
+    r = run_js(opener_url("{onedrive}/docs - Documents"), pc, OneDriveCommercial=str(tmp_path / "sp"))
+    assert _out(r) == f"open: {tmp_path / 'sp'}\\docs - Documents"
+    # an opener.env value with an accent, in either encoding a PC may hold it in
+    (tmp_path / "sp" / "año").mkdir()
+    env_file = tmp_path / "custom.env"
+    for enc in ("utf-8", "utf-8-sig", "cp1252"):
+        if enc == "cp1252" and _ansi_code_page() != 1252:
+            continue
+        env_file.write_bytes(f"onedrive={tmp_path / 'sp' / 'año'}\r\n".encode(enc))
+        r = run_js(opener_url("{onedrive}"), pc, TASKOS_OPENER_ENV=str(env_file))
+        assert _out(r) == f"open: {tmp_path / 'sp' / 'año'}", enc
+
+
+@windows_only
+def test_the_js_launcher_refuses_what_it_must_and_logs_each_link(pc: dict[str, str]) -> None:
+    """A quote (raw: the host splits it into more arguments; encoded) is refused,
+    a control character too, and one info line with the time lands in opener.log."""
+    for url, args in (("taskos://open?ref=x", ("b",)), ("taskos://open?ref=x%22y", ())):
+        r = run_js(url, pc, args=args)
+        assert r.returncode == 3 and "quote character" in _out(r), url
+    assert _out(run_js("taskos://open?ref=%7Bonedrive%7D%2Fa%0Ab", pc)).startswith("refused: ")
+    r = run_js("", pc)
+    assert r.returncode == 2 and "No URL given" in _out(r)
+    assert run_js(opener_url("{onedrive}/house"), pc).returncode == 0
+    lines = (Path(pc["la"]) / "task-os" / "opener.log").read_text(encoding="ascii").splitlines()
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d INFO launcher open \d+ ms %7Bonedrive%7D%2Fhouse",
+                        lines[-1]), lines[-1]
+
+
+@windows_only
+def test_the_js_launcher_hands_resume_to_powershell(pc: dict[str, str]) -> None:
+    for url in ("taskos://resume?session=session_01ResumeMe", "taskos://resume/?session=session_01ResumeMe"):
+        r = run_js(url, pc)
+        assert r.returncode == 0 and _out(r) == "resume-launch: session_01ResumeMe"
+    # only a session id reaches that command line; anything else says so
+    r = run_js("taskos://resume?session=session_01X' ; calc", pc)
+    assert r.returncode == 5 and "could not run it" in _out(r)
+
+
+def test_both_handlers_open_the_same_document_types() -> None:
+    js = re.search(r"var DOCS = '([^']+)'", LAUNCHER.read_text(encoding="ascii"))
+    cmd = re.search(r'set "DOCS=([^"]+)"', HANDLER.read_text(encoding="utf-8"))
+    assert js and cmd and js.group(1) == cmd.group(1)
+
+
+def test_a_folder_never_reaches_the_shell_without_its_trailing_backslash() -> None:
+    """Shell-opening ``…\\folder`` starts a ``folder.cmd`` beside it (measured);
+    ``…\\folder\\`` names only the folder."""
+    js = LAUNCHER.read_text(encoding="ascii")
+    assert "shell.ShellExecute(withSlash, '', '', 'opennewwindow', 1)" in js
+    assert js.split("var withSlash")[1].splitlines()[0].endswith("+ '\\\\';")
+    assert js.count("sh.Run(") == 1   # Run expands %VARS% in what it starts: resume only
 
 
 @windows_only
@@ -419,7 +518,7 @@ def test_install_dry_run_prints_the_registry_plan(tmp_path: Path) -> None:
     out = r.stdout
     assert "install plan (dry run):" in out
     assert r"HKCU\Software\Classes\taskos" in out and "URL Protocol" in out
-    assert "opener.cmd" in out and "opener.ps1" in out
+    assert "opener.cmd" in out and "opener.ps1" in out and "opener.js" in out
     assert "mode   " in out
     assert not dest.exists()                                     # touched nothing
     r = subprocess.run([sys.executable, str(INSTALLER), "--dry-run", "--uninstall", "--dest", str(dest)],
@@ -451,58 +550,63 @@ def test_both_installers_register_the_launcher_and_keep_the_fallback_visible() -
     spec.loader.exec_module(mod)
 
     dest = Path(r"C:\Users\me\AppData\Local\task-os")
-    preferred = mod.command_line(dest, launcher=True)
-    # task-os#130: wrapped in conhost.exe --headless so ShellExecute allocates
-    # no visible console (measured on this PC - plain powershell.exe, even
-    # -WindowStyle Hidden, still flashes a Windows Terminal window)
-    assert preferred.startswith("conhost.exe --headless powershell.exe ") and "-File" in preferred
-    assert str(dest / "opener.ps1") in preferred and '-Url "%1"' in preferred
-    assert "cmd.exe" not in preferred                       # no interpreter re-parse
-    fallback = mod.command_line(dest, launcher=False)
+    # wscript is a windowless program: no console to allocate, no shell to start
+    preferred = mod.command_line(dest, "launcher")
+    assert preferred.endswith(f'wscript.exe //nologo //E:JScript "{dest / "opener.js"}" "%1"')
+    for console in ("cmd.exe", "powershell", "conhost", "cscript"):
+        assert console not in preferred
+    powershell = mod.command_line(dest, "powershell")
+    assert powershell.startswith("conhost.exe --headless powershell.exe ") and '-Url "%1"' in powershell
+    fallback = mod.command_line(dest, "fallback")
+    # never behind conhost --headless: it drops the quotes around the URL
     assert fallback.startswith("cmd.exe /c ") and str(dest / "opener.cmd") in fallback
-    assert "FALLBACK" in "\n".join(mod.plan(dest, uninstall=False, launcher=False))
-    assert "FALLBACK" not in "\n".join(mod.plan(dest, uninstall=False, launcher=True))
+    assert "FALLBACK" in "\n".join(mod.plan(dest, uninstall=False, mode="fallback"))
+    assert "POWERSHELL" in "\n".join(mod.plan(dest, uninstall=False, mode="powershell"))
+    assert "FALLBACK" not in "\n".join(mod.plan(dest, uninstall=False, mode="launcher"))
 
-    # the self-test probe deliberately stays unwrapped (bare powershell.exe):
-    # conhost.exe --headless swallows the caller's stdout capture, so probing
-    # through it would always read as "cannot run the launcher"
-    probe_src = inspect.getsource(mod.launcher_runs)
-    assert '"powershell.exe"' in probe_src and "conhost" not in probe_src
+    # the probe decides, best shape first
+    for js_ok, ps_ok, mode in ((True, True, "launcher"), (False, True, "powershell"), (False, False, "fallback")):
+        mod.launcher_runs = lambda path, ok=js_ok: ok
+        mod.powershell_runs = lambda path, ok=ps_ok: ok
+        assert mod.pick_mode(dest) == mode
 
-    # install.txt registers the same two shapes, chosen by the same probe
+    # install.txt registers the same shapes, chosen by the same probes
     install, uninstall = opener_info.install_commands()
-    assert "opener.ps1" in install and mod.SELFTEST_OK in install
-    assert "conhost.exe --headless powershell.exe" in install       # registration
-    assert '-Url "%1"' in install and 'cmd.exe /c ""' in install   # preferred + fallback
-    assert "FALLBACK mode" in install
-    assert "opener.ps1" in uninstall and "opener.cmd" in uninstall
-    # the self-test line itself must stay unwrapped, same reasoning as above
-    selftest_line = next(ln for ln in install.split(";") if "taskos://selftest" in ln)
-    assert "conhost" not in selftest_line and "powershell.exe" in selftest_line
+    assert mod.LAUNCHER_OK in install and mod.POWERSHELL_OK in install
+    assert "wscript.exe //nologo //E:JScript" in install and "conhost.exe --headless powershell.exe" in install
+    assert install.count('"%1"') == 3 and 'cmd.exe /c ""' in install
+    assert "FALLBACK mode" in install and "POWERSHELL mode" in install
+    for name in mod.FILE_NAMES:
+        assert f'Invoke-WebRequest "<base-url>/opener/{name}"' in install and name in uninstall
+    # the self-tests run without the headless console, which swallows what they print
+    selftests = [part for part in install.split(";") if "taskos://selftest" in part]
+    assert len(selftests) == 2 and not any("conhost" in part for part in selftests)
 
 
-def test_registration_mode_distinguishes_stale_from_headless(monkeypatch: pytest.MonkeyPatch) -> None:
-    """task-os#130: a launcher registered before the conhost.exe --headless wrap
-    landed is still a launcher, but it flashes a console every open - report it
-    as stale so Settings tells the PC to re-run the install command, the same
-    as a fallback install."""
-    monkeypatch.setattr(
-        opener_info, "_registered_command",
-        lambda: 'conhost.exe --headless powershell.exe -File "C:\\x\\opener.ps1" -Url "%1"',
-    )
-    assert opener_info.registration_mode() == "launcher"
-    monkeypatch.setattr(
-        opener_info, "_registered_command",
-        lambda: 'powershell.exe -File "C:\\x\\opener.ps1" -Url "%1"',
-    )
-    assert opener_info.registration_mode() == "launcher-stale"
-    monkeypatch.setattr(
-        opener_info, "_registered_command",
-        lambda: 'cmd.exe /c ""C:\\x\\opener.cmd" "%1""',
-    )
-    assert opener_info.registration_mode() == "fallback"
-    monkeypatch.setattr(opener_info, "_registered_command", lambda: None)
-    assert opener_info.registration_mode() is None
+@windows_only
+def test_the_installer_probe_runs_the_js_launcher_for_real() -> None:
+    spec = importlib.util.spec_from_file_location("install_opener", INSTALLER)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.launcher_runs(LAUNCHER) is True
+    assert mod.launcher_runs(LAUNCHER.with_name("absent.js")) is False
+
+
+def test_registration_mode_names_each_shape(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only the windowless launcher reads as "launcher"; a registration from before
+    it (headless PowerShell, or one with a visible console) is its own state, so
+    Settings tells the PC to re-run the install command."""
+    for command, mode in (
+        ('wscript.exe //nologo //E:JScript "C:\\x\\opener.js" "%1"', "launcher"),
+        ('conhost.exe --headless powershell.exe -File "C:\\x\\opener.ps1" -Url "%1"', "powershell"),
+        ('powershell.exe -File "C:\\x\\opener.ps1" -Url "%1"', "launcher-stale"),
+        ('cmd.exe /c ""C:\\x\\opener.cmd" "%1""', "fallback"),
+        (None, None),
+    ):
+        monkeypatch.setattr(opener_info, "_registered_command", lambda command=command: command)
+        assert opener_info.registration_mode() == mode
+        assert opener_info.installed_here() is (None if sys.platform != "win32" else command is not None)
 
 
 def test_env_template_from_placeholders() -> None:

@@ -1,5 +1,7 @@
 <#
-task-os opener - the launcher Windows runs for a taskos:// URL.
+task-os opener - the PowerShell launcher: registered for taskos:// where Windows
+Script Host is off (opener.js is the first choice: no console, no shell to start),
+and what opener.js runs to resume a session on any PC.
 
 Why a launcher at all, when opener.cmd does the work: a URL scheme registered
 straight onto a .cmd reaches it as a *command line*, and cmd re-parses that
@@ -10,7 +12,7 @@ unquoted %1, caret-escaped - injects at some quote count, and the attacker
 picks the count. An executable that takes argv does not: PowerShell binds -Url
 to one argument and no command interpreter ever sees the string.
 
-So this file is the registered command; it hands the URL to opener.cmd through
+So where this file is the registered command it hands the URL to opener.cmd through
 the environment, which cmd's delayed expansion never re-tokenises:
 
     conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File opener.ps1 -Url "%1"
@@ -38,6 +40,8 @@ carries the risk above.
                              so the probe only needs to know the script runs)
 #>
 param([string]$Url)
+
+$Started = [Diagnostics.Stopwatch]::StartNew()
 
 $SelfTest = 'taskos://selftest'
 
@@ -246,6 +250,13 @@ if ($env:TASKOS_OPENER_DRYRUN) {
 # letting it print to a console nobody can see, and pop it up on failure.
 $out = ((& $handler 2>&1) | Out-String).TrimEnd()
 $code = $LASTEXITCODE
+try {
+    Add-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'task-os\opener.log') -Encoding Ascii -Value (
+        '{0:yyyy-MM-dd HH:mm:ss} INFO powershell exit {1} {2} ms' -f (Get-Date), $code, $Started.ElapsedMilliseconds)
+} catch {
+    # a log that cannot be written never stops a folder from opening
+    Write-Debug "opener.log not written: $_"
+}
 if ($code -ne 0 -and $out) {
     (New-Object -ComObject WScript.Shell).Popup($out, 0, 'task-os opener', 0x0) | Out-Null
 }

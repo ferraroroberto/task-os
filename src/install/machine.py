@@ -79,10 +79,11 @@ def ensure_opener(*, whatif: bool, scheme: str = SCHEME, dest: Path | None = Non
     try:
         installer = _opener_installer()
         target = dest or installer.default_dest()
-        used_launcher = installer.install(target, scheme)
+        mode = installer.install(target, scheme)
     except (OSError, ImportError, SystemExit) as exc:
         return MachineStep(item, "failed", str(exc))
-    mode = "launcher" if used_launcher else "fallback: this PC cannot run the launcher (assets/opener/README.md)"
+    if mode != "launcher":
+        mode = f"{mode}: this PC cannot run the launcher (assets/opener/README.md)"
     return MachineStep(item, "registered", f"handler in {target}; {mode}")
 
 

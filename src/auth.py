@@ -76,12 +76,12 @@ _TEAM_SESSION_CONTEXT = b"task-os team session\x00"
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
 PUBLIC_PREFIXES = ("/static/",)
-# /opener/opener.{cmd,ps1}: the per-PC folder opener (Step 9) — a second PC's
-# install one-liner downloads both with Invoke-WebRequest, which carries no
+# /opener/opener.{js,ps1,cmd}: the per-PC folder opener (Step 9) — a second PC's
+# install one-liner downloads them with Invoke-WebRequest, which carries no
 # cookie; the files are public source anyway (they live in the repo).
 PUBLIC_EXACT = frozenset({
     "/healthz", "/api/version", "/login", "/api/login",
-    "/opener/opener.cmd", "/opener/opener.ps1",
+    "/opener/opener.js", "/opener/opener.ps1", "/opener/opener.cmd",
 })
 
 

@@ -195,9 +195,9 @@ class _FakeInstaller:
     def default_dest(self) -> Path:
         return Path("handler-dir")
 
-    def install(self, dest: Path, scheme: str) -> bool:
+    def install(self, dest: Path, scheme: str) -> str:
         self.calls.append((dest, scheme))
-        return True
+        return "launcher"
 
 
 @pytest.mark.parametrize(("state", "whatif", "status", "installs"), [
