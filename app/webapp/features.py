@@ -8,7 +8,8 @@ the three things a switch changes while the process is up:
   toggle both call it);
 - :func:`feature_rows` — each block's state for Settings: on / off, and
   *unavailable* with the reason when its dependency is missing on this machine
-  (read from the services' own status, never decided here);
+  (read from the services' own status, never decided here), or *unknown* when reading
+  that status raised, so one block never takes the list down;
 - :func:`off_section` — the stand-in a ``GET /api/status`` section becomes while
   its block is off, so every row reads "off" with the one reason.
 """
@@ -16,6 +17,7 @@ the three things a switch changes while the process is up:
 from __future__ import annotations
 
 import logging
+import threading
 from typing import Any
 
 from fastapi import FastAPI
@@ -25,6 +27,10 @@ from src.features import FEATURES, OFF_REASON, PUBLISH_ADDRESS, TEAM_SYNC
 from src.sharing.publisher import path_problem
 
 logger = logging.getLogger(__name__)
+
+#: Held while a switch is applied and while the list is read: the new config says a block
+#: is on before its service exists, and a read in that gap would find nothing to ask.
+switching = threading.Lock()
 
 #: The services with a background thread, by block. Every other service is a
 #: client with nothing to keep running: the routes and the UI are its only surface.
@@ -99,24 +105,55 @@ def unavailable_reason(app: FastAPI, key: str) -> str | None:
     return None
 
 
+def _status_fields(app: FastAPI, key: str) -> dict[str, Any]:
+    """An enabled block's reading: whether it can work here and, for an opt-in block, how it went."""
+    reason = unavailable_reason(app, key)
+    fields: dict[str, Any] = {"available": reason is None, "reason": reason}
+    if key == PUBLISH_ADDRESS and reason is None:
+        fields.update(app.state.publisher.row_fields())
+    if key == TEAM_SYNC and reason is None:
+        fields.update(app.state.team_sync.row_fields())
+    return fields
+
+
+def _read_status(app: FastAPI, key: str) -> dict[str, Any]:
+    """:func:`_status_fields`, or *unknown* when reading raised: never available, never a 500.
+
+    The list is read again and again, so a failure is logged with its traceback once,
+    and again only after the block has read or failed differently in between."""
+    logged: dict[str, str] = app.state.feature_read_failures
+    try:
+        fields = _status_fields(app, key)
+    except Exception as exc:  # noqa: BLE001 -- whatever one block raises, the others must still answer
+        error = type(exc).__name__
+        if logged.get(key) != error:
+            logged[key] = error
+            logger.exception("❌ features: the status of %s could not be read", key)
+        # The class only: an exception's text can carry a path.
+        return {"available": False, "unknown": True, "reason": f"the status could not be read ({error})"}
+    logged.pop(key, None)
+    return fields
+
+
 def feature_rows(app: FastAPI) -> list[dict[str, Any]]:
     """Every block, in order: ``{key, label, summary, enabled, opt_in, available, reason}``.
 
     An opt-in block that is on also carries ``detail`` (its last outcome),
-    ``attention`` and ``pending``: an enabled switch never reads as success on its own."""
+    ``attention`` and ``pending``: an enabled switch never reads as success on its own.
+    A block whose status cannot be read carries ``unknown`` instead."""
+    with switching:
+        return _rows(app)
+
+
+def _rows(app: FastAPI) -> list[dict[str, Any]]:
     config = app.state.config
     rows: list[dict[str, Any]] = []
     for f in FEATURES:
         enabled = f.key not in config.features_off if f.default_on else f.key in config.features_on
         # A block that is off is not asked: the answer would touch its service.
-        reason = unavailable_reason(app, f.key) if enabled else None
-        row: dict[str, Any] = {
+        status = _read_status(app, f.key) if enabled else {"available": True, "reason": None}
+        rows.append({
             "key": f.key, "label": f.label, "summary": f.summary, "enabled": enabled,
-            "opt_in": not f.default_on, "available": reason is None, "reason": reason,
-        }
-        if f.key == PUBLISH_ADDRESS and enabled and reason is None:
-            row.update(app.state.publisher.row_fields())
-        if f.key == TEAM_SYNC and enabled and reason is None:
-            row.update(app.state.team_sync.row_fields())
-        rows.append(row)
+            "opt_in": not f.default_on, **status,
+        })
     return rows

@@ -133,6 +133,36 @@ def test_on_without_a_folder_says_so(make_client: Callable[..., TestClient]) -> 
     assert status["state"] == "unknown" and status["unavailable"] == "no shared folder set"
 
 
+def test_a_read_during_the_switch_waits_for_it(
+    make_client: Callable[..., TestClient], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The saved switch says on before the service exists: a list read then must not meet that gap."""
+    from src.team_sync.service import TeamSyncService
+
+    client = make_client()
+    starting, release = threading.Event(), threading.Event()
+    build = TeamSyncService.__init__
+
+    def slow_build(self: TeamSyncService, *args: object, **kwargs: object) -> None:
+        starting.set()
+        assert release.wait(15)
+        build(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(TeamSyncService, "__init__", slow_build)
+    rows: list[dict] = []
+    switch = threading.Thread(target=_switch, args=(client, True))
+    read = threading.Thread(target=lambda: rows.extend(client.get("/api/features").json()["features"]))
+    switch.start()
+    assert starting.wait(15)
+    read.start()
+    read.join(0.5)  # long enough for a read that does not wait to have answered
+    release.set()
+    switch.join(15)
+    read.join(15)
+    row = next(f for f in rows if f["key"] == TEAM_SYNC)
+    assert row["enabled"] and "unknown" not in row and row["reason"] == "no shared folder set"
+
+
 def test_set_up_from_settings_sync_and_switch_off(tmp_path: Path, make_client: Callable[..., TestClient]) -> None:
     share = tmp_path / "share"
     ben = Copy(tmp_path, share, "Ben")

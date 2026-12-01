@@ -4,7 +4,9 @@
         → {"features": [{key, label, summary, enabled, available, reason}, …]}
           every block in the order of ``src/features.py``; ``available: false`` + a
           ``reason`` when its dependency is missing on this machine (the switch still
-          works, the block just has nothing to run on).
+          works, the block just has nothing to run on). A block whose status cannot be
+          read is ``available: false``, ``unknown: true`` with the error class in
+          ``reason``; the other rows answer as usual.
     PUT /api/features/{key}   {"enabled": bool}
         → the same list. Writes the machine-local ``features`` block of the config
           file the app loaded and applies it live: the block's UI hides (the page
@@ -23,9 +25,10 @@ from dataclasses import replace
 from typing import Any
 
 from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
-from app.webapp.features import apply_features, feature_rows
+from app.webapp.features import apply_features, feature_rows, switching
 from app.webapp.routers._helpers import error_response
 from src.config import can_write_config, save_features
 from src.features import PUBLISH_ADDRESS, feature
@@ -52,6 +55,19 @@ def list_features(request: Request) -> dict[str, Any]:
 def set_feature(key: str, body: FeatureBody, request: Request) -> Any:
     if feature(key) is None:
         return error_response(404, "not_found", f"no feature block named {key!r}")
+    with switching:
+        refused = _switch(key, body.enabled, request)
+    if refused is not None:
+        return refused
+    if key == PUBLISH_ADDRESS and body.enabled:
+        # Enabling publishes once, at once; a slow share is given a moment, not the request.
+        request.app.state.publisher.run(wait=_PUBLISH_WAIT_SECONDS)
+    logger.info("ℹ️ features: %s switched %s", key, "on" if body.enabled else "off")
+    return {"features": feature_rows(request.app)}
+
+
+def _switch(key: str, enabled: bool, request: Request) -> JSONResponse | None:
+    """Save the switch and apply it to the running app; why not, else ``None``."""
     config = request.app.state.config
     if not can_write_config(config.source_path):
         return error_response(
@@ -61,9 +77,9 @@ def set_feature(key: str, body: FeatureBody, request: Request) -> Any:
     block = feature(key)
     off, on = config.features_off, config.features_on
     if block is not None and block.default_on:
-        off = off - {key} if body.enabled else off | {key}
+        off = off - {key} if enabled else off | {key}
     else:
-        on = on | {key} if body.enabled else on - {key}
+        on = on | {key} if enabled else on - {key}
     # The file first: a switch the config cannot hold is never half-applied.
     try:
         save_features(off, on=on, path=config.source_path)
@@ -72,8 +88,4 @@ def set_feature(key: str, body: FeatureBody, request: Request) -> Any:
         return error_response(500, "config_write_failed", "the config file could not be written")
     request.app.state.config = replace(config, features_off=off, features_on=on)
     apply_features(request.app)
-    if key == PUBLISH_ADDRESS and body.enabled:
-        # Enabling publishes once, at once; a slow share is given a moment, not the request.
-        request.app.state.publisher.run(wait=_PUBLISH_WAIT_SECONDS)
-    logger.info("ℹ️ features: %s switched %s", key, "on" if body.enabled else "off")
-    return {"features": feature_rows(request.app)}
+    return None
