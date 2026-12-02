@@ -766,7 +766,7 @@ overlay = true
 [[design.review.extra_steps]]
 tab = "today"
 id = "select"
-click = "#paneToday [data-select-toggle]"
+clicks = ["#paneToday .filter-open", "#filterSheet .filter-select-tasks"]
 
 # The filter sheet (#395): the strip's filter button opens it. Opening writes
 # nothing; the walk ticks and picks nothing, so no filter changes.
@@ -777,15 +777,17 @@ click = "#paneToday .filter-open"
 overlay = true
 primary = "#filterSheet .filter-done"
 
-# The Board's Status mode (#396): Week is the default layout, so the walk
-# presses the Week · Status segment to measure the status columns too. The
-# press only changes the walk's own remembered layout, never a task.
+# The Board's Status mode: Week is the default layout, so the walk presses the
+# Week · Status segment, which lives in the Filters & sort sheet, to measure the
+# status columns too. The press only changes the walk's own remembered layout,
+# never a task.
 [[design.review.extra_steps]]
 tab = "board"
 id = "board-status"
-click = "#paneBoard .board-modes [data-mode='status']"
+clicks = ["#paneBoard .filter-open", "#filterSheet .board-modes [data-mode='status']"]
+overlay = true
 
-# Settings sheets (#397): the Email archiving sheet (the Archive tab until then —
+# Settings sheets: the Email archiving sheet (the Archive tab until then —
 # opening it only reads the runs; the walk presses neither the run button nor a
 # review action) and the Folder opener sheet, the longest text a sheet holds.
 [[design.review.extra_steps]]
@@ -804,7 +806,11 @@ overlay = true
 # `overlay = true` so the walk holds it to the phone screen (390x664 and 390x844) and
 # reports a target that never attaches as not confirmed, never as a pass. The walk
 # types and submits nothing: a sheet is opened, measured and left. Settings is one
-# dialog whose row sheets share its box, so each row's sheet is its own step. A sheet
+# dialog whose row sheets share its box, so a row's sheet is its own step, and every
+# step costs about 9 s on each of the walk's six legs against its 1800 s timeout: only
+# the Settings rows whose layout differs from the plain form rows (the longest text, a
+# table, a list editor, a picker) are declared, and the form rows (access, issues,
+# calendar, capture, search, voice, AI, mirror) are left to the dialog pass. A sheet
 # opened from another overlay (a Settings row, the drawer, the filter sheet, the palette)
 # is read together with the layer under it, whose button the sheet covers: read the
 # sheet's own root, and leave `primary` undeclared there, since a declared selector is
@@ -891,50 +897,8 @@ overlay = true
 
 [[design.review.extra_steps]]
 tab = "today"
-id = "settings-access"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='access']"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
-id = "settings-issues"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='issues']"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
-id = "settings-calendar"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='calendar']"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
-id = "settings-capture"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='capture']"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
 id = "settings-timecats"
 clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='timecats']"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
-id = "settings-search"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='search']"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
-id = "settings-voice"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='voice']"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
-id = "settings-ai"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='ai']"]
 overlay = true
 
 [[design.review.extra_steps]]
@@ -953,12 +917,6 @@ overlay = true
 tab = "today"
 id = "settings-data-structure"
 clicks = ["#settingsBtn", "#paneSettings #dataStructure .data-structure-row"]
-overlay = true
-
-[[design.review.extra_steps]]
-tab = "today"
-id = "settings-mirror"
-clicks = ["#settingsBtn", "#paneSettings [data-settings-sheet='mirror']"]
 overlay = true
 
 # Declared implicit-state machines: the one module that owns each, so the state rules stop reporting
