@@ -76,6 +76,7 @@ import * as commands from './js/app/commands.js';
 import * as head from './js/app/head.js';
 import * as issues from './js/app/issues.js';
 import * as journal from './js/app/journal.js';
+import * as savedread from './js/app/savedread.js';
 import { createViewRows } from './js/app/viewrows.js';
 import { JOURNAL_HASH } from './js/app/journal.js';
 import * as settingsPane from './js/app/settings.js';
@@ -200,6 +201,7 @@ const app = {
   get menus() { return menus; },
   get quickAdd() { return quickAdd; },
   refreshAll: refreshAll,
+  renderAll: renderAll,
   renderBoardPane: renderBoardPane,
   indexSuggestions: indexSuggestions,
   loadStatus: loadStatus,
@@ -213,7 +215,7 @@ const app = {
   renderTodayPane: renderTodayPane,
 };
 const views = createViewRows(app);
-[commands, head, issues, journal, settingsPane, writes].forEach(function (part) {
+[commands, head, issues, journal, savedread, settingsPane, writes].forEach(function (part) {
   Object.keys(part).forEach(function (name) {
     if (typeof part[name] === 'function') app[name] = part[name].bind(null, app);
   });
@@ -387,6 +389,7 @@ async function refreshAll() {
     }
     state.headNote = null;
     renderAll();
+    app.persistSnapshot();
     // The date sheet's dates for today — a no-op once read today, so
     // the sheet opens already filled in, and a refresh past midnight re-reads.
     loadPhraseDates();
@@ -429,6 +432,7 @@ function onFilterChange(next) {
   loadItems(beginLoad('items')).then(function (applied) {
     if (!applied) return;   // a newer read owns the list now and will render it
     renderAll();
+    app.persistSnapshot();
     if (state.journal.open) app.refreshJournal();
   }).catch(function (err) { toast(err.message, 'error'); });
 }
@@ -872,6 +876,16 @@ function wireEscape() {
   });
 }
 
+/** The tab the last visit left on, and the keys older builds stored dropped on the way. */
+function readStoredTab() {
+  let stored = null;
+  try {
+    stored = localStorage.getItem(TAB_KEY);
+    RETIRED_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+  } catch (_) { /* private mode */ }
+  return restorableTab(stored, TAB_KEY);
+}
+
 async function boot() {
   wireTheme();
   wireActions();
@@ -884,12 +898,7 @@ async function boot() {
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   // ?q= belongs to the Search tab when the page lands there (#search deep
   // link, or the last tab was Search); otherwise it is the strip's text filter.
-  let storedTab = null;
-  try {
-    storedTab = localStorage.getItem(TAB_KEY);
-    RETIRED_KEYS.forEach(function (k) { localStorage.removeItem(k); });
-  } catch (_) { /* private mode */ }
-  storedTab = restorableTab(storedTab, TAB_KEY);
+  const storedTab = readStoredTab();
   const wantsSearch = location.hash === '#search' || (f.q !== '' && storedTab === 'search');
   let searchQ = '';
   if (wantsSearch) { searchQ = f.q; state.filters = Object.assign({}, f, { q: '' }); }
@@ -955,6 +964,7 @@ async function boot() {
   // "New version available · Reload" when a deploy lands under an open page.
   initBuildWatch();
   settings.refreshStatus();
+  app.paintSnapshot();
   await Promise.all([loadPeople(), loadMembers()]);
   await Promise.all([refreshAll(), app.fetchIssuesStatus(), loadStatus()]);
   if (state.total) renderBoardPane();

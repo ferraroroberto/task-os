@@ -36,7 +36,7 @@ notes: |
 
   **Who the viewer is.** On the install's own PC (loopback) the viewer is the install owner with no credential. Any other device signs in at `/login` with a token or password and is the member that credential names; with team mode on, a team password plus a picked name signs in instead. A request with no credential from another device is refused. Surfaces that depend on this: the person row, Owner select, Mine/Everyone, Sign out, the name picker.
 
-  **Where state lives.** The filter, scope, person pick and search query ride the URL (see [Deep links](#deep-links-and-url-state)). Per-device choices live in `localStorage`: theme, text size, last tab, Planner mode, Mine/Everyone, row-action choices. Nothing about a person is stored in the browser except those labels.
+  **Where state lives.** The filter, scope, person pick and search query ride the URL (see [Deep links](#deep-links-and-url-state)). Per-device choices live in `localStorage`: theme, text size, last tab, Planner mode, Mine/Everyone, row-action choices. So does the last good read of Today's lists (one entry, rewritten after each load and drawn first on the next open until the live answer replaces it; deleted on sign-out and on a refused sign-in). Nothing else about a person is stored in the browser.
 
   **Reading the diagrams.** Every list view feeds the one task row; the row feeds the one drawer; every picker that chooses a folder is the same folder picker; every date choice goes through the one date sheet (a popover next to the row on a mouse, a sheet on the phone).
 
