@@ -490,6 +490,11 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         window.close()
         other.conn.close()
 
+    _folder_on_the_phone(browser, base, shots)
+
+
+def _folder_on_the_phone(browser: Browser, base: str, shots: Path) -> None:
+    """Folder and sync on the phone, dark: How sync works and each other copy, with fixed values in the shots."""
     phone = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark")
     try:
         page = phone.new_page()
