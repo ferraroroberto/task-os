@@ -228,3 +228,31 @@ def test_the_triggers_of_a_run_that_ended_go_when_the_block_is_off(
 def test_the_settings_need_a_signed_in_caller(make_client: Callable[..., TestClient]) -> None:
     client = make_client(on=True, client=("100.64.0.9", 50000))
     assert client.get("/api/team-sync").status_code == 401
+
+
+def test_another_copy_is_retired_over_http_and_this_one_never(
+    tmp_path: Path, make_client: Callable[..., TestClient],
+) -> None:
+    share = tmp_path / "share"
+    ben = Copy(tmp_path, share, "Ben")
+    try:
+        ben.sync()
+        client = make_client(on=True, team_sync={"folder": str(share), "name": "Ana"})
+        _wait(lambda: bool(client.post("/api/team-sync/run", json={}).json()["others"]))
+        assert client.get("/api/team-sync").json()["others"][0]["retired"] is False
+        conn = dbmod.connect()
+        try:
+            me = conn.execute("SELECT value FROM sync_meta WHERE key = 'peer'").fetchone()["value"]
+        finally:
+            conn.close()
+        own = client.post(f"/api/team-sync/copies/{me}/retire", json={})
+        assert own.status_code == 409 and own.json()["error"]["code"] == "own_copy"
+        assert client.post("/api/team-sync/copies/nobody-1234/retire", json={}).status_code == 404
+        after = client.post(f"/api/team-sync/copies/{ben.peer}/retire", json={})
+        assert after.status_code == 200
+        _wait(lambda: client.post("/api/team-sync/run", json={}).json()["others"][0]["retired"] is True)
+        ben.make("Ben is back")
+        ben.sync()
+        _wait(lambda: client.post("/api/team-sync/run", json={}).json()["others"][0]["retired"] is False)
+    finally:
+        ben.conn.close()

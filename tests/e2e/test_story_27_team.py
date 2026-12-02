@@ -33,7 +33,7 @@ Shots:
     docs/screenshots/story-27-team-6-phone.png    Settings -> Team members on the phone (light)
     docs/screenshots/story-27-team-7-desktop.png  Settings -> Shared folder -> Conflicts, one to choose (light)
     docs/screenshots/story-27-team-8-phone.png    Settings -> Shared folder -> Folder and sync on the phone (dark)
-    docs/screenshots/story-27-team-10-phone.png   the same sheet, How sync works (dark)
+    docs/screenshots/story-27-team-10-phone.png   the same sheet, How sync works, each other copy with Retire (dark)
     docs/screenshots/story-27-team-9-desktop.png  Settings -> Team members -> Reassign, the name typed (light)
 
 The owner's browser also walks Settings -> Team members and You are: it adds a
@@ -49,6 +49,7 @@ import json
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 import pytest
@@ -69,6 +70,9 @@ from tests.e2e.conftest import (
     settle,
     shot,
 )
+
+if TYPE_CHECKING:
+    from tests.team_sync._copies import Copy
 
 DESKTOP = {"width": 1440, "height": 900}
 PHONE = {"width": 390, "height": 844}
@@ -401,6 +405,28 @@ def _phone_names_themselves(browser: Browser, base: str, shots: Path) -> None:
         light.close()
 
 
+def _retire_and_come_back(page: Page, base: str, other: Copy) -> None:
+    """Folder and sync: the other copy, as if gone for good, is retired; syncing again brings it back."""
+    # Read it once more first: it synced above, and a retirement of an older reading is undone at once.
+    _sheet(page, "sharedfolder")
+    assert page.request.post(f"{base}/api/team-sync/run", data={}).ok
+    page.wait_for_function(
+        "() => fetch('/api/team-sync').then(r => r.json()).then(b => !b.running && b.state === 'connected')",
+        timeout=20_000)
+    robin = page.locator("#sharedFolderOthers .shared-other", has_text="Robin")
+    robin.get_by_role("button", name="Retire Robin").click()
+    confirm = page.locator("#confirmDialog")
+    expect(confirm).to_contain_text("gone for good")
+    confirm.get_by_role("button", name="Retire", exact=True).click()
+    expect(robin.locator(".shared-other-seen")).to_contain_text("· retired", timeout=20_000)
+    expect(robin.get_by_role("button", name="Retire Robin")).to_have_count(0)
+    other.make("Back from the old computer")
+    other.sync()
+    page.locator("#sharedFolderSync").click()
+    expect(robin.get_by_role("button", name="Retire Robin")).to_be_visible(timeout=20_000)
+    expect(robin.locator(".shared-other-seen")).not_to_contain_text("retired")
+
+
 def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_path: Path) -> None:
     """Settings -> Shared folder: switched on, pointed at a folder a second copy uses too. Each
     sees the other's task; an edit that met another is listed and the other value taken."""
@@ -458,10 +484,17 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
                 break
             page.wait_for_timeout(250)
         assert other.get("Borrow the ladder")["priority"] == "low"
+
+        _retire_and_come_back(page, base, other)
     finally:
         window.close()
         other.conn.close()
 
+    _folder_on_the_phone(browser, base, shots)
+
+
+def _folder_on_the_phone(browser: Browser, base: str, shots: Path) -> None:
+    """Folder and sync on the phone, dark: How sync works and each other copy, with fixed values in the shots."""
     phone = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark")
     try:
         page = phone.new_page()
@@ -480,7 +513,7 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         page.evaluate('''() => {
             document.getElementById('sharedFolderSize').textContent = '5 batches, 64 KB in all (counted 7/9/26, 9:00)';
             document.getElementById('sharedFolderOldest').textContent = 'from 7/9/26, 9:00';
-            document.querySelector('#sharedFolderOthers dd').textContent = '7/9/26, 9:00';
+            document.querySelector('#sharedFolderOthers .shared-other-seen').textContent = '7/9/26, 9:00';
         }''')
         surface(page, "settings.shared-folder")
         dismiss_toasts(page)

@@ -18,6 +18,7 @@
 import { icon } from '../../_vendored/icons/icons.js';
 import { startPoll } from '../../_vendored/poll/poll.js';
 import { api } from '../../api.js';
+import { confirmDialog } from '../../confirm.js';
 import { fmtTsShort, statusPart } from '../../format.js';
 import { toast } from '../../toast.js';
 
@@ -49,7 +50,7 @@ const SYNC_HTML = `
   <h4 class="row-actions-sub">How sync works</h4>
   <p class="card-meta">Your database on this computer is the real copy. The shared folder only carries changes: while it cannot be reached you go on working, and your changes wait here.</p>
   <p class="card-meta">Each sync writes your changes to the folder as a batch, a small file, and adds the others' batches to your database at once. Snapshots let a new computer, or one that was away for long, catch up.</p>
-  <p class="card-meta">Each computer removes its own old batches: only once everyone has read them, its newest snapshot holds them and they are more than <span id="sharedFolderKeep">30</span> days old. A computer that has not synced for long holds back what it has not read. The folder usually stays at a few megabytes per person.</p>
+  <p class="card-meta">Each computer removes its own old batches: only once everyone has read them, its newest snapshot holds them and they are more than <span id="sharedFolderKeep">30</span> days old. A computer that has not synced for long holds back what it has not read; retire one that is gone for good, below, and it holds back nothing until it syncs again. The folder usually stays at a few megabytes per person.</p>
   <dl class="status-rows" id="sharedFolderCounts">
     <div class="status-row"><dt>In the folder</dt><dd id="sharedFolderSize" class="muted">–</dd></div>
     <div class="status-row"><dt>Oldest batch</dt><dd id="sharedFolderOldest" class="muted">–</dd></div>
@@ -225,7 +226,43 @@ function renderFolder(view, counted, others) {
   els.oldest.textContent = !counted ? 'unknown' : counted.oldest ? 'from ' + fmtTsShort(counted.oldest) : 'none';
   els.others.replaceChildren.apply(els.others, !others ? [statusRow('Others', 'unknown')]
     : !others.length ? [statusRow('Others', 'nobody else yet')]
-      : others.map(function (o) { return statusRow(o.name, o.seen ? fmtTsShort(o.seen) : 'unknown'); }));
+      : others.map(function (o) { return otherRow(view, o); }));
+}
+
+/** One other copy: when it last synced, and Retire for one that is gone for good. */
+function otherRow(view, other) {
+  const row = el('div', 'status-row shared-other');
+  const dd = el('dd', 'muted');
+  const seen = other.seen ? fmtTsShort(other.seen) : 'unknown';
+  dd.append(el('span', 'shared-other-seen', other.retired ? seen + ' · retired' : seen));
+  if (!other.retired) {
+    const b = el('button', 'button-ghost', 'Retire');
+    b.type = 'button';
+    b.dataset.track = 'shared-folder.retire';
+    b.setAttribute('aria-label', 'Retire ' + other.name);
+    b.addEventListener('click', function () { retireCopy(view, other, b); });
+    dd.append(b);
+  }
+  row.append(el('dt', '', other.name), dd);
+  return row;
+}
+
+async function retireCopy(view, other, button) {
+  const yes = await confirmDialog({
+    title: 'Retire ' + other.name + '?',
+    lines: ['Old batches are then removed without waiting for this copy to read them. Do this only for a copy that is gone for good, such as an old computer or a reinstall.',
+      'If it syncs again it counts again, and it catches up from a snapshot.'],
+    action: 'Retire',
+  });
+  if (!yes) return;
+  button.disabled = true;
+  try {
+    render(view, await api(PATH + '/copies/' + encodeURIComponent(other.peer) + '/retire', { method: 'POST', body: {} }));
+    toast(other.name + ' retired', 'success');
+  } catch (err) {
+    button.disabled = false;
+    toast(err.message || 'Could not retire it', 'error');
+  }
 }
 
 // ------------------------------------------------------------- asking

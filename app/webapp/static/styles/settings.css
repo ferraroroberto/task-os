@@ -32,6 +32,9 @@
 .names-row .action-row-text { flex: 1; min-width: 0; }
 .shared-conflict { flex-direction: column; align-items: stretch; gap: var(--space-sm); padding: var(--space-md); }
 :is(.shared-conflict, .names-row) :is(.action-row-title, .action-row-meta) { display: block; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+/* Another copy: when it last synced, and Retire beside it. */
+.shared-other { align-items: center; }
+.shared-other dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .settings-sheet-body .button-ghost, .settings-sheet-body .button-surface { font-size: var(--font-body-sm); }
 /* Wider sheets for wider content: the opener's commands and the Time
    categories admin read better at the palette's width; the Email archiving

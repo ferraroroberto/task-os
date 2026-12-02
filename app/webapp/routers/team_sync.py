@@ -9,6 +9,9 @@
                                              owner only, 403 ``owner_only``); blank follows ``you``
     POST /api/team-sync/run                → asks for a sync, waits a moment, answers the same
     POST /api/team-sync/conflicts/{id}     {"choice": "mine" | "theirs" | "leave"} → the same
+    POST /api/team-sync/copies/{peer}/retire → another copy, gone for good, no longer holds back removing
+                                             old batches until it syncs again; 409 ``own_copy`` for this
+                                             one, 404 ``unknown_copy`` for one the last sync did not read
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ from app.webapp.routers.members import apply_members, not_owner
 from src.config import AppConfig, can_write_config, save_team_sync
 from src.members import edit
 from src.sharing.settings import BOUNDS, TeamSyncConfig
+from src.team_sync.retire import OwnCopy
 from src.team_sync.share import folder_problem
 
 logger = logging.getLogger(__name__)
@@ -115,4 +119,17 @@ def run(request: Request) -> dict[str, Any]:
 def choose(conflict_id: int, body: ChoiceBody, request: Request) -> dict[str, Any]:
     service = request.app.state.team_sync
     service.resolve(conflict_id, body.choice)
+    return service.status()
+
+
+@router.post("/copies/{peer}/retire")
+def retire_copy(peer: str, request: Request) -> Any:
+    service = request.app.state.team_sync
+    try:
+        service.retire(peer)
+    except OwnCopy as exc:
+        return error_response(409, "own_copy", str(exc))
+    except LookupError:
+        return error_response(404, "unknown_copy", "no other copy by that id was read at the last sync")
+    service.wait(_RUN_WAIT_SECONDS)
     return service.status()

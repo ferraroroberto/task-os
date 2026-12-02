@@ -44,11 +44,13 @@ Only the copy a file is named after ever writes it. A batch is written whole und
 
 **Growth.** The local database is the source of truth and a batch only carries changes to it, so old batches are removed. About every ten minutes of syncing, a copy looks at its own batches, never another copy's, and removes one only when all of this holds, read from the share itself:
 
-- every copy listed in `peers/` has a heartbeat saying it has read past the batch;
+- every copy listed in `peers/`, but a retired one, has a heartbeat saying it has read past the batch;
 - the snapshot this copy's heartbeat names is on the share, byte for byte, and holds the batch;
 - the file was written, and the changes in it were made, more than `team_sync.keep_days` days ago (30 unless the config says otherwise).
 
 Anything that cannot be read or confirmed keeps the batch. A copy that has not synced for long, or has gone for good, therefore holds back what it has not read: **Folder and sync** shows when each other copy last synced. A removed batch is forgotten locally first, so it is never written again as lost, and each removal is logged (copy, batch numbers, bytes). A copy that joins, or comes back on an older database, starts from a snapshot and misses nothing. What stays is about a month of batches, those since the last snapshot and two snapshots per copy: usually a few megabytes per person.
+
+**Retiring a copy.** A copy that is gone for good (an old computer, a reinstall under a new id) would hold back what it has not read for ever. **Folder and sync** lists every other copy with when it last synced, and **Retire** on one of them, after a confirmation, records it in this copy's own heartbeat as `retired: {<copy>: <when its heartbeat said it last synced>}`, so every copy sees it and none counts it for removing batches. A copy cannot retire itself (409 `own_copy`). A retirement holds only while the retired copy's heartbeat still says that time: a copy that syncs again counts again at once on every copy, the copy that retired it drops the entry and logs it, and the returning copy catches up from a snapshot like any copy that was away, so nothing is lost.
 
 The same look counts the folder for Settings: how many batches, the size, the oldest batch. A count that failed is shown as unknown.
 

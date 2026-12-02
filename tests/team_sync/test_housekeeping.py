@@ -6,7 +6,7 @@ import json
 import logging
 import os
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from contextlib import AbstractContextManager
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -22,31 +22,8 @@ from src.team_sync.engine import Engine
 from src.team_sync.share import Share
 from tests.team_sync._copies import PEOPLE, Copy, batches, same, settle
 
-
-@pytest.fixture(autouse=True)
-def every_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every cycle tidies and publishes a snapshot, and a share that refuses is not waited for."""
-    monkeypatch.setattr("src.team_sync.engine.TIDY_SECONDS", 0)
-    monkeypatch.setattr("src.team_sync.engine.SNAPSHOT_EVENTS", 1)
-    monkeypatch.setattr("src.team_sync.share.WAIT_SECONDS", 0.01)
-
-
-@pytest.fixture
-def share(tmp_path: Path) -> Path:
-    return tmp_path / "share"
-
-
-@pytest.fixture
-def make(tmp_path: Path, share: Path) -> Iterator[Callable[..., Copy]]:
-    made: list[Copy] = []
-
-    def _make(name: str) -> Copy:
-        made.append(Copy(tmp_path, share, name))
-        return made[-1]
-
-    yield _make
-    for copy in made:
-        copy.conn.close()
+#: Every test here tidies at every cycle (``conftest.every_cycle``).
+pytestmark = pytest.mark.usefixtures("every_cycle")
 
 
 def later(days: float = 40) -> AbstractContextManager[None]:
@@ -421,7 +398,8 @@ def test_the_folder_is_counted_and_the_others_are_listed(make: Callable[..., Cop
     assert found.size == sum(f.stat().st_size for f in files)
     oldest = min(f.stat().st_mtime for f in files if f.suffix == ".jsonl")
     assert found.oldest and abs(datetime.fromisoformat(found.oldest).timestamp() - oldest) < 1
-    assert a.engine.others == [{"name": "Ben", "seen": json.loads(_heartbeat(share, b).read_text("utf-8"))["seen"]}]
+    seen = json.loads(_heartbeat(share, b).read_text("utf-8"))["seen"]
+    assert a.engine.others == [{"peer": b.peer, "name": "Ben", "seen": seen, "retired": False}]
     assert snapshot.offer_of(a.peer, a.engine.share.read_peer(a.peer)) is not None
 
 
