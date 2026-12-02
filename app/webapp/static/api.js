@@ -12,6 +12,13 @@
 
 'use strict';
 
+import { SNAPSHOT_KEY } from './js/app/snapshot.js';
+
+/** Forget the saved boot read: a sign-out or a 401 means this device may be someone else's next. */
+function dropSnapshot() {
+  try { localStorage.removeItem(SNAPSHOT_KEY); } catch (_) { /* private mode */ }
+}
+
 export class ApiError extends Error {
   constructor(status, code, message, detail) {
     super(message || ('HTTP ' + status));
@@ -45,6 +52,7 @@ export async function api(path, opts) {
   if (text) {
     try { data = JSON.parse(text); } catch (_) { data = null; }
   }
+  if (res.ok && path === '/api/logout') dropSnapshot();
   if (!res.ok) {
     const e = (data && data.error) || {};
     if (res.status === 401 && e.code === 'unauthorized') redirectToLogin();
@@ -72,6 +80,7 @@ let redirecting = false;
 export function redirectToLogin() {
   if (redirecting) return;
   redirecting = true;
+  dropSnapshot();
   const here = location.pathname + location.search + location.hash;
   location.assign('/login?next=' + encodeURIComponent(here));
 }

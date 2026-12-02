@@ -127,3 +127,17 @@
 **Test:** `tests/e2e/test_story_05_board.py` — `_status_columns` in `tests/e2e/_board_steps.py` (the columns reach the window bottom, the page is one window tall); it fails on the old fixed cap and passes with the shared page-high layout. No new test function.
 
 **Result:** **verified** (full e2e, 16 tests, and a headless Chromium measurement against the synthetic seed, 2026-11-18); the 50 desktop shots that show the Planner are re-baselined; owner's check on desktop not yet done.
+
+## A relaunch paints the last good lists
+
+**Story:** the owner wants a warm open of the app to show Today at once, not after the three boot reads have come back.
+
+**Steps:** open the app on a seeded instance, let it settle → reload with every boot read (tasks, tree, projects, today, me, people) held in the page → Today's rows are already drawn, the same list as before → release the reads → the live answer replaces them with the same list → rewrite the saved read as another build's and reload with the reads held → nothing is drawn until they are released.
+
+**Expected:** rows on screen while no read has answered; none when the saved read belongs to another build; no extra request on the page (the request-budget leg is unchanged).
+
+**Test:** `tests/e2e/test_story_05_board.py` — `walk_saved_read` in `tests/e2e/_saved_read_steps.py` (folded into the existing test, no new test function); `tests/runtime/test_boot_snapshot_js.py` for the rules. The walk fails with the draw call removed and passes with it.
+
+**Measurement** (headless Chromium, seeded instance, median of 8 warm reloads, selector `#todayHost section.today`; the sample is small, so the figures are lower than a real install's): rows on screen at **116 ms without the saved read, 63 ms with it** on loopback; with 150 ms of simulated round-trip latency on every request, **766 ms without, 214 ms with**. Not measured through `/perf-review` against the live install.
+
+**Result:** the unit and e2e legs pass; synthetic data only. **Not verified:** a real phone, and the live install's own warm-open figure. Date: 2026-12-02.

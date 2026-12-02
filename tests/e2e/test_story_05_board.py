@@ -164,6 +164,7 @@ from tests.e2e._geometry import (
     assert_no_horizontal_overflow,
     assert_no_overlap,
 )
+from tests.e2e._saved_read_steps import walk_saved_read
 from tests.e2e._surface import surface
 from tests.e2e._ui import close_filter_sheet, filter_button, open_filter_sheet, press_in_sheet
 from tests.e2e.conftest import (
@@ -225,6 +226,7 @@ def test_desktop_board_day(
         _walk_done_journal(page, base, shots)
         _walk_delete_task(page, base, shots)
         _walk_edit_refresh(page, base)
+        walk_saved_read(page, base)
         _walk_today_horizons(page, base, shots)
         assert errors == [], errors
     finally:
