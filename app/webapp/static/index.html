@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="/static/_vendored/fullscreen/fullscreen.css">
   <link rel="stylesheet" href="/static/_vendored/page-foot/page-foot.css">
   <link rel="stylesheet" href="/static/_vendored/page-foot/restart-sheet.css">
+  <link rel="stylesheet" href="/static/_vendored/auto-update/auto-update.css">
   <link rel="stylesheet" href="/static/_vendored/action-row/action-row.css">
   <link rel="stylesheet" href="/static/_vendored/row-menu/row-menu.css">
   <link rel="stylesheet" href="/static/_vendored/segmented/segmented.css">
@@ -690,6 +691,18 @@
         <button data-track="settings-link.yourname" type="button" class="settings-row" data-settings-sheet="yourname" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-user"></use></svg><span class="settings-row-label">You are</span><span class="settings-row-value" id="yourNameMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.install" type="button" class="settings-row" data-settings-sheet="install" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-settings"></use></svg><span class="settings-row-label">Database</span><span class="settings-row-value" id="settingsSite"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.mirror" type="button" class="settings-row" data-settings-sheet="mirror" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><span class="settings-row-label">Mirror and backup</span><span class="settings-row-value" id="mirrorCardMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
+        <!-- Update automatically (vendored auto-update): hidden until the server answers; kept by the server, off by default,
+             and it never restarts the app. The startup toast offers the restart. -->
+        <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
+          <span class="settings-row-text">
+            <span class="settings-row-label">Update automatically</span>
+            <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls when the app starts</span>
+          </span>
+          <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
+            <span class="knob"></span><span class="toggle-label">OFF</span>
+          </button>
+        </label>
       </section>
       <!-- The vendored data-structure builds one row per database and their sheet;
            js/settings/datastructure.js asks when Settings opens. -->

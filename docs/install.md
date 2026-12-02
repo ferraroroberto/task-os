@@ -60,6 +60,7 @@ git pull --ff-only
 - **The tree stays clean.** Every file a run writes is gitignored: configs, `data/`, `.env`, `mirror/`, `webapp/` (certificates and logs), the gate's caches. No tracked file is rewritten at runtime or holds a machine value, so a pull never meets a local edit and always fast-forwards.
 - **`tray.bat --restart`** reclaims the configured port and starts fresh. Check the build with `GET /api/version`: its `git_sha` equals `git rev-parse --short HEAD`. A schema change migrates itself at startup. Without the shared tray helper, choose Quit from the tray menu and run `.\tray.bat`.
 - A second `setup.bat` run reports `unchanged` and writes nothing.
+- **The app checks for a new version once when it starts.** A checkout that is behind its remote shows *Update available* with **Pull and restart**; one tap fast-forwards it, restarts through `tray.bat --restart` and confirms the new build. Settings > This install > **Update automatically** (off by default, kept by the server) makes the app pull by itself at startup and offer **Restart** instead. Only a checkout that is clean, on its default branch and strictly behind is pulled, and the app never restarts without the tap. `TASKOS_STARTUP_UPDATE_CHECK=off` skips the check (tests and the disposable e2e instance set it). `GET /api/restart/startup-check` reads `not-started` when no check ran.
 
 What `setup.bat` does to a PC that already has its settings:
 

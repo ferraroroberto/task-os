@@ -159,6 +159,7 @@ areas:
       | This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
       | | **Database** | schema version | where config and data live, the schema version |
       | | **Mirror and backup** | off / on | what is exported and backed up, import conflicts with **Clear import conflicts** |
+      | | **Update automatically** | an on / off switch (in place, no sheet), off by default | when on, the app pulls a new version when it starts and the startup notice offers **Restart**; it never restarts by itself |
 
       Each sheet is one entry named by the row that opens it; what it holds is the table's *Sheet holds* column.
   - id: login
@@ -266,6 +267,20 @@ surfaces:
         a banner offering **Reload** when the server moved to a newer build while the page stayed
         open (an installed phone app in memory across a restart). It is dismissible and never
         reloads by itself, so a typed draft survives.
+  - id: app.startup-update
+    area: chrome
+    title: Startup update notice
+    root: data-surface
+    reach:
+      - "once after the app starts, when its checkout is behind the remote."
+    holds:
+      - (stamped by the vendored startup-update component itself).
+      - >-
+        a toast, *Update available*, with **Pull and restart**: one tap pulls, restarts the app and
+        confirms the new build before reloading. With **Update automatically** on, the app has
+        already pulled and the toast reads *Update downloaded* with **Restart**; a checkout that
+        cannot be pulled (changed files, ahead, another branch) says why with no button. Dismissing
+        it holds until the app starts again. Nothing restarts without the tap.
   - id: chrome.install-shell
     area: chrome
     title: Install shell
