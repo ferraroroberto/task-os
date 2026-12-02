@@ -6,7 +6,7 @@ What `setup.bat` runs is the toolbox's shared installer, `src/installer.py`, dri
 
 ## Install
 
-You need Windows 10 or 11, **Git**, and **Python 3.14** (python.org, with the `py` launcher). `setup.bat` needs Python 3.11 or newer to start and builds the `.venv` with the interpreter it finds, so install 3.14 first. Optional, by feature: the GitHub CLI `gh` (logged in) or `glab` for issue sync; Tailscale for phone access over HTTPS; a reachable local model hub for voice and AI triage; folder-explorer for folder and email search and Inbox archiving. Node.js and the Playwright browsers are only for the developer gate. Which feature needs what: [Setup and migration](setup-and-migration.md#set-up-a-new-machine).
+You need Windows 10 or 11, **Git**, and **Python 3.14** (python.org, with the `py` launcher). `setup.bat` needs Python 3.11 or newer to start and builds the `.venv` with the interpreter it finds, so install 3.14 first. Optional, by feature: the GitHub CLI `gh` (logged in) or `glab` for issue sync; Tailscale for phone access over HTTPS; a reachable local model hub for voice and AI triage; folder-explorer for folder and email search and Inbox archiving. Node.js makes the page load faster (the server bundles the JavaScript at start; without it the page still works), and with the Playwright browsers it runs the developer gate. Which feature needs what: [Setup and migration](setup-and-migration.md#set-up-a-new-machine).
 
 ```powershell
 git clone https://github.com/ferraroroberto/task-os <folder>

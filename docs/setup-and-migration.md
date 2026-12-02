@@ -10,7 +10,7 @@ The lists here come from the code's own read and write paths (`src/config.py`, `
 
 - Windows, Python 3.14 (`py -m venv` must work) and `git`.
 - Optional, by feature: the GitHub CLI `gh` (logged in) or `glab` for issue sync; Tailscale for phone access over HTTPS; a reachable local model hub for voice and AI triage; folder-explorer for folder and email search, flagged-mail capture and Inbox archiving. A feature whose dependency is missing is switched off (below), not worked around.
-- Node.js only if you run the verification gate.
+- Node.js (`npx`) is optional: the server uses it once at start to bundle the app's JavaScript into one file (`docs/static-assets.md`), and without it the page loads the same modules one by one. It is also needed to run the verification gate.
 
 **Install**
 

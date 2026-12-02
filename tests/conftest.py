@@ -114,6 +114,9 @@ def _isolated_config(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]
     # No test process ever spawns ``gh``: the issue provider is forced off
     # unless the caller picked one (the e2e story 08 fixture sets ``fake``).
     os.environ.setdefault("TASKOS_ISSUE_PROVIDER", "none")
+    # No test process builds the ES-module bundle (a Node build per app boot): the
+    # page serves the separate modules unless a test asks for the bundle itself.
+    os.environ.setdefault("TASKOS_JS_BUNDLE", "off")
     if os.environ.get("TASKOS_CONFIG_PATH"):
         yield
         return

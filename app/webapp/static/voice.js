@@ -70,9 +70,12 @@ const MAX_PARTIAL_SECONDS = 120;
 /** The worklet, stamped with the same cache-busting hash this module carries.
  *  Every static asset shares one fleet hash (src/static_versioning.py), and
  *  `addModule()` takes a plain string that the import rewriter never sees — so
- *  the stamp is copied off this module's own URL rather than left off. */
+ *  the stamp is copied off this module's own URL rather than left off. The path
+ *  is absolute because the bundled page serves this module from
+ *  `/static/js-bundle/`, where a path relative to it would miss the worklet
+ *  file (the worklet is a separate file the bundler never touches). */
 const WORKLET_URL = new URL(
-  './voice-worklet.js' + new URL(import.meta.url).search, import.meta.url,
+  '/static/voice-worklet.js' + new URL(import.meta.url).search, import.meta.url,
 ).href;
 
 let cached = null;      // {at: epoch ms, state: {enabled, reason, …}}

@@ -73,6 +73,13 @@ _INDEX_ASSET_RE = re.compile(
 )
 
 
+# An ``href`` / ``src`` into the built ES-module bundle (``src/js_bundle.py``): the
+# entry script and the preload links. Its files are not on disk, so the hash map
+# has no key for them; they take the fleet hash the bundle's own chunk imports carry.
+_BUNDLE_ASSET_RE = re.compile(
+    r"""(href|src)=(['"])/static/(js-bundle/[\w\-.]+\.js)(\?v=[^'"]*)?(['"])"""
+)
+
 # The stylesheets index.html links, in cascade order. Matches only the exact
 # tag shape index.html writes; the stamp (if any) is ignored.
 _INDEX_SHEET_RE = re.compile(
@@ -316,6 +323,11 @@ class BuildInfo:
         different set) keeps its own links.
         """
         stamped = rewrite_index_html(html, self.asset_hashes)
+        if self.fleet_hash:
+            stamped = _BUNDLE_ASSET_RE.sub(
+                lambda m: f"{m.group(1)}={m.group(2)}/static/{m.group(3)}?v={self.fleet_hash}{m.group(5)}",
+                stamped,
+            )
         if not self.sheet_bundle or index_sheets(stamped) != self.bundled_sheets:
             return stamped
         link = (f'  <link rel="stylesheet" '
