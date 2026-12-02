@@ -2,6 +2,15 @@
 
 The PWA is plain files under `app/webapp/static/`, served by `CachingStaticFiles` (`app/webapp/server.py`) with the build's fleet hash stamped on every `.js` / `.css` URL (`src/static_versioning.py`): one SHA-256 over every asset, so an edit to any file rotates every stamp and the year-long `immutable` cache can never serve a stale module graph.
 
+## One module request
+
+A browser finds an ES module's imports only once the module has arrived, so the app's graph (`app.js` and the 140-odd modules under it, five imports deep) cost five round trips before the last file was even requested; on the phone profile that depth, not the bytes, set when Today drew. The server writes the whole graph into the page in one go, through the vendored `src/js_bundle.py`:
+
+- `index.html` carries the marker line `<!-- @modulepreload app.js -->` in its head; `/` expands it to one `<link rel="modulepreload">` per file the entry needs.
+- At start a background thread bundles `app.js` with a pinned `npx esbuild` into one minified entry file (the app has no `import()`, so there is no lazy chunk) with a source map, cached under `js-bundle/` beside the database and keyed on the fleet hash. Until it lands, `/` names the source modules, so even that page asks for its whole graph at once. The shell's entry script and preload links then name `/static/js-bundle/<file>`, which `GET /static/js-bundle/{name}` serves from memory with the same year-long `immutable` header; `BuildInfo.stamp_html` puts the fleet hash on them like every other asset.
+- Node is optional at run time: with no `npx`, or a failed build, the log carries one warning and the page keeps loading module by module (slower, never broken). `TASKOS_JS_BUNDLE=off` skips the build; the unit suite sets it, and the e2e instance turns it on and waits for the bundle so every story walks the page a person gets.
+- The route is registered ahead of the `/static` mount, which would otherwise answer it with a 404.
+
 ## One stylesheet request
 
 `index.html` keeps one `<link rel="stylesheet">` per sheet in the source, in cascade order, because each sheet is its own file (the vendored components stay byte-for-byte and `static/styles/` stays split by concern). The served page does not ask for them one by one: `BuildInfo.stamp_html` replaces the run with a single link to `/static/bundle.css?v=<fleet hash>`, where the first link stood, and `CachingStaticFiles.get_response` answers that path with the sheets concatenated in link order, each under a `/* path */` header.

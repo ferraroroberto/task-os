@@ -257,6 +257,9 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
             logger.info("👥 team mode: on — %d people to pick from at /login", len(team.people))
     if cert_paths() is None:
         logger.warning("⚠️ https: no webapp/certificates/{cert,key}.pem — the launcher serves plain HTTP; run scripts/gen_tailscale_cert.py")
+    # Background thread: a cold build downloads esbuild, so start-up never waits on it.
+    if app.state.js_bundle is not None:
+        app.state.js_bundle.start()
     config = app.state.config
     app.state.mirror = Mirror(config)
     app.state.backup = BackupScheduler(config)
@@ -358,9 +361,12 @@ def create_app() -> FastAPI:
     # Added last, so it is the outermost layer: a 401 from the gate or a bodyless
     # 304 is under the minimum size and passes through unchanged.
     app.add_middleware(StreamSafeGZipMiddleware)
+    app.state.js_bundle = misc.build_js_bundle_host()
+    app.state.shell_cache = None
+    app.include_router(misc.router)
+    # After the shell router, so `/static/js-bundle/…` reaches its route and not the mount.
     if STATIC_DIR.exists():
         app.mount("/static", CachingStaticFiles(directory=str(STATIC_DIR)), name="static")
-    app.include_router(misc.router)
     app.include_router(auth.router)
     app.include_router(tasks.router)
     app.include_router(people.router)

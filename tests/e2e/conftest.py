@@ -215,6 +215,22 @@ def _wait_healthz(base: str, timeout: float) -> bool:
     return False
 
 
+def _wait_js_bundle(base: str, timeout: float) -> bool:
+    """Whether the shell loads the ES-module bundle: the build runs on a background thread
+    and the page serves the separate modules until it lands, so a story that walked a page
+    before then would walk a different page shape than every later one."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(f"{base}/", timeout=5) as res:
+                if "/static/js-bundle/app.js" in res.read().decode("utf-8", errors="replace"):
+                    return True
+        except OSError:
+            pass
+        time.sleep(0.25)
+    return False
+
+
 def _terminate(proc: subprocess.Popen | None) -> None:
     if proc is None or proc.poll() is not None:
         return
@@ -276,6 +292,7 @@ def _boot(work: Path, db_path: Path, config_path: Path | None = None,
         "TASKOS_DB_PATH": str(db_path),
         "TASKOS_CONFIG_PATH": str(config_path),
         "TASKOS_ISSUE_PROVIDER": "none",
+        "TASKOS_JS_BUNDLE": "on",
         "TASKOS_CLOCK": E2E_CLOCK,
         "TASKOS_BUILD_SHA": E2E_BUILD_SHA,
         "TASKOS_CAPTURE_DELAY_S": "3600",
@@ -307,6 +324,12 @@ def _boot(work: Path, db_path: Path, config_path: Path | None = None,
         log.close()
         tail = log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
         pytest.fail(f"disposable webapp did not answer {base}/healthz within 20s\n{tail}")
+    # A cold build downloads esbuild once per machine, so the bound is generous.
+    if env.get("TASKOS_JS_BUNDLE") != "off" and not _wait_js_bundle(base, timeout=180):
+        _terminate(proc)
+        log.close()
+        tail = log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
+        pytest.fail(f"disposable webapp did not bundle its ES modules within 180s (Node on PATH?)\n{tail}")
     # The usage log's file appears with its first event. Logged here, so Settings →
     # Data structure never reads Unknown or not by when a page's own batch landed.
     post_json(base, "/api/usage/events", _FIRST_USAGE_EVENT)

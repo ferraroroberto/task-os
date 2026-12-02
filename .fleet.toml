@@ -72,6 +72,7 @@ login_lockout = { src = "src/login_lockout.py", sha = "93208ab08bdc8591c678a08f5
 login_alert = { src = "src/login_alert.py", sha = "ce64203b017ba636c82737ee7f768c9ef6f422cd", dest = "src/login_alert.py" }
 password = { src = "src/password.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "src/password.py" }
 notify         = { src = "src/notify", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/notify" }
+js_bundle      = { src = "src/js_bundle.py", sha = "1dc362898bbb4a31ced1a794af39b5c97b2af907", dest = "src/js_bundle.py" }
 compression    = { src = "src/compression.py", sha = "d930466848d17d47261261c490c4e9c1cce9399e", dest = "src/compression.py" }
 # gen_tailscale_cert.py is copy-to-adapt, not vendor-verbatim (project-scaffolding#232) —
 # it is not in the scaffold's [components] catalog, so no [vendored] entry here either.

@@ -17,7 +17,7 @@ flowchart LR
 
   subgraph webapp["FastAPI webapp · :8448 (HTTPS when webapp/certificates/ exists)<br/>app/webapp/server.py"]
     authmw["src/auth.py · AuthMiddleware<br/>loopback = owner · else bearer / cookie<br/>team mode: + taskos_team cookie, name step before any page<br/>public: /static /healthz /api/version /login"]
-    misc["routers/misc<br/>/ · /healthz · /api/version<br/>/opener/opener.{js,ps1,cmd} (public)"]
+    misc["routers/misc<br/>/ (the shell: modulepreload links, entry on the bundle once built) · /healthz · /api/version<br/>/static/js-bundle/{name} (src/js_bundle.py: esbuild bundle of app.js, built in the background)<br/>/opener/opener.{js,ps1,cmd} (public)"]
     authr["routers/auth<br/>/login · /api/login · /api/logout<br/>/api/team · /api/team/name · /api/team/avatars (Step 12)<br/>access_status() → /api/status"]
     team["src/team.py<br/>taskos_name → the picked author (a label, not a credential)<br/>data/avatars/(name slug).png|jpg|webp"]
     tasksr["routers/tasks<br/>/api/tasks… (POST: external_id → idempotent capture, #98) (+done_from/done_to — the journal's window, #102) · POST /api/tasks/bulk (#81; +starts/priority #99) · POST /api/tasks/bulk/delete (#121)<br/>/api/activity · GET /api/history (the viewer's own changes by day and task) · /api/parse (quick-add) · GET /api/dates (what each date phrase means today, #391)"]

@@ -12,6 +12,8 @@
   <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/static/icons/icon-512.png">
+  <!-- The server writes one modulepreload link per module the entry needs (the bundle's chunks once built, else the source modules), so the whole graph is fetched at once. -->
+  <!-- @modulepreload app.js -->
   <!-- Pre-paint stamp (vendored text-size/text-size-boot.html; the `app` prefix is the
        one per-app edit): html[data-theme] from task-os.theme, else the OS scheme
        (design.md "Theme switching"); html[data-textsize] from task-os.textsize, else
