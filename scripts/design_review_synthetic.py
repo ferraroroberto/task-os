@@ -15,6 +15,7 @@ config and the live port (8448) are unreachable by construction.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import socket
@@ -37,6 +38,29 @@ HEALTHZ_TIMEOUT_S = 30.0
 _IMPORT_SCRATCH = Path(os.environ["APP_PASSWORD_FILE"]).parent
 # Windows releases a stopped child's file handles a moment after it exits.
 _REMOVE_ATTEMPTS = 20
+# The server closes a connection idle for 5 s, and each close leaves a TIME_WAIT socket on the
+# port for minutes. A walk idles longer than that between steps, so every step opened ~6 fresh
+# connections and the walk's port-pool pacer slept for minutes at a time. Held open this long, the
+# browser's connections outlive any gap in a walk and are reused.
+_KEEP_ALIVE_S = 600
+_EXTRA_MEMBERS = ("Riley Sample", "Quinn Sample", "Morgan Sample")
+# The vendored server entry point with only that one setting changed: its file is never edited per app.
+_SERVE_CODE = f"""
+import sys
+from app.webapp import serve
+
+_build_config = serve.build_config
+
+
+def build_config(*args, **kwargs):
+    cfg = _build_config(*args, **kwargs)
+    cfg.keep_alive_timeout = {_KEEP_ALIVE_S}
+    return cfg
+
+
+serve.build_config = build_config
+sys.exit(serve.main(sys.argv[1:]))
+"""
 
 
 def _free_loopback_port() -> int:
@@ -55,6 +79,19 @@ def _healthy(base: str, timeout: float, proc: subprocess.Popen) -> bool:
         except OSError:
             time.sleep(0.1)
     return False
+
+
+def _add_members(base: str) -> None:
+    """Grow the install to five members, past the owner row's segments, so its "+N more" person sheet exists.
+
+    The sample config has two, and the walk declares a step that opens that sheet; on a smaller install the
+    step's target never appears and the sheet is never walked. The members land in the instance's own temp config.
+    """
+    for name in _EXTRA_MEMBERS:
+        req = urllib.request.Request(f"{base}/api/members", data=json.dumps({"name": name}).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as res:
+            res.read()
 
 
 def _stop(proc: subprocess.Popen) -> None:
@@ -102,15 +139,21 @@ def main() -> int:
         }
         flags = (subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW) if sys.platform == "win32" else 0
         with (work / "webapp.log").open("w", encoding="utf-8") as log:
+            # stdin is this launcher's stop signal, an open pipe the caller holds. The webapp must
+            # not inherit it: with it, the `npx esbuild` child of the bundle build never returns,
+            # the page stays on its ~170 separate module requests, and a walk of it drains the port
+            # pool until the pacer sleeps past the walk timeout.
             proc = subprocess.Popen(
-                [sys.executable, "-m", "app.webapp.serve", "--host", "127.0.0.1", "--port", str(port),
+                [sys.executable, "-c", _SERVE_CODE, "--host", "127.0.0.1", "--port", str(port),
                  "--log-level", "warning"],
-                cwd=str(REPO_ROOT), env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
+                cwd=str(REPO_ROOT), env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                creationflags=flags,
             )
             base = f"http://127.0.0.1:{port}"
             if not _healthy(base, HEALTHZ_TIMEOUT_S, proc):
                 print(f"the synthetic instance did not answer {base}/healthz", file=sys.stderr)
                 return 1
+            _add_members(base)
             print(f"URL={base}", flush=True)
             sys.stdin.read()   # the caller closing stdin is the stop signal
             return 0
