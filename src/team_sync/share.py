@@ -148,9 +148,10 @@ class Share:
             for part in ("queue", "peers"):
                 self._try(lambda part=part: runtime_files.make_dir(self.root / part))  # type: ignore[misc]
             data = json.dumps({"id": uuid.uuid4().hex}).encode("ascii")
+            # Whole under a temporary name, then renamed in: a copy opening the same empty
+            # folder at once never reads it half-written, and the loser reads the winner's id.
             try:
-                with runtime_files.open_new(marker) as out:
-                    out.write(data)  # type: ignore[arg-type]
+                self._write_whole(marker, data, final=_rename_new)
             except FileExistsError:
                 pass
             body = self._read_json(marker)

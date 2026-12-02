@@ -16,6 +16,7 @@ from src import tasks_repo as repo
 from src.config import AppConfig
 from src.db import connect
 from src.features import TEAM_SYNC
+from src.runtime import files as runtime_files
 from src.sharing.settings import TeamSyncConfig
 from src.team_sync import merge, store
 from src.team_sync.capture import capture
@@ -515,6 +516,42 @@ def test_two_copies_publish_at_once_without_meeting(
     settle(*copies)
     same(*copies)
     assert len(_snapshots(share)) >= 2
+
+
+def test_two_copies_opening_an_empty_folder_at_once_agree_on_its_id(
+    share: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The second copy never reads a share.json the first has created but not yet filled."""
+    share.mkdir()
+    real_open_new = runtime_files.open_new
+    created, resume = threading.Event(), threading.Event()
+
+    def open_new_then_pause(path: Path | str) -> Any:
+        out = real_open_new(path)
+        if Path(path).name.startswith("share.json") and not created.is_set():
+            created.set()
+            resume.wait(10)
+        return out
+
+    monkeypatch.setattr(runtime_files, "open_new", open_new_then_pause)
+    first: list[str | Exception] = []
+
+    def open_first() -> None:
+        try:
+            first.append(Share(str(share)).open(may_create=True))
+        except Exception as exc:  # noqa: BLE001 -- reported below, on the test's thread
+            first.append(exc)
+
+    worker = threading.Thread(target=open_first)
+    worker.start()
+    assert created.wait(10), "the first copy never started to write share.json"
+    try:
+        second = Share(str(share)).open(may_create=True)
+    finally:
+        resume.set()
+        worker.join(10)
+    assert first == [second]
+    assert sorted(p.name for p in (share / "task-os-sync").iterdir()) == ["peers", "queue", "share.json"]
 
 
 # ---- the service ------------------------------------------------------------------------
