@@ -32,3 +32,9 @@
 - [x] Automated: the story test, and `tests/runtime/test_data_structure.py` (no row value or path in the reply, no file created beside a database, behind the sign-in gate). The copy check was run against the textarea outside the sheet first and failed there with an empty copy.
 - [x] Walked headless in Chromium against a disposable instance on the synthetic seed, opened under a host name that is not localhost (a real insecure page, no clipboard API), 1440 wide light and 390 wide dark: the copied text pasted back, for all tables and for one table.
 - Not verified: a headed walk, Copy Mermaid on a real iPhone, and a browser other than Chromium over plain HTTP.
+
+**2026-12-02:** the app checks for a new version once when it starts. The phone leg opens **Settings → This install → Update automatically**: the switch is off by default, its hint ("Pulls when the app starts") fits 390 wide, a tap turns it on at the server (`GET /api/restart/auto-update` answers `{"enabled": true}`) and a second tap puts it back; [story-01-open-4-phone.png](../screenshots/story-01-open-4-phone.png).
+
+- [x] Automated: the story test; `tests/auth/test_restart_api.py` (the app's boot runs the startup check and `/api/restart/startup-check` answers something other than `not-started`, the test failing when the router's startup handler is removed; the setting is off until turned on and needs a sign-in from another device).
+- [x] Walked headless in Chromium against a disposable instance with the startup check left on: it answered `wrong-branch` (this checkout was on a feature branch), never `not-started`, and the switch kept its state at the server.
+- Not verified: the **Pull and restart** tap on a checkout that is really behind its remote (the toast and the pull are vendored from the scaffold and covered by its tests; the live app is at its remote's head after a merge, so there is nothing to pull), and auto-update followed by **Restart** on a real phone.

@@ -14,6 +14,7 @@ and dark, saving the numbered proof shots the validation record links to:
     docs/screenshots/story-01-open-{1,2}-phone.png     (light, dark)
     docs/screenshots/story-01-open-3-desktop.png       (Tasks diagram, light)
     docs/screenshots/story-01-open-3-phone.png         (Tasks tables, dark)
+    docs/screenshots/story-01-open-4-phone.png         (Settings, Update automatically row)
 """
 
 from __future__ import annotations
@@ -419,6 +420,25 @@ def _walk_text_size(page: Page, *, tap: bool) -> None:
 
 # ------------------------------------------------------------- phone leg
 
+def _walk_auto_update(page: Page, shots: Path) -> None:
+    """Settings > This install > Update automatically: off by default, its hint fits
+    the phone width, a tap keeps it on at the server and a second tap puts it back."""
+    row = page.locator("#autoUpdateRow")
+    toggle = page.locator("[data-auto-update-toggle]")
+    row.scroll_into_view_if_needed()
+    expect(row).to_be_visible()
+    expect(toggle).to_have_attribute("aria-checked", "false")
+    hint = page.locator("[data-auto-update-hint]")
+    assert not hint.evaluate("el => el.scrollWidth > el.clientWidth"), "the hint is clipped"
+    assert_min_target(toggle)
+    shot(page, shots / "story-01-open-4-phone.png")
+    toggle.tap()
+    expect(toggle).to_have_attribute("aria-checked", "true")
+    assert page.evaluate("() => fetch('/api/restart/auto-update').then(r => r.json())") == {"enabled": True}
+    toggle.tap()
+    expect(toggle).to_have_attribute("aria-checked", "false")
+
+
 def _phone_leg(webapp: str, playwright: Playwright, shots: Path, sha: str) -> None:
     """390-wide WebKit (iOS-class): bottom pill, 44px targets, light + dark."""
     try:
@@ -458,6 +478,7 @@ def _phone_leg(webapp: str, playwright: Playwright, shots: Path, sha: str) -> No
         assert_min_target(page.locator("#paneSettings [data-settings-sheet]"))
         _open_palette_from_settings(page, tap=True)
         _walk_text_size(page, tap=True)
+        _walk_auto_update(page, shots)
         page.locator("#paneSettings .settings-page-close").tap()
         walk_data_structure_phone(page, shots)
         context.close()

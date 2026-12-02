@@ -160,6 +160,9 @@ from src.voice import VoiceClient, VoiceError
 
 logger = logging.getLogger(__name__)
 
+#: ``off`` skips the startup update check (its fetch of the remote).
+UPDATE_CHECK_ENV = "TASKOS_STARTUP_UPDATE_CHECK"
+
 # Hash-stamped assets cache for a year (the fleet hash in the URL is the cache
 # key, so a stale copy can never be served); icons + manifest revalidate
 # daily; the shell itself is served no-cache by the index route.
@@ -388,11 +391,18 @@ def create_app() -> FastAPI:
     app.include_router(usage_router(usage_db_path()))
     # The build readout's restart sheet runs this repo's own `tray.bat --restart`,
     # for any signed-in caller (the PC itself included).
-    app.include_router(restart_router(
+    # The same router answers the once-per-start update check and the "Update
+    # automatically" setting; its startup handler runs the check when the app boots.
+    restart = restart_router(
         targets=[RestartTarget("app", "Restart app", TRAY_RESTART)],
         status_dir=usage_db_path().parent / "restart",
         guard=require_signed_in,
-    ))
+    )
+    if os.environ.get(UPDATE_CHECK_ENV, "").strip().lower() == "off":
+        # Test and disposable instances must neither fetch the remote nor paint a
+        # toast over a screenshot; the check then reads `not-started`.
+        restart.on_startup.clear()
+    app.include_router(restart)
     return app
 
 

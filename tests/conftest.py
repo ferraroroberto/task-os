@@ -117,6 +117,8 @@ def _isolated_config(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]
     # No test process builds the ES-module bundle (a Node build per app boot): the
     # page serves the separate modules unless a test asks for the bundle itself.
     os.environ.setdefault("TASKOS_JS_BUNDLE", "off")
+    # No test process fetches the remote for the startup update check.
+    os.environ.setdefault("TASKOS_STARTUP_UPDATE_CHECK", "off")
     if os.environ.get("TASKOS_CONFIG_PATH"):
         yield
         return

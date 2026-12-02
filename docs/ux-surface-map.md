@@ -102,7 +102,7 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 
 | Area | Surfaces |
 |---|---|
-| [Chrome](#chrome) | 6 |
+| [Chrome](#chrome) | 7 |
 | [Today](#today) | 3 |
 | [Planner](#planner) | 5 |
 | [Shared strip above every list](#shared-strip-above-every-list) | 7 |
@@ -125,19 +125,20 @@ flowchart LR
   s2["Footer"]
   s3["Toast"]
   s4["New-version notice"]
-  s5["Install shell"]
-  s54(["Settings · Settings"])
-  s6(["List · Today"])
-  s9(["Planner · Planner"])
-  s41(["Time · Time"])
-  s51(["History · History"])
-  s48(["Search tab · Search and command palette"])
-  s0 --> s54
-  s1 --> s6
-  s1 --> s9
-  s1 --> s41
-  s1 --> s51
-  s1 --> s48
+  s5["Startup update notice"]
+  s6["Install shell"]
+  s55(["Settings · Settings"])
+  s7(["List · Today"])
+  s10(["Planner · Planner"])
+  s42(["Time · Time"])
+  s52(["History · History"])
+  s49(["Search tab · Search and command palette"])
+  s0 --> s55
+  s1 --> s7
+  s1 --> s10
+  s1 --> s42
+  s1 --> s52
+  s1 --> s49
 ```
 
 ### `chrome.header` Header
@@ -185,6 +186,14 @@ flowchart LR
   - (stamped by the vendored build-watch component itself).
   - a banner offering **Reload** when the server moved to a newer build while the page stayed open (an installed phone app in memory across a restart). It is dismissible and never reloads by itself, so a typed draft survives.
 
+### `app.startup-update` Startup update notice
+
+- **Root:** `data-surface`
+- **Reach:** once after the app starts, when its checkout is behind the remote.
+- **Holds:**
+  - (stamped by the vendored startup-update component itself).
+  - a toast, *Update available*, with **Pull and restart**: one tap pulls, restarts the app and confirms the new build before reloading. With **Update automatically** on, the app has already pulled and the toast reads *Update downloaded* with **Restart**; a checkout that cannot be pulled (changed files, ahead, another branch) says why with no button. Dismissing it holds until the app starts again. Nothing restarts without the tap.
+
 ### `chrome.install-shell` Install shell
 
 - **Root:** none — the manifest and the standalone display, with no element of their own.
@@ -196,23 +205,23 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s6["List"]
-  s7["Detail split"]
-  s8["Calendar lane"]
+  s7["List"]
+  s8["Detail split"]
+  s9["Calendar lane"]
   s1(["Nav · Chrome"])
-  s14(["Top strip · Shared strip above every list"])
-  s21(["Row · The task row"])
-  s49(["Command palette · Search and command palette"])
-  s80(["Sign-in · Sign-in and team name"])
-  s81(["Name picker · Sign-in and team name"])
-  s1 --> s6
-  s6 --> s14
-  s6 --> s8
-  s6 --> s21
-  s6 -->|"desktop"| s7
-  s49 --> s6
-  s80 --> s6
-  s81 --> s6
+  s15(["Top strip · Shared strip above every list"])
+  s22(["Row · The task row"])
+  s50(["Command palette · Search and command palette"])
+  s81(["Sign-in · Sign-in and team name"])
+  s82(["Name picker · Sign-in and team name"])
+  s1 --> s7
+  s7 --> s15
+  s7 --> s9
+  s7 --> s22
+  s7 -->|"desktop"| s8
+  s50 --> s7
+  s81 --> s7
+  s82 --> s7
 ```
 
 ### `today.list` List
@@ -247,23 +256,23 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s9["Planner"]
-  s10["Week lanes"]
-  s11["Status columns"]
-  s12["AI suggestion strip"]
-  s13["Row panel"]
+  s10["Planner"]
+  s11["Week lanes"]
+  s12["Status columns"]
+  s13["AI suggestion strip"]
+  s14["Row panel"]
   s1(["Nav · Chrome"])
-  s53(["Journal · Done journal"])
-  s14(["Top strip · Shared strip above every list"])
-  s21(["Row · The task row"])
-  s1 --> s9
-  s9 -->|"Done column: journal"| s53
-  s9 --> s14
-  s9 --> s21
-  s9 -->|"Week mode"| s10
-  s9 -->|"Status mode"| s11
-  s11 -->|"open a task"| s13
-  s11 -->|"Inbox rows"| s12
+  s54(["Journal · Done journal"])
+  s15(["Top strip · Shared strip above every list"])
+  s22(["Row · The task row"])
+  s1 --> s10
+  s10 -->|"Done column: journal"| s54
+  s10 --> s15
+  s10 --> s22
+  s10 -->|"Week mode"| s11
+  s10 -->|"Status mode"| s12
+  s12 -->|"open a task"| s14
+  s12 -->|"Inbox rows"| s13
 ```
 
 ### `board.pane` Planner
@@ -313,31 +322,31 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s14["Top strip"]
-  s15["Filters & sort sheet"]
-  s16["Scope switch"]
-  s17["Person row"]
-  s18["People sheet"]
-  s19["Select mode and bulk bar"]
-  s20["Quick-add dialog"]
-  s6(["List · Today"])
-  s9(["Planner · Planner"])
-  s25(["Date sheet / popover · The task row"])
-  s82(["Confirm dialog · Overlay catalog"])
-  s40(["Folder picker · Task drawer"])
-  s48(["Search tab · Search and command palette"])
-  s53(["Journal · Done journal"])
-  s6 --> s14
-  s9 --> s14
-  s14 --> s15
-  s14 --> s20
-  s14 --> s19
-  s17 -->|"+N more"| s18
-  s19 --> s25
-  s19 --> s82
-  s20 --> s40
-  s48 --> s16
-  s53 --> s14
+  s15["Top strip"]
+  s16["Filters & sort sheet"]
+  s17["Scope switch"]
+  s18["Person row"]
+  s19["People sheet"]
+  s20["Select mode and bulk bar"]
+  s21["Quick-add dialog"]
+  s7(["List · Today"])
+  s10(["Planner · Planner"])
+  s26(["Date sheet / popover · The task row"])
+  s83(["Confirm dialog · Overlay catalog"])
+  s41(["Folder picker · Task drawer"])
+  s49(["Search tab · Search and command palette"])
+  s54(["Journal · Done journal"])
+  s7 --> s15
+  s10 --> s15
+  s15 --> s16
+  s15 --> s21
+  s15 --> s20
+  s18 -->|"+N more"| s19
+  s20 --> s26
+  s20 --> s83
+  s21 --> s41
+  s49 --> s17
+  s54 --> s15
 ```
 
 ### `strip.top` Top strip
@@ -403,31 +412,31 @@ One row in Today, Planner, Search task hits and the journal.
 
 ```mermaid
 flowchart LR
-  s21["Row"]
-  s22["Completion circle"]
-  s23["Move verb"]
-  s24["Row menu (⋯)"]
-  s25["Date sheet / popover"]
-  s26["Swipe"]
-  s6(["List · Today"])
-  s9(["Planner · Planner"])
-  s19(["Select mode and bulk bar · Shared strip above every list"])
-  s27(["Task drawer · Task drawer"])
-  s48(["Search tab · Search and command palette"])
-  s53(["Journal · Done journal"])
-  s6 --> s21
-  s9 --> s21
-  s19 --> s25
-  s21 --> s24
-  s21 --> s25
-  s21 -->|"tap / Enter"| s27
-  s21 -->|"mouse"| s22
-  s21 -->|"mouse"| s23
-  s21 -->|"touch"| s26
-  s24 --> s25
-  s24 --> s27
-  s48 --> s21
-  s53 --> s21
+  s22["Row"]
+  s23["Completion circle"]
+  s24["Move verb"]
+  s25["Row menu (⋯)"]
+  s26["Date sheet / popover"]
+  s27["Swipe"]
+  s7(["List · Today"])
+  s10(["Planner · Planner"])
+  s20(["Select mode and bulk bar · Shared strip above every list"])
+  s28(["Task drawer · Task drawer"])
+  s49(["Search tab · Search and command palette"])
+  s54(["Journal · Done journal"])
+  s7 --> s22
+  s10 --> s22
+  s20 --> s26
+  s22 --> s25
+  s22 --> s26
+  s22 -->|"tap / Enter"| s28
+  s22 -->|"mouse"| s23
+  s22 -->|"mouse"| s24
+  s22 -->|"touch"| s27
+  s25 --> s26
+  s25 --> s28
+  s49 --> s22
+  s54 --> s22
 ```
 
 ### `row.item` Row
@@ -479,55 +488,55 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s27["Task drawer"]
-  s28["Head"]
-  s29["Title"]
-  s30["Due chips"]
-  s31["Status and the property list"]
-  s32["Links"]
-  s33["Notes"]
-  s34["Comments"]
-  s35["Activity"]
-  s36["Parent picker"]
-  s37["More fields"]
-  s38["Issue panel"]
-  s39["Delete task"]
-  s40["Folder picker"]
-  s20(["Quick-add dialog · Shared strip above every list"])
-  s21(["Row · The task row"])
-  s24(["Row menu (⋯) · The task row"])
-  s82(["Confirm dialog · Overlay catalog"])
-  s83(["Folder and conversation popover · Overlay catalog"])
-  s48(["Search tab · Search and command palette"])
-  s49(["Command palette · Search and command palette"])
-  s51(["History · History"])
-  s78(["Email archiving report · Settings"])
-  s20 --> s40
-  s21 -->|"tap / Enter"| s27
-  s24 --> s27
-  s27 --> s36
-  s27 --> s40
-  s27 --> s82
-  s27 -->|"a block inside the drawer"| s31
-  s27 -->|"a block inside the drawer"| s33
-  s27 -->|"a block inside the drawer"| s29
-  s27 -->|"a block inside the drawer"| s32
-  s27 -->|"a block inside the drawer"| s35
-  s27 -->|"a block inside the drawer"| s28
-  s27 -->|"a block inside the drawer"| s37
-  s27 -->|"a block inside the drawer"| s30
-  s27 -->|"a block inside the drawer"| s38
-  s27 -->|"a block inside the drawer"| s39
-  s27 -->|"a block inside the drawer"| s34
-  s28 -->|"the breadcrumb"| s36
-  s28 -->|"···"| s39
-  s31 -->|"the Parent row"| s36
-  s32 -->|"a folder or conversation chip"| s83
-  s32 -->|"Find in folder index"| s40
-  s48 --> s27
-  s49 --> s27
-  s51 --> s27
-  s78 --> s40
+  s28["Task drawer"]
+  s29["Head"]
+  s30["Title"]
+  s31["Due chips"]
+  s32["Status and the property list"]
+  s33["Links"]
+  s34["Notes"]
+  s35["Comments"]
+  s36["Activity"]
+  s37["Parent picker"]
+  s38["More fields"]
+  s39["Issue panel"]
+  s40["Delete task"]
+  s41["Folder picker"]
+  s21(["Quick-add dialog · Shared strip above every list"])
+  s22(["Row · The task row"])
+  s25(["Row menu (⋯) · The task row"])
+  s83(["Confirm dialog · Overlay catalog"])
+  s84(["Folder and conversation popover · Overlay catalog"])
+  s49(["Search tab · Search and command palette"])
+  s50(["Command palette · Search and command palette"])
+  s52(["History · History"])
+  s79(["Email archiving report · Settings"])
+  s21 --> s41
+  s22 -->|"tap / Enter"| s28
+  s25 --> s28
+  s28 --> s37
+  s28 --> s41
+  s28 --> s83
+  s28 -->|"a block inside the drawer"| s32
+  s28 -->|"a block inside the drawer"| s34
+  s28 -->|"a block inside the drawer"| s30
+  s28 -->|"a block inside the drawer"| s33
+  s28 -->|"a block inside the drawer"| s36
+  s28 -->|"a block inside the drawer"| s29
+  s28 -->|"a block inside the drawer"| s38
+  s28 -->|"a block inside the drawer"| s31
+  s28 -->|"a block inside the drawer"| s39
+  s28 -->|"a block inside the drawer"| s40
+  s28 -->|"a block inside the drawer"| s35
+  s29 -->|"the breadcrumb"| s37
+  s29 -->|"···"| s40
+  s32 -->|"the Parent row"| s37
+  s33 -->|"a folder or conversation chip"| s84
+  s33 -->|"Find in folder index"| s41
+  s49 --> s28
+  s50 --> s28
+  s52 --> s28
+  s79 --> s41
 ```
 
 ### `drawer.panel` Task drawer
@@ -634,26 +643,26 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s41["Time"]
-  s42["Log"]
-  s43["Totals"]
-  s44["History"]
-  s45["History row menu (⋮)"]
-  s46["Time dialogs"]
-  s47["Person picker"]
+  s42["Time"]
+  s43["Log"]
+  s44["Totals"]
+  s45["History"]
+  s46["History row menu (⋮)"]
+  s47["Time dialogs"]
+  s48["Person picker"]
   s1(["Nav · Chrome"])
-  s63(["Time categories sheet · Settings"])
-  s68(["Team members sheet · Settings"])
-  s1 --> s41
-  s41 --> s42
-  s41 --> s43
-  s41 --> s44
-  s41 --> s47
-  s42 --> s46
-  s44 --> s46
-  s44 --> s45
-  s63 --> s46
-  s68 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s46
+  s64(["Time categories sheet · Settings"])
+  s69(["Team members sheet · Settings"])
+  s1 --> s42
+  s42 --> s43
+  s42 --> s44
+  s42 --> s45
+  s42 --> s48
+  s43 --> s47
+  s45 --> s47
+  s45 --> s46
+  s64 --> s47
+  s69 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
 ```
 
 ### `time.pane` Time
@@ -708,13 +717,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s51["History"]
-  s52["Kind chips"]
+  s52["History"]
+  s53["Kind chips"]
   s1(["Nav · Chrome"])
-  s27(["Task drawer · Task drawer"])
-  s1 --> s51
-  s51 --> s52
-  s51 --> s27
+  s28(["Task drawer · Task drawer"])
+  s1 --> s52
+  s52 --> s53
+  s52 --> s28
 ```
 
 ### `history.pane` History
@@ -740,27 +749,27 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s48["Search tab"]
-  s49["Command palette"]
-  s50["Keyboard shortcuts sheet"]
+  s49["Search tab"]
+  s50["Command palette"]
+  s51["Keyboard shortcuts sheet"]
   s1(["Nav · Chrome"])
-  s16(["Scope switch · Shared strip above every list"])
-  s21(["Row · The task row"])
-  s27(["Task drawer · Task drawer"])
-  s53(["Journal · Done journal"])
-  s6(["List · Today"])
-  s54(["Settings · Settings"])
-  s55(["Settings sheet · Settings"])
-  s1 --> s48
-  s48 --> s16
-  s48 --> s21
-  s48 --> s27
-  s48 --> s50
-  s49 -->|"Journal command"| s53
-  s49 --> s27
-  s49 --> s6
-  s49 --> s54
-  s55 --> s49
+  s17(["Scope switch · Shared strip above every list"])
+  s22(["Row · The task row"])
+  s28(["Task drawer · Task drawer"])
+  s54(["Journal · Done journal"])
+  s7(["List · Today"])
+  s55(["Settings · Settings"])
+  s56(["Settings sheet · Settings"])
+  s1 --> s49
+  s49 --> s17
+  s49 --> s22
+  s49 --> s28
+  s49 --> s51
+  s50 -->|"Journal command"| s54
+  s50 --> s28
+  s50 --> s7
+  s50 --> s55
+  s56 --> s50
 ```
 
 ### `search.pane` Search tab
@@ -797,15 +806,15 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s53["Journal"]
-  s9(["Planner · Planner"])
-  s49(["Command palette · Search and command palette"])
-  s14(["Top strip · Shared strip above every list"])
-  s21(["Row · The task row"])
-  s9 -->|"Done column: journal"| s53
-  s49 -->|"Journal command"| s53
-  s53 --> s14
-  s53 --> s21
+  s54["Journal"]
+  s10(["Planner · Planner"])
+  s50(["Command palette · Search and command palette"])
+  s15(["Top strip · Shared strip above every list"])
+  s22(["Row · The task row"])
+  s10 -->|"Done column: journal"| s54
+  s50 -->|"Journal command"| s54
+  s54 --> s15
+  s54 --> s22
 ```
 
 ### `journal.pane` Journal
@@ -845,76 +854,77 @@ flowchart LR
 | This install | **You are** | the picked member's name or *not set* | a pick from the members, applied at once; the line under it shows the name new comments are signed with |
 | | **Database** | schema version | where config and data live, the schema version |
 | | **Mirror and backup** | off / on | what is exported and backed up, import conflicts with **Clear import conflicts** |
+| | **Update automatically** | an on / off switch (in place, no sheet), off by default | when on, the app pulls a new version when it starts and the startup notice offers **Restart**; it never restarts by itself |
 
 Each sheet is one entry named by the row that opens it; what it holds is the table's *Sheet holds* column.
 
 ```mermaid
 flowchart LR
-  s54["Settings"]
-  s55["Settings sheet"]
-  s56["Row actions sheet"]
-  s57["Command palette sheet"]
-  s58["Phone access sheet"]
-  s59["Issues as tasks sheet"]
-  s60["Calendar sheet"]
-  s61["Capture into Inbox sheet"]
-  s62["Email archiving sheet"]
-  s63["Time categories sheet"]
-  s64["Search sheet"]
-  s65["Folder opener sheet"]
-  s66["Voice quick-add sheet"]
-  s67["AI Inbox triage sheet"]
-  s68["Team members sheet"]
-  s69["Team members menu (⋮)"]
-  s70["You are sheet"]
-  s71["Folder and sync sheet"]
-  s72["Conflicts sheet"]
-  s73["Database sheet"]
-  s74["Mirror and backup sheet"]
-  s75["Data structure group"]
-  s76["Data structure sheet"]
-  s77["Time categories menu (⋮)"]
-  s78["Email archiving report"]
-  s79["Report row menu (⋮)"]
+  s55["Settings"]
+  s56["Settings sheet"]
+  s57["Row actions sheet"]
+  s58["Command palette sheet"]
+  s59["Phone access sheet"]
+  s60["Issues as tasks sheet"]
+  s61["Calendar sheet"]
+  s62["Capture into Inbox sheet"]
+  s63["Email archiving sheet"]
+  s64["Time categories sheet"]
+  s65["Search sheet"]
+  s66["Folder opener sheet"]
+  s67["Voice quick-add sheet"]
+  s68["AI Inbox triage sheet"]
+  s69["Team members sheet"]
+  s70["Team members menu (⋮)"]
+  s71["You are sheet"]
+  s72["Folder and sync sheet"]
+  s73["Conflicts sheet"]
+  s74["Database sheet"]
+  s75["Mirror and backup sheet"]
+  s76["Data structure group"]
+  s77["Data structure sheet"]
+  s78["Time categories menu (⋮)"]
+  s79["Email archiving report"]
+  s80["Report row menu (⋮)"]
   s0(["Header · Chrome"])
-  s49(["Command palette · Search and command palette"])
-  s46(["Time dialogs · Time"])
-  s82(["Confirm dialog · Overlay catalog"])
-  s40(["Folder picker · Task drawer"])
-  s0 --> s54
-  s49 --> s54
-  s54 --> s55
-  s55 --> s78
-  s55 --> s63
-  s55 --> s49
+  s50(["Command palette · Search and command palette"])
+  s47(["Time dialogs · Time"])
+  s83(["Confirm dialog · Overlay catalog"])
+  s41(["Folder picker · Task drawer"])
+  s0 --> s55
+  s50 --> s55
   s55 --> s56
-  s55 --> s68
-  s55 --> s70
-  s55 --> s71
-  s55 --> s72
-  s55 --> s65
-  s55 --> s60
-  s55 --> s57
-  s55 --> s58
-  s55 --> s67
-  s55 --> s73
-  s55 --> s66
-  s55 --> s59
-  s55 --> s64
-  s55 --> s74
-  s55 --> s62
-  s55 --> s61
-  s55 -->|"the Data structure group"| s75
-  s62 -->|"the report below"| s78
-  s63 --> s46
-  s63 -->|"the ⋮ beside an area or category"| s77
-  s68 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s46
-  s68 -->|"Remove of a member who owns no task"| s82
-  s68 -->|"the ⋮ beside a member"| s69
-  s75 -->|"a database row"| s76
-  s78 --> s40
-  s78 --> s82
-  s78 -->|"the ⋮ on a desktop row"| s79
+  s56 --> s79
+  s56 --> s64
+  s56 --> s50
+  s56 --> s57
+  s56 --> s69
+  s56 --> s71
+  s56 --> s72
+  s56 --> s73
+  s56 --> s66
+  s56 --> s61
+  s56 --> s58
+  s56 --> s59
+  s56 --> s68
+  s56 --> s74
+  s56 --> s67
+  s56 --> s60
+  s56 --> s65
+  s56 --> s75
+  s56 --> s63
+  s56 --> s62
+  s56 -->|"the Data structure group"| s76
+  s63 -->|"the report below"| s79
+  s64 --> s47
+  s64 -->|"the ⋮ beside an area or category"| s78
+  s69 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
+  s69 -->|"Remove of a member who owns no task"| s83
+  s69 -->|"the ⋮ beside a member"| s70
+  s76 -->|"a database row"| s77
+  s79 --> s41
+  s79 --> s83
+  s79 -->|"the ⋮ on a desktop row"| s80
 ```
 
 ### `settings.pane` Settings
@@ -1138,12 +1148,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s80["Sign-in"]
-  s81["Name picker"]
-  s6(["List · Today"])
-  s80 --> s81
-  s80 --> s6
-  s81 --> s6
+  s81["Sign-in"]
+  s82["Name picker"]
+  s7(["List · Today"])
+  s81 --> s82
+  s81 --> s7
+  s82 --> s7
 ```
 
 ### `login.card` Sign-in
@@ -1184,18 +1194,18 @@ A modal hides the phone's floating nav while it is open.
 
 ```mermaid
 flowchart LR
-  s82["Confirm dialog"]
-  s83["Folder and conversation popover"]
-  s19(["Select mode and bulk bar · Shared strip above every list"])
-  s27(["Task drawer · Task drawer"])
-  s32(["Links · Task drawer"])
-  s68(["Team members sheet · Settings"])
-  s78(["Email archiving report · Settings"])
-  s19 --> s82
-  s27 --> s82
-  s32 -->|"a folder or conversation chip"| s83
-  s68 -->|"Remove of a member who owns no task"| s82
-  s78 --> s82
+  s83["Confirm dialog"]
+  s84["Folder and conversation popover"]
+  s20(["Select mode and bulk bar · Shared strip above every list"])
+  s28(["Task drawer · Task drawer"])
+  s33(["Links · Task drawer"])
+  s69(["Team members sheet · Settings"])
+  s79(["Email archiving report · Settings"])
+  s20 --> s83
+  s28 --> s83
+  s33 -->|"a folder or conversation chip"| s84
+  s69 -->|"Remove of a member who owns no task"| s83
+  s79 --> s83
 ```
 
 ### `confirm.dialog` Confirm dialog
