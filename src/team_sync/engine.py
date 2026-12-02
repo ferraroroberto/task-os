@@ -17,13 +17,14 @@ import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import Any
 
 from src import clock as process_clock
 from src.backup import copy_database
 from src.db import connect
 from src.runtime import files as runtime_files
 from src.sharing.settings import KEEP_DAYS_DEFAULT
-from src.team_sync import snapshot, store, triggers
+from src.team_sync import retire, snapshot, store, triggers
 from src.team_sync.capture import capture, fill_uids, reconcile
 from src.team_sync.events import Event, NewerVersion, parse_line
 from src.team_sync.housekeeping import Folder, count, prune, read_of
@@ -63,7 +64,9 @@ class Reading:
     applied: int = 0
     problem: str = ""
     clocks: dict[str, int] = field(default_factory=dict)
-    others: dict[str, dict[str, str]] = field(default_factory=dict)
+    others: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: Every other copy's heartbeat as read, ``None`` for one that has none.
+    beats: dict[str, dict[str, Any] | None] = field(default_factory=dict)
 
 
 def slug(name: str) -> str:
@@ -93,8 +96,10 @@ class Engine:
         self._tidied: float | None = None
         #: What is on the share, as last counted; ``None`` = not established.
         self.counted: Folder | None = None
-        #: Every other copy as last read: its name and when it last synced.
-        self.others: list[dict[str, str]] | None = None
+        #: Every other copy as last read: its id, its name, when it last synced and whether it is retired.
+        self.others: list[dict[str, Any]] | None = None
+        #: The mark of each other copy's heartbeat as last read: what a retirement records of it.
+        self.marks: dict[str, str] = {}
         #: Whether the block was switched off while a call to the share was still out.
         self.cancelled: Callable[[], bool] = lambda: False
 
@@ -119,6 +124,7 @@ class Engine:
             Merger(tx, me).parked()
         Materialiser(conn, me, self.members).run()
         self._have_read(conn, reading.clocks)
+        retire.readmit(conn, reading.beats)
         report.problem, report.applied = reading.problem, reading.applied
         report.sent = self._push(conn, me)
         me = store.get_meta(conn, "peer")
@@ -126,7 +132,9 @@ class Engine:
         self._heartbeat(conn, me)
         with store.write(conn) as tx:
             store.set_meta(tx, "last_pull", process_clock.now_iso())
-        self.others = list(reading.others.values())
+        gone = retire.standing(reading.beats, retire.own(conn))
+        self.others = [{**other, "retired": peer in gone} for peer, other in reading.others.items()]
+        self.marks = {peer: retire.mark(beat) for peer, beat in reading.beats.items() if beat is not None}
         self._tidy(conn, me)
         return report
 
@@ -228,8 +236,11 @@ class Engine:
         :returns: why one could not be read, else ``""``.
         """
         beat = self.share.read_peer(peer)
+        reading.beats[peer] = beat
         if beat is not None:
-            reading.others[peer] = {"name": str(beat.get("name") or peer), "seen": str(beat.get("seen") or "")}
+            reading.others[peer] = {
+                "peer": peer, "name": str(beat.get("name") or peer), "seen": str(beat.get("seen") or ""),
+            }
         last = int((beat or {}).get("batch", 0))
         start = store.cursors(conn).get(peer, store.Cursor()).batch
         for number in range(start + 1, last + 1):
@@ -401,6 +412,8 @@ class Engine:
             "snapshot": json.loads(store.get_meta(conn, "snapshot", "null")),
             "read": {peer: c.last_seq for peer, c in sorted(store.cursors(conn).items())},
         }
+        if retired := retire.own(conn):
+            body[retire.KEY] = retired
         now = process_clock.now().timestamp()
         text = store.dumps(body)
         if text == store.get_meta(conn, "beat") and now - store.get_int(conn, "beat_at") < HEARTBEAT_SECONDS:

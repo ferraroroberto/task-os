@@ -33,7 +33,7 @@ Shots:
     docs/screenshots/story-27-team-6-phone.png    Settings -> Team members on the phone (light)
     docs/screenshots/story-27-team-7-desktop.png  Settings -> Shared folder -> Conflicts, one to choose (light)
     docs/screenshots/story-27-team-8-phone.png    Settings -> Shared folder -> Folder and sync on the phone (dark)
-    docs/screenshots/story-27-team-10-phone.png   the same sheet, How sync works (dark)
+    docs/screenshots/story-27-team-10-phone.png   the same sheet, How sync works, each other copy with Retire (dark)
     docs/screenshots/story-27-team-9-desktop.png  Settings -> Team members -> Reassign, the name typed (light)
 
 The owner's browser also walks Settings -> Team members and You are: it adds a
@@ -458,6 +458,26 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
                 break
             page.wait_for_timeout(250)
         assert other.get("Borrow the ladder")["priority"] == "low"
+
+        # the other copy, as if gone for good, is retired; syncing again brings it back.
+        # Read it once more first: it synced above, and a retirement of an older reading is undone at once.
+        _sheet(page, "sharedfolder")
+        assert page.request.post(f"{base}/api/team-sync/run", data={}).ok
+        page.wait_for_function(
+            "() => fetch('/api/team-sync').then(r => r.json()).then(b => !b.running && b.state === 'connected')",
+            timeout=20_000)
+        robin = page.locator("#sharedFolderOthers .shared-other", has_text="Robin")
+        robin.get_by_role("button", name="Retire Robin").click()
+        confirm = page.locator("#confirmDialog")
+        expect(confirm).to_contain_text("gone for good")
+        confirm.get_by_role("button", name="Retire", exact=True).click()
+        expect(robin.locator(".shared-other-seen")).to_contain_text("· retired", timeout=20_000)
+        expect(robin.get_by_role("button", name="Retire Robin")).to_have_count(0)
+        other.make("Back from the old computer")
+        other.sync()
+        page.locator("#sharedFolderSync").click()
+        expect(robin.get_by_role("button", name="Retire Robin")).to_be_visible(timeout=20_000)
+        expect(robin.locator(".shared-other-seen")).not_to_contain_text("retired")
     finally:
         window.close()
         other.conn.close()
@@ -480,7 +500,7 @@ def _two_copies_share_a_folder(browser: Browser, base: str, shots: Path, tmp_pat
         page.evaluate('''() => {
             document.getElementById('sharedFolderSize').textContent = '5 batches, 64 KB in all (counted 7/9/26, 9:00)';
             document.getElementById('sharedFolderOldest').textContent = 'from 7/9/26, 9:00';
-            document.querySelector('#sharedFolderOthers dd').textContent = '7/9/26, 9:00';
+            document.querySelector('#sharedFolderOthers .shared-other-seen').textContent = '7/9/26, 9:00';
         }''')
         surface(page, "settings.shared-folder")
         dismiss_toasts(page)

@@ -1261,11 +1261,13 @@ surfaces:
         what is shared and what stays here, the shared folder, this copy's name (the same setting as
         You are) and the check interval (each saved as it changes), the folder's state, what was last read and sent, how
         many changes wait, **Sync now**, and How sync works, the model in plain words, with what
-        the folder holds, its oldest batch and when each other copy last synced.
+        the folder holds, its oldest batch and when each other copy last synced, with **Retire** on each
+        (a confirmation first) for a copy that is gone for good, so it no longer holds back removing old batches.
     states:
       - gone unless Shared folder is on.
       - >-
         a stored name and You are that are two people: both are named, with **I am …** for each.
+      - a retired copy reads `… · retired` and has no Retire, until it syncs again.
   - id: settings.shared-conflicts
     area: settings
     title: Conflicts sheet

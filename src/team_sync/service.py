@@ -21,6 +21,7 @@ from src.db import connect, db_path
 from src.team_sync import store
 from src.team_sync.conflicts import listing, resolve
 from src.team_sync.engine import Engine
+from src.team_sync.retire import OwnCopy, retire
 from src.team_sync.share import NotConfirmed, folder_problem
 
 logger = logging.getLogger(__name__)
@@ -236,6 +237,26 @@ class TeamSyncService:
         conn = engine.connect()
         try:
             resolve(conn, conflict_id, choice, engine.members)
+        finally:
+            conn.close()
+        self.check()
+
+
+    def retire(self, peer: str) -> None:
+        """Retire another copy as gone for good, as it was when it was last read, and send that.
+
+        :raises OwnCopy: ``peer`` is this copy.
+        :raises LookupError: ``peer`` is not a copy the last sync read.
+        """
+        engine = self._engine()
+        conn = engine.connect()
+        try:
+            if peer == store.get_meta(conn, "peer"):
+                raise OwnCopy("a copy cannot retire itself")
+            marked = engine.marks.get(peer)
+            if marked is None:
+                raise LookupError(peer)
+            retire(conn, peer, marked)
         finally:
             conn.close()
         self.check()

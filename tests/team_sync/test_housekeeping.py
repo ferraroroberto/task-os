@@ -421,7 +421,8 @@ def test_the_folder_is_counted_and_the_others_are_listed(make: Callable[..., Cop
     assert found.size == sum(f.stat().st_size for f in files)
     oldest = min(f.stat().st_mtime for f in files if f.suffix == ".jsonl")
     assert found.oldest and abs(datetime.fromisoformat(found.oldest).timestamp() - oldest) < 1
-    assert a.engine.others == [{"name": "Ben", "seen": json.loads(_heartbeat(share, b).read_text("utf-8"))["seen"]}]
+    seen = json.loads(_heartbeat(share, b).read_text("utf-8"))["seen"]
+    assert a.engine.others == [{"peer": b.peer, "name": "Ben", "seen": seen, "retired": False}]
     assert snapshot.offer_of(a.peer, a.engine.share.read_peer(a.peer)) is not None
 
 
