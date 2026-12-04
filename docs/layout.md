@@ -15,6 +15,7 @@ app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{j
                           · ai (/api/ai/triage, staged suggestion list + individual accept/reject)
                           · archive (/api/archive/run, /api/archive/runs[/{id}], per-item revert|move|accept|retry)
                           · search (/api/search — federated, /api/search/status)
+                          · digest_sections (GET /api/digest/sections, PUT /api/digest/sections/{key} — Settings → Period digest: the machine-local section switches, src/settings/digest.py)
                           · data_structure (GET /api/schema — Settings → Data structure; the reading is the vendored src/schema_routes.py)
                           · features (GET /api/features, PUT /api/features/{key} — Settings → Available features: the machine-local switches, src/features.py, applied live by app/webapp/features.py)
                           · team_sync (/api/team-sync… — Settings → Shared folder; mounted by app/webapp/team_sync.py only while the opt-in block is on)
@@ -54,7 +55,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           calendar_lane.py (the Today calendar lane: bounded ICS fetch, last good copy kept) · ics.py (just enough iCalendar
                           to say what is on today) · pooled_http.py (keep-alive outbound HTTP client, vendored verbatim)
                           imports/ (one-shot importers over an export file: sharepoint.py — `python -m src.imports.sharepoint`, `scripts\import_sharepoint.bat`)
-                          settings/ (config blocks parsed into classes: hub.py — voice, enrichment, AI triage and archiving, what reaches the local hub)
+                          settings/ (config blocks parsed into classes: hub.py — voice, enrichment, AI triage and archiving, what reaches the local hub · digest.py — the period digest's sections and their switches)
                           sharing/ (the host address, published to a shared-folder file: address.py — the source address of the route to the share's server · publisher.py — write only on change, last outcome, off-thread)
                           team_sync/ (opt-in, imported only while on: other copies' changes through a shared folder — its `__init__` names each module; docs/team-sync.md) · tasks/shared_rows.py (the raw writes it makes)
                           install/ (the per-PC install: config_merge.py — configs from samples, missing keys only when harmless · machine.py — opener + opt-in sign-in start · requirements.py · checklist.py · __main__.py)
@@ -62,7 +63,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           runtime/ (files.py: the one writer for runtime files whose path a caller names, refusing any path under a code folder at run time · checkout.py: whether this is a linked git worktree) · logger.py · static_versioning.py
 assets/opener/            the per-PC folder opener: opener.js (the registered launcher) · opener.ps1 (resume; the launcher without Script Host) · opener.cmd (the fallback) · install.txt (one-line PowerShell
                           install / uninstall) · install_opener.py (same via winreg) · README.md
-assets/prompts/           the text an AI is handed: period-digest.txt (what History's Copy for AI puts in front of the digest; src/tasks/digest.py)
+assets/prompts/           the text an AI is handed: period-digest.toml (the parts of what History's Copy for AI puts in front of the digest, assembled per section; src/tasks/digest.py)
 scripts/                  launcher.py (entrypoint: `tray` (default) | `webapp` | `port`), webapp.bat (the foreground dev server, a venv-finding wrapper over `launcher.py webapp`), verify-before-ship.ps1, classify_e2e.py, e2e_record_path.py (where the gate writes the e2e timing record), shot_determinism.py, gen_icons.py, import_notion.py (+ .bat), import_sharepoint.bat, import_time_prototype.py (#457),
                           gen_tailscale_cert.py (copy-to-adapt from the scaffold, not vendor-verbatim), gen_token.py, set_password.py (members), set_team_password.py,
                           apply_renumber_map.py (heal stored .msg paths from an archiver renumber map),

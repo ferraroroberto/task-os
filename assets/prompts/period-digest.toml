@@ -1,0 +1,28 @@
+# What History's Copy for AI puts in front of the period digest, and what Summarize sends
+# as its system prompt. It is assembled from the sections that are on (src/settings/digest.py),
+# so a section that is off is never named or asked about.
+
+# {holds} is the [holds] clauses of the sections that are on.
+intro = 'Below is a digest of my own work over one period, exported from my task manager: {holds}. A section marked "Unknown" could not be read; treat it as missing, not as zero.'
+lead = "Read it as a coach would and answer, briefly and concretely:"
+close = "Base every point on the data below; say so when the data cannot answer something."
+
+[holds]
+tasks = "the tasks I closed, added, commented on and re-dated"
+energy = "where my changes went by folder and how my tracked time split by area"
+mail = "how much mail I filed"
+plan = "my plan at the start of the period (tasks due in it or high priority) set against what happened to each"
+# added to the plan's clause when tangents are on too
+plan_tangents = ", plus the work I did outside that plan"
+# tangents without the plan section
+tangents = "the work I did outside my plan at the start of the period (tasks due in it or high priority)"
+
+[questions]
+energy = "Where did my energy go? Name the two or three places that took most of it."
+# "came of it" needs the energy question before it; the second wording stands alone
+outcome_after_energy = "What came of it? What was finished or moved forward, and what only absorbed effort?"
+outcome = "What was finished or moved forward, and what only absorbed effort?"
+plan_tangents = "Did I follow the plan or drift? Point to the planned tasks that were moved or untouched and the tangents that took their place, and say whether the drift looks justified."
+plan = "Did I follow the plan or drift? Point to the planned tasks that were moved or untouched, and say whether the drift looks justified."
+tangents = "What pulled me outside my plan? Point to the tangents, and say whether they look justified."
+change = "What should I change next period? Give at most three specific adjustments."

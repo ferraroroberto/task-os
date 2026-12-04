@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from src import archive_store
 from src import config as cfgmod
 from src import db as dbmod
 from src.ai.digest_summary import CUT_OFF_NOTE, SUMMARY_MAX_TOKENS
@@ -52,7 +53,9 @@ def test_summary_sends_what_copy_for_ai_copies(app_with) -> None:
         assert copied["summarize"] is True
         out = c.post("/api/digest/summary", json=WINDOW)
         assert out.status_code == 200
-        assert out.json() == {**WINDOW, "summary": "You spent it on the garden.", "model": "gemma4_e4b"}
+        assert out.json() == {
+            **WINDOW, "sections": copied["sections"], "summary": "You spent it on the garden.", "model": "gemma4_e4b",
+        }
         sent = hub.requests[-1]
         assert sent["system"] == copied["prompt"]
         assert sent["messages"] == [{"role": "user", "content": copied["markdown"]}]
@@ -155,3 +158,46 @@ def test_a_bad_window_never_reaches_the_model(app_with) -> None:
     with FakeAnthropic(lambda _body: "no") as hub, app_with(base_url=hub.url) as c:
         out = c.post("/api/digest/summary", json={"from": "2026-01-01", "to": "2026-12-31"})
         assert out.status_code == 422 and hub.requests == []
+
+
+def test_a_section_switched_off_never_reaches_the_copy_or_the_summary(app_with, tmp_path: Path) -> None:
+    with FakeAnthropic(lambda _body: "ok") as hub, app_with(base_url=hub.url) as c:
+        c.post("/api/tasks", json={"title": "Water the plants"})
+        conn = dbmod.connect(tmp_path / "tasks.db")
+        archive_store.insert_item(
+            conn, archive_store.create_run(conn)["id"], message_id="m1", chosen_folder="Quiet Folder",
+            status="archived",
+        )
+        conn.commit()
+        conn.close()
+        assert "Quiet Folder" in c.get("/api/digest").json()["markdown"]
+
+        rows = c.put("/api/digest/sections/mail", json={"enabled": False}).json()["sections"]
+        assert [r["key"] for r in rows if not r["enabled"]] == ["mail"]
+        copied = c.get("/api/digest").json()
+        assert "mail" not in copied and "mail" not in copied["sections"]
+        assert c.post("/api/digest/summary", json={}).json()["sections"] == copied["sections"]
+        sent = hub.requests[-1]
+        assert sent["system"] == copied["prompt"]
+        assert sent["messages"] == [{"role": "user", "content": copied["markdown"]}]
+        for text in (copied["prompt"], copied["markdown"]):
+            assert "Quiet Folder" not in text and "mail" not in text.lower()
+        assert "Water the plants" in copied["markdown"]
+
+        # the choice is this machine's config: only what differs from the default, the rest kept
+        saved = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
+        assert saved["digest"] == {"sections": {"mail": False}} and saved["ai"]["model"] == "fake"
+        assert cfgmod.load_config(tmp_path / "config.json").digest_sections == frozenset(copied["sections"])
+        c.put("/api/digest/sections/mail", json={"enabled": True})
+        assert "digest" not in json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
+
+
+def test_every_section_off_asks_the_model_nothing(app_with) -> None:
+    with FakeAnthropic(lambda _body: "no") as hub, app_with(base_url=hub.url) as c:
+        for key in c.get("/api/digest").json()["sections"]:
+            assert c.put(f"/api/digest/sections/{key}", json={"enabled": False}).status_code == 200
+        assert c.get("/api/digest").json()["sections"] == []
+        out = c.post("/api/digest/summary", json={})
+        assert out.status_code == 422 and "switched off" in out.json()["error"]["message"]
+        assert hub.requests == []
+        assert c.put("/api/digest/sections/nope", json={"enabled": False}).status_code == 404

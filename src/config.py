@@ -27,6 +27,7 @@ from src.features import features_block, off_keys, on_keys
 from src.members.people import IMPLICIT_PERSON, Person, resolve_you
 from src.runtime import files as runtime_files
 from src.runtime.checkout import is_linked_worktree
+from src.settings.digest import default_sections, on_sections, sections_block
 from src.settings.hub import AIConfig, ArchiveConfig, EnrichConfig, VoiceConfig
 from src.sharing.settings import NetworkSharingConfig, TeamSyncConfig
 
@@ -257,6 +258,7 @@ class AppConfig:
     you: str = ""
     features_off: frozenset[str] = frozenset()
     features_on: frozenset[str] = frozenset()
+    digest_sections: frozenset[str] = field(default_factory=default_sections)
     network_sharing: NetworkSharingConfig = field(default_factory=NetworkSharingConfig)
     team_sync: TeamSyncConfig = field(default_factory=TeamSyncConfig)
     source_path: Path | None = None
@@ -652,6 +654,7 @@ def load_config(path: Path | None = None) -> AppConfig:
         you=you,
         features_off=off_keys(raw.get("features")),
         features_on=on_keys(raw.get("features")),
+        digest_sections=on_sections(_as_dict(raw.get("digest")).get("sections")),
         network_sharing=NetworkSharingConfig.from_raw(raw.get("network_sharing")),
         team_sync=TeamSyncConfig.from_raw(raw.get("team_sync")),
         source_path=src,
@@ -774,6 +777,19 @@ def save_features(off: frozenset[str], *, on: frozenset[str] = frozenset(), path
     raw.pop("features", None)
     if block := features_block(off, on):
         raw["features"] = block
+    return _write_secret_config(target, raw)
+
+
+def save_digest_sections(on: frozenset[str], *, path: Path | None = None) -> Path:
+    """Write ``digest.sections`` into the **real** config, as :func:`save_members` does;
+    every section at its default removes the key, and an emptied ``digest`` block with it."""
+    target, raw = _read_for_secret_write(path)
+    digest = {k: v for k, v in _as_dict(raw.get("digest")).items() if k != "sections"}
+    if block := sections_block(on):
+        digest["sections"] = block
+    raw.pop("digest", None)
+    if digest:
+        raw["digest"] = digest
     return _write_secret_config(target, raw)
 
 

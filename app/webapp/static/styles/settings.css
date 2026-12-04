@@ -66,4 +66,4 @@ dialog.settings-sheet[data-sheet="archive"] { width: min(1400px, 96vw); }
 .settings-feature[data-state="error"] .settings-feature-summary { display: none; }
 .settings-feature[data-state="error"] .settings-feature-state::before { content: none; }
 .settings-feature-state[data-tone="attention"] { color: var(--attention-text); font-weight: 600; }
-.settings-features-note:empty { display: none; }
+.settings-features-note:empty, .settings-digest-note:empty { display: none; }

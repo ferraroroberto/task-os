@@ -112,7 +112,7 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 | [History](#history) | 3 |
 | [Search and command palette](#search-and-command-palette) | 3 |
 | [Done journal](#done-journal) | 1 |
-| [Settings](#settings) | 26 |
+| [Settings](#settings) | 27 |
 | [Sign-in and team name](#sign-in-and-team-name) | 2 |
 | [Overlay catalog](#overlay-catalog) | 2 |
 
@@ -212,16 +212,16 @@ flowchart LR
   s15(["Top strip · Shared strip above every list"])
   s22(["Row · The task row"])
   s50(["Command palette · Search and command palette"])
-  s82(["Sign-in · Sign-in and team name"])
-  s83(["Name picker · Sign-in and team name"])
+  s83(["Sign-in · Sign-in and team name"])
+  s84(["Name picker · Sign-in and team name"])
   s1 --> s7
   s7 --> s15
   s7 --> s9
   s7 --> s22
   s7 -->|"desktop"| s8
   s50 --> s7
-  s82 --> s7
   s83 --> s7
+  s84 --> s7
 ```
 
 ### `today.list` List
@@ -332,7 +332,7 @@ flowchart LR
   s7(["List · Today"])
   s10(["Planner · Planner"])
   s26(["Date sheet / popover · The task row"])
-  s84(["Confirm dialog · Overlay catalog"])
+  s85(["Confirm dialog · Overlay catalog"])
   s41(["Folder picker · Task drawer"])
   s49(["Search tab · Search and command palette"])
   s55(["Journal · Done journal"])
@@ -343,7 +343,7 @@ flowchart LR
   s15 --> s20
   s18 -->|"+N more"| s19
   s20 --> s26
-  s20 --> s84
+  s20 --> s85
   s21 --> s41
   s49 --> s17
   s55 --> s15
@@ -505,18 +505,18 @@ flowchart LR
   s21(["Quick-add dialog · Shared strip above every list"])
   s22(["Row · The task row"])
   s25(["Row menu (⋯) · The task row"])
-  s84(["Confirm dialog · Overlay catalog"])
-  s85(["Folder and conversation popover · Overlay catalog"])
+  s85(["Confirm dialog · Overlay catalog"])
+  s86(["Folder and conversation popover · Overlay catalog"])
   s49(["Search tab · Search and command palette"])
   s50(["Command palette · Search and command palette"])
   s52(["History · History"])
-  s80(["Email archiving report · Settings"])
+  s81(["Email archiving report · Settings"])
   s21 --> s41
   s22 -->|"tap / Enter"| s28
   s25 --> s28
   s28 --> s37
   s28 --> s41
-  s28 --> s84
+  s28 --> s85
   s28 -->|"a block inside the drawer"| s32
   s28 -->|"a block inside the drawer"| s34
   s28 -->|"a block inside the drawer"| s30
@@ -531,12 +531,12 @@ flowchart LR
   s29 -->|"the breadcrumb"| s37
   s29 -->|"···"| s40
   s32 -->|"the Parent row"| s37
-  s33 -->|"a folder or conversation chip"| s85
+  s33 -->|"a folder or conversation chip"| s86
   s33 -->|"Find in folder index"| s41
   s49 --> s28
   s50 --> s28
   s52 --> s28
-  s80 --> s41
+  s81 --> s41
 ```
 
 ### `drawer.panel` Task drawer
@@ -722,10 +722,12 @@ flowchart LR
   s54["Kind chips"]
   s1(["Nav · Chrome"])
   s28(["Task drawer · Task drawer"])
+  s77(["Period digest group · Settings"])
   s1 --> s52
   s52 --> s53
   s52 --> s54
   s52 --> s28
+  s77 --> s53
 ```
 
 ### `history.pane` History
@@ -747,11 +749,13 @@ flowchart LR
 - **Reach:** the top of History, above the kind chips.
 - **Holds:** **Last 7 days** (the default) · **Last 30 days** · **Custom** (a From and a To date, up to 92 days), one line of what the period holds (*3 closed · 1 added · 2 of 5 planned done · 1h 30m tracked · 4 mails filed*) and **Copy for AI**; where this machine has AI set up, **Summarize** beside it, and its answer below under *Summary · Tue 1 Sep – Mon 7 Sep*.
 - **Does:**
-  - **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail filed; plan vs reality and tangents), and the button flashes *Copied*.
+  - **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail filed; plan vs reality; tangents), and the button flashes *Copied*.
+  - a section switched off in **Settings → Period digest** is left out of the line, the copy, the prompt and the summary; an answer written over another set of sections is not shown.
   - **Summarize** sends that same prompt and data to the summary model (a local one by default) and shows its answer in the card, with *Written by <model>* under it. The answer belongs to its period: another period hides it, coming back shows it again, and nothing stores it.
 - **States:**
   - the digest is read ahead whenever the tab is shown, the period changes or a write lands, so the copy never waits on the network; while it reads the line says so and the button is off. A source that cannot be read reads *unknown* in the line and the data, never 0; a digest that cannot be read shows the reason.
   - while a summary is written the card says *Summarizing…* and **Summarize** is off. AI off or not set up: no button. A hub that cannot be reached or does not answer in time reads *Could not summarize:* with which of the two, never an empty answer; an answer cut off at its length limit says so.
+  - with every section off the line says so and names the Settings group, and both buttons are off.
 - **Why:** answers "where did my energy go, and did I follow the plan" with data any AI chat can read, or the local AI answers it in place.
 
 ### `history.kinds` Kind chips
@@ -897,20 +901,22 @@ flowchart LR
   s74["Conflicts sheet"]
   s75["Database sheet"]
   s76["Mirror and backup sheet"]
-  s77["Data structure group"]
-  s78["Data structure sheet"]
-  s79["Time categories menu (⋮)"]
-  s80["Email archiving report"]
-  s81["Report row menu (⋮)"]
+  s77["Period digest group"]
+  s78["Data structure group"]
+  s79["Data structure sheet"]
+  s80["Time categories menu (⋮)"]
+  s81["Email archiving report"]
+  s82["Report row menu (⋮)"]
   s0(["Header · Chrome"])
   s50(["Command palette · Search and command palette"])
   s47(["Time dialogs · Time"])
-  s84(["Confirm dialog · Overlay catalog"])
+  s85(["Confirm dialog · Overlay catalog"])
+  s53(["Period digest · History"])
   s41(["Folder picker · Task drawer"])
   s0 --> s56
   s50 --> s56
   s56 --> s57
-  s57 --> s80
+  s57 --> s81
   s57 --> s65
   s57 --> s50
   s57 --> s58
@@ -930,23 +936,24 @@ flowchart LR
   s57 --> s76
   s57 --> s64
   s57 --> s63
-  s57 -->|"the Data structure group"| s77
-  s64 -->|"the report below"| s80
+  s57 -->|"the Data structure group"| s78
+  s64 -->|"the report below"| s81
   s65 --> s47
-  s65 -->|"the ⋮ beside an area or category"| s79
+  s65 -->|"the ⋮ beside an area or category"| s80
   s70 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
-  s70 -->|"Remove of a member who owns no task"| s84
+  s70 -->|"Remove of a member who owns no task"| s85
   s70 -->|"the ⋮ beside a member"| s71
-  s77 -->|"a database row"| s78
-  s80 --> s41
-  s80 --> s84
-  s80 -->|"the ⋮ on a desktop row"| s81
+  s77 --> s53
+  s78 -->|"a database row"| s79
+  s81 --> s41
+  s81 --> s85
+  s81 -->|"the ⋮ on a desktop row"| s82
 ```
 
 ### `settings.pane` Settings
 
 - **Root:** `data-surface`
-- **Reach:** the header gear · palette *Go to Settings* · `#settings`. The fleet's full Settings page (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape returns to the tab, which stays as it was under it. Under the header a line names what needs attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then seven inset groups (eight while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current value (in the attention or danger tone when it is an exception) and a chevron. A row opens its **sheet**, a modal over the page on every width (the Email archiving report's sheet spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
+- **Reach:** the header gear · palette *Go to Settings* · `#settings`. The fleet's full Settings page (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape returns to the tab, which stays as it was under it. Under the header a line names what needs attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then eight inset groups (nine while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current value (in the attention or danger tone when it is an exception) and a chevron. A row opens its **sheet**, a modal over the page on every width (the Email archiving report's sheet spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
 - **Leads to:** [Settings sheet](#settingssheet-settings-sheet)
 
 ### `settings.sheet` Settings sheet
@@ -1105,6 +1112,16 @@ flowchart LR
 - **Reach:** Settings → Mirror and backup · `#settings/mirror`.
 - **States:** gone when Mirror and backups is off.
 
+### `settings.digest` Period digest group
+
+- **Root:** `data-surface`
+- **Reach:** Settings → Period digest, above Available features.
+- **Holds:** one switch row per digest section, each with one line on what it holds: **Tasks**, **Energy and time**, **Mail filed**, **Plan vs reality**, **Tangents**; all on by default.
+- **Does:** a tap anywhere on a row switches the section at once, for this machine; History's digest follows with no reload, and a line under the group says what changed.
+- **States:** a switch that cannot be saved stays where it was and says why; a list that cannot be read says *Digest sections unknown* with the reason.
+- **Why:** a machine that must keep some data out of what it pastes or summarizes switches that part off, and it is not read at all.
+- **Leads to:** [Period digest](#historydigest-period-digest)
+
 ### `settings.data-structure` Data structure group
 
 - **Root:** `data-surface`
@@ -1164,12 +1181,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s82["Sign-in"]
-  s83["Name picker"]
+  s83["Sign-in"]
+  s84["Name picker"]
   s7(["List · Today"])
-  s82 --> s83
-  s82 --> s7
+  s83 --> s84
   s83 --> s7
+  s84 --> s7
 ```
 
 ### `login.card` Sign-in
@@ -1210,18 +1227,18 @@ A modal hides the phone's floating nav while it is open.
 
 ```mermaid
 flowchart LR
-  s84["Confirm dialog"]
-  s85["Folder and conversation popover"]
+  s85["Confirm dialog"]
+  s86["Folder and conversation popover"]
   s20(["Select mode and bulk bar · Shared strip above every list"])
   s28(["Task drawer · Task drawer"])
   s33(["Links · Task drawer"])
   s70(["Team members sheet · Settings"])
-  s80(["Email archiving report · Settings"])
-  s20 --> s84
-  s28 --> s84
-  s33 -->|"a folder or conversation chip"| s85
-  s70 -->|"Remove of a member who owns no task"| s84
-  s80 --> s84
+  s81(["Email archiving report · Settings"])
+  s20 --> s85
+  s28 --> s85
+  s33 -->|"a folder or conversation chip"| s86
+  s70 -->|"Remove of a member who owns no task"| s85
+  s81 --> s85
 ```
 
 ### `confirm.dialog` Confirm dialog
@@ -1344,6 +1361,7 @@ flowchart LR
 | [Team members sheet](#settingsmembers-team-members-sheet) | Add member, Rename, Reassign, and Remove of a member who owns tasks | [Time dialogs](#timedialog-time-dialogs) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | Remove of a member who owns no task | [Confirm dialog](#confirmdialog-confirm-dialog) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | the ⋮ beside a member | [Team members menu (⋮)](#settingsmembers-menu-team-members-menu-) |
+| [Period digest group](#settingsdigest-period-digest-group) |  | [Period digest](#historydigest-period-digest) |
 | [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [Email archiving report](#archivereport-email-archiving-report) |  | [Folder picker](#folderpicker-folder-picker) |
 | [Email archiving report](#archivereport-email-archiving-report) |  | [Confirm dialog](#confirmdialog-confirm-dialog) |

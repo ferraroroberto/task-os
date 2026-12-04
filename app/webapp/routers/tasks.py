@@ -29,8 +29,8 @@
     DELETE /api/tasks/{id}/blockers/{bid} remove one blocker
     GET    /api/activity?task=N&limit=   newest first (all tasks when no task)
     GET    /api/history?from=&to=&kind=  the viewer's own changes + comments, by day then task
-    GET    /api/digest?from=&to=         the viewer's period digest (tasks, energy, mail filed,
-                                         plan vs reality) + its Markdown + the prompt for an LLM;
+    GET    /api/digest?from=&to=         the viewer's period digest (the sections this machine
+                                         has on) + its Markdown + the prompt for an LLM;
                                          ``summarize`` says this machine has AI set up
     POST   /api/digest/summary           {from?, to?} → that prompt + Markdown answered by the
                                          local AI (409 off · 503 unavailable · 504 timed out)
@@ -629,9 +629,11 @@ def _own_time_people(request: Request) -> list[str]:
 def _own_digest(
     db: sqlite3.Connection, request: Request, day_from: str | None, day_to: str | None
 ) -> dict[str, Any]:
-    """The viewer's digest: the one source for what is copied and what is summarized."""
+    """The viewer's digest, of this machine's sections: the one source for what is
+    copied and what is summarized."""
     return repo.digest(
-        db, _own_actors(request), day_from=day_from, day_to=day_to, people=_own_time_people(request)
+        db, _own_actors(request), day_from=day_from, day_to=day_to, people=_own_time_people(request),
+        sections=request.app.state.config.digest_sections,
     )
 
 
@@ -650,7 +652,7 @@ def digest(
     db: sqlite3.Connection = Depends(get_db),
 ) -> dict[str, Any]:
     out = _own_digest(db, request, day_from, day_to)
-    return {**out, "prompt": repo.digest_prompt(), "summarize": _can_summarize(request)}
+    return {**out, "prompt": repo.digest_prompt(out["sections"]), "summarize": _can_summarize(request)}
 
 
 class DigestSummaryBody(BaseModel):
@@ -663,9 +665,13 @@ def digest_summary(
     body: DigestSummaryBody, request: Request, db: sqlite3.Connection = Depends(get_db)
 ) -> dict[str, Any]:
     out = _own_digest(db, request, body.day_from, body.day_to)
+    if not out["sections"]:
+        raise repo.ValidationError("every digest section is switched off in Settings: nothing to summarize")
     client = request.app.state.digest_ai
-    text = summarize_digest(client, prompt=repo.digest_prompt(), markdown=out["markdown"])
-    return {"from": out["from"], "to": out["to"], "summary": text, "model": client.model}
+    text = summarize_digest(client, prompt=repo.digest_prompt(out["sections"]), markdown=out["markdown"])
+    return {
+        "from": out["from"], "to": out["to"], "sections": out["sections"], "summary": text, "model": client.model,
+    }
 
 
 # ------------------------------------------------------------- quick-add

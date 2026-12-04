@@ -30,7 +30,7 @@
 
 import { api, qs } from './api.js';
 import { addDays, todayISO } from './format.js';
-import { loadDigest, renderDigest } from './js/history/digest.js';
+import { forgetDigest, loadDigest, renderDigest } from './js/history/digest.js';
 import { render, renderKinds } from './js/history/render.js';
 import { KINDS } from './js/history/text.js';
 
@@ -70,7 +70,8 @@ function headText(st) {
 
 /**
  * @param {{onOpen: (id: number) => void, onHead: () => void}} opts
- * @returns {{show: () => void, hide: () => void, refresh: () => Promise<void>, headText: () => string}}
+ * @returns {{show: () => void, hide: () => void, refresh: () => Promise<void>, headText: () => string,
+ *            sectionsChanged: () => void}}
  */
 export function mountHistory(opts) {
   const ctx = {
@@ -100,6 +101,10 @@ export function mountHistory(opts) {
   renderDigest(ctx);
   function readAll() { return Promise.all([ctx.load(), loadDigest(ctx)]); }
   return {
+    sectionsChanged: function () {
+      forgetDigest(ctx);
+      if (ctx.st.shown) loadDigest(ctx);
+    },
     show: function () { ctx.st.shown = true; readAll(); },
     hide: function () { ctx.st.shown = false; },
     refresh: function () { return ctx.st.shown ? readAll().then(function () {}) : Promise.resolve(); },

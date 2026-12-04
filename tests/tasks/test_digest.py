@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from src import archive_store, time_repo
 from src import tasks_repo as repo
+from src.settings import digest as sections
 from src.tasks.digest import MAX_WINDOW_DAYS, digest, prompt
 from tests.fixtures.seed import seed
 from tests.tasks._support import ANCHOR, _at
@@ -183,3 +184,88 @@ def test_the_endpoint_returns_data_markdown_and_prompt(owner_client: TestClient)
     assert d["time"]["state"] == "unknown"
     bad = c.get("/api/digest", params={"from": "2026-01-01", "to": "2026-12-31"})
     assert bad.status_code == 422 and bad.json()["error"]["code"]
+
+
+# ------------------------------------------------------------- sections
+
+#: What only that section puts in the Markdown, and only it makes the prompt say.
+OWN_DATA = {
+    "tasks": ("## Tasks", "### Closed", "### Comments written"),
+    "energy": ("## Energy", "{docs}/Money", "Garden / Digging"),
+    "mail": ("## Mail filed", "Bills"),
+    "plan": ("## Plan vs reality", "Call the bank"),
+    "tangents": ("Tangents", "Sort the photos"),
+}
+OWN_PROMPT = {
+    "tasks": ("the tasks I closed",),
+    "energy": ("my tracked time", "Where did my energy go?"),
+    "mail": ("mail",),
+    "plan": ("set against what happened", "Did I follow the plan"),
+    "tangents": ("tangents", "outside that plan", "outside my plan"),
+}
+
+
+@pytest.fixture
+def full(conn: sqlite3.Connection, week: dict[str, int]) -> sqlite3.Connection:
+    """The week with tracked time and filed mail, so every section has data."""
+    area = time_repo.create_area(conn, "Garden")
+    cat = time_repo.create_category(conn, area["id"], "Digging")
+    time_repo.create_entry(conn, person="me", category_id=cat["id"], day="2026-08-18", minutes=90, people=["me"])
+    with _at(2026, 8, 18):
+        run = archive_store.create_run(conn)["id"]
+    archive_store.insert_item(conn, run, message_id="m1", chosen_folder="Bills", status="archived")
+    return conn
+
+
+@pytest.mark.parametrize("off", [s.key for s in sections.SECTIONS])
+def test_an_off_section_is_in_neither_the_data_the_markdown_nor_the_prompt(full: sqlite3.Connection, off: str) -> None:
+    everything = digest(full, ME, people=["me"], **WINDOW)
+    assert all(word in everything["markdown"] for word in OWN_DATA[off])
+    assert any(word in prompt() for word in OWN_PROMPT[off])
+
+    on = sections.default_sections() - {off}
+    d = digest(full, ME, people=["me"], sections=on, **WINDOW)
+    assert d["sections"] == sections.ordered(on)
+    assert not [word for word in OWN_DATA[off] if word in d["markdown"]]
+    assert not [word for word in OWN_PROMPT[off] if word in prompt(on)]
+    keys = {"tasks": ("tasks",), "energy": ("folders", "time"), "mail": ("mail",), "plan": ("planned", "untouched"),
+            "tangents": ("tangents",)}[off]
+    held = d["plan"] if off in ("plan", "tangents") else d
+    assert not [k for k in keys if k in held]
+    # every other section keeps its own
+    for other in on:
+        assert all(word in d["markdown"] for word in OWN_DATA[other]), other
+
+
+def test_tangents_alone_have_their_own_heading_and_question(full: sqlite3.Connection) -> None:
+    d = digest(full, ME, sections={"tangents"}, **WINDOW)
+    assert set(d["plan"]) == {"state", "tangents"}
+    assert "\n## Tangents — activity outside the plan (2)\n- Sort the photos — 1 change\n" in d["markdown"]
+    assert "Call the bank" not in d["markdown"]
+    asked = prompt({"tangents"})
+    assert "1. What pulled me outside my plan?" in asked and "2. What should I change" in asked
+
+
+def test_no_section_leaves_only_the_title(full: sqlite3.Connection) -> None:
+    d = digest(full, ME, people=["me"], sections=set(), **WINDOW)
+    assert d["markdown"] == "# My period digest: 2026-08-17 to 2026-08-23 (7 days)\n"
+    assert d["sections"] == []
+
+
+def test_the_default_prompt_keeps_its_four_numbered_questions() -> None:
+    text = prompt()
+    assert "how much mail I filed; and my plan at the start" in text
+    assert [line[:2] for line in text.splitlines() if line[:1].isdigit()] == ["1.", "2.", "3.", "4."]
+
+
+def test_a_section_off_by_default_needs_an_explicit_true(monkeypatch: pytest.MonkeyPatch) -> None:
+    outside = sections.DigestSection("outside", "Outside", "Another app's data.", default_on=False)
+    monkeypatch.setattr(sections, "SECTIONS", (*sections.SECTIONS, outside))
+    for raw in (None, {}, {"outside": "yes"}, {"mail": False}):
+        assert "outside" not in sections.on_sections(raw)
+    assert "outside" in sections.on_sections({"outside": True})
+    # only a choice that differs from the default is written
+    assert sections.sections_block(sections.default_sections()) == {}
+    assert sections.sections_block(sections.default_sections() | {"outside"}) == {"outside": True}
+    # a stray value leaves a default-on section on
+    assert "mail" in sections.on_sections({"mail": "no"}) and "mail" not in sections.on_sections({"mail": False})

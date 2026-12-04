@@ -2,8 +2,14 @@
 
 A read-only aggregate over tables that already record the work — ``activity``
 and ``comments`` (what changed), ``time_entries`` (tracked minutes) and
-``archive_items`` (mail filed) — shaped as four sections and rendered as
-Markdown, so the History tab can hand prompt + data to any LLM in one copy.
+``archive_items`` (mail filed) — shaped as sections and rendered as Markdown,
+so the History tab can hand prompt + data to any LLM in one copy.
+
+Which sections there are, and which this machine builds, is
+:mod:`src.settings.digest`. A section that is off is not read, and is absent
+from the result, the Markdown and the prompt — never shown as zero or unknown.
+The result's ``folders`` and ``time`` are the *energy* section; ``plan`` carries
+the plan's outcomes, the *tangents* list, or both, as those two are on.
 
 Each section carries ``state``: ``ok`` with its rows (an empty list is a real
 "none"), or ``unknown`` with the reason it could not be read. A source that
@@ -24,12 +30,14 @@ the History feed's rule.
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Callable, Sequence
+import tomllib
+from collections.abc import Callable, Collection, Sequence
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 from src.clock import today
+from src.settings.digest import default_sections, ordered
 from src.tasks.history import parse_day
 from src.tasks.schema import CLOSED_STATUSES, ValidationError
 
@@ -40,7 +48,7 @@ MAX_WINDOW_DAYS = 92
 DEFAULT_DAYS = 7
 
 # The prompt is text, not code: it lives with the other runtime text under assets/.
-PROMPT_PATH = Path(__file__).resolve().parents[2] / "assets" / "prompts" / "period-digest.txt"
+PROMPT_PATH = Path(__file__).resolve().parents[2] / "assets" / "prompts" / "period-digest.toml"
 
 NO_FOLDER = "(no folder)"
 
@@ -49,6 +57,9 @@ NO_FOLDER = "(no folder)"
 MD_LIST_CAP = 25
 
 _PLAN_OUTCOMES = ("done", "moved", "worked", "untouched")
+
+# The sections built from my own changes in the window.
+_FROM_CHANGES = frozenset({"tasks", "energy", "plan", "tangents"})
 
 
 def _window(day_from: str | date | None, day_to: str | date | None) -> tuple[date, date]:
@@ -249,47 +260,86 @@ def digest(
     day_from: str | date | None = None,
     day_to: str | date | None = None,
     people: Sequence[str] = (),
+    sections: Collection[str] | None = None,
 ) -> dict[str, Any]:
     """The digest for ``actors`` between two local days (both inclusive; default
     the last seven). ``people`` are the time-tracker ids whose minutes count as
-    theirs; none means the time section is unknown, not zero."""
+    theirs; none means the time section is unknown, not zero. ``sections`` are
+    the ones to build (default: those on by default)."""
     if not actors:
         raise ValidationError("a digest needs at least one actor")
     start_d, end_d = _window(day_from, day_to)
     start, end = start_d.isoformat(), end_d.isoformat()
-
-    mine: list[dict[str, Any]] = []
-
-    def read_changes() -> dict[str, Any]:
-        mine.extend(_my_changes(conn, actors, start, end))
-        return _tasks(mine)
-
-    tasks = _section(read_changes)
-    folders = _section(lambda: _folders(mine)) if tasks["state"] == "ok" else tasks
-    if people:
-        time = _section(lambda: _time(conn, people, start, end))
-    else:
-        time = {"state": "unknown", "reason": "this request is not signed in as a time-tracker member"}
-    mail = _section(lambda: _mail(conn, start, end))
-    plan = _section(lambda: _plan(conn, mine, start, end)) if tasks["state"] == "ok" else tasks
-    out = {
+    on = default_sections() if sections is None else frozenset(sections)
+    out: dict[str, Any] = {
         "from": start,
         "to": end,
         "days": (end_d - start_d).days + 1,
         "actors": list(actors),
-        "tasks": tasks,
-        "folders": folders,
-        "time": time,
-        "mail": mail,
-        "plan": plan,
+        "sections": ordered(on),
     }
+
+    changes: dict[str, Any] = {}
+    if on & _FROM_CHANGES:
+        changes = _section(lambda: {"rows": _my_changes(conn, actors, start, end)})
+
+    def from_changes(build: Callable[[list[dict[str, Any]]], dict[str, Any]]) -> dict[str, Any]:
+        return _section(lambda: build(changes["rows"])) if changes["state"] == "ok" else changes
+
+    if "tasks" in on:
+        out["tasks"] = from_changes(_tasks)
+    if "energy" in on:
+        out["folders"] = from_changes(_folders)
+        if people:
+            out["time"] = _section(lambda: _time(conn, people, start, end))
+        else:
+            out["time"] = {"state": "unknown", "reason": "this request is not signed in as a time-tracker member"}
+    if "mail" in on:
+        out["mail"] = _section(lambda: _mail(conn, start, end))
+    if on & {"plan", "tangents"}:
+        out["plan"] = from_changes(lambda mine: _plan_parts(_plan(conn, mine, start, end), on))
     out["markdown"] = to_markdown(out)
     return out
 
 
-def prompt() -> str:
-    """The instruction that goes in front of the data (the versioned file ``PROMPT_PATH``)."""
-    return PROMPT_PATH.read_text(encoding="utf-8").strip()
+def _plan_parts(plan: dict[str, Any], on: Collection[str]) -> dict[str, Any]:
+    """Only the halves of the plan read that are on: the outcomes, the tangents."""
+    parts = {k: v for k, v in plan.items() if k != "tangents"} if "plan" in on else {}
+    if "tangents" in on:
+        parts["tangents"] = plan["tangents"]
+    return parts
+
+
+def prompt(sections: Collection[str] | None = None) -> str:
+    """The instruction that goes in front of the data, assembled from the versioned
+    file ``PROMPT_PATH`` so it names and asks about the sections that are on only."""
+    on = default_sections() if sections is None else frozenset(sections)
+    text = tomllib.loads(PROMPT_PATH.read_text(encoding="utf-8"))
+    holds, questions = text["holds"], text["questions"]
+
+    clauses = [holds[k] for k in ("tasks", "energy", "mail") if k in on]
+    if "plan" in on:
+        clauses.append(holds["plan"] + (holds["plan_tangents"] if "tangents" in on else ""))
+    elif "tangents" in on:
+        clauses.append(holds["tangents"])
+    if len(clauses) > 1:
+        clauses[-1] = "and " + clauses[-1]
+
+    asked = [questions["energy"]] if "energy" in on else []
+    if on & {"tasks", "plan"}:
+        asked.append(questions["outcome_after_energy" if "energy" in on else "outcome"])
+    if "plan" in on:
+        asked.append(questions["plan_tangents" if "tangents" in on else "plan"])
+    elif "tangents" in on:
+        asked.append(questions["tangents"])
+    asked.append(questions["change"])
+
+    return "\n\n".join([
+        text["intro"].format(holds="; ".join(clauses)),
+        text["lead"],
+        "\n".join(f"{n}. {q}" for n, q in enumerate(asked, 1)),
+        text["close"],
+    ])
 
 
 # ------------------------------------------------------------- markdown
@@ -354,9 +404,6 @@ def _md_mail(s: dict[str, Any]) -> list[str]:
 
 
 def _md_plan(s: dict[str, Any]) -> list[str]:
-    if (u := _unknown(s)) is not None:
-        return u
-
     def label(t: dict[str, Any]) -> str:
         why = [f"due {t['due']}"] if t["due"] else []
         if t["priority"] == "high":
@@ -369,26 +416,39 @@ def _md_plan(s: dict[str, Any]) -> list[str]:
         ("untouched", "Untouched"),
     ):
         lines += ["", f"### {title} ({len(s[key])})", *_bullets([label(t) for t in s[key]])]
-    lines += ["", f"### Tangents — activity outside the plan ({len(s['tangents'])})"]
-    lines += _bullets([f"{t['title']} — {_n(t['changes'], 'change')}" for t in s["tangents"]])
+    return lines
+
+
+_TANGENTS_TITLE = "Tangents — activity outside the plan"
+
+
+def _md_tangents(s: dict[str, Any], level: str) -> list[str]:
+    return [
+        f"{level} {_TANGENTS_TITLE} ({len(s['tangents'])})",
+        *_bullets([f"{t['title']} — {_n(t['changes'], 'change')}" for t in s["tangents"]]),
+    ]
+
+
+def _md_plan_and_tangents(s: dict[str, Any], on: Collection[str]) -> list[str]:
+    """Tangents sit under the plan when both are on, and under their own heading alone."""
+    unknown = _unknown(s)
+    if "plan" not in on:
+        return [f"## {_TANGENTS_TITLE}", *unknown] if unknown else _md_tangents(s, "##")
+    lines = ["## Plan vs reality", *(unknown or _md_plan(s))]
+    if not unknown and "tangents" in on:
+        lines += ["", *_md_tangents(s, "###")]
     return lines
 
 
 def to_markdown(d: dict[str, Any]) -> str:
     """The digest as Markdown: the data half of what Copy for AI puts on the clipboard."""
-    lines = [
-        f"# My period digest: {d['from']} to {d['to']} ({d['days']} days)",
-        "",
-        "## Tasks",
-        *_md_tasks(d["tasks"]),
-        "",
-        "## Energy",
-        *_md_energy(d["folders"], d["time"]),
-        "",
-        "## Mail filed",
-        *_md_mail(d["mail"]),
-        "",
-        "## Plan vs reality",
-        *_md_plan(d["plan"]),
-    ]
+    lines = [f"# My period digest: {d['from']} to {d['to']} ({d['days']} days)"]
+    if "tasks" in d:
+        lines += ["", "## Tasks", *_md_tasks(d["tasks"])]
+    if "folders" in d:
+        lines += ["", "## Energy", *_md_energy(d["folders"], d["time"])]
+    if "mail" in d:
+        lines += ["", "## Mail filed", *_md_mail(d["mail"])]
+    if "plan" in d:
+        lines += ["", *_md_plan_and_tangents(d["plan"], d["sections"])]
     return "\n".join(lines) + "\n"

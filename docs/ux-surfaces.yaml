@@ -1047,7 +1047,10 @@ surfaces:
       - >-
         **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one
         tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail
-        filed; plan vs reality and tangents), and the button flashes *Copied*.
+        filed; plan vs reality; tangents), and the button flashes *Copied*.
+      - >-
+        a section switched off in **Settings → Period digest** is left out of the line, the copy, the
+        prompt and the summary; an answer written over another set of sections is not shown.
       - >-
         **Summarize** sends that same prompt and data to the summary model (a local one by default)
         and shows its answer in the card, with *Written by <model>* under it. The answer belongs to
@@ -1063,6 +1066,8 @@ surfaces:
         not set up: no button. A hub that cannot be reached or does not answer in time reads
         *Could not summarize:* with which of the two, never an empty answer; an answer cut off at its
         length limit says so.
+      - >-
+        with every section off the line says so and names the Settings group, and both buttons are off.
     why: >-
       answers "where did my energy go, and did I follow the plan" with data any AI chat can read,
       or the local AI answers it in place.
@@ -1117,8 +1122,8 @@ surfaces:
         (vendored settings-group): a modal dialog over the current tab, full screen on a phone and a
         centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape
         returns to the tab, which stays as it was under it. Under the header a line names what needs
-        attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then seven
-        inset groups (eight while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current
+        attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then eight
+        inset groups (nine while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current
         value (in the attention or danger tone when it is an exception) and a chevron. A row opens
         its **sheet**, a modal over the page on every width (the Email archiving report's sheet
         spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
@@ -1346,6 +1351,29 @@ surfaces:
       - "Settings → Mirror and backup · `#settings/mirror`."
     states:
       - gone when Mirror and backups is off.
+  - id: settings.digest
+    area: settings
+    title: Period digest group
+    root: data-surface
+    reach:
+      - "Settings → Period digest, above Available features."
+    holds:
+      - >-
+        one switch row per digest section, each with one line on what it holds: **Tasks**, **Energy
+        and time**, **Mail filed**, **Plan vs reality**, **Tangents**; all on by default.
+    does:
+      - >-
+        a tap anywhere on a row switches the section at once, for this machine; History's digest
+        follows with no reload, and a line under the group says what changed.
+    states:
+      - >-
+        a switch that cannot be saved stays where it was and says why; a list that cannot be read
+        says *Digest sections unknown* with the reason.
+    why: >-
+      a machine that must keep some data out of what it pastes or summarizes switches that part off,
+      and it is not read at all.
+    links:
+      - to: history.digest
   - id: settings.data-structure
     area: settings
     title: Data structure group

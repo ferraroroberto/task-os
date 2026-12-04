@@ -64,3 +64,32 @@
 **Model choice, synthetic periods:** `gemma4_e4b` 9–24 s, and it accepted a digest with every list full (8.4k tokens). `agentic_heavy` 20–42 s with the GPU free and 121–274 s with its memory full, and its 8k context refused the full digest. The 4B `agentic_light` models misread the data or returned nothing.
 
 **Result:** verified in the browser (e2e desktop + phone, light and dark; walk against the real hub) and by unit tests. **Not verified:** a real phone; a headed walk; a real, non-synthetic period. **Date:** 2026-12-04.
+
+## Switching sections on and off (#978)
+
+**Tests:** `tests/tasks/test_digest.py` (each section switched off in turn is absent from the data, the Markdown and the prompt while the others keep their own; tangents alone; no section; a section off by default needs an explicit `true`), `tests/tasks/test_digest_summary.py` (a section switched off through the endpoint never reaches the copied text or the summary prompt a fake hub receives; the choice is saved in the config; every section off asks the model nothing), the `walk_history` leg of `tests/e2e/test_story_07_phone.py` (phone: the Settings switch, the line and the copy) and the History leg of `tests/e2e/test_story_23_ai_triage.py` (desktop: two sections off, the held answer dropped, a new summary).
+
+**User story:** I switch parts of the period digest off in Settings, and nothing of them is shown, copied or handed to a model.
+
+**Steps → expected**
+
+1. Open **Settings → Period digest** → **Tasks**, **Energy and time**, **Mail filed**, **Plan vs reality**, **Tangents**, all on.
+2. Switch **Mail filed** off → *Mail filed is left out of the digest.* History's line has no mails; **Copy for AI** holds no mail data and no mention of mail.
+3. With a summary on screen, switch **Energy and time** and **Mail filed** off → the old summary is gone; the line has neither; **Summarize** answers over what is left.
+4. Switch every section off → *Every section is off. Turn one on in Settings → Period digest.*, both buttons disabled.
+5. Switch them back on → the copy is identical to the one from before.
+
+**Screenshots (synthetic seed, fake model)**
+
+| Step | Screenshot |
+| --- | --- |
+| 2 the switches (phone, light) | [story-37-digest-sections-1-phone.png](../screenshots/story-37-digest-sections-1-phone.png) |
+| 2 the digest without mail (phone, light) | [story-37-digest-sections-2-phone.png](../screenshots/story-37-digest-sections-2-phone.png) |
+| 3 the switches (desktop, dark) | [story-37-digest-sections-3-desktop.png](../screenshots/story-37-digest-sections-3-desktop.png) |
+| 3 the summary without them (desktop, dark) | [story-37-digest-sections-4-desktop.png](../screenshots/story-37-digest-sections-4-desktop.png) |
+
+**Agent walk:** headless Chromium on a disposable instance over the synthetic seed plus synthetic changes and filed mail, desktop 1440×900 light and phone emulation 390×844 dark, against the real local hub with `gemma4_e4b`, reading the real clipboard: steps 1 to 5 as above, then tangents alone (*3 tangents*, one heading), with no page error. With every section on, the Markdown, prompt and data built from the same database are identical to those of the build without switches.
+
+**WebKit:** a switch row is built once and updated in place, so Settings re-reading the list on open never swaps a row out under a tap (probed on WebKit: the row survives the re-read).
+
+**Result:** verified in the browser (e2e desktop + phone; scripted walk with the real clipboard and the real hub) and by unit tests. **Not verified:** a real phone; a headed walk. **Date:** 2026-12-04.

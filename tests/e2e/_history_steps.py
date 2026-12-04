@@ -13,10 +13,14 @@ at the end, and their activity goes with them.
     docs/screenshots/story-07-phone-19-phone.png   History, a run of two expanded (light)
     docs/screenshots/story-07-phone-20-phone.png   History filtered to Date moved (dark)
     docs/screenshots/story-07-phone-21-phone.png   the period digest on a custom range (dark)
+    docs/screenshots/story-37-digest-sections-1-phone.png   Settings → Period digest, Mail filed off (light)
+    docs/screenshots/story-37-digest-sections-2-phone.png   the digest without it (light)
 
 The period digest card above the chips counts the same changes, and Copy for
 AI puts the prompt and the Markdown on the clipboard in one tap; the leg reads
 what was copied through a stand-in clipboard, the one every engine allows.
+Settings → Period digest then switches a section off, and neither the line nor
+the copy has a word of it; the leg switches it back on.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from playwright.sync_api import APIRequestContext, Browser, BrowserContext, Page
 
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow
 from tests.e2e._surface import surface
+from tests.e2e._ui import leave_settings
 from tests.e2e.conftest import E2E_ANCHOR, dismiss_toasts, shot
 
 KIND_KEY = "task-os.history.kind"
@@ -77,6 +82,44 @@ def _copy_for_ai(page: Page, lamp: dict) -> None:
     assert "Where did my energy go?" in copied
     assert "## Plan vs reality" in copied and "## Mail filed" in copied
     assert f"### Closed (1)\n- {lamp['title']}" in copied
+
+
+def _switch_mail_off(page: Page, shots: Path) -> None:
+    """Settings → Period digest: a section off leaves the line and the copy at once."""
+    digest = page.locator("#historyDigest")
+    line = digest.locator(".history-digest-line")
+    expect(line).to_contain_text("filed")
+    page.locator("#settingsBtn").tap()
+    row = page.locator("#paneSettings [data-section-key='mail']")
+    toggle = row.locator(".toggle")
+    expect(page.locator("#paneSettings .settings-digest-section .toggle[aria-checked='true']")).to_have_count(5)
+    assert_min_target(row)
+    toggle.tap()
+    expect(toggle).to_have_attribute("aria-checked", "false")
+    expect(page.locator("#paneSettings .settings-digest-note")).to_have_text("Mail filed is left out of the digest.")
+    page.locator("[data-surface='settings.digest']").evaluate("el => el.scrollIntoView({ block: 'center' })")
+    assert_no_horizontal_overflow(page)
+    dismiss_toasts(page)
+    shot(page, shots / "story-37-digest-sections-1-phone.png")
+    surface(page, "settings.digest")
+    leave_settings(page, tap=True)
+    expect(digest).to_have_attribute("data-state", "ok")
+    expect(line).to_contain_text("1 closed · 2 added")
+    expect(line).not_to_contain_text("filed")
+    digest.scroll_into_view_if_needed()
+    dismiss_toasts(page)
+    shot(page, shots / "story-37-digest-sections-2-phone.png")
+    page.evaluate("() => { window.__copied = null; }")
+    digest.locator(".history-digest-copy").tap()
+    expect(digest.locator(".history-digest-copy")).to_contain_text("Copied")
+    copied = page.evaluate("() => window.__copied")
+    assert "mail" not in copied.lower() and "## Plan vs reality" in copied
+    # back on: the instance is shared with the legs after this one
+    page.locator("#settingsBtn").tap()
+    toggle.tap()
+    expect(toggle).to_have_attribute("aria-checked", "true")
+    leave_settings(page, tap=True)
+    expect(line).to_contain_text("filed")
 
 
 def _custom_range(page: Page, shots: Path) -> None:
@@ -135,6 +178,7 @@ def _walk(browser: Browser, new_context, base: str, shots: Path) -> None:
         shot(page, shots / "story-07-phone-19-phone.png")
         surface(page, "history.pane")
         _copy_for_ai(page, lamp)
+        _switch_mail_off(page, shots)
 
         # The row opens its task; leaving the drawer comes back to History.
         run.locator(".action-row-main").tap()
