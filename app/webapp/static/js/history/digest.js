@@ -100,7 +100,6 @@ function dateField(ctx, label, key) {
   input.type = 'date';
   input.value = dg[key];
   input.max = todayISO();
-  input.dataset.track = 'history.digest-' + key;
   input.addEventListener('change', function () {
     if (!input.value) return;
     dg[key] = input.value;
@@ -123,7 +122,11 @@ export function renderDigest(ctx) {
   const parts = [el('h3', 'overline history-digest-title', 'Period digest'), periodPicker(ctx)];
   if (dg.period === 'custom') {
     const range = el('div', 'history-digest-range');
-    range.append(dateField(ctx, 'From', 'from'), dateField(ctx, 'To', 'to'));
+    const from = dateField(ctx, 'From', 'from');
+    from.querySelector('input').dataset.track = 'history.digest-from';
+    const to = dateField(ctx, 'To', 'to');
+    to.querySelector('input').dataset.track = 'history.digest-to';
+    range.append(from, to);
     range.appendChild(el('span', 'muted history-digest-cap', 'Up to ' + MAX_DAYS + ' days'));
     parts.push(range);
   }
