@@ -443,6 +443,18 @@ def _enrich_config(enrich: dict[str, Any]) -> EnrichConfig:
     )
 
 
+def _summary_model(value: Any) -> str:
+    """``ai.summary_model``: absent is the local default; present and empty is
+    refused and stays empty, so the summary never borrows ``ai.model``."""
+    model = str(value or "").strip()
+    if not model:
+        logger.warning(
+            "⚠️ config: ai.summary_model is empty — the period summary is refused until it names "
+            "a local model (remove the key for the default, %s)", AIConfig.summary_model,
+        )
+    return model
+
+
 def _ai_config(ai: dict[str, Any]) -> AIConfig:
     return AIConfig(
         enabled=bool(ai.get("enabled", AIConfig.enabled)),
@@ -452,6 +464,7 @@ def _ai_config(ai: dict[str, Any]) -> AIConfig:
             ai.get("timeout_seconds"), AIConfig.timeout_seconds,
             "ai.timeout_seconds",
         ),
+        summary_model=_summary_model(ai.get("summary_model", AIConfig.summary_model)),
         summary_timeout_seconds=_as_float(
             ai.get("summary_timeout_seconds"), AIConfig.summary_timeout_seconds,
             "ai.summary_timeout_seconds",

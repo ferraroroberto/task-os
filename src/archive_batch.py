@@ -207,7 +207,7 @@ class ArchiveBatchService(ItemActions):
         # of the two wait, and its own model, because filing mail and triaging
         # tasks are different jobs.
         self.ai = ai_client if ai_client is not None else AIClient(
-            config, model=cfg.model, timeout=cfg.ai_timeout_seconds,
+            config, model=cfg.model or None, timeout=cfg.ai_timeout_seconds,
         )
         self.model = getattr(self.ai, "model", "") or ""
         self.placeholders = dict(config.placeholders)

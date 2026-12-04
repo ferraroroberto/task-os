@@ -69,12 +69,21 @@ class AIConfig:
     client constant, because the hub's model catalogue changes independently
     of task-os. ``summary_timeout_seconds`` is the period summary's own bound:
     it writes a long answer, far past a triage's ``timeout_seconds``.
+
+    ``summary_model`` is the period summary's own model, never ``model``: the
+    summary reads a whole period of task titles and folder names, so its default
+    is an open-weight model the hub runs itself. Measured on synthetic periods,
+    ``gemma4_e4b`` answers in 9–24 s, a first load included, and its 16k context
+    takes a digest with every list full (about 8.4k tokens), which the 8k
+    context of ``agentic_heavy`` refuses; the 4B ``agentic_light`` models
+    misread the data or spend the whole budget reasoning.
     """
 
     enabled: bool = True
     base_url: str = "http://127.0.0.1:8000"
     model: str = "claude_haiku"
     timeout_seconds: float = 30.0
+    summary_model: str = "gemma4_e4b"
     summary_timeout_seconds: float = 180.0
 
 

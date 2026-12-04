@@ -48,3 +48,19 @@
 
 **Result:** verified in the browser (e2e desktop + phone, light and dark; scripted walk against the real hub) and by unit tests. **Not verified:** a real phone; a headed walk. **Date:** 2026-12-04.
 
+## Summarize on a local model (#975)
+
+**Tests:** `tests/tasks/test_digest_summary.py` (with `ai.model` = `claude_haiku` the fake hub is asked for `gemma4_e4b` only and triage keeps `ai.model`; a configured `ai.summary_model` is the one asked; an empty one is warned about, refused by name and never sent anywhere) and the History leg of `tests/e2e/test_story_23_ai_triage.py` (the card names the summary's model). The four screenshots above carry that line.
+
+**User story:** I press **Summarize** and the period is read by a model on my own machine, which the card names.
+
+**Steps → expected**
+
+1. Leave `ai.model` on its default, press **Summarize** → the hub is asked for `ai.summary_model`; under the answer, *Written by Gemma4 E4b*.
+2. Set `ai.summary_model` to `""` → a startup warning; **Summarize** reads *Could not summarize: no ai.summary_model in config*.
+
+**Agent walk:** headless desktop Chromium (1440×900) on a disposable instance over the synthetic seed plus three synthetic tasks, `ai.model` = `claude_haiku`, against the real local hub with `gemma4_e4b` loaded cold: the answer showed 20.3 s after the press (18.6 s in the hub call), named *Written by Gemma4 E4b*, with no page error. It answered the four questions with the right totals, but called all 11 planned tasks high priority, which they are not.
+
+**Model choice, synthetic periods:** `gemma4_e4b` 9–24 s, and it accepted a digest with every list full (8.4k tokens). `agentic_heavy` 20–42 s with the GPU free and 121–274 s with its memory full, and its 8k context refused the full digest. The 4B `agentic_light` models misread the data or returned nothing.
+
+**Result:** verified in the browser (e2e desktop + phone, light and dark; walk against the real hub) and by unit tests. **Not verified:** a real phone; a headed walk; a real, non-synthetic period. **Date:** 2026-12-04.

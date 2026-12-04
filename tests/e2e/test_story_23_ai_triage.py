@@ -86,6 +86,8 @@ def _summarize(page: Page) -> None:
     expect(answer).to_have_attribute("data-state", "ok")
     expect(answer.locator("h4.history-digest-title")).to_have_text("Summary · Tue 1 Sep – Mon 7 Sep")
     expect(answer.locator(".history-digest-text li")).to_have_count(4)
+    # the card names the summary's own model, not ``ai.model`` ("fake" here)
+    expect(answer.locator(".history-digest-model")).to_have_text("Written by Gemma4 E4b")
     # another period is another answer: this one is only shown for its own window
     digest.locator("[data-value='30']").click()
     expect(answer).to_have_count(0)

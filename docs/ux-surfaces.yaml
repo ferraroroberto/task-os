@@ -1049,9 +1049,9 @@ surfaces:
         tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail
         filed; plan vs reality and tangents), and the button flashes *Copied*.
       - >-
-        **Summarize** sends that same prompt and data to the local AI and shows its answer in the
-        card. The answer belongs to its period: another period hides it, coming back shows it again,
-        and nothing stores it.
+        **Summarize** sends that same prompt and data to the summary model (a local one by default)
+        and shows its answer in the card, with *Written by <model>* under it. The answer belongs to
+        its period: another period hides it, coming back shows it again, and nothing stores it.
     states:
       - >-
         the digest is read ahead whenever the tab is shown, the period changes or a write lands, so
