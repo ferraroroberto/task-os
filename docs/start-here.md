@@ -70,7 +70,7 @@ git rev-parse --short HEAD
 .\tasks.bat ls
 ```
 
-- **Check:** the first command prints `added #1` with the title, the second lists it, and it shows under Today in the app. Then pick your name in Settings, You are.
+- **Check:** the first command prints `added` with the new task's number and title, the second lists it, and it shows under Today in the app. Then pick your name in Settings, You are.
 - **If it fails:** run `.\tasks.bat -v ls`, which says whether it talked to the running app or opened the database directly, and read `data\logs\task-os.log`.
 
 ## 6. Optional: GitHub issue sync (human)
