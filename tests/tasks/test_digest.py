@@ -2,19 +2,14 @@
 
 from __future__ import annotations
 
-import json
 import sqlite3
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from src import archive_store, time_repo
-from src import config as cfgmod
-from src import db as dbmod
 from src import tasks_repo as repo
 from src.tasks.digest import MAX_WINDOW_DAYS, digest, prompt
-from tests.conftest import write_test_config
 from tests.fixtures.seed import seed
 from tests.tasks._support import ANCHOR, _at
 
@@ -176,22 +171,15 @@ def test_the_prompt_is_the_versioned_file() -> None:
     assert "Where did my energy go?" in text and "Unknown" in text
 
 
-def test_the_endpoint_returns_data_markdown_and_prompt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    path = write_test_config(tmp_path / "config.json")
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    raw["your_name"] = "Ada Example"
-    path.write_text(json.dumps(raw), encoding="utf-8")
-    monkeypatch.setenv(cfgmod.CONFIG_PATH_ENV, str(path))
-    monkeypatch.setenv(dbmod.DB_PATH_ENV, str(tmp_path / "tasks.db"))
-    from app.webapp.server import create_app
-
-    with TestClient(create_app(), client=("127.0.0.1", 50000)) as c:
-        tid = c.post("/api/tasks", json={"title": "Water the plants"}).json()["id"]
-        c.patch(f"/api/tasks/{tid}", json={"status": "done"})
-        d = c.get("/api/digest").json()
-        assert d["actors"] == ["Ada Example", "me"] and d["days"] == 7
-        assert [t["title"] for t in d["tasks"]["closed"]] == ["Water the plants"]
-        assert d["prompt"] == prompt() and d["markdown"].startswith("# My period digest")
-        assert d["time"]["state"] in ("ok", "unknown")
-        bad = c.get("/api/digest", params={"from": "2026-01-01", "to": "2026-12-31"})
-        assert bad.status_code == 422 and bad.json()["error"]["code"]
+def test_the_endpoint_returns_data_markdown_and_prompt(owner_client: TestClient) -> None:
+    c = owner_client
+    tid = c.post("/api/tasks", json={"title": "Water the plants"}).json()["id"]
+    c.patch(f"/api/tasks/{tid}", json={"status": "done"})
+    d = c.get("/api/digest").json()
+    assert d["actors"] == ["Ada Example", "me"] and d["days"] == 7
+    assert [t["title"] for t in d["tasks"]["closed"]] == ["Water the plants"]
+    assert d["prompt"] == prompt() and d["markdown"].startswith("# My period digest")
+    # the test install has no time-tracker members: whose minutes they are is unknown
+    assert d["time"]["state"] == "unknown"
+    bad = c.get("/api/digest", params={"from": "2026-01-01", "to": "2026-12-31"})
+    assert bad.status_code == 422 and bad.json()["error"]["code"]

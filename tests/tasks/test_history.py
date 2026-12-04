@@ -2,18 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import sqlite3
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
 from src import tasks_repo as repo
 from src.tasks.history import classify, group_changes, history
-from tests.conftest import write_test_config
 from tests.tasks._support import _at
 
 ME = ["me"]
@@ -127,23 +122,15 @@ def test_group_changes_starts_a_day_per_local_day() -> None:
     assert [d["day"] for d in group_changes(rows)] == ["2026-08-17", "2026-08-16"]
 
 
-def test_the_endpoint_reads_the_viewers_own_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    path = write_test_config(tmp_path / "config.json")
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    raw["your_name"] = "Ada Example"
-    path.write_text(json.dumps(raw), encoding="utf-8")
-    monkeypatch.setenv(cfgmod.CONFIG_PATH_ENV, str(path))
-    monkeypatch.setenv(dbmod.DB_PATH_ENV, str(tmp_path / "tasks.db"))
-    from app.webapp.server import create_app
-
-    with TestClient(create_app(), client=("127.0.0.1", 50000)) as c:
-        tid = c.post("/api/tasks", json={"title": "Water the plants"}).json()["id"]
-        c.patch(f"/api/tasks/{tid}", json={"priority": "high"})
-        c.patch(f"/api/tasks/{tid}", json={"priority": "low"}, headers={"X-Actor": "someone"})
-        feed = c.get("/api/history").json()
-        assert feed["actors"] == ["Ada Example", "me"]
-        [group] = feed["days"][0]["groups"]
-        assert [e["field"] for e in group["entries"]] == ["priority", "created"]
-        assert c.get("/api/history", params={"kind": "priority"}).json()["counts"]["priority"] == 1
-        bad = c.get("/api/history", params={"kind": "nope"})
-        assert bad.status_code == 422 and bad.json()["error"]["code"]
+def test_the_endpoint_reads_the_viewers_own_changes(owner_client: TestClient) -> None:
+    c = owner_client
+    tid = c.post("/api/tasks", json={"title": "Water the plants"}).json()["id"]
+    c.patch(f"/api/tasks/{tid}", json={"priority": "high"})
+    c.patch(f"/api/tasks/{tid}", json={"priority": "low"}, headers={"X-Actor": "someone"})
+    feed = c.get("/api/history").json()
+    assert feed["actors"] == ["Ada Example", "me"]
+    [group] = feed["days"][0]["groups"]
+    assert [e["field"] for e in group["entries"]] == ["priority", "created"]
+    assert c.get("/api/history", params={"kind": "priority"}).json()["counts"]["priority"] == 1
+    bad = c.get("/api/history", params={"kind": "nope"})
+    assert bad.status_code == 422 and bad.json()["error"]["code"]
