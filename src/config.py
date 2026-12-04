@@ -452,6 +452,10 @@ def _ai_config(ai: dict[str, Any]) -> AIConfig:
             ai.get("timeout_seconds"), AIConfig.timeout_seconds,
             "ai.timeout_seconds",
         ),
+        summary_timeout_seconds=_as_float(
+            ai.get("summary_timeout_seconds"), AIConfig.summary_timeout_seconds,
+            "ai.summary_timeout_seconds",
+        ),
     )
 
 

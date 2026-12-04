@@ -1,4 +1,13 @@
-"""Story 23 — AI suggestions are staged, then explicitly accepted (#95)."""
+"""Story 23 — AI suggestions are staged, then explicitly accepted (#95).
+
+The same AI-enabled instance then walks story 37's other half: History's
+**Summarize** answers the period digest with the local AI (#972).
+
+    docs/screenshots/story-37-digest-summary-1-desktop.png   the summary under the digest (light)
+    docs/screenshots/story-37-digest-summary-2-desktop.png   the same, dark
+    docs/screenshots/story-37-digest-summary-3-phone.png     the summary on a phone (light)
+    docs/screenshots/story-37-digest-summary-4-phone.png     the same, dark
+"""
 
 from __future__ import annotations
 
@@ -10,6 +19,7 @@ import pytest
 from playwright.sync_api import Browser, Page, expect
 
 from tests.conftest import write_test_config
+from tests.e2e._surface import surface
 from tests.e2e._ui import board_mode, close_filter_sheet, open_filter_sheet, open_settings_sheet
 from tests.e2e.conftest import E2E_ANCHOR, _get, booted, e2e_workdir, hold_toasts, shot
 from tests.fixtures.anthropic_fake import FakeAnthropic
@@ -18,13 +28,27 @@ from tests.fixtures.seed import seed_db
 DESKTOP = {"width": 1440, "height": 900}
 PHONE = {"width": 390, "height": 844}
 
+SUMMARY = """## Where your energy went
+
+- **Home** took most of it: the planning and the follow-ups.
+- Errands came second, mostly small closes.
+
+## What to change next
+
+1. Give the two untouched planned tasks a fixed slot.
+2. Batch the errands into one afternoon.
+"""
+
 
 class AIInstance:
     def __init__(self, base: str) -> None:
         self.base = base
 
 
-def _suggestions(body: dict) -> str:
+def _answer(body: dict) -> str:
+    """The fake model: the summary for the digest prompt, else triage suggestions."""
+    if body["system"].startswith("Below is a digest"):
+        return SUMMARY
     context = json.loads(body["messages"][0]["content"])
     project = context["projects"][0]
     return json.dumps({
@@ -44,12 +68,30 @@ def ai_webapp() -> Iterator[AIInstance]:
     work = e2e_workdir("ai-triage")
     db = work / "tasks.db"
     seed_db(db, anchor=E2E_ANCHOR)
-    with FakeAnthropic(_suggestions) as hub:
+    with FakeAnthropic(_answer) as hub:
         config = write_test_config(
             work / "config.json", ai_enabled=True, ai_base_url=hub.url, ai_model="fake",
         )
         with booted(work, db, config) as base:
             yield AIInstance(base)
+
+
+def _summarize(page: Page) -> None:
+    """Open History and press Summarize; the answer lands under the digest with its period."""
+    page.locator("nav.tabs .tab[data-tab='history']").click()
+    digest = page.locator("#historyDigest")
+    expect(digest).to_have_attribute("data-state", "ok")
+    digest.locator(".history-digest-summarize").click()
+    answer = digest.locator(".history-digest-answer")
+    expect(answer).to_have_attribute("data-state", "ok")
+    expect(answer.locator("h4.history-digest-title")).to_have_text("Summary · Tue 1 Sep – Mon 7 Sep")
+    expect(answer.locator(".history-digest-text li")).to_have_count(4)
+    # another period is another answer: this one is only shown for its own window
+    digest.locator("[data-value='30']").click()
+    expect(answer).to_have_count(0)
+    digest.locator("[data-value='7']").click()
+    expect(answer).to_have_attribute("data-state", "ok")
+    expect(digest).to_have_attribute("data-state", "ok")
 
 
 def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -> None:
@@ -89,6 +131,15 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     expect(card.locator("#statusAI")).to_contain_text("reachable")
     desktop.close()
 
+    for n, scheme in ((1, "light"), (2, "dark")):
+        context = browser.new_context(viewport=DESKTOP, color_scheme=scheme)
+        history = context.new_page()
+        history.goto(base + "/")
+        _summarize(history)
+        shot(history, shots / f"story-37-digest-summary-{n}-desktop.png")
+        surface(history, "history.digest-summary")
+        context.close()
+
     phone = browser.new_context(
         viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark",
     )
@@ -102,3 +153,14 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     expect(mobile.locator("#paneBoard .board-status .board-col[data-col='inbox'] .ai-suggestion").first).to_be_visible()
     shot(mobile, shots / "story-23-ai-triage-3-phone.png")
     phone.close()
+
+    for n, scheme in ((3, "light"), (4, "dark")):
+        context = browser.new_context(
+            viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme=scheme,
+        )
+        history = context.new_page()
+        history.goto(base + "/")
+        _summarize(history)
+        history.locator("#historyDigest").scroll_into_view_if_needed()
+        shot(history, shots / f"story-37-digest-summary-{n}-phone.png")
+        context.close()

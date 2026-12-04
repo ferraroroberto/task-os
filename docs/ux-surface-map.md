@@ -745,10 +745,14 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** the top of History, above the kind chips.
-- **Holds:** **Last 7 days** (the default) · **Last 30 days** · **Custom** (a From and a To date, up to 92 days), one line of what the period holds (*3 closed · 1 added · 2 of 5 planned done · 1h 30m tracked · 4 mails filed*) and **Copy for AI**.
-- **Does:** **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail filed; plan vs reality and tangents), and the button flashes *Copied*.
-- **States:** the digest is read ahead whenever the tab is shown, the period changes or a write lands, so the copy never waits on the network; while it reads the line says so and the button is off. A source that cannot be read reads *unknown* in the line and the data, never 0; a digest that cannot be read shows the reason.
-- **Why:** answers "where did my energy go, and did I follow the plan" with data any AI chat can read, without the app calling one.
+- **Holds:** **Last 7 days** (the default) · **Last 30 days** · **Custom** (a From and a To date, up to 92 days), one line of what the period holds (*3 closed · 1 added · 2 of 5 planned done · 1h 30m tracked · 4 mails filed*) and **Copy for AI**; where this machine has AI set up, **Summarize** beside it, and its answer below under *Summary · Tue 1 Sep – Mon 7 Sep*.
+- **Does:**
+  - **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail filed; plan vs reality and tangents), and the button flashes *Copied*.
+  - **Summarize** sends that same prompt and data to the local AI and shows its answer in the card. The answer belongs to its period: another period hides it, coming back shows it again, and nothing stores it.
+- **States:**
+  - the digest is read ahead whenever the tab is shown, the period changes or a write lands, so the copy never waits on the network; while it reads the line says so and the button is off. A source that cannot be read reads *unknown* in the line and the data, never 0; a digest that cannot be read shows the reason.
+  - while a summary is written the card says *Summarizing…* and **Summarize** is off. AI off or not set up: no button. A hub that cannot be reached or does not answer in time reads *Could not summarize:* with which of the two, never an empty answer; an answer cut off at its length limit says so.
+- **Why:** answers "where did my energy go, and did I follow the plan" with data any AI chat can read, or the local AI answers it in place.
 
 ### `history.kinds` Kind chips
 

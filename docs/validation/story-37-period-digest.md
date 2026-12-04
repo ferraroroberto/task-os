@@ -1,4 +1,4 @@
-# Story 37 — Where did my energy go (#971)
+# Story 37 — Where did my energy go (#971, #972)
 
 **Issue:** #971. **Tests:** `tests/tasks/test_digest.py` (each section on a seeded database: closed, added, comments and slips; changes per folder; tracked time; mail filed; plan vs reality with its tangents; an unreadable source reported as unknown; the empty window; the window cap; the endpoint) and the digest steps of the `walk_history` leg inside `tests/e2e/test_story_07_phone.py`, walked by `tests/e2e/_history_steps.py` (WebKit device emulation, 390×844, light then dark).
 
@@ -22,3 +22,29 @@
 **Agent walk:** a desktop Chromium walk (1440×900) on a disposable instance over the synthetic seed, with the clipboard permission granted: History shows the card above the chips, **Copy for AI** puts the prompt and the Markdown on the real system clipboard (read back through `navigator.clipboard.readText`), and **Last 30 days** re-reads a wider window.
 
 **Result:** verified in the browser (e2e phone, light and dark, scripted walk; desktop Chromium walk with the real clipboard) and by unit tests. **Not verified:** a real phone's clipboard; pasting the result into an AI chat. **Date:** 2026-12-04.
+
+## Summarize in the app (#972)
+
+**Tests:** `tests/tasks/test_digest_summary.py` against a fake hub (the model is handed exactly the prompt and Markdown Copy for AI copies; unreachable; too slow; empty answer; cut off; AI off; feature switched off; bad window) and the History leg of `tests/e2e/test_story_23_ai_triage.py` (the AI-enabled instance; desktop 1440×900 and phone 390×844, light and dark). The AI-off instance of the `walk_history` leg shows no button.
+
+**User story:** With the local AI set up, I press **Summarize** next to **Copy for AI** and read the period's summary in the app.
+
+**Steps → expected**
+
+1. Open **History** → the digest card shows **Summarize** beside **Copy for AI**.
+2. Press **Summarize** → *Summarizing…*, then the answer below, under *Summary · <from> – <to>*.
+3. Pick **Last 30 days** → the answer is gone; back to **Last 7 days** → it is there again.
+4. AI off or not set up → no **Summarize**.
+5. Hub unreachable → *Could not summarize: local AI hub unavailable*; too slow → *Could not summarize: local AI hub did not finish in time*.
+
+**Screenshots (fake model)**
+
+| Theme | Desktop 1440×900 | Phone 390×844 |
+| --- | --- | --- |
+| light | [story-37-digest-summary-1-desktop.png](../screenshots/story-37-digest-summary-1-desktop.png) | [story-37-digest-summary-3-phone.png](../screenshots/story-37-digest-summary-3-phone.png) |
+| dark | [story-37-digest-summary-2-desktop.png](../screenshots/story-37-digest-summary-2-desktop.png) | [story-37-digest-summary-4-phone.png](../screenshots/story-37-digest-summary-4-phone.png) |
+
+**Agent walk:** headless desktop Chromium on a disposable instance over the synthetic seed, against the real local hub with `claude_haiku`: the summary arrived in about 17 s, answered the prompt's four questions from the seeded data, and rendered with no page error. Pointed at a closed port, and then given a 0.3 s bound, the card named *unavailable* and *did not finish in time*.
+
+**Result:** verified in the browser (e2e desktop + phone, light and dark; scripted walk against the real hub) and by unit tests. **Not verified:** a real phone; a headed walk. **Date:** 2026-12-04.
+

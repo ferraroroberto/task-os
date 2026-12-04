@@ -121,7 +121,7 @@ Settings → Available features lists the coarse blocks of the app that sit on o
 | Calendar lane | The calendar beside Today and its refresh; no feed is fetched. |
 | Issue sync | The forge sync poller, the drawer's issue panel, the issues group of Search; the Sync commands. |
 | Email and folders | Everything that reads through folder-explorer: the folders and emails groups of Search, the folder picker's search, the flagged-mail capture poller and Inbox archiving. |
-| Local AI | Everything that reads through the local model hub: voice quick-add, spoken-line enrichment and AI Inbox triage. |
+| Local AI | Everything that reads through the local model hub: voice quick-add, spoken-line enrichment, AI Inbox triage and History's period summary. |
 | Mirror and backups | The markdown mirror and its watcher, and the daily database copy. |
 | Publish host address | **Off by default.** Writes this PC's address to a shared-folder file at startup; see below. It owns no screen and no route. |
 

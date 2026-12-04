@@ -98,18 +98,24 @@ class AIClient:
             "checked_at": self._probe.checked_at,
         }
 
-    def complete(self, *, system: str, user: str, max_tokens: int) -> str:
-        """Make one non-streaming request; refuse concurrent AI work."""
+    def complete(self, *, system: str, user: str, max_tokens: int, cut_off_note: str = "") -> str:
+        """Make one non-streaming request; refuse concurrent AI work.
+
+        ``cut_off_note`` is appended to an answer the token budget cut short, so
+        a caller that shows prose never passes half of it off as the whole.
+        """
         if not self._request_lock.acquire(blocking=False):
             raise AIError(
                 "ai_in_flight", "another local AI request is already in progress", http_status=409,
             )
         try:
-            return self._complete_once(system=system, user=user, max_tokens=max_tokens)
+            return self._complete_once(
+                system=system, user=user, max_tokens=max_tokens, cut_off_note=cut_off_note,
+            )
         finally:
             self._request_lock.release()
 
-    def _complete_once(self, *, system: str, user: str, max_tokens: int) -> str:
+    def _complete_once(self, *, system: str, user: str, max_tokens: int, cut_off_note: str) -> str:
         """The single SDK call behind :meth:`complete`."""
         # Imported here, not at module level: the SDK is ~1.5 s of import and every
         # process that imports this module (the server, the CLI, every disposable
@@ -171,7 +177,10 @@ class AIClient:
         )
         if not text:
             raise AIError(
-                "ai_empty_response", "local AI returned no suggestions", http_status=502,
+                "ai_empty_response", "local AI returned an empty answer", http_status=502,
                 detail=f"stop_reason={getattr(message, 'stop_reason', None)}",
             )
+        if cut_off_note and getattr(message, "stop_reason", None) == "max_tokens":
+            logger.warning("⚠️ ai: the answer was cut off at %d tokens", max_tokens)
+            return f"{text}\n\n{cut_off_note}"
         return text

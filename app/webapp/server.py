@@ -67,7 +67,8 @@ open issues → coding tasks, first pass 10 s after startup then every
 ``src.email_capture.EmailCaptureService`` (flagged emails in the archiver's
 read-only index → Inbox tasks, every ``capture.email_poll_minutes``).
 ``src.voice.VoiceClient`` (``app.state.voice``), ``src.enrich.EnrichClient``
-(``app.state.enrich``) and ``src.ai.AIClient`` (``app.state.ai``)
+(``app.state.enrich``) and ``src.ai.AIClient`` (``app.state.ai``,
+``app.state.digest_ai``)
 are the exceptions with no
 thread to start: voice quick-add is a cached reachability probe of the
 transcription endpoint plus one forwarding POST per recording, and enrichment
@@ -281,6 +282,9 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     # One Anthropic-SDK client for staged triage now and generated notes later.
     # No worker of its own: a cached reachability probe plus explicit requests.
     app.state.ai = AIClient(config)
+    # The period summary's own client: a longer bound, and its own in-flight
+    # lock so a summary being written never refuses a triage.
+    app.state.digest_ai = AIClient(config, timeout=config.ai.summary_timeout_seconds)
     # No thread of its own either: a run is started on demand and drives the
     # archiver's batch CLI in one worker thread for its lifetime.
     app.state.archive = ArchiveBatchService(config)

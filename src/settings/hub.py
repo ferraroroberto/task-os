@@ -62,18 +62,20 @@ class EnrichConfig:
 
 @dataclass(frozen=True)
 class AIConfig:
-    """Staged AI inbox triage through the local LLM hub.
+    """The local LLM hub's AI features: Inbox triage and the period summary.
 
     ``enabled`` is the explicit off switch. ``base_url`` is the hub root used
     by the Anthropic SDK; ``model`` is deliberately configuration, never a
     client constant, because the hub's model catalogue changes independently
-    of task-os.
+    of task-os. ``summary_timeout_seconds`` is the period summary's own bound:
+    it writes a long answer, far past a triage's ``timeout_seconds``.
     """
 
     enabled: bool = True
     base_url: str = "http://127.0.0.1:8000"
     model: str = "claude_haiku"
     timeout_seconds: float = 30.0
+    summary_timeout_seconds: float = 180.0
 
 
 @dataclass(frozen=True)

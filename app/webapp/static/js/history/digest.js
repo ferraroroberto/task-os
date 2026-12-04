@@ -1,17 +1,22 @@
 /* task-os — History's period digest: a period picker, one line saying what
- * the period holds, and Copy for AI (prompt + Markdown data, one action).
+ * the period holds, Copy for AI (prompt + Markdown data, one action) and, where
+ * this machine has AI set up, Summarize.
  *
  * `GET /api/digest` (src/tasks/digest.py) builds the data, the Markdown and
  * the prompt; this part only picks the window and copies. The digest is read
  * ahead, whenever the tab is shown, the period changes or a write lands, so
  * the copy itself awaits nothing: a phone browser only lets the clipboard be
- * written inside the tap, before any network wait. Each part takes the
- * composer's `ctx` first (history.js). */
+ * written inside the tap, before any network wait.
+ *
+ * `POST /api/digest/summary` answers that same prompt and data with the local
+ * AI. The answer is held with the window it covers and shown only while that
+ * window is the picked one; a re-read of the digest leaves it in place, nothing
+ * stores it. Each part takes the composer's `ctx` first (history.js). */
 
 'use strict';
 
 import { api, qs } from '../../api.js';
-import { addDays, copyText, todayISO } from '../../format.js';
+import { addDays, copyText, fmtDay, renderMarkdown, todayISO } from '../../format.js';
 import { fmtMinutes } from '../../time-format.js';
 
 // The server's window cap (src/tasks/digest.py MAX_WINDOW_DAYS).
@@ -63,6 +68,7 @@ export async function loadDigest(ctx) {
     const data = await api('/api/digest' + qs({ from: w.from, to: w.to }));
     if (seq !== dg.seq) return;
     dg.data = data;
+    dg.canSummarize = !!data.summarize;
   } catch (err) {
     if (seq !== dg.seq) return;
     dg.error = (err && err.message) || 'the server did not answer';
@@ -115,7 +121,71 @@ function status(dg) {
   return el('p', 'history-digest-line', summary(dg.data));
 }
 
-/** The digest card: period, the custom range when picked, the summary line and Copy for AI. */
+/** Ask the local AI for the picked window; its outcome is kept with that window. */
+async function summarize(ctx) {
+  const dg = ctx.st.digest;
+  const w = windowOf(dg);
+  const answer = { from: w.from, to: w.to, busy: true, text: '', error: null };
+  dg.answer = answer;
+  renderDigest(ctx);
+  try {
+    const out = await api('/api/digest/summary', { method: 'POST', body: { from: w.from, to: w.to } });
+    answer.text = out.summary;
+  } catch (err) {
+    answer.error = (err && err.message) || 'the server did not answer';
+  }
+  answer.busy = false;
+  renderDigest(ctx);
+}
+
+/** The AI's answer for the picked window, under the period it covers; null when there is none. */
+function answerBlock(dg) {
+  const a = dg.answer;
+  const w = windowOf(dg);
+  if (!a || a.from !== w.from || a.to !== w.to) return null;
+  const box = el('div', 'history-digest-answer');
+  box.dataset.state = a.busy ? 'loading' : a.error ? 'error' : 'ok';
+  box.setAttribute('aria-live', 'polite');
+  box.appendChild(el('h4', 'overline history-digest-title', 'Summary · ' + fmtDay(a.from) + ' – ' + fmtDay(a.to)));
+  if (a.busy) {
+    box.appendChild(el('p', 'history-digest-line muted', 'Summarizing… this can take a minute or two.'));
+  } else if (a.error) {
+    box.appendChild(el('p', 'history-digest-line history-digest-error', 'Could not summarize: ' + a.error));
+  } else {
+    const text = el('div', 'markdown history-digest-text');
+    text.innerHTML = renderMarkdown(a.text);   // escapes everything it does not itself write
+    box.appendChild(text);
+  }
+  return box;
+}
+
+/** Summarize (only where this machine has AI set up) and Copy for AI. */
+function actions(ctx) {
+  const dg = ctx.st.digest;
+  const box = el('div', 'history-digest-actions');
+  if (dg.canSummarize) {
+    const run = el('button', 'button-surface history-digest-summarize', 'Summarize');
+    run.type = 'button';
+    run.dataset.track = 'history.digest-summarize';
+    run.disabled = !dg.data || !!(dg.answer && dg.answer.busy);
+    run.title = 'Asks the local AI with the same prompt and data that Copy for AI copies';
+    run.addEventListener('click', function () { summarize(ctx); });
+    box.appendChild(run);
+  }
+  const copy = el('button', 'button-surface history-digest-copy', 'Copy for AI');
+  copy.type = 'button';
+  copy.dataset.track = 'history.digest-copy';
+  copy.disabled = !dg.data;
+  copy.title = 'Copies a ready prompt and this period\'s data, to paste into any AI chat';
+  copy.addEventListener('click', function () {
+    if (!dg.data) return;
+    copyText(dg.data.prompt + '\n\n---\n\n' + dg.data.markdown, copy);
+  });
+  box.appendChild(copy);
+  return box;
+}
+
+/** The digest card: period, the custom range when picked, the counts line, its actions and the AI's answer. */
 export function renderDigest(ctx) {
   const dg = ctx.st.digest;
   const host = ctx.els.digest;
@@ -132,17 +202,10 @@ export function renderDigest(ctx) {
   }
   const foot = el('div', 'history-digest-foot');
   foot.appendChild(status(dg));
-  const copy = el('button', 'button-surface history-digest-copy', 'Copy for AI');
-  copy.type = 'button';
-  copy.dataset.track = 'history.digest-copy';
-  copy.disabled = !dg.data;
-  copy.title = 'Copies a ready prompt and this period\'s data, to paste into any AI chat';
-  copy.addEventListener('click', function () {
-    if (!dg.data) return;
-    copyText(dg.data.prompt + '\n\n---\n\n' + dg.data.markdown, copy);
-  });
-  foot.appendChild(copy);
+  foot.appendChild(actions(ctx));
   parts.push(foot);
+  const answer = answerBlock(dg);
+  if (answer) parts.push(answer);
   host.dataset.state = dg.error ? 'error' : dg.data ? 'ok' : 'loading';
   host.replaceChildren.apply(host, parts);
 }
