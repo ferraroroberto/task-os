@@ -14,6 +14,7 @@ Responder = Callable[[dict[str, Any]], str]
 class _Server(ThreadingHTTPServer):
     requests: list[dict[str, Any]]
     responder: Responder
+    stop_reason: str
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -33,7 +34,7 @@ class _Handler(BaseHTTPRequestHandler):
             "role": "assistant",
             "content": [{"type": "text", "text": text}],
             "model": body.get("model", "fake"),
-            "stop_reason": "end_turn",
+            "stop_reason": self.server.stop_reason,  # type: ignore[attr-defined]
             "stop_sequence": None,
             "usage": {"input_tokens": 10, "output_tokens": 20},
         }).encode("utf-8")
@@ -45,10 +46,11 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class FakeAnthropic:
-    def __init__(self, responder: Responder) -> None:
+    def __init__(self, responder: Responder, *, stop_reason: str = "end_turn") -> None:
         self.server = _Server(("127.0.0.1", 0), _Handler)
         self.server.requests = []
         self.server.responder = responder
+        self.server.stop_reason = stop_reason
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
     @property

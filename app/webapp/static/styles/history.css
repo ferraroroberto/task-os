@@ -50,9 +50,9 @@
 .history-foot .muted { font-size: var(--font-body-sm); }
 
 /* The period digest card above the chips (js/history/digest.js): the vendored
-   segmented control picks the period, a custom range adds two date fields, and
-   the foot is the one summary line beside Copy for AI, wrapping under it on a
-   phone. */
+   segmented control picks the period, a custom range adds two date fields, the
+   foot is the one counts line beside Summarize and Copy for AI, wrapping under
+   it on a phone, and the AI's answer sits below, set off by a rule. */
 .history-digest {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -79,4 +79,13 @@
   font-variant-numeric: tabular-nums;
 }
 .history-digest-error { color: var(--danger-text); }
-.history-digest-copy { flex: none; }
+.history-digest-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); flex: none; }
+.history-digest-answer {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-sm);
+}
+.history-digest-text { overflow-wrap: anywhere; }
+.history-digest-text > :last-child { margin-bottom: 0; }

@@ -19,8 +19,8 @@
  * A read that fails is its own state — the reason and Try again — never an
  * empty day.
  *
- * Above the chips, the period digest (js/history/digest.js): a period picker
- * and Copy for AI, read with the feed whenever the feed is.
+ * Above the chips, the period digest (js/history/digest.js): a period picker,
+ * Copy for AI and Summarize, read with the feed whenever the feed is.
  *
  * This file is the composer: it builds the `ctx` its parts share and owns the
  * feed's read; js/history/render.js draws, js/history/text.js words a change.
@@ -81,7 +81,9 @@ export function mountHistory(opts) {
     },
     st: {
       shown: false, kind: storedKind(), days: 1, feed: null, error: null, open: new Set(), seq: 0,
-      digest: { period: '7', from: '', to: '', data: null, error: null, seq: 0 },
+      digest: {
+        period: '7', from: '', to: '', data: null, error: null, seq: 0, canSummarize: false, answer: null,
+      },
     },
     onOpen: opts.onOpen,
     load: function () { return load(ctx, opts); },

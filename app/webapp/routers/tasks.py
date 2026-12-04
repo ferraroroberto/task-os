@@ -30,7 +30,10 @@
     GET    /api/activity?task=N&limit=   newest first (all tasks when no task)
     GET    /api/history?from=&to=&kind=  the viewer's own changes + comments, by day then task
     GET    /api/digest?from=&to=         the viewer's period digest (tasks, energy, mail filed,
-                                         plan vs reality) + its Markdown + the prompt for an LLM
+                                         plan vs reality) + its Markdown + the prompt for an LLM;
+                                         ``summarize`` says this machine has AI set up
+    POST   /api/digest/summary           {from?, to?} → that prompt + Markdown answered by the
+                                         local AI (409 off · 503 unavailable · 504 timed out)
     POST   /api/parse                    {text} → quick-add split: title, due, parent
     GET    /api/dates?phrases=a,b        {today, dates: {phrase: ISO | null}} — what each
                                          date phrase means today (the date sheet)
@@ -79,9 +82,10 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, Field
 
-from app.webapp.routers._helpers import resolve_actor
+from app.webapp.routers._helpers import require_feature, resolve_actor
 from src import clock, quick_add
 from src import tasks_repo as repo
+from src.ai.digest_summary import summarize_digest
 from src.dates import DateParseError, parse_date
 from src.db import get_db
 
@@ -622,6 +626,23 @@ def _own_time_people(request: Request) -> list[str]:
     return [str(viewer.id)]
 
 
+def _own_digest(
+    db: sqlite3.Connection, request: Request, day_from: str | None, day_to: str | None
+) -> dict[str, Any]:
+    """The viewer's digest: the one source for what is copied and what is summarized."""
+    return repo.digest(
+        db, _own_actors(request), day_from=day_from, day_to=day_to, people=_own_time_people(request)
+    )
+
+
+def _can_summarize(request: Request) -> bool:
+    """Whether this machine has AI set up. Reachability is not asked: an
+    unreachable hub is for the summary itself to name."""
+    if "ai" in request.app.state.config.features_off:
+        return False
+    return request.app.state.digest_ai.unconfigured_reason is None
+
+
 @router.get("/digest")
 def digest(
     request: Request,
@@ -629,10 +650,24 @@ def digest(
     day_to: str | None = Query(default=None, alias="to"),
     db: sqlite3.Connection = Depends(get_db),
 ) -> dict[str, Any]:
-    out = repo.digest(
-        db, _own_actors(request), day_from=day_from, day_to=day_to, people=_own_time_people(request)
+    out = _own_digest(db, request, day_from, day_to)
+    return {**out, "prompt": repo.digest_prompt(), "summarize": _can_summarize(request)}
+
+
+class DigestSummaryBody(BaseModel):
+    day_from: str | None = Field(default=None, alias="from")
+    day_to: str | None = Field(default=None, alias="to")
+
+
+@router.post("/digest/summary", dependencies=[Depends(require_feature("ai"))])
+def digest_summary(
+    body: DigestSummaryBody, request: Request, db: sqlite3.Connection = Depends(get_db)
+) -> dict[str, Any]:
+    out = _own_digest(db, request, body.day_from, body.day_to)
+    text = summarize_digest(
+        request.app.state.digest_ai, prompt=repo.digest_prompt(), markdown=out["markdown"]
     )
-    return {**out, "prompt": repo.digest_prompt()}
+    return {"from": out["from"], "to": out["to"], "summary": text}
 
 
 # ------------------------------------------------------------- quick-add

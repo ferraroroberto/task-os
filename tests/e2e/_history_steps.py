@@ -66,6 +66,8 @@ def _copy_for_ai(page: Page, lamp: dict) -> None:
     digest = page.locator("#historyDigest")
     expect(digest.locator(".history-digest-period [aria-pressed='true']")).to_have_text("Last 7 days")
     expect(digest.locator(".history-digest-line")).to_contain_text("1 closed · 2 added")
+    # AI is off on this instance: nothing offers a summary
+    expect(digest.locator(".history-digest-summarize")).to_have_count(0)
     page.evaluate(_CAPTURE_CLIPBOARD)
     copy = digest.locator(".history-digest-copy")
     assert_min_target(copy)
