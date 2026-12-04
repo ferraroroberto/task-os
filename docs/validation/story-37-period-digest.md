@@ -90,4 +90,6 @@
 
 **Agent walk:** headless Chromium on a disposable instance over the synthetic seed plus synthetic changes and filed mail, desktop 1440×900 light and phone emulation 390×844 dark, against the real local hub with `gemma4_e4b`, reading the real clipboard: steps 1 to 5 as above, then tangents alone (*3 tangents*, one heading), with no page error. With every section on, the Markdown, prompt and data built from the same database are identical to those of the build without switches.
 
+**WebKit:** a switch row is built once and updated in place, so Settings re-reading the list on open never swaps a row out under a tap (probed on WebKit: the row survives the re-read).
+
 **Result:** verified in the browser (e2e desktop + phone; scripted walk with the real clipboard and the real hub) and by unit tests. **Not verified:** a real phone; a headed walk. **Date:** 2026-12-04.

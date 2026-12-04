@@ -48,26 +48,25 @@ export function mountDigestSections(ctx) {
 
   let busy = false;
 
+  // Each row is built once and only its switch updated after: Settings re-reads the
+  // list on every open, and a rebuilt row would vanish under a tap or the keyboard.
   function paint(sections) {
-    list.replaceChildren.apply(list, sections.map(function (s) {
-      return rowEl(s, function (next) { toggle(s, next); });
-    }));
+    sections.forEach(function (s) {
+      const row = list.querySelector('[data-section-key="' + s.key + '"]');
+      if (row) setSwitch(row.querySelector('.toggle'), s.enabled);
+      else list.appendChild(rowEl(s, function (next) { toggle(s, next); }));
+    });
   }
 
   async function toggle(s, next) {
     if (busy) return;
     busy = true;
     note.textContent = '';
-    const row = list.querySelector('[data-section-key="' + s.key + '"]');
     try {
       paint((await api('/api/digest/sections/' + s.key, { method: 'PUT', body: { enabled: next } })).sections);
-      // The rows were redrawn: keep the keyboard where it was.
-      const again = list.querySelector('[data-section-key="' + s.key + '"] .toggle');
-      if (again) again.focus({ preventScroll: true });
       note.textContent = s.label + (next ? ' is in the digest.' : ' is left out of the digest.');
       ctx.opts.onDigestSections();
     } catch (err) {
-      setSwitch(row.querySelector('.toggle'), s.enabled);
       note.textContent = err.message || 'Could not save the switch';
       toast(err.message || 'Could not save the switch', 'error');
     }
