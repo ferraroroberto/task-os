@@ -1011,7 +1011,7 @@ surfaces:
       - nav · palette *Go to History*.
     holds:
       - >-
-        the kind chips, then my own changes and comments newest first under one heading per local day
+        the period digest card, the kind chips, then my own changes and comments newest first under one heading per local day
         (*Today · Tue 1 Sep · 6 changes*): one row per task for each run of consecutive changes to it, the
         newest change and its time on the meta line, **Show the day before** to widen by a day.
     does:
@@ -1028,8 +1028,34 @@ surfaces:
       answers "what did I do today" and "did I re-plan a lot" from the activity log and the comments the
       app already keeps; nothing new is recorded for it.
     links:
+      - to: history.digest
       - to: history.kinds
       - to: drawer.panel
+  - id: history.digest
+    area: history
+    title: Period digest
+    root: data-surface
+    reach:
+      - the top of History, above the kind chips.
+    holds:
+      - >-
+        **Last 7 days** (the default) · **Last 30 days** · **Custom** (a From and a To date, up to 92
+        days), one line of what the period holds (*3 closed · 1 added · 2 of 5 planned done · 1h 30m
+        tracked · 4 mails filed*) and **Copy for AI**.
+    does:
+      - >-
+        **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one
+        tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail
+        filed; plan vs reality and tangents), and the button flashes *Copied*.
+    states:
+      - >-
+        the digest is read ahead whenever the tab is shown, the period changes or a write lands, so
+        the copy never waits on the network; while it reads the line says so and the button is off.
+        A source that cannot be read reads *unknown* in the line and the data, never 0; a digest
+        that cannot be read shows the reason.
+    why: >-
+      answers "where did my energy go, and did I follow the plan" with data any AI chat can read,
+      without the app calling one.
   - id: history.kinds
     area: history
     title: Kind chips

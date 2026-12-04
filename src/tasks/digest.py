@@ -1,0 +1,394 @@
+"""The period digest: where one person's effort went over a window of days.
+
+A read-only aggregate over tables that already record the work — ``activity``
+and ``comments`` (what changed), ``time_entries`` (tracked minutes) and
+``archive_items`` (mail filed) — shaped as four sections and rendered as
+Markdown, so the History tab can hand prompt + data to any LLM in one copy.
+
+Each section carries ``state``: ``ok`` with its rows (an empty list is a real
+"none"), or ``unknown`` with the reason it could not be read. A source that
+cannot be read is never reported as zero.
+
+*Plan vs reality* compares the plan as it stood on the window's first day —
+open tasks, created before it, that were due inside the window or high
+priority then — against what happened to them: closed, moved (a new due),
+worked on (any other change of mine), or untouched. A task's due, priority and
+status on that day are rebuilt from the activity log: the first change to the
+field on or after the day holds its old value, else the field never changed
+since. Activity of mine on any task outside the plan is a *tangent*.
+
+The day of a change is the first ten characters of its local ISO timestamp,
+the History feed's rule.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Callable, Sequence
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+from src.clock import today
+from src.tasks.history import parse_day
+from src.tasks.schema import CLOSED_STATUSES, ValidationError
+
+# A digest is counts and short lists, not a feed, so it reads a quarter at once.
+MAX_WINDOW_DAYS = 92
+
+# The default window: the last week, today included.
+DEFAULT_DAYS = 7
+
+# The prompt is text, not code: it lives with the other runtime text under assets/.
+PROMPT_PATH = Path(__file__).resolve().parents[2] / "assets" / "prompts" / "period-digest.txt"
+
+NO_FOLDER = "(no folder)"
+
+# A Markdown list longer than this ends in "… and N more": the model needs the
+# shape of the period, and a pasted prompt has to stay readable.
+MD_LIST_CAP = 25
+
+_PLAN_OUTCOMES = ("done", "moved", "worked", "untouched")
+
+
+def _window(day_from: str | date | None, day_to: str | date | None) -> tuple[date, date]:
+    end = parse_day(day_to, "to", today())
+    start = parse_day(day_from, "from", end - timedelta(days=DEFAULT_DAYS - 1))
+    if start > end:
+        raise ValidationError("from must not be after to")
+    if (end - start).days + 1 > MAX_WINDOW_DAYS:
+        raise ValidationError(f"a digest window is at most {MAX_WINDOW_DAYS} days")
+    return start, end
+
+
+def _marks(values: Sequence[Any]) -> str:
+    return ",".join("?" for _ in values)
+
+
+def _section(read: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+    """Run one section's read; a table or column that is not there is unknown, never zero."""
+    try:
+        return {"state": "ok", **read()}
+    except sqlite3.Error as exc:
+        return {"state": "unknown", "reason": f"could not read it: {exc}"}
+
+
+def _my_changes(conn: sqlite3.Connection, actors: Sequence[str], start: str, end: str) -> list[dict[str, Any]]:
+    """My activity rows and comments in the window, with the task's title and folder, oldest first."""
+    m = _marks(actors)
+    rows = conn.execute(
+        f"""
+        SELECT a.task_id, a.ts, a.field, a.old_value, a.new_value, t.title, t.folder_ref
+        FROM activity a JOIN tasks t ON t.id = a.task_id
+        WHERE a.actor IN ({m}) AND substr(a.ts, 1, 10) BETWEEN ? AND ?
+        UNION ALL
+        SELECT c.task_id, c.ts, 'comment', NULL, NULL, t.title, t.folder_ref
+        FROM comments c JOIN tasks t ON t.id = c.task_id
+        WHERE c.author IN ({m}) AND substr(c.ts, 1, 10) BETWEEN ? AND ?
+        ORDER BY 2
+        """,
+        (*actors, start, end, *actors, start, end),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _is_close(row: dict[str, Any]) -> bool:
+    return row["field"] == "done" or (row["field"] == "status" and row["new_value"] in CLOSED_STATUSES)
+
+
+def _rolls(rows: Sequence[dict[str, Any]]) -> set[tuple[int, str]]:
+    """``(task, ts)`` of each recurring completion: its due rolling on, logged at
+    the same moment, is the completion and not a re-plan."""
+    return {(r["task_id"], r["ts"]) for r in rows if r["field"] == "done"}
+
+
+def _tasks(changes: list[dict[str, Any]]) -> dict[str, Any]:
+    closed: dict[int, dict[str, Any]] = {}
+    added: dict[int, dict[str, Any]] = {}
+    comments: dict[int, dict[str, Any]] = {}
+    slips: dict[int, dict[str, Any]] = {}
+    rolls = _rolls(changes)
+    for r in changes:
+        tid, title = r["task_id"], r["title"]
+        if _is_close(r):
+            closed[tid] = {"id": tid, "title": title}
+        elif r["field"] == "created":
+            added[tid] = {"id": tid, "title": title}
+        elif r["field"] == "comment":
+            comments.setdefault(tid, {"id": tid, "title": title, "count": 0})["count"] += 1
+        elif r["field"] == "due" and r["old_value"] and (tid, r["ts"]) not in rolls:
+            slip = slips.setdefault(tid, {"id": tid, "title": title, "from": r["old_value"], "moves": 0})
+            slip["to"] = r["new_value"]
+            slip["moves"] += 1
+    return {
+        "closed": list(closed.values()),
+        "added": list(added.values()),
+        "comments": sorted(comments.values(), key=lambda c: -c["count"]),
+        "slips": list(slips.values()),
+    }
+
+
+def _folders(changes: list[dict[str, Any]]) -> dict[str, Any]:
+    by: dict[str, dict[str, Any]] = {}
+    for r in changes:
+        folder = r["folder_ref"] or NO_FOLDER
+        row = by.setdefault(folder, {"folder": folder, "changes": 0, "comments": 0})
+        row["comments" if r["field"] == "comment" else "changes"] += 1
+    rows = sorted(by.values(), key=lambda f: (-(f["changes"] + f["comments"]), f["folder"]))
+    return {"rows": rows}
+
+
+def _time(conn: sqlite3.Connection, people: Sequence[str], start: str, end: str) -> dict[str, Any]:
+    rows = conn.execute(
+        f"""
+        SELECT a.name AS area, c.name AS category, SUM(e.minutes) AS minutes
+        FROM time_entries e
+        JOIN time_categories c ON c.id = e.category_id
+        JOIN time_areas a ON a.id = c.area_id
+        WHERE e.person IN ({_marks(people)}) AND e.day BETWEEN ? AND ?
+        GROUP BY a.id, c.id
+        ORDER BY minutes DESC, a.name, c.name
+        """,
+        (*people, start, end),
+    ).fetchall()
+    out = [dict(r) for r in rows]
+    return {"total_minutes": sum(r["minutes"] for r in out), "rows": out}
+
+
+def _mail(conn: sqlite3.Connection, start: str, end: str) -> dict[str, Any]:
+    rows = conn.execute(
+        """
+        SELECT COALESCE(i.chosen_folder, ?) AS folder, COUNT(*) AS count
+        FROM archive_items i JOIN archive_runs r ON r.id = i.run_id
+        WHERE i.status IN ('archived', 'moved')
+          AND substr(COALESCE(i.decided_at, r.started_at), 1, 10) BETWEEN ? AND ?
+        GROUP BY folder
+        ORDER BY count DESC, folder
+        """,
+        (NO_FOLDER, start, end),
+    ).fetchall()
+    out = [dict(r) for r in rows]
+    return {"total": sum(r["count"] for r in out), "rows": out}
+
+
+def _at_start(conn: sqlite3.Connection, start: str) -> dict[int, dict[str, Any]]:
+    """Every task created before ``start`` with its due, priority and status as they were that day."""
+    tasks = {
+        r["id"]: dict(r)
+        for r in conn.execute(
+            "SELECT id, title, due, priority, status FROM tasks WHERE substr(created_at, 1, 10) < ?", (start,)
+        )
+    }
+    # the first change to each field on or after the day holds the value it had then
+    firsts = conn.execute(
+        """
+        SELECT a.task_id, a.field, a.old_value FROM activity a
+        JOIN (
+            SELECT task_id, field, MIN(id) AS id FROM activity
+            WHERE substr(ts, 1, 10) >= ? AND field IN ('due', 'priority', 'status')
+            GROUP BY task_id, field
+        ) f ON f.id = a.id
+        """,
+        (start,),
+    ).fetchall()
+    for r in firsts:
+        task = tasks.get(r["task_id"])
+        if task is not None:
+            task[r["field"]] = r["old_value"]
+    return tasks
+
+
+def _plan(
+    conn: sqlite3.Connection, changes: list[dict[str, Any]], start: str, end: str
+) -> dict[str, Any]:
+    plan = {
+        tid: t for tid, t in _at_start(conn, start).items()
+        if t["status"] not in CLOSED_STATUSES
+        and ((t["due"] is not None and start <= t["due"] <= end) or t["priority"] == "high")
+    }
+    # closing and re-dating count whoever did them; "worked" is my own touch
+    rows = [
+        dict(r) for r in conn.execute(
+            "SELECT task_id, ts, field, new_value FROM activity WHERE substr(ts, 1, 10) BETWEEN ? AND ? "
+            "AND field IN ('done', 'status', 'due')",
+            (start, end),
+        )
+    ]
+    rolls = _rolls(rows)
+    closed = {r["task_id"] for r in rows if _is_close(r)}
+    moved = {r["task_id"] for r in rows if r["field"] == "due" and (r["task_id"], r["ts"]) not in rolls}
+    touched: dict[int, int] = {}
+    titles: dict[int, str] = {}
+    for r in changes:
+        touched[r["task_id"]] = touched.get(r["task_id"], 0) + 1
+        titles[r["task_id"]] = r["title"]
+
+    out: dict[str, list[dict[str, Any]]] = {k: [] for k in _PLAN_OUTCOMES}
+    for tid, t in sorted(plan.items(), key=lambda kv: (kv[1]["due"] or "9999", kv[0])):
+        item = {"id": tid, "title": t["title"], "due": t["due"], "priority": t["priority"]}
+        if tid in closed:
+            out["done"].append(item)
+        elif tid in moved:
+            out["moved"].append(item)
+        elif tid in touched:
+            out["worked"].append(item)
+        else:
+            out["untouched"].append(item)
+    tangents = [
+        {"id": tid, "title": titles[tid], "changes": n}
+        for tid, n in sorted(touched.items(), key=lambda kv: (-kv[1], kv[0]))
+        if tid not in plan
+    ]
+    return {"planned": len(plan), **out, "tangents": tangents}
+
+
+def digest(
+    conn: sqlite3.Connection,
+    actors: Sequence[str],
+    *,
+    day_from: str | date | None = None,
+    day_to: str | date | None = None,
+    people: Sequence[str] = (),
+) -> dict[str, Any]:
+    """The digest for ``actors`` between two local days (both inclusive; default
+    the last seven). ``people`` are the time-tracker ids whose minutes count as
+    theirs; none means the time section is unknown, not zero."""
+    if not actors:
+        raise ValidationError("a digest needs at least one actor")
+    start_d, end_d = _window(day_from, day_to)
+    start, end = start_d.isoformat(), end_d.isoformat()
+
+    mine: list[dict[str, Any]] = []
+
+    def read_changes() -> dict[str, Any]:
+        mine.extend(_my_changes(conn, actors, start, end))
+        return _tasks(mine)
+
+    tasks = _section(read_changes)
+    folders = _section(lambda: _folders(mine)) if tasks["state"] == "ok" else tasks
+    if people:
+        time = _section(lambda: _time(conn, people, start, end))
+    else:
+        time = {"state": "unknown", "reason": "this request is not signed in as a time-tracker member"}
+    mail = _section(lambda: _mail(conn, start, end))
+    plan = _section(lambda: _plan(conn, mine, start, end)) if tasks["state"] == "ok" else tasks
+    out = {
+        "from": start,
+        "to": end,
+        "days": (end_d - start_d).days + 1,
+        "actors": list(actors),
+        "tasks": tasks,
+        "folders": folders,
+        "time": time,
+        "mail": mail,
+        "plan": plan,
+    }
+    out["markdown"] = to_markdown(out)
+    return out
+
+
+def prompt() -> str:
+    """The instruction that goes in front of the data (the versioned file ``PROMPT_PATH``)."""
+    return PROMPT_PATH.read_text(encoding="utf-8").strip()
+
+
+# ------------------------------------------------------------- markdown
+
+
+def _hm(minutes: int) -> str:
+    h, m = divmod(minutes, 60)
+    return f"{h}h {m:02d}m" if h else f"{m}m"
+
+
+def _n(count: int, noun: str) -> str:
+    return f"{count} {noun}" + ("" if count == 1 else "s")
+
+
+def _bullets(items: list[str]) -> list[str]:
+    if not items:
+        return ["- none"]
+    lines = [f"- {s}" for s in items[:MD_LIST_CAP]]
+    if len(items) > MD_LIST_CAP:
+        lines.append(f"- … and {len(items) - MD_LIST_CAP} more")
+    return lines
+
+
+def _unknown(section: dict[str, Any]) -> list[str] | None:
+    return None if section["state"] == "ok" else [f"Unknown — {section['reason']}"]
+
+
+def _md_tasks(s: dict[str, Any]) -> list[str]:
+    if (u := _unknown(s)) is not None:
+        return u
+    lines = [f"### Closed ({len(s['closed'])})", *_bullets([t["title"] for t in s["closed"]])]
+    lines += ["", f"### Added ({len(s['added'])})", *_bullets([t["title"] for t in s["added"]])]
+    n = sum(c["count"] for c in s["comments"])
+    lines += ["", f"### Comments written ({n})", *_bullets([f"{c['title']} — {c['count']}" for c in s["comments"]])]
+    lines += ["", f"### Due dates moved ({len(s['slips'])})"]
+    lines += _bullets([
+        f"{t['title']} — {t['from']} → {t['to']}" + (f" ({t['moves']} moves)" if t["moves"] > 1 else "")
+        for t in s["slips"]
+    ])
+    return lines
+
+
+def _md_energy(folders: dict[str, Any], time: dict[str, Any]) -> list[str]:
+    lines = ["### Changes per folder"]
+    lines += _unknown(folders) or _bullets([
+        f"{f['folder']} — {_n(f['changes'], 'change')}, {_n(f['comments'], 'comment')}" for f in folders["rows"]
+    ])
+    lines += ["", "### Tracked time"]
+    if (u := _unknown(time)) is not None:
+        return lines + u
+    lines.append(f"Total: {_hm(time['total_minutes'])}" if time["rows"] else "- none")
+    if time["rows"]:
+        lines += _bullets([f"{r['area']} / {r['category']} — {_hm(r['minutes'])}" for r in time["rows"]])
+    return lines
+
+
+def _md_mail(s: dict[str, Any]) -> list[str]:
+    if (u := _unknown(s)) is not None:
+        return u
+    head = [f"Total: {s['total']}"] if s["rows"] else []
+    return head + _bullets([f"{r['folder']} — {r['count']}" for r in s["rows"]])
+
+
+def _md_plan(s: dict[str, Any]) -> list[str]:
+    if (u := _unknown(s)) is not None:
+        return u
+
+    def label(t: dict[str, Any]) -> str:
+        why = [f"due {t['due']}"] if t["due"] else []
+        if t["priority"] == "high":
+            why.append("high priority")
+        return f"{t['title']} ({', '.join(why)})"
+
+    lines = [f"Planned at the start: {_n(s['planned'], 'task')} (due in the period or high priority)."]
+    for key, title in (
+        ("done", "Done"), ("moved", "Moved to a new date"), ("worked", "Worked on, still open"),
+        ("untouched", "Untouched"),
+    ):
+        lines += ["", f"### {title} ({len(s[key])})", *_bullets([label(t) for t in s[key]])]
+    lines += ["", f"### Tangents — activity outside the plan ({len(s['tangents'])})"]
+    lines += _bullets([f"{t['title']} — {_n(t['changes'], 'change')}" for t in s["tangents"]])
+    return lines
+
+
+def to_markdown(d: dict[str, Any]) -> str:
+    """The digest as Markdown: the data half of what Copy for AI puts on the clipboard."""
+    lines = [
+        f"# My period digest: {d['from']} to {d['to']} ({d['days']} days)",
+        "",
+        "## Tasks",
+        *_md_tasks(d["tasks"]),
+        "",
+        "## Energy",
+        *_md_energy(d["folders"], d["time"]),
+        "",
+        "## Mail filed",
+        *_md_mail(d["mail"]),
+        "",
+        "## Plan vs reality",
+        *_md_plan(d["plan"]),
+    ]
+    return "\n".join(lines) + "\n"

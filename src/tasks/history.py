@@ -56,7 +56,8 @@ def classify(field: str, old: str | None, new: str | None) -> str:
     return "other"
 
 
-def _parse_day(value: str | date | None, name: str, default: date) -> date:
+def parse_day(value: str | date | None, name: str, default: date) -> date:
+    """A window bound from a query value: empty is ``default``, anything but YYYY-MM-DD is refused."""
     if value is None or value == "":
         return default
     if isinstance(value, date):
@@ -175,8 +176,8 @@ def history(
         kind = None
     if kind is not None and kind not in KINDS:
         raise ValidationError(f"kind must be one of all, {', '.join(KINDS)} (got {kind!r})")
-    end = _parse_day(day_to, "to", today())
-    start = _parse_day(day_from, "from", end)
+    end = parse_day(day_to, "to", today())
+    start = parse_day(day_from, "from", end)
     if start > end:
         raise ValidationError("from must not be after to")
     if (end - start).days + 1 > MAX_WINDOW_DAYS:

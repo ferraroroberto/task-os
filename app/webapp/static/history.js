@@ -19,14 +19,18 @@
  * A read that fails is its own state — the reason and Try again — never an
  * empty day.
  *
+ * Above the chips, the period digest (js/history/digest.js): a period picker
+ * and Copy for AI, read with the feed whenever the feed is.
+ *
  * This file is the composer: it builds the `ctx` its parts share and owns the
- * one read; js/history/render.js draws, js/history/text.js words a change.
+ * feed's read; js/history/render.js draws, js/history/text.js words a change.
  */
 
 'use strict';
 
 import { api, qs } from './api.js';
 import { addDays, todayISO } from './format.js';
+import { loadDigest, renderDigest } from './js/history/digest.js';
 import { render, renderKinds } from './js/history/render.js';
 import { KINDS } from './js/history/text.js';
 
@@ -70,8 +74,15 @@ function headText(st) {
  */
 export function mountHistory(opts) {
   const ctx = {
-    els: { kinds: document.getElementById('historyKinds'), host: document.getElementById('historyHost') },
-    st: { shown: false, kind: storedKind(), days: 1, feed: null, error: null, open: new Set(), seq: 0 },
+    els: {
+      digest: document.getElementById('historyDigest'),
+      kinds: document.getElementById('historyKinds'),
+      host: document.getElementById('historyHost'),
+    },
+    st: {
+      shown: false, kind: storedKind(), days: 1, feed: null, error: null, open: new Set(), seq: 0,
+      digest: { period: '7', from: '', to: '', data: null, error: null, seq: 0 },
+    },
     onOpen: opts.onOpen,
     load: function () { return load(ctx, opts); },
     pickKind: function (key) {
@@ -84,10 +95,12 @@ export function mountHistory(opts) {
     },
   };
   renderKinds(ctx);
+  renderDigest(ctx);
+  function readAll() { return Promise.all([ctx.load(), loadDigest(ctx)]); }
   return {
-    show: function () { ctx.st.shown = true; ctx.load(); },
+    show: function () { ctx.st.shown = true; readAll(); },
     hide: function () { ctx.st.shown = false; },
-    refresh: function () { return ctx.st.shown ? ctx.load() : Promise.resolve(); },
+    refresh: function () { return ctx.st.shown ? readAll().then(function () {}) : Promise.resolve(); },
     headText: function () { return headText(ctx.st); },
   };
 }

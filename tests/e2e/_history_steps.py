@@ -12,10 +12,16 @@ at the end, and their activity goes with them.
 
     docs/screenshots/story-07-phone-19-phone.png   History, a run of two expanded (light)
     docs/screenshots/story-07-phone-20-phone.png   History filtered to Date moved (dark)
+    docs/screenshots/story-07-phone-21-phone.png   the period digest on a custom range (dark)
+
+The period digest card above the chips counts the same changes, and Copy for
+AI puts the prompt and the Markdown on the clipboard in one tap; the leg reads
+what was copied through a stand-in clipboard, the one every engine allows.
 """
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 
 from playwright.sync_api import APIRequestContext, Browser, BrowserContext, Page, expect
@@ -42,6 +48,47 @@ def _open_history(page: Page) -> None:
     page.locator("nav.tabs .tab[data-tab='history']").tap()
     expect(page.locator(".home-head h1.home-title")).to_have_text("History")
     expect(page.locator("#historyHost")).to_have_attribute("data-state", "ok")
+    expect(page.locator("#historyDigest")).to_have_attribute("data-state", "ok")
+
+
+# Stands in for the system clipboard, so what Copy for AI wrote can be read back.
+_CAPTURE_CLIPBOARD = """() => {
+  window.__copied = null;
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: function (t) { window.__copied = t; return Promise.resolve(); } },
+  });
+}"""
+
+
+def _copy_for_ai(page: Page, lamp: dict) -> None:
+    """The digest line counts this leg's writes; one tap copies prompt + data."""
+    digest = page.locator("#historyDigest")
+    expect(digest.locator(".history-digest-period [aria-pressed='true']")).to_have_text("Last 7 days")
+    expect(digest.locator(".history-digest-line")).to_contain_text("1 closed · 2 added")
+    page.evaluate(_CAPTURE_CLIPBOARD)
+    copy = digest.locator(".history-digest-copy")
+    assert_min_target(copy)
+    copy.tap()
+    expect(copy).to_contain_text("Copied")
+    copied = page.evaluate("() => window.__copied")
+    assert "Where did my energy go?" in copied
+    assert "## Plan vs reality" in copied and "## Mail filed" in copied
+    assert f"### Closed (1)\n- {lamp['title']}" in copied
+
+
+def _custom_range(page: Page, shots: Path) -> None:
+    """A custom range: two dates, prefilled with the window it replaces."""
+    page.locator("#historyDigest [data-value='custom']").tap()
+    dates = page.locator("#historyDigest input[type='date']")
+    expect(dates).to_have_count(2)
+    expect(dates.nth(0)).to_have_value((E2E_ANCHOR - timedelta(days=6)).isoformat())
+    expect(dates.nth(1)).to_have_value(E2E_ANCHOR.isoformat())
+    expect(page.locator("#historyDigest")).to_have_attribute("data-state", "ok")
+    assert_no_horizontal_overflow(page)
+    page.locator("#historyDigest").scroll_into_view_if_needed()
+    shot(page, shots / "story-07-phone-21-phone.png")
+    surface(page, "history.digest")
 
 
 def walk_history(browser: Browser, new_context, base: str, shots: Path) -> None:
@@ -85,6 +132,7 @@ def _walk(browser: Browser, new_context, base: str, shots: Path) -> None:
         dismiss_toasts(page)
         shot(page, shots / "story-07-phone-19-phone.png")
         surface(page, "history.pane")
+        _copy_for_ai(page, lamp)
 
         # The row opens its task; leaving the drawer comes back to History.
         run.locator(".action-row-main").tap()
@@ -120,6 +168,7 @@ def _walk(browser: Browser, new_context, base: str, shots: Path) -> None:
         expect(page.locator("#historyHost .history-row")).to_have_count(1)
         dismiss_toasts(page)
         shot(page, shots / "story-07-phone-20-phone.png")
+        _custom_range(page, shots)
 
         # A feed that cannot be read is its own state, never an empty day.
         page.route("**/api/history*", lambda route: route.fulfill(status=500, body="{}"))

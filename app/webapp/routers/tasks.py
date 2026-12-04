@@ -29,6 +29,8 @@
     DELETE /api/tasks/{id}/blockers/{bid} remove one blocker
     GET    /api/activity?task=N&limit=   newest first (all tasks when no task)
     GET    /api/history?from=&to=&kind=  the viewer's own changes + comments, by day then task
+    GET    /api/digest?from=&to=         the viewer's period digest (tasks, energy, mail filed,
+                                         plan vs reality) + its Markdown + the prompt for an LLM
     POST   /api/parse                    {text} → quick-add split: title, due, parent
     GET    /api/dates?phrases=a,b        {today, dates: {phrase: ISO | null}} — what each
                                          date phrase means today (the date sheet)
@@ -608,6 +610,29 @@ def history(
     db: sqlite3.Connection = Depends(get_db),
 ) -> dict[str, Any]:
     return repo.history(db, _own_actors(request), day_from=day_from, day_to=day_to, kind=kind)
+
+
+def _own_time_people(request: Request) -> list[str]:
+    """The time-tracker id whose minutes are the viewer's: none when the
+    viewer is nobody established or tracks no time, so the digest says unknown."""
+    viewer = getattr(request.state, "viewer", None)
+    config = getattr(request.app.state, "config", None)
+    if viewer is None or viewer.id is None or config is None or viewer.id not in config.time.ids:
+        return []
+    return [str(viewer.id)]
+
+
+@router.get("/digest")
+def digest(
+    request: Request,
+    day_from: str | None = Query(default=None, alias="from"),
+    day_to: str | None = Query(default=None, alias="to"),
+    db: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    out = repo.digest(
+        db, _own_actors(request), day_from=day_from, day_to=day_to, people=_own_time_people(request)
+    )
+    return {**out, "prompt": repo.digest_prompt()}
 
 
 # ------------------------------------------------------------- quick-add

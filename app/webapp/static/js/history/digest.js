@@ -1,0 +1,145 @@
+/* task-os — History's period digest: a period picker, one line saying what
+ * the period holds, and Copy for AI (prompt + Markdown data, one action).
+ *
+ * `GET /api/digest` (src/tasks/digest.py) builds the data, the Markdown and
+ * the prompt; this part only picks the window and copies. The digest is read
+ * ahead, whenever the tab is shown, the period changes or a write lands, so
+ * the copy itself awaits nothing: a phone browser only lets the clipboard be
+ * written inside the tap, before any network wait. Each part takes the
+ * composer's `ctx` first (history.js). */
+
+'use strict';
+
+import { api, qs } from '../../api.js';
+import { addDays, copyText, todayISO } from '../../format.js';
+import { fmtMinutes } from '../../time-format.js';
+
+// The server's window cap (src/tasks/digest.py MAX_WINDOW_DAYS).
+const MAX_DAYS = 92;
+
+const PERIODS = [
+  { key: '7', label: 'Last 7 days' },
+  { key: '30', label: 'Last 30 days' },
+  { key: 'custom', label: 'Custom' },
+];
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+/** The window the picked period stands for, both ends local days. */
+function windowOf(dg) {
+  const to = todayISO();
+  if (dg.period === 'custom') return { from: dg.from, to: dg.to };
+  return { from: addDays(to, -(Number(dg.period) - 1)), to: to };
+}
+
+function plural(n, noun) { return n + ' ' + noun + (n === 1 ? '' : 's'); }
+
+/** One line of what the copy will carry; an unreadable source says unknown, never 0. */
+function summary(d) {
+  const parts = [];
+  const t = d.tasks;
+  if (t.state === 'ok') parts.push(t.closed.length + ' closed', t.added.length + ' added');
+  else parts.push('tasks unknown');
+  if (d.plan.state === 'ok') parts.push(d.plan.done.length + ' of ' + d.plan.planned + ' planned done');
+  parts.push(d.time.state === 'ok' ? fmtMinutes(d.time.total_minutes) + ' tracked' : 'time unknown');
+  parts.push(d.mail.state === 'ok' ? plural(d.mail.total, 'mail') + ' filed' : 'mail unknown');
+  return parts.join(' · ');
+}
+
+/** Read the digest for the picked window; a newer read wins over a slower older one. */
+export async function loadDigest(ctx) {
+  const dg = ctx.st.digest;
+  const w = windowOf(dg);
+  const seq = ++dg.seq;
+  dg.data = null;
+  dg.error = null;
+  renderDigest(ctx);
+  try {
+    const data = await api('/api/digest' + qs({ from: w.from, to: w.to }));
+    if (seq !== dg.seq) return;
+    dg.data = data;
+  } catch (err) {
+    if (seq !== dg.seq) return;
+    dg.error = (err && err.message) || 'the server did not answer';
+  }
+  renderDigest(ctx);
+}
+
+function periodPicker(ctx) {
+  const dg = ctx.st.digest;
+  const seg = el('div', 'segmented history-digest-period');
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-label', 'Digest period');
+  PERIODS.forEach(function (p) {
+    const b = el('button', 'segmented-item', p.label);
+    b.type = 'button';
+    b.dataset.value = p.key;
+    b.dataset.track = 'history.digest-period';
+    b.setAttribute('aria-pressed', String(p.key === dg.period));
+    b.addEventListener('click', function () {
+      if (dg.period === p.key) return;
+      if (p.key === 'custom') { const w = windowOf(dg); dg.from = w.from; dg.to = w.to; }
+      dg.period = p.key;
+      loadDigest(ctx);
+    });
+    seg.appendChild(b);
+  });
+  return seg;
+}
+
+function dateField(ctx, label, key) {
+  const dg = ctx.st.digest;
+  const wrap = el('label', 'history-digest-date');
+  wrap.appendChild(el('span', 'muted', label));
+  const input = el('input', 'input-native');
+  input.type = 'date';
+  input.value = dg[key];
+  input.max = todayISO();
+  input.dataset.track = 'history.digest-' + key;
+  input.addEventListener('change', function () {
+    if (!input.value) return;
+    dg[key] = input.value;
+    loadDigest(ctx);
+  });
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function status(dg) {
+  if (dg.error) return el('p', 'history-digest-line history-digest-error', 'Could not read the digest: ' + dg.error);
+  if (!dg.data) return el('p', 'history-digest-line muted', 'Reading the period…');
+  return el('p', 'history-digest-line', summary(dg.data));
+}
+
+/** The digest card: period, the custom range when picked, the summary line and Copy for AI. */
+export function renderDigest(ctx) {
+  const dg = ctx.st.digest;
+  const host = ctx.els.digest;
+  const parts = [el('h3', 'overline history-digest-title', 'Period digest'), periodPicker(ctx)];
+  if (dg.period === 'custom') {
+    const range = el('div', 'history-digest-range');
+    range.append(dateField(ctx, 'From', 'from'), dateField(ctx, 'To', 'to'));
+    range.appendChild(el('span', 'muted history-digest-cap', 'Up to ' + MAX_DAYS + ' days'));
+    parts.push(range);
+  }
+  const foot = el('div', 'history-digest-foot');
+  foot.appendChild(status(dg));
+  const copy = el('button', 'button-surface history-digest-copy', 'Copy for AI');
+  copy.type = 'button';
+  copy.dataset.track = 'history.digest-copy';
+  copy.disabled = !dg.data;
+  copy.title = 'Copies a ready prompt and this period\'s data, to paste into any AI chat';
+  copy.addEventListener('click', function () {
+    if (!dg.data) return;
+    copyText(dg.data.prompt + '\n\n---\n\n' + dg.data.markdown, copy);
+  });
+  foot.appendChild(copy);
+  parts.push(foot);
+  host.dataset.state = dg.error ? 'error' : dg.data ? 'ok' : 'loading';
+  host.replaceChildren.apply(host, parts);
+}
