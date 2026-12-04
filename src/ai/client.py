@@ -40,17 +40,20 @@ class AIClient:
     a feature that needs its own (archive ranking uses ``archive.model``
     and ``archive.ai_timeout_seconds``: a batch of mails is a far longer request
     than one triage, because an open-weight model emits its reasoning before the
-    answer). Each instance carries its own in-flight lock, so two features never
+    answer). Only ``model=None`` means ``ai.model``: an empty one is
+    unconfigured, named after ``model_key``. Each instance carries its own in-flight lock, so two features never
     serialise each other on the hub; the endpoint and the enabled switch stay
     one setting for the whole app.
     """
 
     def __init__(
-        self, config: AppConfig, *, model: str | None = None, timeout: float | None = None,
+        self, config: AppConfig, *, model: str | None = None, model_key: str = "ai.model",
+        timeout: float | None = None,
     ) -> None:
         self.configured_enabled = bool(config.ai.enabled)
         self.base_url = (config.ai.base_url or "").strip().rstrip("/")
-        self.model = ((model if model else config.ai.model) or "").strip()
+        self.model = ((config.ai.model if model is None else model) or "").strip()
+        self.model_key = model_key
         self.timeout = float(timeout if timeout else config.ai.timeout_seconds)
         self._probe = CachedProbe[tuple[bool, str | None]]()
         self._client: anthropic.Anthropic | None = None
@@ -66,7 +69,7 @@ class AIClient:
         if endpoint_of(self.base_url) is None:
             return "ai.base_url is not a valid HTTP address"
         if not self.model:
-            return "no ai.model in config"
+            return f"no {self.model_key} in config"
         return None
 
     def probe(self, *, force: bool = False) -> tuple[bool, str | None]:

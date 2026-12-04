@@ -52,14 +52,43 @@ def test_summary_sends_what_copy_for_ai_copies(app_with) -> None:
         assert copied["summarize"] is True
         out = c.post("/api/digest/summary", json=WINDOW)
         assert out.status_code == 200
-        assert out.json() == {**WINDOW, "summary": "You spent it on the garden."}
+        assert out.json() == {**WINDOW, "summary": "You spent it on the garden.", "model": "gemma4_e4b"}
         sent = hub.requests[-1]
         assert sent["system"] == copied["prompt"]
         assert sent["messages"] == [{"role": "user", "content": copied["markdown"]}]
         assert sent["max_tokens"] == SUMMARY_MAX_TOKENS
+        assert sent["model"] == "gemma4_e4b"
         # its own, longer bound: not the 30 s a triage gets
         assert c.app.state.digest_ai.timeout == 180
         assert c.app.state.digest_ai is not c.app.state.ai
+
+
+def test_a_claude_ai_model_is_never_the_summary_model(app_with) -> None:
+    with FakeAnthropic(lambda _body: "ok") as hub, app_with(base_url=hub.url, model="claude_haiku") as c:
+        assert c.post("/api/digest/summary", json=WINDOW).json()["model"] == "gemma4_e4b"
+        assert [r["model"] for r in hub.requests] == ["gemma4_e4b"]
+        assert c.app.state.ai.model == "claude_haiku"  # the other AI features keep it
+
+
+def test_a_configured_summary_model_is_the_one_asked(app_with) -> None:
+    with FakeAnthropic(lambda _body: "ok") as hub, app_with(base_url=hub.url, summary_model="my_local") as c:
+        assert c.post("/api/digest/summary", json=WINDOW).json()["model"] == "my_local"
+        assert hub.requests[-1]["model"] == "my_local"
+
+
+@pytest.mark.parametrize("empty", ["", "   ", None])
+def test_an_empty_summary_model_is_refused_by_name(app_with, caplog, empty: str | None) -> None:
+    with (
+        FakeAnthropic(lambda _body: "no") as hub,
+        app_with(base_url=hub.url, model="claude_haiku", summary_model=empty) as c,
+    ):
+        assert "ai.summary_model is empty" in caplog.text
+        # still offered, so the press can say what is wrong
+        assert c.get("/api/digest", params=WINDOW).json()["summarize"] is True
+        out = c.post("/api/digest/summary", json=WINDOW)
+        assert out.status_code == 409
+        assert out.json()["error"]["message"] == "no ai.summary_model in config"
+        assert hub.requests == []  # never a fall back to ai.model
 
 
 def test_a_summary_cut_off_by_the_budget_says_so(app_with) -> None:

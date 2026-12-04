@@ -11,7 +11,7 @@
   "capture": { "email_poll_minutes": 10 },
   "voice":   { "transcribe_url": "http://127.0.0.1:8000/v1/audio/transcriptions", "fallback_url": "", "partial_interval_seconds": 1.5 },
   "enrich":  { "url": "http://127.0.0.1:8000/v1/chat/completions", "model": "agentic_light_nothink", "timeout_seconds": 30 },
-  "ai":      { "enabled": true, "base_url": "http://127.0.0.1:8000", "model": "claude_haiku", "timeout_seconds": 30, "summary_timeout_seconds": 180 },
+  "ai":      { "enabled": true, "base_url": "http://127.0.0.1:8000", "model": "claude_haiku", "timeout_seconds": 30, "summary_model": "gemma4_e4b", "summary_timeout_seconds": 180 },
   "archive": { "enabled": false, "candidates": 10, "confidence_threshold": 0.7, "timeout_seconds": 660, "model": "claude_haiku", "batch_size": 8, "examples": 20, "ai_timeout_seconds": 180, "renumber": true },
   "calendar": { "ics_url": "", "refresh_minutes": 10, "timeout_seconds": 2 },
   "team":    { "enabled": false, "people": ["Casey Sample"], "password_hash": "" },

@@ -133,6 +133,7 @@ from app.webapp.team_sync import stop_team_sync
 from src import placeholders
 from src import tasks_repo as repo
 from src.ai import AIClient, AIError
+from src.ai.digest_summary import summary_client
 from src.archive_batch import ArchiveBatchService, ArchiveError
 from src.auth import AuthMiddleware
 from src.backup import BackupScheduler
@@ -282,9 +283,8 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     # One Anthropic-SDK client for staged triage now and generated notes later.
     # No worker of its own: a cached reachability probe plus explicit requests.
     app.state.ai = AIClient(config)
-    # The period summary's own client: a longer bound, and its own in-flight
-    # lock so a summary being written never refuses a triage.
-    app.state.digest_ai = AIClient(config, timeout=config.ai.summary_timeout_seconds)
+    # The period summary's own client: its own model (a local one by default).
+    app.state.digest_ai = summary_client(config)
     # No thread of its own either: a run is started on demand and drives the
     # archiver's batch CLI in one worker thread for its lifetime.
     app.state.archive = ArchiveBatchService(config)

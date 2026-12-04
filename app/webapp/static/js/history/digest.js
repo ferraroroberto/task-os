@@ -8,15 +8,15 @@
  * the copy itself awaits nothing: a phone browser only lets the clipboard be
  * written inside the tap, before any network wait.
  *
- * `POST /api/digest/summary` answers that same prompt and data with the local
- * AI. The answer is held with the window it covers and shown only while that
+ * `POST /api/digest/summary` answers that same prompt and data with the
+ * summary model, which the card names under the answer. The answer is held with the window it covers and shown only while that
  * window is the picked one; a re-read of the digest leaves it in place, nothing
  * stores it. Each part takes the composer's `ctx` first (history.js). */
 
 'use strict';
 
 import { api, qs } from '../../api.js';
-import { addDays, copyText, fmtDay, renderMarkdown, todayISO } from '../../format.js';
+import { addDays, copyText, fmtDay, modelName, renderMarkdown, todayISO } from '../../format.js';
 import { fmtMinutes } from '../../time-format.js';
 
 // The server's window cap (src/tasks/digest.py MAX_WINDOW_DAYS).
@@ -125,12 +125,13 @@ function status(dg) {
 async function summarize(ctx) {
   const dg = ctx.st.digest;
   const w = windowOf(dg);
-  const answer = { from: w.from, to: w.to, busy: true, text: '', error: null };
+  const answer = { from: w.from, to: w.to, busy: true, text: '', model: '', error: null };
   dg.answer = answer;
   renderDigest(ctx);
   try {
     const out = await api('/api/digest/summary', { method: 'POST', body: { from: w.from, to: w.to } });
     answer.text = out.summary;
+    answer.model = out.model;
   } catch (err) {
     answer.error = (err && err.message) || 'the server did not answer';
   }
@@ -155,6 +156,7 @@ function answerBlock(dg) {
     const text = el('div', 'markdown history-digest-text');
     text.innerHTML = renderMarkdown(a.text);   // escapes everything it does not itself write
     box.appendChild(text);
+    box.appendChild(el('p', 'history-digest-line history-digest-model muted', 'Written by ' + modelName(a.model)));
   }
   return box;
 }

@@ -85,7 +85,7 @@ from pydantic import BaseModel, Field
 from app.webapp.routers._helpers import require_feature, resolve_actor
 from src import clock, quick_add
 from src import tasks_repo as repo
-from src.ai.digest_summary import summarize_digest
+from src.ai.digest_summary import offers_summary, summarize_digest
 from src.dates import DateParseError, parse_date
 from src.db import get_db
 
@@ -636,11 +636,10 @@ def _own_digest(
 
 
 def _can_summarize(request: Request) -> bool:
-    """Whether this machine has AI set up. Reachability is not asked: an
-    unreachable hub is for the summary itself to name."""
+    """Whether this machine has AI set up."""
     if "ai" in request.app.state.config.features_off:
         return False
-    return request.app.state.digest_ai.unconfigured_reason is None
+    return offers_summary(request.app.state.digest_ai)
 
 
 @router.get("/digest")
@@ -664,10 +663,9 @@ def digest_summary(
     body: DigestSummaryBody, request: Request, db: sqlite3.Connection = Depends(get_db)
 ) -> dict[str, Any]:
     out = _own_digest(db, request, body.day_from, body.day_to)
-    text = summarize_digest(
-        request.app.state.digest_ai, prompt=repo.digest_prompt(), markdown=out["markdown"]
-    )
-    return {"from": out["from"], "to": out["to"], "summary": text}
+    client = request.app.state.digest_ai
+    text = summarize_digest(client, prompt=repo.digest_prompt(), markdown=out["markdown"])
+    return {"from": out["from"], "to": out["to"], "summary": text, "model": client.model}
 
 
 # ------------------------------------------------------------- quick-add
