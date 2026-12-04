@@ -1,12 +1,15 @@
 """Story 23 — AI suggestions are staged, then explicitly accepted (#95).
 
 The same AI-enabled instance then walks story 37's other half: History's
-**Summarize** answers the period digest with the local AI (#972).
+**Summarize** answers the period digest with the local AI (#972), and once more
+with sections switched off in Settings (#978).
 
     docs/screenshots/story-37-digest-summary-1-desktop.png   the summary under the digest (light)
     docs/screenshots/story-37-digest-summary-2-desktop.png   the same, dark
     docs/screenshots/story-37-digest-summary-3-phone.png     the summary on a phone (light)
     docs/screenshots/story-37-digest-summary-4-phone.png     the same, dark
+    docs/screenshots/story-37-digest-sections-3-desktop.png  Settings → Period digest, two off (dark)
+    docs/screenshots/story-37-digest-sections-4-desktop.png  the summary written without them (dark)
 """
 
 from __future__ import annotations
@@ -20,7 +23,13 @@ from playwright.sync_api import Browser, Page, expect
 
 from tests.conftest import write_test_config
 from tests.e2e._surface import surface
-from tests.e2e._ui import board_mode, close_filter_sheet, open_filter_sheet, open_settings_sheet
+from tests.e2e._ui import (
+    board_mode,
+    close_filter_sheet,
+    leave_settings,
+    open_filter_sheet,
+    open_settings_sheet,
+)
 from tests.e2e.conftest import E2E_ANCHOR, _get, booted, e2e_workdir, hold_toasts, shot
 from tests.fixtures.anthropic_fake import FakeAnthropic
 from tests.fixtures.seed import seed_db
@@ -45,10 +54,17 @@ class AIInstance:
         self.base = base
 
 
+SHORT_SUMMARY = """## What came of it
+
+- The plan stayed open: nothing planned was closed in this period.
+"""
+
+
 def _answer(body: dict) -> str:
     """The fake model: the summary for the digest prompt, else triage suggestions."""
     if body["system"].startswith("Below is a digest"):
-        return SUMMARY
+        # the answer follows what was asked: no energy question when that section is off
+        return SUMMARY if "Where did my energy go?" in body["system"] else SHORT_SUMMARY
     context = json.loads(body["messages"][0]["content"])
     project = context["projects"][0]
     return json.dumps({
@@ -103,6 +119,38 @@ def _summarize_in(page: Page, scheme: str) -> None:
     _summarize(page)
 
 
+def _switch_sections(page: Page, keys: tuple[str, ...], *, on: bool) -> None:
+    page.get_by_role("button", name="Settings", exact=True).click()
+    for key in keys:
+        toggle = page.locator(f"#paneSettings [data-section-key='{key}'] .toggle")
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-checked", "true" if on else "false")
+
+
+def _summarize_without_sections(page: Page, shots: Path) -> None:
+    """Two sections off: the answer held for the old set is dropped, and the next
+    one is asked for over a line that has no word of them."""
+    off = ("energy", "mail")
+    _switch_sections(page, off, on=False)
+    page.locator("#settingsGroupDigest").evaluate("el => el.scrollIntoView({ block: 'center' })")
+    shot(page, shots / "story-37-digest-sections-3-desktop.png")
+    leave_settings(page)
+    digest = page.locator("#historyDigest")
+    expect(digest).to_have_attribute("data-state", "ok")
+    expect(digest.locator(".history-digest-answer")).to_have_count(0)
+    line = digest.locator("p.history-digest-line").first
+    expect(line).to_contain_text("planned done")
+    expect(line).not_to_contain_text("tracked")
+    expect(line).not_to_contain_text("filed")
+    digest.locator(".history-digest-summarize").click()
+    answer = digest.locator(".history-digest-answer")
+    expect(answer).to_have_attribute("data-state", "ok")
+    expect(answer.locator("h2, h3, h4, h5").last).to_have_text("What came of it")
+    shot(page, shots / "story-37-digest-sections-4-desktop.png")
+    _switch_sections(page, off, on=True)
+    leave_settings(page)
+
+
 def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -> None:
     base = ai_webapp.base
     desktop = browser.new_context(viewport=DESKTOP, color_scheme="light")
@@ -146,6 +194,8 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     surface(history, "history.digest-summary")
     _summarize_in(history, "dark")
     shot(history, shots / "story-37-digest-summary-2-desktop.png")
+    _summarize_without_sections(history, shots)
+    surface(history, "history.digest-summary")
     desktop.close()
 
     phone = browser.new_context(

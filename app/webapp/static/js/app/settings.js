@@ -47,6 +47,7 @@ export function openSettings(app) {
   app.fetchIssuesStatus();
   app.settings.refreshSearchStatus();
   app.settings.refreshFeatures();
+  app.settings.refreshDigestSections();
 }
 
 /** A `#settings` (or Settings card) / `#journal` hash with its pane not open

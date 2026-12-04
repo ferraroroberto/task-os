@@ -2,6 +2,10 @@
  * the period holds, Copy for AI (prompt + Markdown data, one action) and, where
  * this machine has AI set up, Summarize.
  *
+ * Settings → Period digest picks the sections: the server leaves one that is off
+ * out of the data, the Markdown and the prompt, so the line has no word for it,
+ * and an answer written over another set of sections is not shown.
+ *
  * `GET /api/digest` (src/tasks/digest.py) builds the data, the Markdown and
  * the prompt; this part only picks the window and copies. The digest is read
  * ahead, whenever the tab is shown, the period changes or a write lands, so
@@ -44,17 +48,36 @@ function windowOf(dg) {
 
 function plural(n, noun) { return n + ' ' + noun + (n === 1 ? '' : 's'); }
 
-/** One line of what the copy will carry; an unreadable source says unknown, never 0. */
+function has(d, key) { return d.sections.indexOf(key) >= 0; }
+
+/** The plan's words in the line: the planned outcome, else the tangents alone.
+ *  A plan that cannot be read is already said by *tasks unknown* when that is on. */
+function planPart(d) {
+  const p = d.plan;
+  if (p.state !== 'ok') return d.tasks ? null : (has(d, 'plan') ? 'plan unknown' : 'tangents unknown');
+  if (has(d, 'plan')) return p.done.length + ' of ' + p.planned + ' planned done';
+  return plural(p.tangents.length, 'tangent');
+}
+
+/** One line of what the copy will carry: a section that is off has no word in it,
+ *  and an unreadable source says unknown, never 0. */
 function summary(d) {
   const parts = [];
   const t = d.tasks;
-  if (t.state === 'ok') parts.push(t.closed.length + ' closed', t.added.length + ' added');
-  else parts.push('tasks unknown');
-  if (d.plan.state === 'ok') parts.push(d.plan.done.length + ' of ' + d.plan.planned + ' planned done');
-  parts.push(d.time.state === 'ok' ? fmtMinutes(d.time.total_minutes) + ' tracked' : 'time unknown');
-  parts.push(d.mail.state === 'ok' ? plural(d.mail.total, 'mail') + ' filed' : 'mail unknown');
+  if (t) {
+    if (t.state === 'ok') parts.push(t.closed.length + ' closed', t.added.length + ' added');
+    else parts.push('tasks unknown');
+  }
+  const plan = d.plan ? planPart(d) : null;
+  if (plan) parts.push(plan);
+  if (d.folders && d.folders.state !== 'ok' && !t) parts.push('folders unknown');
+  if (d.time) parts.push(d.time.state === 'ok' ? fmtMinutes(d.time.total_minutes) + ' tracked' : 'time unknown');
+  if (d.mail) parts.push(d.mail.state === 'ok' ? plural(d.mail.total, 'mail') + ' filed' : 'mail unknown');
   return parts.join(' · ');
 }
+
+/** The read digest has something to hand over: at least one section is on. */
+function holdsAny(dg) { return !!dg.data && dg.data.sections.length > 0; }
 
 /** Read the digest for the picked window; a newer read wins over a slower older one. */
 export async function loadDigest(ctx) {
@@ -118,6 +141,9 @@ function dateField(ctx, label, key) {
 function status(dg) {
   if (dg.error) return el('p', 'history-digest-line history-digest-error', 'Could not read the digest: ' + dg.error);
   if (!dg.data) return el('p', 'history-digest-line muted', 'Reading the period…');
+  if (!holdsAny(dg)) {
+    return el('p', 'history-digest-line muted', 'Every section is off. Turn one on in Settings → Period digest.');
+  }
   return el('p', 'history-digest-line', summary(dg.data));
 }
 
@@ -125,11 +151,14 @@ function status(dg) {
 async function summarize(ctx) {
   const dg = ctx.st.digest;
   const w = windowOf(dg);
-  const answer = { from: w.from, to: w.to, busy: true, text: '', model: '', error: null };
+  const answer = {
+    from: w.from, to: w.to, sections: dg.data.sections.join(), busy: true, text: '', model: '', error: null,
+  };
   dg.answer = answer;
   renderDigest(ctx);
   try {
     const out = await api('/api/digest/summary', { method: 'POST', body: { from: w.from, to: w.to } });
+    answer.sections = out.sections.join();
     answer.text = out.summary;
     answer.model = out.model;
   } catch (err) {
@@ -144,6 +173,7 @@ function answerBlock(dg) {
   const a = dg.answer;
   const w = windowOf(dg);
   if (!a || a.from !== w.from || a.to !== w.to) return null;
+  if (dg.data && a.sections !== dg.data.sections.join()) return null;
   const box = el('div', 'history-digest-answer');
   box.dataset.state = a.busy ? 'loading' : a.error ? 'error' : 'ok';
   box.setAttribute('aria-live', 'polite');
@@ -169,7 +199,7 @@ function actions(ctx) {
     const run = el('button', 'button-surface history-digest-summarize', 'Summarize');
     run.type = 'button';
     run.dataset.track = 'history.digest-summarize';
-    run.disabled = !dg.data || !!(dg.answer && dg.answer.busy);
+    run.disabled = !holdsAny(dg) || !!(dg.answer && dg.answer.busy);
     run.title = 'Asks the local AI with the same prompt and data that Copy for AI copies';
     run.addEventListener('click', function () { summarize(ctx); });
     box.appendChild(run);
@@ -177,14 +207,23 @@ function actions(ctx) {
   const copy = el('button', 'button-surface history-digest-copy', 'Copy for AI');
   copy.type = 'button';
   copy.dataset.track = 'history.digest-copy';
-  copy.disabled = !dg.data;
+  copy.disabled = !holdsAny(dg);
   copy.title = 'Copies a ready prompt and this period\'s data, to paste into any AI chat';
   copy.addEventListener('click', function () {
-    if (!dg.data) return;
+    if (!holdsAny(dg)) return;
     copyText(dg.data.prompt + '\n\n---\n\n' + dg.data.markdown, copy);
   });
   box.appendChild(copy);
   return box;
+}
+
+/** A section was switched: drop the answer written over the old set, and the held
+ *  digest with it, so nothing can copy a section that is now off. */
+export function forgetDigest(ctx) {
+  ctx.st.digest.answer = null;
+  ctx.st.digest.data = null;
+  ctx.st.digest.seq += 1;
+  renderDigest(ctx);
 }
 
 /** The digest card: period, the custom range when picked, the counts line, its actions and the AI's answer. */

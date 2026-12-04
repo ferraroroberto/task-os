@@ -43,6 +43,9 @@
  *   Data structure one row per database of the app, opening its tables and
  *                  diagram: js/settings/datastructure.js over the vendored
  *                  data-structure; read when the page opens.
+ *   Period digest  one switch per section of History's digest (src/settings/
+ *                  digest.py): js/settings/digest.js; History drops what it
+ *                  holds through `opts.onDigestSections`.
  *   Features       one switch per coarse feature block (src/features.py): off
  *                  hides its screens and stops its background work, machine-local,
  *                  no restart. The rows of an off block leave the other groups too.
@@ -80,6 +83,7 @@ import { wireCalendarRefresh } from './js/settings/calendar.js';
 import { wireCaptureRunNow } from './js/settings/capture.js';
 import { mountDataStructure } from './js/settings/datastructure.js';
 import { wireFullscreen, wirePaletteOpen, wireTextSize } from './js/settings/device.js';
+import { mountDigestSections } from './js/settings/digest.js';
 import { lookupEls } from './js/settings/elements.js';
 import { mountMembers } from './js/settings/members.js';
 import { mountFeatures } from './js/settings/features.js';
@@ -101,9 +105,11 @@ import { headParts } from './js/settings/words.js';
  *          onCalendar: (group: object) => void, onHead: () => void,
  *          onOpenSheet: (key: string) => void, onCloseSheet: () => void,
  *          onFeatures: (key: string, on: boolean) => void, onSynced: () => void,
+ *          onDigestSections: () => void,
  *          onMembers: () => Promise<void>}} opts
  * @returns {{refreshStatus: () => Promise<void>, refreshSearchStatus: () => Promise<void>,
  *            refreshDataStructure: () => Promise<void>,
+ *            refreshDigestSections: () => Promise<void>,
  *            renderArchive: (st: object|null) => void,
  *            renderIssues: (status: object|null) => void,
  *            showSheet: (key: string) => boolean, hideSheet: () => void,
@@ -133,6 +139,7 @@ export function mountSettings(opts) {
   ctx.members = mountMembers(ctx);
   ctx.sharedFolder = mountSharedFolder(ctx);
   const features = mountFeatures(ctx);
+  const digestSections = mountDigestSections(ctx);   // its group sits above Available features
   const sheets = createSheets(ctx);
   const refreshDataStructure = mountDataStructure();
 
@@ -140,6 +147,7 @@ export function mountSettings(opts) {
     refreshStatus: ctx.refreshStatus,
     refreshFeatures: features.refresh,
     refreshDataStructure: refreshDataStructure,
+    refreshDigestSections: digestSections.refresh,
     renderArchive: function (st) { renderArchive(ctx, st); },
     refreshSearchStatus: function () { return refreshSearchStatus(ctx); },
     renderIssues: function (st) { renderIssues(ctx, st); },
