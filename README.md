@@ -10,33 +10,7 @@ Python 3.14 · FastAPI + uvicorn · stdlib `sqlite3` (WAL, FTS5) · vanilla-JS s
 
 ## Install and update (Windows)
 
-```powershell
-git clone https://github.com/ferraroroberto/task-os <folder>
-cd <folder>
-.\setup.bat       # .venv, requirements, config from the sample, the folder opener; -WhatIf lists it all first
-tray.bat            # tray icon → owns the webapp on the configured port, 8448 by default (HTTPS once a cert exists — see docs/access.md)
-```
-
-`setup.bat` never overwrites what a PC has: an existing config keeps every value and gains only the keys that change nothing, after a backup, and a second run reports `unchanged`. **Updating** an installed PC is `git pull --ff-only`, then `tray.bat --restart`, with no other step: every file a run writes is gitignored, no tracked file is rewritten at runtime or holds a machine value, and the scripts start under any execution policy, `AllSigned` included. **Migrating** a PC that already runs a copy is one `setup.bat` call from a fresh clone beside it: `-Replace <folder>` (any version of the install, same path afterwards, the old one kept as a dated backup) or `-MigrateFrom <old folder> -StopOld` (the new clone stays where it is). The playbook (install, uninstall, update, migrate, and the checklist `setup.bat` ends with): [docs/install.md](docs/install.md).
-
-Left-click the tray icon (or **Open task-os**) to open the app; **Copy URL** puts the same address on the clipboard for the phone. `tray.bat` is idempotent — a second run is a no-op while a tray is up. Without the tray: `scripts/webapp.bat` runs uvicorn in the foreground (a thin wrapper over `scripts/launcher.py webapp`, so it serves on the configured `port`, not a hardcoded one).
-
-From a terminal, `tasks.bat` (put the repo on `PATH` or alias it) is the CLI — it works whether or not the app is running:
-
-```powershell
-tasks add "Renew passport" --due fri
-tasks add "Book appointment" --parent 1
-tasks comment 2 "called the office"
-tasks tree
-tasks due 2 2026-09-01
-tasks show 2            # activity log shows due: ∅ → 2026-09-01
-tasks triage            # stage one AI suggestion per Inbox task; y/n/q reviews them
-tasks mirror status     # markdown mirror + backup: enabled? where? last export / import
-tasks issues sync       # my open GitHub issues → coding tasks in To do; closed ones → done
-tasks folders search kitchen   # folder-explorer's folder search (search.folder_explorer_url) — refs you can paste on a task
-```
-
-Playwright browsers for the e2e suite: `& .\.venv\Scripts\python.exe -m playwright install chromium webkit` (once).
+[Start here](docs/start-here.md) takes a fresh clone to a running app, step by step; [how it works behind the screens](docs/quick-reference.md) is one page, and updating, migrating and uninstalling are in [Install, update and migrate](docs/install.md).
 
 ## Features
 
@@ -84,6 +58,8 @@ One line each; the full reference for a feature is the page it links to.
 & .\scripts\verify-before-ship.ps1     # byte-compile → ruff → static ratchet (needs Node) → docs ratchet → structure ratchet → instruction ratchet → doc-refs ratchet → dead-code ratchet → conventions ratchet → comment ratchet → request-budget ratchet → windows-only ratchet → probe-fake ratchet → personal-data ratchet → pytest → routed e2e (disposable instance) → gallery baseline
 tray.bat --restart                     # orphan-proof reclaim-then-start; verifies /api/version git_sha == HEAD
 ```
+
+Playwright browsers for the e2e suite: `& .\.venv\Scripts\python.exe -m playwright install chromium webkit` (once).
 
 The gate's last stdout line is `GATE-RESULT: PASS` or `GATE-RESULT: FAIL` on every path that can still run code, and the exit code is 0 or 1 (`tests/gates/test_gate_result.py`); never pipe the gate when its exit code matters, since a pipeline reports its last command's status, and a caller that cannot avoid a pipe asserts on that line (a run without it is not a pass).
 
