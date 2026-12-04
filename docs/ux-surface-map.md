@@ -109,7 +109,7 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 | [The task row](#the-task-row) | 6 |
 | [Task drawer](#task-drawer) | 14 |
 | [Time](#time) | 7 |
-| [History](#history) | 2 |
+| [History](#history) | 3 |
 | [Search and command palette](#search-and-command-palette) | 3 |
 | [Done journal](#done-journal) | 1 |
 | [Settings](#settings) | 26 |
@@ -127,13 +127,13 @@ flowchart LR
   s4["New-version notice"]
   s5["Startup update notice"]
   s6["Install shell"]
-  s55(["Settings · Settings"])
+  s56(["Settings · Settings"])
   s7(["List · Today"])
   s10(["Planner · Planner"])
   s42(["Time · Time"])
   s52(["History · History"])
   s49(["Search tab · Search and command palette"])
-  s0 --> s55
+  s0 --> s56
   s1 --> s7
   s1 --> s10
   s1 --> s42
@@ -212,16 +212,16 @@ flowchart LR
   s15(["Top strip · Shared strip above every list"])
   s22(["Row · The task row"])
   s50(["Command palette · Search and command palette"])
-  s81(["Sign-in · Sign-in and team name"])
-  s82(["Name picker · Sign-in and team name"])
+  s82(["Sign-in · Sign-in and team name"])
+  s83(["Name picker · Sign-in and team name"])
   s1 --> s7
   s7 --> s15
   s7 --> s9
   s7 --> s22
   s7 -->|"desktop"| s8
   s50 --> s7
-  s81 --> s7
   s82 --> s7
+  s83 --> s7
 ```
 
 ### `today.list` List
@@ -262,11 +262,11 @@ flowchart LR
   s13["AI suggestion strip"]
   s14["Row panel"]
   s1(["Nav · Chrome"])
-  s54(["Journal · Done journal"])
+  s55(["Journal · Done journal"])
   s15(["Top strip · Shared strip above every list"])
   s22(["Row · The task row"])
   s1 --> s10
-  s10 -->|"Done column: journal"| s54
+  s10 -->|"Done column: journal"| s55
   s10 --> s15
   s10 --> s22
   s10 -->|"Week mode"| s11
@@ -332,10 +332,10 @@ flowchart LR
   s7(["List · Today"])
   s10(["Planner · Planner"])
   s26(["Date sheet / popover · The task row"])
-  s83(["Confirm dialog · Overlay catalog"])
+  s84(["Confirm dialog · Overlay catalog"])
   s41(["Folder picker · Task drawer"])
   s49(["Search tab · Search and command palette"])
-  s54(["Journal · Done journal"])
+  s55(["Journal · Done journal"])
   s7 --> s15
   s10 --> s15
   s15 --> s16
@@ -343,10 +343,10 @@ flowchart LR
   s15 --> s20
   s18 -->|"+N more"| s19
   s20 --> s26
-  s20 --> s83
+  s20 --> s84
   s21 --> s41
   s49 --> s17
-  s54 --> s15
+  s55 --> s15
 ```
 
 ### `strip.top` Top strip
@@ -423,7 +423,7 @@ flowchart LR
   s20(["Select mode and bulk bar · Shared strip above every list"])
   s28(["Task drawer · Task drawer"])
   s49(["Search tab · Search and command palette"])
-  s54(["Journal · Done journal"])
+  s55(["Journal · Done journal"])
   s7 --> s22
   s10 --> s22
   s20 --> s26
@@ -436,7 +436,7 @@ flowchart LR
   s25 --> s26
   s25 --> s28
   s49 --> s22
-  s54 --> s22
+  s55 --> s22
 ```
 
 ### `row.item` Row
@@ -505,18 +505,18 @@ flowchart LR
   s21(["Quick-add dialog · Shared strip above every list"])
   s22(["Row · The task row"])
   s25(["Row menu (⋯) · The task row"])
-  s83(["Confirm dialog · Overlay catalog"])
-  s84(["Folder and conversation popover · Overlay catalog"])
+  s84(["Confirm dialog · Overlay catalog"])
+  s85(["Folder and conversation popover · Overlay catalog"])
   s49(["Search tab · Search and command palette"])
   s50(["Command palette · Search and command palette"])
   s52(["History · History"])
-  s79(["Email archiving report · Settings"])
+  s80(["Email archiving report · Settings"])
   s21 --> s41
   s22 -->|"tap / Enter"| s28
   s25 --> s28
   s28 --> s37
   s28 --> s41
-  s28 --> s83
+  s28 --> s84
   s28 -->|"a block inside the drawer"| s32
   s28 -->|"a block inside the drawer"| s34
   s28 -->|"a block inside the drawer"| s30
@@ -531,12 +531,12 @@ flowchart LR
   s29 -->|"the breadcrumb"| s37
   s29 -->|"···"| s40
   s32 -->|"the Parent row"| s37
-  s33 -->|"a folder or conversation chip"| s84
+  s33 -->|"a folder or conversation chip"| s85
   s33 -->|"Find in folder index"| s41
   s49 --> s28
   s50 --> s28
   s52 --> s28
-  s79 --> s41
+  s80 --> s41
 ```
 
 ### `drawer.panel` Task drawer
@@ -651,8 +651,8 @@ flowchart LR
   s47["Time dialogs"]
   s48["Person picker"]
   s1(["Nav · Chrome"])
-  s64(["Time categories sheet · Settings"])
-  s69(["Team members sheet · Settings"])
+  s65(["Time categories sheet · Settings"])
+  s70(["Team members sheet · Settings"])
   s1 --> s42
   s42 --> s43
   s42 --> s44
@@ -661,8 +661,8 @@ flowchart LR
   s43 --> s47
   s45 --> s47
   s45 --> s46
-  s64 --> s47
-  s69 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
+  s65 --> s47
+  s70 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
 ```
 
 ### `time.pane` Time
@@ -718,11 +718,13 @@ flowchart LR
 ```mermaid
 flowchart LR
   s52["History"]
-  s53["Kind chips"]
+  s53["Period digest"]
+  s54["Kind chips"]
   s1(["Nav · Chrome"])
   s28(["Task drawer · Task drawer"])
   s1 --> s52
   s52 --> s53
+  s52 --> s54
   s52 --> s28
 ```
 
@@ -730,13 +732,23 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** nav · palette *Go to History*.
-- **Holds:** the kind chips, then my own changes and comments newest first under one heading per local day (*Today · Tue 1 Sep · 6 changes*): one row per task for each run of consecutive changes to it, the newest change and its time on the meta line, **Show the day before** to widen by a day.
+- **Holds:** the period digest card, the kind chips, then my own changes and comments newest first under one heading per local day (*Today · Tue 1 Sep · 6 changes*): one row per task for each run of consecutive changes to it, the newest change and its time on the meta line, **Show the day before** to widen by a day.
 - **Does:** the row opens the task's drawer; a row with more than one change has a chevron that lists them all under it (*Due 17 Aug → 20 Aug · 10:32*).
 - **States:** an empty day says so (with **Show all changes** under a kind); a feed that cannot be read shows the reason and **Try again**, never an empty day. It says it has reached the end only once the server confirms nothing older. One-dimensional (772px measure). Only the viewer's own writes: the mirror, the AI and the issue sync write as themselves and are left out.
 - **Why:** answers "what did I do today" and "did I re-plan a lot" from the activity log and the comments the app already keeps; nothing new is recorded for it.
 - **Leads to:**
+  - [Period digest](#historydigest-period-digest)
   - [Kind chips](#historykinds-kind-chips)
   - [Task drawer](#drawerpanel-task-drawer)
+
+### `history.digest` Period digest
+
+- **Root:** `data-surface`
+- **Reach:** the top of History, above the kind chips.
+- **Holds:** **Last 7 days** (the default) · **Last 30 days** · **Custom** (a From and a To date, up to 92 days), one line of what the period holds (*3 closed · 1 added · 2 of 5 planned done · 1h 30m tracked · 4 mails filed*) and **Copy for AI**.
+- **Does:** **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail filed; plan vs reality and tangents), and the button flashes *Copied*.
+- **States:** the digest is read ahead whenever the tab is shown, the period changes or a write lands, so the copy never waits on the network; while it reads the line says so and the button is off. A source that cannot be read reads *unknown* in the line and the data, never 0; a digest that cannot be read shows the reason.
+- **Why:** answers "where did my energy go, and did I follow the plan" with data any AI chat can read, without the app calling one.
 
 ### `history.kinds` Kind chips
 
@@ -756,20 +768,20 @@ flowchart LR
   s17(["Scope switch · Shared strip above every list"])
   s22(["Row · The task row"])
   s28(["Task drawer · Task drawer"])
-  s54(["Journal · Done journal"])
+  s55(["Journal · Done journal"])
   s7(["List · Today"])
-  s55(["Settings · Settings"])
-  s56(["Settings sheet · Settings"])
+  s56(["Settings · Settings"])
+  s57(["Settings sheet · Settings"])
   s1 --> s49
   s49 --> s17
   s49 --> s22
   s49 --> s28
   s49 --> s51
-  s50 -->|"Journal command"| s54
+  s50 -->|"Journal command"| s55
   s50 --> s28
   s50 --> s7
-  s50 --> s55
-  s56 --> s50
+  s50 --> s56
+  s57 --> s50
 ```
 
 ### `search.pane` Search tab
@@ -806,15 +818,15 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s54["Journal"]
+  s55["Journal"]
   s10(["Planner · Planner"])
   s50(["Command palette · Search and command palette"])
   s15(["Top strip · Shared strip above every list"])
   s22(["Row · The task row"])
-  s10 -->|"Done column: journal"| s54
-  s50 -->|"Journal command"| s54
-  s54 --> s15
-  s54 --> s22
+  s10 -->|"Done column: journal"| s55
+  s50 -->|"Journal command"| s55
+  s55 --> s15
+  s55 --> s22
 ```
 
 ### `journal.pane` Journal
@@ -860,71 +872,71 @@ Each sheet is one entry named by the row that opens it; what it holds is the tab
 
 ```mermaid
 flowchart LR
-  s55["Settings"]
-  s56["Settings sheet"]
-  s57["Row actions sheet"]
-  s58["Command palette sheet"]
-  s59["Phone access sheet"]
-  s60["Issues as tasks sheet"]
-  s61["Calendar sheet"]
-  s62["Capture into Inbox sheet"]
-  s63["Email archiving sheet"]
-  s64["Time categories sheet"]
-  s65["Search sheet"]
-  s66["Folder opener sheet"]
-  s67["Voice quick-add sheet"]
-  s68["AI Inbox triage sheet"]
-  s69["Team members sheet"]
-  s70["Team members menu (⋮)"]
-  s71["You are sheet"]
-  s72["Folder and sync sheet"]
-  s73["Conflicts sheet"]
-  s74["Database sheet"]
-  s75["Mirror and backup sheet"]
-  s76["Data structure group"]
-  s77["Data structure sheet"]
-  s78["Time categories menu (⋮)"]
-  s79["Email archiving report"]
-  s80["Report row menu (⋮)"]
+  s56["Settings"]
+  s57["Settings sheet"]
+  s58["Row actions sheet"]
+  s59["Command palette sheet"]
+  s60["Phone access sheet"]
+  s61["Issues as tasks sheet"]
+  s62["Calendar sheet"]
+  s63["Capture into Inbox sheet"]
+  s64["Email archiving sheet"]
+  s65["Time categories sheet"]
+  s66["Search sheet"]
+  s67["Folder opener sheet"]
+  s68["Voice quick-add sheet"]
+  s69["AI Inbox triage sheet"]
+  s70["Team members sheet"]
+  s71["Team members menu (⋮)"]
+  s72["You are sheet"]
+  s73["Folder and sync sheet"]
+  s74["Conflicts sheet"]
+  s75["Database sheet"]
+  s76["Mirror and backup sheet"]
+  s77["Data structure group"]
+  s78["Data structure sheet"]
+  s79["Time categories menu (⋮)"]
+  s80["Email archiving report"]
+  s81["Report row menu (⋮)"]
   s0(["Header · Chrome"])
   s50(["Command palette · Search and command palette"])
   s47(["Time dialogs · Time"])
-  s83(["Confirm dialog · Overlay catalog"])
+  s84(["Confirm dialog · Overlay catalog"])
   s41(["Folder picker · Task drawer"])
-  s0 --> s55
-  s50 --> s55
-  s55 --> s56
-  s56 --> s79
-  s56 --> s64
-  s56 --> s50
+  s0 --> s56
+  s50 --> s56
   s56 --> s57
-  s56 --> s69
-  s56 --> s71
-  s56 --> s72
-  s56 --> s73
-  s56 --> s66
-  s56 --> s61
-  s56 --> s58
-  s56 --> s59
-  s56 --> s68
-  s56 --> s74
-  s56 --> s67
-  s56 --> s60
-  s56 --> s65
-  s56 --> s75
-  s56 --> s63
-  s56 --> s62
-  s56 -->|"the Data structure group"| s76
-  s63 -->|"the report below"| s79
-  s64 --> s47
-  s64 -->|"the ⋮ beside an area or category"| s78
-  s69 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
-  s69 -->|"Remove of a member who owns no task"| s83
-  s69 -->|"the ⋮ beside a member"| s70
-  s76 -->|"a database row"| s77
-  s79 --> s41
-  s79 --> s83
-  s79 -->|"the ⋮ on a desktop row"| s80
+  s57 --> s80
+  s57 --> s65
+  s57 --> s50
+  s57 --> s58
+  s57 --> s70
+  s57 --> s72
+  s57 --> s73
+  s57 --> s74
+  s57 --> s67
+  s57 --> s62
+  s57 --> s59
+  s57 --> s60
+  s57 --> s69
+  s57 --> s75
+  s57 --> s68
+  s57 --> s61
+  s57 --> s66
+  s57 --> s76
+  s57 --> s64
+  s57 --> s63
+  s57 -->|"the Data structure group"| s77
+  s64 -->|"the report below"| s80
+  s65 --> s47
+  s65 -->|"the ⋮ beside an area or category"| s79
+  s70 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
+  s70 -->|"Remove of a member who owns no task"| s84
+  s70 -->|"the ⋮ beside a member"| s71
+  s77 -->|"a database row"| s78
+  s80 --> s41
+  s80 --> s84
+  s80 -->|"the ⋮ on a desktop row"| s81
 ```
 
 ### `settings.pane` Settings
@@ -1148,12 +1160,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s81["Sign-in"]
-  s82["Name picker"]
+  s82["Sign-in"]
+  s83["Name picker"]
   s7(["List · Today"])
-  s81 --> s82
-  s81 --> s7
+  s82 --> s83
   s82 --> s7
+  s83 --> s7
 ```
 
 ### `login.card` Sign-in
@@ -1194,18 +1206,18 @@ A modal hides the phone's floating nav while it is open.
 
 ```mermaid
 flowchart LR
-  s83["Confirm dialog"]
-  s84["Folder and conversation popover"]
+  s84["Confirm dialog"]
+  s85["Folder and conversation popover"]
   s20(["Select mode and bulk bar · Shared strip above every list"])
   s28(["Task drawer · Task drawer"])
   s33(["Links · Task drawer"])
-  s69(["Team members sheet · Settings"])
-  s79(["Email archiving report · Settings"])
-  s20 --> s83
-  s28 --> s83
-  s33 -->|"a folder or conversation chip"| s84
-  s69 -->|"Remove of a member who owns no task"| s83
-  s79 --> s83
+  s70(["Team members sheet · Settings"])
+  s80(["Email archiving report · Settings"])
+  s20 --> s84
+  s28 --> s84
+  s33 -->|"a folder or conversation chip"| s85
+  s70 -->|"Remove of a member who owns no task"| s84
+  s80 --> s84
 ```
 
 ### `confirm.dialog` Confirm dialog
@@ -1295,6 +1307,7 @@ flowchart LR
 | [Command palette](#searchpalette-command-palette) |  | [Task drawer](#drawerpanel-task-drawer) |
 | [Command palette](#searchpalette-command-palette) |  | [List](#todaylist-list) |
 | [Command palette](#searchpalette-command-palette) |  | [Settings](#settingspane-settings) |
+| [History](#historypane-history) |  | [Period digest](#historydigest-period-digest) |
 | [History](#historypane-history) |  | [Kind chips](#historykinds-kind-chips) |
 | [History](#historypane-history) |  | [Task drawer](#drawerpanel-task-drawer) |
 | [Journal](#journalpane-journal) |  | [Top strip](#striptop-top-strip) |

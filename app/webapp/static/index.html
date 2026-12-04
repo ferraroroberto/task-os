@@ -560,11 +560,13 @@
         <div id="timeHistory" data-surface="time.history" class="time-view" hidden></div>
       </div>
     </section>
-    <!-- History: my own changes, newest first — the kind chips, then one
+    <!-- History: the period digest card (Copy for AI), then my own changes,
+         newest first — the kind chips, then one
          card of task rows per day (history.js). One-dimensional, so it keeps
          the 772px measure. Nothing loads until the tab is first shown. -->
     <section id="paneHistory" data-surface="history.pane" class="pane" role="tabpanel" aria-labelledby="tabHistory" aria-label="History" hidden>
       <div class="pane-body">
+        <section class="card history-digest" id="historyDigest" data-surface="history.digest" aria-label="Period digest"></section>
         <div class="history-kinds" id="historyKinds" data-surface="history.kinds" role="group" aria-label="Kind of change"></div>
         <div id="historyHost" class="history-host" aria-live="polite"></div>
       </div>

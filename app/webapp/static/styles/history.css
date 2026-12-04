@@ -48,3 +48,35 @@
 
 .history-foot { display: flex; justify-content: center; padding-bottom: var(--gap); }
 .history-foot .muted { font-size: var(--font-body-sm); }
+
+/* The period digest card above the chips (js/history/digest.js): the vendored
+   segmented control picks the period, a custom range adds two date fields, and
+   the foot is the one summary line beside Copy for AI, wrapping under it on a
+   phone. */
+.history-digest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+.history-digest-title { margin: 0; }
+.history-digest-period { justify-self: start; max-width: 100%; }
+.history-digest-range { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm); }
+.history-digest-date { display: grid; gap: 4px; font-size: var(--font-body-sm); }
+.history-digest-cap { font-size: var(--font-body-sm); padding-bottom: 10px; }
+.history-digest-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.history-digest-line {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 14rem;
+  font-size: var(--font-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+.history-digest-error { color: var(--danger-text); }
+.history-digest-copy { flex: none; }

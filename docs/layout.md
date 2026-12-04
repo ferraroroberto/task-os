@@ -30,7 +30,7 @@ app/webapp/static/        the PWA: index.html, login.html, styles/ (fleet tokens
                           palette.js (Ctrl+K), format.js, api.js, toast.js, collapsible.js (the runtime disclosure cards),
                           manifest, icons/, _vendored/
 app/tray/                 tray.py + vendored single_instance.py / watchdog.py
-src/                      schema.py (versioned migrations) · db.py (get_db, WAL) · tasks/ (domain rules + write hooks: schema · queries · mutations · related) · tasks_repo.py (re-export shim over it)
+src/                      schema.py (versioned migrations) · db.py (get_db, WAL) · tasks/ (domain rules + write hooks: schema · queries · mutations · related · history and digest, the read-only History feed and period digest) · tasks_repo.py (re-export shim over it)
                           members/ (people.py: a member, its id and name rules, the legacy your_name migration · edit.py: add, rename, remove, You are)
                           dates.py (natural dates, recurrence) · quick_add.py (one-line parser) · cli.py (the `tasks` parser + one handler per command) · cli_support/ (its HTTP / local backends · its text formatters) · config.py
                           hub_probe.py (the cached TCP reachability probe the AI, voice and enrich clients share) · voice.py (voice quick-add: the hub transcribes, local whisper only as fallback) · enrich.py (the
@@ -62,6 +62,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           runtime/ (files.py: the one writer for runtime files whose path a caller names, refusing any path under a code folder at run time · checkout.py: whether this is a linked git worktree) · logger.py · static_versioning.py
 assets/opener/            the per-PC folder opener: opener.js (the registered launcher) · opener.ps1 (resume; the launcher without Script Host) · opener.cmd (the fallback) · install.txt (one-line PowerShell
                           install / uninstall) · install_opener.py (same via winreg) · README.md
+assets/prompts/           the text an AI is handed: period-digest.txt (what History's Copy for AI puts in front of the digest; src/tasks/digest.py)
 scripts/                  launcher.py (entrypoint: `tray` (default) | `webapp` | `port`), webapp.bat (the foreground dev server, a venv-finding wrapper over `launcher.py webapp`), verify-before-ship.ps1, classify_e2e.py, e2e_record_path.py (where the gate writes the e2e timing record), shot_determinism.py, gen_icons.py, import_notion.py (+ .bat), import_sharepoint.bat, import_time_prototype.py (#457),
                           gen_tailscale_cert.py (copy-to-adapt from the scaffold, not vendor-verbatim), gen_token.py, set_password.py (members), set_team_password.py,
                           apply_renumber_map.py (heal stored .msg paths from an archiver renumber map),
