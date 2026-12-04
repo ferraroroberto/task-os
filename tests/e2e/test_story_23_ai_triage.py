@@ -94,6 +94,13 @@ def _summarize(page: Page) -> None:
     expect(digest).to_have_attribute("data-state", "ok")
 
 
+def _summarize_in(page: Page, scheme: str) -> None:
+    """The same walk again in ``scheme``: a reload takes the theme and forgets the answer."""
+    page.emulate_media(color_scheme=scheme)
+    page.reload()
+    _summarize(page)
+
+
 def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -> None:
     base = ai_webapp.base
     desktop = browser.new_context(viewport=DESKTOP, color_scheme="light")
@@ -129,16 +136,15 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     expect(page.locator("#aiCardMeta")).to_have_text("on")       # the row's word (#397)
     card = open_settings_sheet(page, "ai")
     expect(card.locator("#statusAI")).to_contain_text("reachable")
-    desktop.close()
 
-    for n, scheme in ((1, "light"), (2, "dark")):
-        context = browser.new_context(viewport=DESKTOP, color_scheme=scheme)
-        history = context.new_page()
-        history.goto(base + "/")
-        _summarize(history)
-        shot(history, shots / f"story-37-digest-summary-{n}-desktop.png")
-        surface(history, "history.digest-summary")
-        context.close()
+    history = desktop.new_page()
+    history.goto(base + "/")
+    _summarize(history)
+    shot(history, shots / "story-37-digest-summary-1-desktop.png")
+    surface(history, "history.digest-summary")
+    _summarize_in(history, "dark")
+    shot(history, shots / "story-37-digest-summary-2-desktop.png")
+    desktop.close()
 
     phone = browser.new_context(
         viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark",
@@ -152,15 +158,11 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     close_filter_sheet(mobile)
     expect(mobile.locator("#paneBoard .board-status .board-col[data-col='inbox'] .ai-suggestion").first).to_be_visible()
     shot(mobile, shots / "story-23-ai-triage-3-phone.png")
-    phone.close()
 
-    for n, scheme in ((3, "light"), (4, "dark")):
-        context = browser.new_context(
-            viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme=scheme,
-        )
-        history = context.new_page()
-        history.goto(base + "/")
-        _summarize(history)
-        history.locator("#historyDigest").scroll_into_view_if_needed()
-        shot(history, shots / f"story-37-digest-summary-{n}-phone.png")
-        context.close()
+    history = phone.new_page()
+    history.goto(base + "/")
+    _summarize_in(history, "light")
+    shot(history, shots / "story-37-digest-summary-3-phone.png")
+    _summarize_in(history, "dark")
+    shot(history, shots / "story-37-digest-summary-4-phone.png")
+    phone.close()
