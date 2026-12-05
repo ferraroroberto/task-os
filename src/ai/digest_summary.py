@@ -7,11 +7,18 @@ clipboard: the versioned prompt, then the digest's Markdown (both from
 The model is ``ai.summary_model``, never ``ai.model``: the digest carries a
 period of task titles and folder names, which the default keeps on a model the
 hub runs itself.
+
+What comes back is shown as written, except that a priority claim the digest's
+data contradicts is put right (:mod:`src.ai.priority_claims`).
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import Any
+
 from src.ai.client import AIClient
+from src.ai.priority_claims import check_priority_claims
 from src.config import AppConfig
 
 # Room for the four answers, and for the reasoning an open-weight model
@@ -38,8 +45,10 @@ def offers_summary(client: AIClient) -> bool:
     return client.unconfigured_reason in (None, f"no {MODEL_KEY} in config")
 
 
-def summarize_digest(client: AIClient, *, prompt: str, markdown: str) -> str:
-    """The model's text, or ``AIError`` — never an empty answer."""
-    return client.complete(
-        system=prompt, user=markdown, max_tokens=SUMMARY_MAX_TOKENS, cut_off_note=CUT_OFF_NOTE,
+def summarize_digest(client: AIClient, *, prompt: str, data: Mapping[str, Any]) -> str:
+    """The model's text with its priority claims checked, or ``AIError`` — never
+    an empty answer. ``data`` is the built digest, Markdown included."""
+    text = client.complete(
+        system=prompt, user=data["markdown"], max_tokens=SUMMARY_MAX_TOKENS, cut_off_note=CUT_OFF_NOTE,
     )
+    return check_priority_claims(text, data)

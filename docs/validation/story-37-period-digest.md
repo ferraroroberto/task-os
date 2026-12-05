@@ -108,3 +108,19 @@
 **Agent walk:** against the real local hub with `gemma4_e4b`. A synthetic week of 11 planned tasks, 2 of them high: the previous prompt called four tasks high priority that were not, and one of two runs opened with a note; the new prompt did neither in five runs. Three real periods, previous against new, judged by counts and by sentence outlines that keep no task or folder names (nothing of them is committed): an unrequested note on two of three before, on none after; the divider on one before, none after; fewer priority claims that contradict the data (on one period, the stated number of high-priority untouched tasks matched its plan heading).
 
 **Result:** the data and the rendering verified by tests and in the browser. **The model's own wording is not guaranteed:** on the real periods it still names a task as high priority that is not, now and then. **Not verified:** a real phone; a headed walk.
+
+## Priority claims are checked against the data (#987)
+
+**Tests:** `tests/tasks/test_digest_priority_claims.py` (each wording that ties a level to a title is reworded when the data disagrees; a true claim, a task planned as high and lowered since, a claim about another task in the same sentence, a negation and advice stay byte for byte; a claim naming no known task is kept and logged as unchecked) and `tests/tasks/test_digest_summary.py` (through the endpoint, a normal-priority task called high priority comes back as medium, logged by task id with no title). The endpoint test failed on the code before the check.
+
+**User story:** The summary never calls a task I named normal priority "high priority".
+
+**Steps → expected**
+
+1. Press **Summarize** where the model calls a medium-priority task *high priority* → the card reads *medium priority*.
+2. Where it calls two tasks high and only one is → the claim stays and the wrong one is named in brackets beside it.
+3. Advice (*Make <task> a top priority*) and true claims → as the model wrote them.
+
+**Agent walk:** headless Chromium (desktop 1440×900 and a 390×844 viewport) on a disposable instance with three made-up tasks, a fake model giving the wrong claims: steps 1 to 3 on the card, no page error. The same walk against the real local hub with `gemma4_e4b` made no priority claim, so nothing was changed. Eight runs of that model over a synthetic week of 11 planned tasks, 2 of them high, passed through the check unchanged: no claim it tied to a title was wrong.
+
+**Result:** verified by tests and in the browser. **Limit:** only a claim tied to an exact title is checked. A shortened title, or a general sentence (*keep high-priority tasks from moving, as <task> was left untouched*), stays as written and is logged as unchecked. **Not verified:** a real phone; a headed walk; a real, non-synthetic period. **Date:** 2026-12-05.
