@@ -93,3 +93,18 @@
 **WebKit:** a switch row is built once and updated in place, so Settings re-reading the list on open never swaps a row out under a tap (probed on WebKit: the row survives the re-read).
 
 **Result:** verified in the browser (e2e desktop + phone; scripted walk with the real clipboard and the real hub) and by unit tests. **Not verified:** a real phone; a headed walk. **Date:** 2026-12-04.
+
+## Summary reads priorities and answers only what is asked (#983)
+
+**Tests:** `tests/tasks/test_digest_summary_input.py` (on a synthetic week of mixed priorities every task line carries that task's own priority and status; a planned task keeps the priority it was planned with; each plan heading states its high-priority count; the prompt forbids an introduction, coaching note or closing remark whichever sections are on; `***` and `---` render as a divider) and the History leg of `tests/e2e/test_story_23_ai_triage.py` (the fake model's `***` shows as a divider on the card).
+
+**User story:** The summary says only what my data says about priorities, starts with its first answer, and shows no stray asterisks.
+
+**Steps → expected**
+
+1. Press **Summarize** over a period holding tasks of every priority → the answer starts with answer 1, with no note before it.
+2. A divider in the answer → a line across the card, never literal asterisks.
+
+**Agent walk:** against the real local hub with `gemma4_e4b`. A synthetic week of 11 planned tasks, 2 of them high: the previous prompt called four tasks high priority that were not, and one of two runs opened with a note; the new prompt did neither in five runs. Three real periods, previous against new, judged by counts and by sentence outlines that keep no task or folder names (nothing of them is committed): an unrequested note on two of three before, on none after; the divider on one before, none after; fewer priority claims that contradict the data (on one period, the stated number of high-priority untouched tasks matched its plan heading).
+
+**Result:** the data and the rendering verified by tests and in the browser. **The model's own wording is not guaranteed:** on the real periods it still names a task as high priority that is not, now and then. **Not verified:** a real phone; a headed walk.

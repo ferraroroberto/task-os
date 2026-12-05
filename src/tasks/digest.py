@@ -23,6 +23,11 @@ status on that day are rebuilt from the activity log: the first change to the
 field on or after the day holds its old value, else the field never changed
 since. Activity of mine on any task outside the plan is a *tangent*.
 
+Every task line of the Markdown carries that task's own priority and status as
+labels, so a model reading it never infers either from the list a task is in.
+They are today's, except that a planned task's priority is the one it was
+planned with.
+
 The day of a change is the first ten characters of its local ISO timestamp,
 the History feed's rule.
 """
@@ -89,11 +94,13 @@ def _my_changes(conn: sqlite3.Connection, actors: Sequence[str], start: str, end
     m = _marks(actors)
     rows = conn.execute(
         f"""
-        SELECT a.task_id, a.ts, a.field, a.old_value, a.new_value, t.title, t.folder_ref
+        SELECT a.task_id, a.ts, a.field, a.old_value, a.new_value,
+               t.title, t.folder_ref, t.priority, t.status
         FROM activity a JOIN tasks t ON t.id = a.task_id
         WHERE a.actor IN ({m}) AND substr(a.ts, 1, 10) BETWEEN ? AND ?
         UNION ALL
-        SELECT c.task_id, c.ts, 'comment', NULL, NULL, t.title, t.folder_ref
+        SELECT c.task_id, c.ts, 'comment', NULL, NULL,
+               t.title, t.folder_ref, t.priority, t.status
         FROM comments c JOIN tasks t ON t.id = c.task_id
         WHERE c.author IN ({m}) AND substr(c.ts, 1, 10) BETWEEN ? AND ?
         ORDER BY 2
@@ -113,6 +120,11 @@ def _rolls(rows: Sequence[dict[str, Any]]) -> set[tuple[int, str]]:
     return {(r["task_id"], r["ts"]) for r in rows if r["field"] == "done"}
 
 
+def _ref(row: dict[str, Any]) -> dict[str, Any]:
+    """The task a change row belongs to, as a digest list names it."""
+    return {"id": row["task_id"], "title": row["title"], "priority": row["priority"], "status": row["status"]}
+
+
 def _tasks(changes: list[dict[str, Any]]) -> dict[str, Any]:
     closed: dict[int, dict[str, Any]] = {}
     added: dict[int, dict[str, Any]] = {}
@@ -120,15 +132,15 @@ def _tasks(changes: list[dict[str, Any]]) -> dict[str, Any]:
     slips: dict[int, dict[str, Any]] = {}
     rolls = _rolls(changes)
     for r in changes:
-        tid, title = r["task_id"], r["title"]
+        tid = r["task_id"]
         if _is_close(r):
-            closed[tid] = {"id": tid, "title": title}
+            closed[tid] = _ref(r)
         elif r["field"] == "created":
-            added[tid] = {"id": tid, "title": title}
+            added[tid] = _ref(r)
         elif r["field"] == "comment":
-            comments.setdefault(tid, {"id": tid, "title": title, "count": 0})["count"] += 1
+            comments.setdefault(tid, {**_ref(r), "count": 0})["count"] += 1
         elif r["field"] == "due" and r["old_value"] and (tid, r["ts"]) not in rolls:
-            slip = slips.setdefault(tid, {"id": tid, "title": title, "from": r["old_value"], "moves": 0})
+            slip = slips.setdefault(tid, {**_ref(r), "from": r["old_value"], "moves": 0})
             slip["to"] = r["new_value"]
             slip["moves"] += 1
     return {
@@ -183,11 +195,14 @@ def _mail(conn: sqlite3.Connection, start: str, end: str) -> dict[str, Any]:
 
 
 def _at_start(conn: sqlite3.Connection, start: str) -> dict[int, dict[str, Any]]:
-    """Every task created before ``start`` with its due, priority and status as they were that day."""
+    """Every task created before ``start`` with its due, priority and status as they were that day,
+    beside today's priority and status."""
     tasks = {
         r["id"]: dict(r)
         for r in conn.execute(
-            "SELECT id, title, due, priority, status FROM tasks WHERE substr(created_at, 1, 10) < ?", (start,)
+            "SELECT id, title, due, priority, status, priority AS priority_now, status AS status_now "
+            "FROM tasks WHERE substr(created_at, 1, 10) < ?",
+            (start,),
         )
     }
     # the first change to each field on or after the day holds the value it had then
@@ -229,14 +244,15 @@ def _plan(
     closed = {r["task_id"] for r in rows if _is_close(r)}
     moved = {r["task_id"] for r in rows if r["field"] == "due" and (r["task_id"], r["ts"]) not in rolls}
     touched: dict[int, int] = {}
-    titles: dict[int, str] = {}
+    refs: dict[int, dict[str, Any]] = {}
     for r in changes:
         touched[r["task_id"]] = touched.get(r["task_id"], 0) + 1
-        titles[r["task_id"]] = r["title"]
+        refs[r["task_id"]] = _ref(r)
 
     out: dict[str, list[dict[str, Any]]] = {k: [] for k in _PLAN_OUTCOMES}
     for tid, t in sorted(plan.items(), key=lambda kv: (kv[1]["due"] or "9999", kv[0])):
-        item = {"id": tid, "title": t["title"], "due": t["due"], "priority": t["priority"]}
+        item = {k: t[k] for k in ("title", "due", "priority", "priority_now", "status_now")}
+        item["id"] = tid
         if tid in closed:
             out["done"].append(item)
         elif tid in moved:
@@ -246,7 +262,7 @@ def _plan(
         else:
             out["untouched"].append(item)
     tangents = [
-        {"id": tid, "title": titles[tid], "changes": n}
+        {**refs[tid], "changes": n}
         for tid, n in sorted(touched.items(), key=lambda kv: (-kv[1], kv[0]))
         if tid not in plan
     ]
@@ -334,10 +350,13 @@ def prompt(sections: Collection[str] | None = None) -> str:
         asked.append(questions["tangents"])
     asked.append(questions["change"])
 
+    rules = [text["labels"]] if on & {"tasks", "plan", "tangents"} else []
     return "\n\n".join([
         text["intro"].format(holds="; ".join(clauses)),
         text["lead"],
         "\n".join(f"{n}. {q}" for n, q in enumerate(asked, 1)),
+        *rules,
+        text["answer_only"],
         text["close"],
     ])
 
@@ -363,6 +382,14 @@ def _bullets(items: list[str]) -> list[str]:
     return lines
 
 
+def _task(title: str, priority: str | None, status: str) -> str:
+    return f"{title} [priority: {priority or 'none'}; status: {status}]"
+
+
+def _named(t: dict[str, Any]) -> str:
+    return _task(t["title"], t["priority"], t["status"])
+
+
 def _unknown(section: dict[str, Any]) -> list[str] | None:
     return None if section["state"] == "ok" else [f"Unknown — {section['reason']}"]
 
@@ -370,13 +397,13 @@ def _unknown(section: dict[str, Any]) -> list[str] | None:
 def _md_tasks(s: dict[str, Any]) -> list[str]:
     if (u := _unknown(s)) is not None:
         return u
-    lines = [f"### Closed ({len(s['closed'])})", *_bullets([t["title"] for t in s["closed"]])]
-    lines += ["", f"### Added ({len(s['added'])})", *_bullets([t["title"] for t in s["added"]])]
+    lines = [f"### Closed ({len(s['closed'])})", *_bullets([_named(t) for t in s["closed"]])]
+    lines += ["", f"### Added ({len(s['added'])})", *_bullets([_named(t) for t in s["added"]])]
     n = sum(c["count"] for c in s["comments"])
-    lines += ["", f"### Comments written ({n})", *_bullets([f"{c['title']} — {c['count']}" for c in s["comments"]])]
+    lines += ["", f"### Comments written ({n})", *_bullets([f"{_named(c)} — {c['count']}" for c in s["comments"]])]
     lines += ["", f"### Due dates moved ({len(s['slips'])})"]
     lines += _bullets([
-        f"{t['title']} — {t['from']} → {t['to']}" + (f" ({t['moves']} moves)" if t["moves"] > 1 else "")
+        f"{_named(t)} — {t['from']} → {t['to']}" + (f" ({t['moves']} moves)" if t["moves"] > 1 else "")
         for t in s["slips"]
     ])
     return lines
@@ -405,17 +432,25 @@ def _md_mail(s: dict[str, Any]) -> list[str]:
 
 def _md_plan(s: dict[str, Any]) -> list[str]:
     def label(t: dict[str, Any]) -> str:
-        why = [f"due {t['due']}"] if t["due"] else []
-        if t["priority"] == "high":
-            why.append("high priority")
-        return f"{t['title']} ({', '.join(why)})"
+        line = _task(t["title"], t["priority"], t["status_now"])
+        notes = [f"due {t['due']}"] if t["due"] else []
+        if t["priority_now"] != t["priority"]:
+            notes.append(f"now priority: {t['priority_now']}")
+        return f"{line} ({', '.join(notes)})" if notes else line
 
-    lines = [f"Planned at the start: {_n(s['planned'], 'task')} (due in the period or high priority)."]
+    lines = [
+        f"Planned at the start: {_n(s['planned'], 'task')} (due in the period, whatever the priority, "
+        "or high priority).",
+        "A planned task's priority is the one it had at the start.",
+    ]
     for key, title in (
         ("done", "Done"), ("moved", "Moved to a new date"), ("worked", "Worked on, still open"),
         ("untouched", "Untouched"),
     ):
-        lines += ["", f"### {title} ({len(s[key])})", *_bullets([label(t) for t in s[key]])]
+        # the count is stated: a small model counts a list badly
+        high = sum(t["priority"] == "high" for t in s[key])
+        count = f"{len(s[key])}; high priority: {high}" if s[key] else "0"
+        lines += ["", f"### {title} ({count})", *_bullets([label(t) for t in s[key]])]
     return lines
 
 
@@ -425,7 +460,7 @@ _TANGENTS_TITLE = "Tangents — activity outside the plan"
 def _md_tangents(s: dict[str, Any], level: str) -> list[str]:
     return [
         f"{level} {_TANGENTS_TITLE} ({len(s['tangents'])})",
-        *_bullets([f"{t['title']} — {_n(t['changes'], 'change')}" for t in s["tangents"]]),
+        *_bullets([f"{_named(t)} — {_n(t['changes'], 'change')}" for t in s["tangents"]]),
     ]
 
 

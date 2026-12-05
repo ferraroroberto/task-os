@@ -4,18 +4,21 @@
 
 # {holds} is the [holds] clauses of the sections that are on.
 intro = 'Below is a digest of my own work over one period, exported from my task manager: {holds}. A section marked "Unknown" could not be read; treat it as missing, not as zero.'
-lead = "Read it as a coach would and answer, briefly and concretely:"
+lead = "Answer these questions about it, briefly and concretely:"
+# only when the data has task lines
+labels = "Each task line gives that task's own priority and status as [priority: …; status: …]. Use only those labels: never infer them from the section or list the task is in. A priority of none means none is set. In your answer name a task by its title, without the bracketed labels."
+answer_only = "Write the numbered answers and nothing else. Start directly with the answer to question 1: no introduction, coaching note, closing remark or comment about your answer. Keep a neutral, factual tone, with no praise and no lecturing."
 close = "Base every point on the data below; say so when the data cannot answer something."
 
 [holds]
 tasks = "the tasks I closed, added, commented on and re-dated"
 energy = "where my changes went by folder and how my tracked time split by area"
 mail = "how much mail I filed"
-plan = "my plan at the start of the period (tasks due in it or high priority) set against what happened to each"
+plan = "my plan at the start of the period (every task due in it, whatever its priority, and every high-priority task) set against what happened to each"
 # added to the plan's clause when tangents are on too
 plan_tangents = ", plus the work I did outside that plan"
 # tangents without the plan section
-tangents = "the work I did outside my plan at the start of the period (tasks due in it or high priority)"
+tangents = "the work I did outside my plan at the start of the period (every task due in it, whatever its priority, and every high-priority task)"
 
 [questions]
 energy = "Where did my energy go? Name the two or three places that took most of it."

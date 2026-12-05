@@ -14,7 +14,7 @@ from __future__ import annotations
 from src.ai.client import AIClient
 from src.config import AppConfig
 
-# Room for a coach's four answers, and for the reasoning an open-weight model
+# Room for the four answers, and for the reasoning an open-weight model
 # emits before them out of the same budget.
 SUMMARY_MAX_TOKENS = 4000
 

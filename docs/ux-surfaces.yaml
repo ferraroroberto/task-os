@@ -1047,13 +1047,15 @@ surfaces:
       - >-
         **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one
         tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail
-        filed; plan vs reality; tangents), and the button flashes *Copied*.
+        filed; plan vs reality; tangents), each task line with its priority and status, and the button
+        flashes *Copied*.
       - >-
         a section switched off in **Settings → Period digest** is left out of the line, the copy, the
         prompt and the summary; an answer written over another set of sections is not shown.
       - >-
         **Summarize** sends that same prompt and data to the summary model (a local one by default)
-        and shows its answer in the card, with *Written by <model>* under it. The answer belongs to
+        and shows its answer in the card, with *Written by <model>* under it; a divider line in the
+        answer draws as a divider. The answer belongs to
         its period: another period hides it, coming back shows it again, and nothing stores it.
     states:
       - >-
