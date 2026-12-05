@@ -470,12 +470,12 @@ def test_voice_status_over_both_backends(run: Runner) -> None:
     code, out, _ = run("mirror", "status", "--json")
     assert code == 0
     v = _json(out)["voice"]
-    assert set(v) == {"enabled", "reason", "url", "serving", "partial_interval_seconds", "checked_at"}
-    assert v["enabled"] is False and v["reason"] == "no voice.transcribe_url in config"
+    assert set(v) == {"enabled", "reason", "url", "source", "serving", "partial_interval_seconds", "checked_at"}
+    assert v["enabled"] is False and v["reason"] == "voice.transcribe_url is not an http(s) URL: none"
 
     code, out, _ = run("mirror", "status")
     assert code == 0
-    assert "voice    off — no voice.transcribe_url in config" in out
+    assert "voice    off — voice.transcribe_url is not an http(s) URL: none" in out
 
 
 def test_cli_add_starts_in_to_do_and_can_still_say_inbox(run: Runner) -> None:

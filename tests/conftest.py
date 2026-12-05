@@ -6,9 +6,11 @@ that boots the app (``TestClient(create_app())``) would otherwise start the
 mirror watcher against it. This autouse session fixture writes a copy of the
 sample with both folders blanked (→ the services report "not configured")
 and points ``TASKOS_CONFIG_PATH`` at it, unless the caller already set one.
-Both ``voice`` endpoints are blanked for the same reason (#92/#144): the
-sample names the fleet's live hub and whisper server, and no test result may
-depend on whether either happens to be running here.
+No test result may depend on whether a model hub or a whisper server happens
+to be running here (#92/#144). A blank hub address asks the resolver, so the
+test config saves :data:`NO_ENDPOINT` (voice and enrichment read plainly off),
+and the variable the resolver reads first is pinned to a value that resolves to
+*unknown* for every config that leaves an address blank.
 Tests that need a live mirror build their own config on top (see
 ``tests/test_mirror.py`` / the e2e conftest). It also forces the issue
 provider off (``TASKOS_ISSUE_PROVIDER=none``) so no test spawns ``gh``;
@@ -38,6 +40,17 @@ SAMPLE_CONFIG = REPO_ROOT / "config" / "config.sample.json"
 # file; servers the suite spawns inherit it.
 os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="task-os-password-")) / "app_password.json")
 
+# A blank hub setting asks src/hub_endpoint.py, which would answer with this
+# machine's hub. Not a URL, so it answers *unknown*. Assigned, not defaulted, so
+# no outer value reaches a live hub; servers the suite spawns inherit it.
+os.environ["FLEET_LOCAL_LLM_HUB_URL"] = "no-hub-in-tests"
+
+#: What every hub client says in a test process when no address is saved.
+UNKNOWN_HUB_REASON = "hub address unknown: FLEET_LOCAL_LLM_HUB_URL is not an http(s) URL: 'no-hub-in-tests'"
+
+#: A saved address that is no URL: the client reads off, and nothing is probed.
+NO_ENDPOINT = "none"
+
 #: The address a test client presents as the install owner (the auth gate treats loopback as the owner).
 LOOPBACK = ("127.0.0.1", 50000)
 
@@ -50,12 +63,12 @@ def write_test_config(
     folder_explorer_url: str = "",
     placeholders: dict[str, str] | None = None,
     web_roots: dict[str, str] | None = None,
-    transcribe_url: str = "",
+    transcribe_url: str = NO_ENDPOINT,
     fallback_url: str = "",
     partial_interval_seconds: float | None = None,
-    enrich_url: str = "",
+    enrich_url: str = NO_ENDPOINT,
     ai_enabled: bool = False,
-    ai_base_url: str | None = None,
+    ai_base_url: str = NO_ENDPOINT,
     ai_model: str | None = None,
     archive: dict | None = None,
     calendar: dict | None = None,
@@ -65,13 +78,11 @@ def write_test_config(
     the Folders and Emails groups report not configured — the sample names the
     real folder-explorer; tests that search pass a fake's loopback address),
     ``voice.transcribe_url`` / ``voice.fallback_url``
-    (both blank = voice reports not reachable — the sample points at the
-    fleet's real hub and whisper server, and a suite whose result depends on
-    whether either happens to be running on the developer's machine is not a
-    suite; #92/#144's tests pass fake endpoints), ``voice.partial_interval_seconds``
-    (``None`` leaves the sample's cadence; #146's tests pin it) and ``enrich.url``
-    (blank = enrichment reports not reachable; #147's tests pass a fake chat
-    endpoint), ``archive`` (the whole block; ``None`` forces ``enabled: false``
+    (:data:`NO_ENDPOINT` and blank = voice off; #92/#144's tests pass fake
+    endpoints, and ``transcribe_url=""`` is the unknown hub),
+    ``voice.partial_interval_seconds`` (``None`` leaves the sample's cadence;
+    #146's tests pin it), ``enrich.url`` and ``ai.base_url`` (off the same way;
+    #147's tests pass a fake chat endpoint), ``archive`` (the whole block; ``None`` forces ``enabled: false``
     — the sample names a real folder-explorer checkout, and a test that spawned
     it would drive this machine's Outlook, so #157's tests pass a block pointing
     at ``tests/fixtures/archiver_fake``), ``calendar`` (merged over a blank
@@ -85,12 +96,9 @@ def write_test_config(
     raw["voice"] = {"transcribe_url": transcribe_url, "fallback_url": fallback_url}
     if partial_interval_seconds is not None:
         raw["voice"]["partial_interval_seconds"] = partial_interval_seconds
-    # Blank for the same reason both voice endpoints are: a suite whose
-    # result depends on whether the fleet's hub is running is not a suite.
     raw["enrich"] = {**raw.get("enrich", {}), "url": enrich_url}
     raw["ai"] = {**raw.get("ai", {}), "enabled": ai_enabled}
-    if ai_base_url is not None:
-        raw["ai"]["base_url"] = ai_base_url
+    raw["ai"]["base_url"] = ai_base_url
     if ai_model is not None:
         raw["ai"]["model"] = ai_model
     # ``archive.enabled`` is false in the sample and stays false unless a test

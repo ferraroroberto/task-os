@@ -98,7 +98,7 @@ Stop the app on the old machine first (tray menu → Quit), so the database is c
 - `port`, if the new machine already uses the old one.
 - `placeholders` and `web_roots`: the paths that `{onedrive}` and the other tokens expand to on this machine.
 - `mirror.dir` and `mirror.backup_dir`: this machine's synced folders (the parent folder must exist).
-- `search.folder_explorer_url`, `voice`, `enrich`, `ai.base_url`, `calendar.ics_url`: hosts and addresses as they are reached from here.
+- `search.folder_explorer_url`, `voice`, `enrich`, `ai.base_url`, `calendar.ics_url`: hosts and addresses as they are reached from here. The three hub addresses are better left empty, with the hub named once for the whole PC ([Hub address](configuration.md#hub-address)); a config that already holds an address keeps using it until you empty it.
 - `issues.provider`, `issues.owner`, `issues.host`: the forge this machine's CLI is logged in to.
 - `auth` and `alerts`: the secrets. Keep them only if the same people sign in; otherwise rotate with `scripts\gen_token.py --force` and sign every device in again.
 - `features`: the switched-off blocks of the old machine. Review them for this one.

@@ -6,8 +6,8 @@ transcript comes back through the ordinary ``src.quick_add`` parse, so the
 chips preview is the one you would have got by typing. Nothing leaves the
 house — the audio's whole journey is browser → task-os → ``local-llm-hub``.
 
-**Through the hub, not around it.** The primary endpoint is the hub on
-``:8000``; because the request names no model, the hub applies its
+**Through the hub, not around it.** The primary endpoint is the hub's
+(:func:`src.settings.hub.hub_target` says where that is); because the request names no model, the hub applies its
 ``roles.audio.transcribe`` chain — **parakeet** on the Mac's ANE first
 (~0.2 s for a phrase), whisper behind it — and records the call in its
 observability ring. The local whisper-server is the *fallback*, tried only
@@ -65,8 +65,10 @@ from typing import Any
 import requests
 
 from src.config import AppConfig
+from src.hub_endpoint import SOURCE_SAVED
 from src.hub_probe import CachedProbe, connect_failure, endpoint_of
 from src.pooled_http import pooled_request
+from src.settings.hub import HUB_UNKNOWN, TRANSCRIBE_PATH, hub_target
 
 logger = logging.getLogger(__name__)
 
@@ -184,7 +186,11 @@ class VoiceClient:
     """
 
     def __init__(self, config: AppConfig) -> None:
-        self.primary = (config.voice.transcribe_url or "").strip()
+        hub = hub_target(config.voice.transcribe_url, TRANSCRIBE_PATH)
+        self.primary = hub.url
+        #: Where ``primary`` came from (``saved`` · ``machine`` · ``default`` · …).
+        self.source = hub.source
+        self._hub_reason = hub.reason
         self.fallback = (config.voice.fallback_url or "").strip()
         #: How often the page re-posts its growing take. Read by the
         #: browser off ``/api/status`` rather than hardcoded there, so the
@@ -198,7 +204,7 @@ class VoiceClient:
     def unconfigured_reason(self) -> str | None:
         """Why this install cannot do voice at all — ``None`` when it can."""
         if not self.primary:
-            return "no voice.transcribe_url in config"
+            return f"{HUB_UNKNOWN}: {self._hub_reason}"
         if endpoint_of(self.primary) is None:
             return f"voice.transcribe_url is not an http(s) URL: {self.primary}"
         return None
@@ -255,6 +261,8 @@ class VoiceClient:
             "enabled": reachable,
             "reason": None if reachable else reason,
             "url": url,
+            # The fallback is only ever a saved address.
+            "source": SOURCE_SAVED if serving == FALLBACK else self.source,
             "serving": serving,
             "partial_interval_seconds": self.partial_interval,
             "checked_at": self._probe.checked_at,

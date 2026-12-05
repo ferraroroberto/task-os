@@ -107,6 +107,11 @@
                              through scripts/personal_data_ratchet_gate.py. Whole tree,
                              never routed; an exit 3 (no term list, or a file that cannot
                              be read) is NOT CONFIRMED and fails, never a pass or a skip.
+     10j. port host ratchet — no file's count of port literals, machine-local hosts or
+                             local model hub addresses above .ratchets/port-host.json,
+                             through scripts/port_host_ratchet_gate.py. Whole tree,
+                             never routed; an exit 3 (the tree or a file cannot be
+                             read) is NOT CONFIRMED and fails, never a pass or a skip.
      11. pytest (unit)    — hermetic suite, tests/e2e excluded; a runtime write
                              --snapshot is taken first
      12. pytest (e2e)      — diff-proportionate: the browser slice is routed by
@@ -242,6 +247,9 @@ Invoke-Stage "install standard ratchet" { & $py -m scripts.install_standard_ratc
 # Same wrapper shape: it maps the personal data script's exit 3 to NOT CONFIRMED
 # (tests/gates/test_personal_data_ratchet_gate.py pins it). Whole tree, never routed.
 Invoke-Stage "personal data ratchet"   { & $py -m scripts.personal_data_ratchet_gate }
+# Same wrapper shape: it maps the port host script's exit 3 to NOT CONFIRMED
+# (tests/gates/test_port_host_ratchet_gate.py pins it). Whole tree, never routed.
+Invoke-Stage "port host ratchet"       { & $py -m scripts.port_host_ratchet_gate }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.

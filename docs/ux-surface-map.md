@@ -1053,13 +1053,19 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings → Voice quick-add · `#settings/voice`.
-- **States:** gone when Local AI is off.
+- **Holds:** whether transcription and wording work, and the endpoint in use with where its address came from.
+- **States:**
+  - gone when Local AI is off.
+  - an unknown hub address reads *unknown*, with the reason.
 
 ### `settings.ai-triage` AI Inbox triage sheet
 
 - **Root:** `data-surface`
 - **Reach:** Settings → AI Inbox triage · `#settings/ai`.
-- **States:** gone when Local AI is off.
+- **Holds:** whether the local AI works, the hub address with where it came from, and the model.
+- **States:**
+  - gone when Local AI is off.
+  - an unknown hub address reads *unknown*, with the reason.
 
 ### `settings.members` Team members sheet
 

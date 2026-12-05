@@ -6,7 +6,7 @@ POST and its real answer parse against a loopback port — only the model is
 imaginary. Same isolation, and the same reason, as
 ``tests.fixtures.whisper_fake.FakeWhisper``: the suite must never depend on
 whether the fleet's hub happens to be running on the machine executing it
-(``tests/conftest`` blanks ``enrich.url`` for exactly that), and it must never
+(``tests/conftest`` saves a non-address in ``enrich.url`` for exactly that), and it must never
 send a line of anybody's text anywhere real.
 
     with FakeChat(content='{"title": "Call the plumber", "description": ""}') as chat:

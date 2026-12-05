@@ -119,3 +119,15 @@ The vendored `rec-wave` strip replaces the mic glyph while a take is open: twelv
 | After stop the strip is gone and the glyph is back | passed, same test |
 | Phone (390 px) strip fits the line-1 box beside the typed text | passed, `story-22-voice-5-phone.png` |
 | A real microphone | **not verified** (synthetic tone only) |
+
+## The hub address comes from the resolver (2026-12-05)
+
+Nothing saved for `voice.transcribe_url`, `enrich.url` and `ai.base_url` means the vendored `src/hub_endpoint.py` says where the hub is ([Hub address](../configuration.md#hub-address)). Walked in desktop Chromium on disposable instances with a synthetic home folder and a recording stand-in hub.
+
+| Check | Result |
+| --- | --- |
+| A machine file naming the stand-in, nothing saved: a transcription, an enrichment and an AI request all reach it; Settings shows each address as from `~/.fleet/endpoints.toml` | passed, walk and `tests/hub_address/test_hub_address.py` |
+| Saved addresses over the same machine file: the saved stand-in gets all three, the file's gets none; Settings says saved in config | passed, walk and the same tests |
+| A machine file that names no `http` address: voice, wording and AI read *unknown* with the reason, no address | passed, walk; the unknown voice state also in `test_say_the_task` (`story-22-voice-7-desktop.png`) |
+| No machine file, nothing saved: the default address, source `default` | passed, walk (status only, no call sent) |
+| The two Settings sheets at phone width | **not verified** |

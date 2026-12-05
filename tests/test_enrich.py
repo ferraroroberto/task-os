@@ -36,7 +36,7 @@ from src.enrich import (
     enrich_line,
     resolve_phrase,
 )
-from tests.conftest import LOOPBACK
+from tests.conftest import LOOPBACK, UNKNOWN_HUB_REASON
 from tests.fixtures.chat_fake import FakeChat
 
 #: A Monday. The live probe used this date, and "before friday" from here is
@@ -176,8 +176,8 @@ def test_an_unreachable_endpoint_says_so_rather_than_hanging_the_verdict() -> No
 
 def test_an_unconfigured_install_is_a_state_not_a_failure() -> None:
     blank = EnrichClient(config_for(""))
-    assert blank.status() == {"enabled": False, "reason": "no enrich.url in config",
-                              "url": "", "model": "agentic_light_nothink", "checked_at": None}
+    assert blank.status() == {"enabled": False, "reason": UNKNOWN_HUB_REASON, "url": "",
+                              "source": "unknown", "model": "agentic_light_nothink", "checked_at": None}
     no_model = EnrichClient(config_for("http://127.0.0.1:8000/v1/chat/completions", model=""))
     assert no_model.status()["reason"] == "no enrich.model in config"
 

@@ -6,6 +6,16 @@
 'use strict';
 
 import { HEAD_MAX_PARTS } from '../../_vendored/home-head/home-head.js';
+import { codeEl } from '../../format.js';
+
+//: How a hub client's reason starts when nobody can say where the hub is
+//: (src/settings/hub.py `HUB_UNKNOWN`): such a row reads unknown.
+const HUB_UNKNOWN = 'hub address unknown';
+//: Where an address came from, by `source` in GET /api/status.
+const ADDRESS_SOURCES = {
+  saved: 'saved in config', env: 'from FLEET_LOCAL_LLM_HUB_URL',
+  machine: 'from ~/.fleet/endpoints.toml', default: 'default address',
+};
 
 //: A row's state word that is an exception, and its tone (design.md's status
 //: chip tone map): broken is danger, needs-a-look is attention. Every other
@@ -20,6 +30,17 @@ export const SERVICE_NAMES = {
 };
 //: The words that say a service is not on (the rest of the header's plain count).
 export const OFF_WORDS = ['off', 'unknown'];
+
+export function isHubUnknown(st) {
+  return String(st.reason || '').indexOf(HUB_UNKNOWN) === 0;
+}
+
+/** An address row: the URL and where it came from. An address nobody could
+ *  establish says unknown, never a default. */
+export function addressNodes(st) {
+  if (!st.url) return [st.source === 'unknown' ? 'unknown' : 'not set'];
+  return [codeEl(st.url), ' · ' + (ADDRESS_SOURCES[st.source] || 'source unknown')];
+}
 
 /** A row's state word, in its tone when it is an exception. */
 export function setWord(ctx, el, word) {

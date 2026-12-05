@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 from src.config import AppConfig
 from src.hub_probe import CachedProbe, connect_failure, endpoint_of
+from src.settings.hub import HUB_UNKNOWN, hub_target
 
 if TYPE_CHECKING:
     import anthropic
@@ -51,7 +52,10 @@ class AIClient:
         timeout: float | None = None,
     ) -> None:
         self.configured_enabled = bool(config.ai.enabled)
-        self.base_url = (config.ai.base_url or "").strip().rstrip("/")
+        hub = hub_target(config.ai.base_url)
+        self.base_url = hub.url.rstrip("/")
+        self.source = hub.source
+        self._hub_reason = hub.reason
         self.model = ((config.ai.model if model is None else model) or "").strip()
         self.model_key = model_key
         self.timeout = float(timeout if timeout else config.ai.timeout_seconds)
@@ -65,7 +69,7 @@ class AIClient:
         if not self.configured_enabled:
             return "disabled in config"
         if not self.base_url:
-            return "no ai.base_url in config"
+            return f"{HUB_UNKNOWN}: {self._hub_reason}"
         if endpoint_of(self.base_url) is None:
             return "ai.base_url is not a valid HTTP address"
         if not self.model:
@@ -97,6 +101,8 @@ class AIClient:
             "configured": self.configured_enabled and self.unconfigured_reason is None,
             "reachable": reachable,
             "reason": reason,
+            "url": self.base_url,
+            "source": self.source,
             "model": self.model or None,
             "checked_at": self._probe.checked_at,
         }

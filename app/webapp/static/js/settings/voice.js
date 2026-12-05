@@ -4,7 +4,7 @@
 'use strict';
 
 import { codeEl, fmtTsShort, statusPart } from '../../format.js';
-import { setWord } from './words.js';
+import { addressNodes, isHubUnknown, setWord } from './words.js';
 
 /** The whisper endpoint's half of `GET /api/status`. Unreachable
  *  always carries its reason — the same sentence the quick-add mic's hint
@@ -21,10 +21,11 @@ export function renderVoice(ctx, st) {
     setWord(ctx, ctx.els.voiceCardMeta, 'unknown');
     return;
   }
-  ctx.els.statusVoiceUrl.append(st.url ? codeEl(st.url) : 'not set');
+  ctx.els.statusVoiceUrl.append(...addressNodes(st));
   if (!st.enabled) {
-    ctx.els.statusVoice.append(statusPart('off', 'not reachable'), ' — ' + (st.reason || 'unknown'));
-    setWord(ctx, ctx.els.voiceCardMeta, 'off');
+    const unknown = isHubUnknown(st);
+    ctx.els.statusVoice.append(statusPart('off', unknown ? 'unknown' : 'not reachable'), ' — ' + (st.reason || 'unknown'));
+    setWord(ctx, ctx.els.voiceCardMeta, unknown ? 'unknown' : 'off');
     return;
   }
   // Which endpoint answered matters: the hub means the fleet's transcribe
@@ -54,7 +55,7 @@ export function renderEnrich(ctx, st) {
   ctx.els.statusEnrich.classList.remove('muted');
   if (!st) { ctx.els.statusEnrich.textContent = 'unknown'; return; }
   if (!st.enabled) {
-    ctx.els.statusEnrich.append(statusPart('off', 'not reachable'),
+    ctx.els.statusEnrich.append(statusPart('off', isHubUnknown(st) ? 'unknown' : 'not reachable'),
       ' — ' + (st.reason || 'unknown') + ' · the spoken line keeps the plain parse');
     return;
   }
