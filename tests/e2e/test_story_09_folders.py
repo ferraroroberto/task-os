@@ -317,6 +317,8 @@ def _unknown_placeholder_and_picker(page: Page, base: str, shots: Path, drawer, 
     q.fill("zzqxj")
     expect(drawer.locator(".folder-picker-list .search-tier[data-tier='closest']")).to_have_text("Closest matches")
     expect(drawer.locator(".folder-picker-item.is-active")).to_have_count(0)
+    expect(drawer.locator(".folder-picker-note")).to_have_text(
+        "Nothing matched. Press the down arrow, then Enter, to attach a closest folder.")
     q.press("Enter")
     expect(q).to_be_visible()
     q.press("ArrowDown")

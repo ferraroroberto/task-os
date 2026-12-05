@@ -55,7 +55,7 @@ async function reassign(view, entry, targets) {
       method: 'POST',
       body: { source: entry.name, target: target.value, confirm: target.typed, counts: counts },
     });
-    view.said = label(entry) + ' → ' + target.typed + ': ' + holds(done.moved) + '. The copy from before is ' + done.backup + '.';
+    view.said = 'Reassigned ' + label(entry) + ' to ' + target.typed + ': ' + holds(done.moved) + '. The copy from before is ' + done.backup + '.';
     render(view, done.names);
     toast('Reassigned to ' + target.typed, 'success');
     await view.onDone();
