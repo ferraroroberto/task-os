@@ -1,8 +1,36 @@
-"""The config blocks that reach the local LLM hub: voice, enrichment, AI triage, archiving."""
+"""The config blocks that reach the local LLM hub: voice, enrichment, AI triage, archiving.
+
+No hub address is written here: an empty address setting asks the vendored
+resolver (:mod:`src.hub_endpoint`) where the hub is on this machine, and
+:func:`hub_target` adds the endpoint's own path.
+"""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+from src import hub_endpoint
+
+#: The hub's endpoint paths this app calls; the host comes from the resolver.
+TRANSCRIBE_PATH = "/v1/audio/transcriptions"
+CHAT_PATH = "/v1/chat/completions"
+#: How every client's reason starts when the resolver cannot say where the hub is;
+#: the Settings page reads it to show *unknown* rather than *not reachable*.
+HUB_UNKNOWN = "hub address unknown"
+
+
+def hub_target(saved: str, path: str = "") -> hub_endpoint.HubEndpoint:
+    """Where one address setting points, and where that answer came from.
+
+    A saved value is used exactly as typed, since each setting holds a whole
+    address and may point somewhere other than the hub. Empty means the
+    machine's hub plus ``path``; when the resolver cannot say, the ``url`` stays
+    empty and ``reason`` says why.
+    """
+    if (saved or "").strip():
+        return hub_endpoint.HubEndpoint(saved.strip(), hub_endpoint.SOURCE_SAVED)
+    hub = hub_endpoint.resolve()
+    return replace(hub, url=f"{hub.url}{path}") if hub.url else hub
 
 
 @dataclass(frozen=True)
@@ -11,12 +39,12 @@ class VoiceConfig:
 
     Two endpoints, the pattern ``voice-transcriber`` already uses:
 
-    ``transcribe_url``  the **hub** (``local-llm-hub`` on :8000). No model is
+    ``transcribe_url``  empty = the **hub** (``local-llm-hub``), found by
+                        :func:`hub_target`; a saved address wins. No model is
                         named in the request, so the hub applies its
                         ``roles.audio.transcribe`` chain — parakeet on the
                         Mac's ANE first, whisper behind it — and the call
-                        lands in its observability ring. Blank = voice off,
-                        with that as the visible reason everywhere.
+                        lands in its observability ring.
     ``fallback_url``    an optional direct whisper-server, tried **only**
                         when the primary could not be reached at all (the hub
                         process is down). Blank by default — the hub owns
@@ -35,7 +63,7 @@ class VoiceConfig:
     turns partials off: one transcription on stop.
     """
 
-    transcribe_url: str = "http://127.0.0.1:8000/v1/audio/transcriptions"
+    transcribe_url: str = ""
     fallback_url: str = ""
     partial_interval_seconds: float = 1.5
 
@@ -44,9 +72,9 @@ class VoiceConfig:
 class EnrichConfig:
     """Turning a spoken sentence into title + description.
 
-    ``url``    the hub's OpenAI-shape chat endpoint. Blank = enrichment off,
-               with that as the visible reason; the transcript still lands and
-               still gets the deterministic quick-add parse.
+    ``url``    an OpenAI-shape chat endpoint; empty = the hub's, found by
+               :func:`hub_target`. Without a reachable one the transcript still
+               lands and still gets the deterministic quick-add parse.
     ``model``  named on purpose, unlike transcription. ``agentic_light`` and
                ``agentic_light_nothink`` are the same llama-server here and
                both reject schema-constrained decoding (their template injects
@@ -55,7 +83,7 @@ class EnrichConfig:
                :mod:`src.enrich` instead.
     """
 
-    url: str = "http://127.0.0.1:8000/v1/chat/completions"
+    url: str = ""
     model: str = "agentic_light_nothink"
     timeout_seconds: float = 30.0
 
@@ -65,7 +93,7 @@ class AIConfig:
     """The local LLM hub's AI features: Inbox triage and the period summary.
 
     ``enabled`` is the explicit off switch. ``base_url`` is the hub root used
-    by the Anthropic SDK; ``model`` is deliberately configuration, never a
+    by the Anthropic SDK, empty = the one :func:`hub_target` finds; ``model`` is deliberately configuration, never a
     client constant, because the hub's model catalogue changes independently
     of task-os. ``summary_timeout_seconds`` is the period summary's own bound:
     it writes a long answer, far past a triage's ``timeout_seconds``.
@@ -80,7 +108,7 @@ class AIConfig:
     """
 
     enabled: bool = True
-    base_url: str = "http://127.0.0.1:8000"
+    base_url: str = ""
     model: str = "claude_haiku"
     timeout_seconds: float = 30.0
     summary_model: str = "gemma4_e4b"

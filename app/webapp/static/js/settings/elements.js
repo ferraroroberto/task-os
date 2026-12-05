@@ -54,6 +54,7 @@ export function lookupEls() {
     statusEnrich: document.getElementById('statusEnrich'),
     aiCardMeta: document.getElementById('aiCardMeta'),
     statusAI: document.getElementById('statusAI'),
+    statusAIUrl: document.getElementById('statusAIUrl'),
     statusAIModel: document.getElementById('statusAIModel'),
     searchCardMeta: document.getElementById('searchCardMeta'),
   };

@@ -1257,16 +1257,24 @@ surfaces:
     root: data-surface
     reach:
       - "Settings → Voice quick-add · `#settings/voice`."
+    holds:
+      - >-
+        whether transcription and wording work, and the endpoint in use with where its address
+        came from.
     states:
       - gone when Local AI is off.
+      - an unknown hub address reads *unknown*, with the reason.
   - id: settings.ai-triage
     area: settings
     title: AI Inbox triage sheet
     root: data-surface
     reach:
       - "Settings → AI Inbox triage · `#settings/ai`."
+    holds:
+      - whether the local AI works, the hub address with where it came from, and the model.
     states:
       - gone when Local AI is off.
+      - an unknown hub address reads *unknown*, with the reason.
   - id: settings.members
     area: settings
     title: Team members sheet

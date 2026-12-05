@@ -164,7 +164,7 @@ const CARD_HTML = `
         </div>
       </section>
       <section class="settings-sheet-section" id="voiceCard" data-sheet="voice" data-surface="settings.voice" hidden>
-        <p class="card-meta">Click the mic on the add dialog and talk; the words appear on the line as they are heard and settle when you click again. The recording is converted to 16 kHz WAV in the browser, posted to this app, and forwarded to the local LLM hub (<code>voice.transcribe_url</code>), which picks the fleet's transcription model — so the phone needs nothing but this app, and the audio never leaves the house. If the hub is down, the local whisper server (<code>voice.fallback_url</code>) takes over.</p>
+        <p class="card-meta">Click the mic on the add dialog and talk; the words appear on the line as they are heard and settle when you click again. The recording is converted to 16 kHz WAV in the browser, posted to this app, and forwarded to the local LLM hub (or to <code>voice.transcribe_url</code> when one is saved), which picks the fleet's transcription model — so the phone needs nothing but this app, and the audio never leaves the house. If the hub is down, the local whisper server (<code>voice.fallback_url</code>) takes over.</p>
         <dl class="status-rows" id="voiceStatus" aria-live="polite">
           <div class="status-row"><dt>Transcription</dt><dd id="statusVoice" class="muted">Loading…</dd></div>
           <div class="status-row"><dt>Endpoint</dt><dd id="statusVoiceUrl" class="muted">–</dd></div>
@@ -175,6 +175,7 @@ const CARD_HTML = `
         <p class="card-meta">Triage sends Inbox task text, the project tree and people to the local LLM hub in one bounded request. Suggestions stay staged until you accept or reject each one; nothing is auto-applied.</p>
         <dl class="status-rows" aria-live="polite">
           <div class="status-row"><dt>Local AI</dt><dd id="statusAI" class="muted">Loading…</dd></div>
+          <div class="status-row"><dt>Address</dt><dd id="statusAIUrl" class="muted">–</dd></div>
           <div class="status-row"><dt>Model</dt><dd id="statusAIModel" class="muted">–</dd></div>
         </dl>
       </section>

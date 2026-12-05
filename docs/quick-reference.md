@@ -17,7 +17,7 @@ task-os is a personal task manager on your own PC: a tray icon owns a local web 
 |---|---|---|
 | 8448 | The web app | `port` in `config/config.json`. HTTPS once a certificate pair exists in `webapp/certificates/`, plain HTTP before. This PC needs no sign-in; every other client does |
 
-The app also calls out, each address optional and set in config: folder-explorer (search and mail, `https://127.0.0.1:8453` unless set), a local model hub (voice and AI, `http://127.0.0.1:8000` in the sample) and your calendar's ICS address.
+The app also calls out, each address optional and set in config: folder-explorer (search and mail, `https://127.0.0.1:8453` unless set), a local model hub (voice and AI, at this PC's [hub address](configuration.md#hub-address)) and your calendar's ICS address.
 
 ## Where state lives
 

@@ -23,7 +23,7 @@ from src import db as dbmod
 from src import voice as voicemod
 from src.config import AppConfig, VoiceConfig
 from src.voice import VoiceClient, VoiceError, build_multipart, clean_transcript, endpoint_of
-from tests.conftest import LOOPBACK
+from tests.conftest import LOOPBACK, UNKNOWN_HUB_REASON
 from tests.fixtures.whisper_fake import FakeWhisper, parse_multipart
 
 
@@ -115,7 +115,7 @@ def test_a_dictated_line_keeps_its_date_despite_whisper_s_full_stop() -> None:
 
 
 def test_unconfigured_reasons_are_distinct_because_the_fix_is() -> None:
-    assert VoiceClient(config_for("")).unconfigured_reason == "no voice.transcribe_url in config"
+    assert VoiceClient(config_for("")).unconfigured_reason == UNKNOWN_HUB_REASON
     assert "not an http(s) URL" in VoiceClient(config_for("八")).unconfigured_reason
     assert VoiceClient(config_for("http://127.0.0.1:1/x")).unconfigured_reason is None
 
@@ -138,8 +138,8 @@ def test_status_off_always_carries_the_reason() -> None:
     assert f"127.0.0.1:{dead}" in st["reason"]
 
     blank = VoiceClient(config_for("")).status()
-    assert blank == {"enabled": False, "reason": "no voice.transcribe_url in config",
-                     "url": "", "serving": None, "partial_interval_seconds": 1.5,
+    assert blank == {"enabled": False, "reason": UNKNOWN_HUB_REASON,
+                     "url": "", "source": "unknown", "serving": None, "partial_interval_seconds": 1.5,
                      "checked_at": None}
 
 
@@ -308,7 +308,7 @@ def test_status_carries_the_voice_state(client: TestClient, whisper: FakeWhisper
 
     _point_at(client, "")
     off = client.get("/api/status").json()["voice"]
-    assert off["enabled"] is False and off["reason"] == "no voice.transcribe_url in config"
+    assert off["enabled"] is False and off["reason"] == UNKNOWN_HUB_REASON
 
 
 def test_transcribe_is_gated_like_every_other_api_route(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

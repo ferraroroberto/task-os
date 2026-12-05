@@ -37,7 +37,7 @@
  * confident hallucination rather than an error, so level is a correctness
  * concern, not a nicety.
  *
- * Never a dead button: every way this can fail — no `voice.transcribe_url`, no
+ * Never a dead button: every way this can fail — no known hub address, no
  * transcription endpoint answering, a browser with no AudioWorklet, a page that
  * is not a secure context, a denied mic permission — leaves the button visible
  * and disabled with the reason in `hint`, which is the same sentence

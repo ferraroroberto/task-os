@@ -48,7 +48,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Browser, Page, expect
 
-from tests.conftest import write_test_config
+from tests.conftest import UNKNOWN_HUB_REASON, write_test_config
 from tests.e2e._ui import board_mode, open_settings_sheet
 from tests.e2e.conftest import E2E_ANCHOR, _get, booted, e2e_workdir, shot
 from tests.fixtures.chat_fake import FakeChat
@@ -152,8 +152,8 @@ def voice_webapp() -> Iterator[VoiceInstance]:
 
 @pytest.fixture(scope="module")
 def voiceless_webapp() -> Iterator[VoiceInstance]:
-    """The install a fresh clone has: no ``voice.transcribe_url`` at all."""
-    for base in _instance("voice-off", transcribe_url=""):
+    """Nothing saved and no readable hub address, so where the hub is stays unknown."""
+    for base in _instance("voice-off", transcribe_url="", enrich_url=""):
         yield VoiceInstance(base, None)
 
 
@@ -375,11 +375,11 @@ def _phone_same_gesture(browser: Browser, base: str, shots: Path, inst) -> None:
 
 
 def _no_endpoint_says_why(browser: Browser, shots: Path, voiceless_webapp) -> None:
-    """Steps 6-7: no transcription endpoint: the button and Settings say why."""
-    # 6. the install with no transcription endpoint: the button is visibly off,
+    """Steps 6-7: no known transcription endpoint: the button and Settings say why."""
+    # 6. nothing saved and no readable hub address: the button is visibly off,
     #    with the reason under it — never a mic that looks live and does nothing.
     off = _get(voiceless_webapp.base, "/api/status")["voice"]
-    assert off["enabled"] is False and off["reason"] == "no voice.transcribe_url in config"
+    assert off["enabled"] is False and off["reason"] == UNKNOWN_HUB_REASON
 
     ctx2 = browser.new_context(viewport=DESKTOP, color_scheme="light")
     ctx2.add_init_script(FAKE_MIC)
@@ -388,18 +388,18 @@ def _no_endpoint_says_why(browser: Browser, shots: Path, voiceless_webapp) -> No
     d2 = _open_add(p2)
     hint = d2.locator(".quick-add-voice-hint")
     expect(hint).to_be_visible()
-    expect(hint).to_have_text("Voice off — no voice.transcribe_url in config")
+    expect(hint).to_have_text(f"Voice off — {UNKNOWN_HUB_REASON}")
     expect(d2.locator(".quick-add-mic")).to_be_disabled()
     shot(p2, shots / "story-22-voice-6-desktop.png")
     p2.keyboard.press("Escape")
 
     # 7. …and Settings says the same thing, in the same words
     p2.get_by_role("button", name="Settings", exact=True).click()
-    expect(p2.locator("#voiceCardMeta")).to_have_text("off")
+    expect(p2.locator("#voiceCardMeta")).to_have_text("unknown")
     card2 = open_settings_sheet(p2, "voice")
-    expect(card2.locator("#statusVoice .status-off")).to_have_text("not reachable")
-    expect(card2.locator("#statusVoice")).to_contain_text("no voice.transcribe_url in config")
-    expect(card2.locator("#statusVoiceUrl")).to_have_text("not set")
+    expect(card2.locator("#statusVoice .status-off")).to_have_text("unknown")
+    expect(card2.locator("#statusVoice")).to_contain_text(UNKNOWN_HUB_REASON)
+    expect(card2.locator("#statusVoiceUrl")).to_have_text("unknown")
     shot(p2, shots / "story-22-voice-7-desktop.png")
     ctx2.close()
 

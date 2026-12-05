@@ -67,6 +67,7 @@ from src.config import AppConfig
 from src.dates import DateParseError, parse_date
 from src.hub_probe import CachedProbe, connect_failure, endpoint_of
 from src.pooled_http import pooled_request
+from src.settings.hub import CHAT_PATH, HUB_UNKNOWN, hub_target
 
 logger = logging.getLogger(__name__)
 
@@ -165,7 +166,10 @@ class EnrichClient:
     """
 
     def __init__(self, config: AppConfig) -> None:
-        self.url = (config.enrich.url or "").strip()
+        hub = hub_target(config.enrich.url, CHAT_PATH)
+        self.url = hub.url
+        self.source = hub.source
+        self._hub_reason = hub.reason
         self.model = (config.enrich.model or "").strip()
         self.timeout = float(config.enrich.timeout_seconds or DEFAULT_TIMEOUT_S)
         self._probe = CachedProbe[tuple[bool, str | None]]()
@@ -175,7 +179,7 @@ class EnrichClient:
     def unconfigured_reason(self) -> str | None:
         """Why this install cannot enrich at all — ``None`` when it can."""
         if not self.url:
-            return "no enrich.url in config"
+            return f"{HUB_UNKNOWN}: {self._hub_reason}"
         if endpoint_of(self.url) is None:
             return f"enrich.url is not an http(s) URL: {self.url}"
         if not self.model:
@@ -202,6 +206,7 @@ class EnrichClient:
             "enabled": reachable,
             "reason": None if reachable else reason,
             "url": self.url,
+            "source": self.source,
             "model": self.model,
             "checked_at": self._probe.checked_at,
         }
