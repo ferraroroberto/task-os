@@ -312,6 +312,7 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .markdown pre { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-sm) 10px; overflow-x: auto; }
 .markdown pre code { background: transparent; padding: 0; }
 .markdown a { color: var(--accent); }
+.markdown hr { border: 0; border-top: 1px solid var(--line); margin: var(--space-sm) 0; }
 /* A link row's edit and delete are the one icon button (first drawn
    here because a bordered square dwarfed the link pill). Its ::before
    carries the 44px hit rect, so the ROW floor is one --row-sm pitch less the

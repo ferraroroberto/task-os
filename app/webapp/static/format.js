@@ -633,7 +633,7 @@ export function linksNotInComments(links, comments) {
 }
 
 // --------------------------------------------------------------- markdown
-/** A small, safe markdown subset: headings, lists, code, bold/italic, links, paragraphs. */
+/** A small, safe markdown subset: headings, lists, dividers, code, bold/italic, links, paragraphs. */
 export function renderMarkdown(md) {
   const lines = String(md == null ? '' : md).replace(/\r\n?/g, '\n').split('\n');
   const out = [];
@@ -667,6 +667,8 @@ export function renderMarkdown(md) {
     if (!line.trim()) { flushPara(); flushList(); return; }
     const h = /^(#{1,3})\s+(.*)$/.exec(line);
     if (h) { flushPara(); flushList(); out.push('<h' + (h[1].length + 2) + '>' + inline(h[2]) + '</h' + (h[1].length + 2) + '>'); return; }
+    // before the lists: a spaced divider (`* * *`) also reads as a bullet
+    if (/^\s{0,3}([-*_])(\s*\1){2,}$/.test(line)) { flushPara(); flushList(); out.push('<hr>'); return; }
     const ul = /^\s*[-*]\s+(.*)$/.exec(line);
     const ol = /^\s*\d+[.)]\s+(.*)$/.exec(line);
     if (ul || ol) {

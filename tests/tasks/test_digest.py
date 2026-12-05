@@ -59,10 +59,13 @@ def test_tasks_closed_added_comments_and_slips(conn: sqlite3.Connection, week: d
     assert t["state"] == "ok"
     assert [c["title"] for c in t["closed"]] == ["Water the plants", "Pay the invoice"]
     assert [a["title"] for a in t["added"]] == ["Build a bird box"]
-    assert t["comments"] == [{"id": week["fence"], "title": "Fix the fence", "count": 1}]
+    assert t["comments"] == [
+        {"id": week["fence"], "title": "Fix the fence", "priority": "high", "status": "todo", "count": 1}
+    ]
     # the recurring roll is a completion, not a slip; the change after the window is out
     assert t["slips"] == [
-        {"id": week["report"], "title": "Draft the report", "from": "2026-08-20", "to": "2026-08-27", "moves": 1}
+        {"id": week["report"], "title": "Draft the report", "priority": "none", "status": "todo",
+         "from": "2026-08-20", "to": "2026-08-27", "moves": 1}
     ]
 
 
@@ -142,9 +145,11 @@ def test_a_source_that_cannot_be_read_is_unknown_never_zero(conn: sqlite3.Connec
 def test_the_markdown_names_each_section(conn: sqlite3.Connection, week: dict[str, int]) -> None:
     md = digest(conn, ME, **WINDOW)["markdown"]
     assert md.startswith("# My period digest: 2026-08-17 to 2026-08-23 (7 days)\n")
-    assert "- Draft the report — 2026-08-20 → 2026-08-27" in md
-    assert "- Fix the fence (high priority)" in md
-    assert "### Tangents — activity outside the plan (2)\n- Sort the photos — 1 change\n" in md
+    assert "- Draft the report [priority: none; status: todo] — 2026-08-20 → 2026-08-27" in md
+    assert "- Fix the fence [priority: high; status: todo]\n" in md
+    assert (
+        "### Tangents — activity outside the plan (2)\n- Sort the photos [priority: high; status: todo] — 1 change\n"
+    ) in md
 
 
 def test_the_window_defaults_to_the_last_week_and_is_capped(conn: sqlite3.Connection) -> None:
@@ -240,7 +245,7 @@ def test_an_off_section_is_in_neither_the_data_the_markdown_nor_the_prompt(full:
 def test_tangents_alone_have_their_own_heading_and_question(full: sqlite3.Connection) -> None:
     d = digest(full, ME, sections={"tangents"}, **WINDOW)
     assert set(d["plan"]) == {"state", "tangents"}
-    assert "\n## Tangents — activity outside the plan (2)\n- Sort the photos — 1 change\n" in d["markdown"]
+    assert "\n## Tangents — activity outside the plan (2)\n- Sort the photos [priority: high; status: todo] — 1 change\n" in d["markdown"]
     assert "Call the bank" not in d["markdown"]
     asked = prompt({"tangents"})
     assert "1. What pulled me outside my plan?" in asked and "2. What should I change" in asked
