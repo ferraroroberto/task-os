@@ -1055,7 +1055,8 @@ surfaces:
       - >-
         **Summarize** sends that same prompt and data to the summary model (a local one by default)
         and shows its answer in the card, with *Written by <model>* under it; a divider line in the
-        answer draws as a divider. The answer belongs to
+        answer draws as a divider; a priority the answer gives a task by its title is shown as the data's own where the
+        two differ. The answer belongs to
         its period: another period hides it, coming back shows it again, and nothing stores it.
     states:
       - >-

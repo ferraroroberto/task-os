@@ -668,7 +668,7 @@ def digest_summary(
     if not out["sections"]:
         raise repo.ValidationError("every digest section is switched off in Settings: nothing to summarize")
     client = request.app.state.digest_ai
-    text = summarize_digest(client, prompt=repo.digest_prompt(out["sections"]), markdown=out["markdown"])
+    text = summarize_digest(client, prompt=repo.digest_prompt(out["sections"]), data=out)
     return {
         "from": out["from"], "to": out["to"], "sections": out["sections"], "summary": text, "model": client.model,
     }

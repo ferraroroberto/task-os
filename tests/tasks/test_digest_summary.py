@@ -7,6 +7,7 @@ which way it failed: unreachable, timed out, or not set up at all.
 from __future__ import annotations
 
 import json
+import logging
 import socket
 import threading
 from collections.abc import Iterator
@@ -64,6 +65,17 @@ def test_summary_sends_what_copy_for_ai_copies(app_with) -> None:
         # its own, longer bound: not the 30 s a triage gets
         assert c.app.state.digest_ai.timeout == 180
         assert c.app.state.digest_ai is not c.app.state.ai
+
+
+def test_a_normal_priority_task_called_high_is_corrected(app_with, caplog) -> None:
+    answer = "1. Water the plants (high priority) was added."
+    with FakeAnthropic(lambda _body: answer) as hub, app_with(base_url=hub.url) as c:
+        task = c.post("/api/tasks", json={"title": "Water the plants", "priority": "medium"}).json()
+        caplog.set_level(logging.INFO)
+        summary = c.post("/api/digest/summary", json={}).json()["summary"]
+    assert summary == "1. Water the plants (medium priority) was added."
+    assert f"corrected a priority claim about task(s) {task['id']}" in caplog.text
+    assert "Water the plants" not in "".join(r.message for r in caplog.records if r.name == "src.ai.priority_claims")
 
 
 def test_a_claude_ai_model_is_never_the_summary_model(app_with) -> None:
