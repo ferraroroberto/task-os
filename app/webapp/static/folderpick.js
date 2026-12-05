@@ -145,7 +145,7 @@ export function mountFolderPicker(host, opts) {
       active = items.length && !guess ? 0 : -1;
       paint();
       note.textContent = !items.length ? 'No folder matches.'
-        : guess ? 'Nothing matched. ↓ then Enter attaches a closest folder.' : r.count + ' hit(s)';
+        : guess ? 'Nothing matched. Press the down arrow, then Enter, to attach a closest folder.' : r.count + ' hit(s)';
     } catch (err) {
       items = []; active = -1; paint();
       // folder-explorer's own state (down, still indexing, not set up) is the answer, not "No folder matches".

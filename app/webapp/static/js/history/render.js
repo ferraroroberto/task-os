@@ -38,7 +38,9 @@ export function renderKinds(ctx) {
 function entryLine(e) {
   const li = el('li', 'history-entry');
   li.dataset.kind = e.kind;
-  li.append(el('span', 'history-entry-text', changeText(e)), el('span', 'history-entry-time', timeOf(e.ts)));
+  const words = el('span', 'history-entry-text');
+  words.append(changeText(e));
+  li.append(words, el('span', 'history-entry-time', timeOf(e.ts)));
   return li;
 }
 
@@ -70,7 +72,9 @@ function groupRows(ctx, day, g, at) {
   const text = el('span', 'action-row-text');
   const newest = g.entries[0];
   const more = g.entries.length > 1 ? ' · ' + g.entries.length + ' changes' : '';
-  text.append(el('span', 'action-row-title', g.title), el('span', 'action-row-meta', changeText(newest) + ' · ' + timeOf(newest.ts) + more));
+  const meta = el('span', 'action-row-meta');
+  meta.append(changeText(newest), ' · ' + timeOf(newest.ts) + more);
+  text.append(el('span', 'action-row-title', g.title), meta);
   main.appendChild(text);
   main.addEventListener('click', function () { ctx.onOpen(g.task_id); });
   li.appendChild(main);

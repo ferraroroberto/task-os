@@ -377,7 +377,7 @@ def _reassign_the_old_name(browser: Browser, base: str, quotes: int, shots: Path
         _behind(page)
         shot(page, shots / "story-27-team-9-desktop.png")
         confirm.click()
-        expect(page.locator("#namesStatus")).to_contain_text("Ada Example → Ada Lovelace: 1 comment.")
+        expect(page.locator("#namesStatus")).to_contain_text("Reassigned Ada Example to Ada Lovelace: 1 comment.")
         expect(old).to_have_count(0)
     finally:
         light.close()

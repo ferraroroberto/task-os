@@ -142,7 +142,7 @@ function status(dg) {
   if (dg.error) return el('p', 'history-digest-line history-digest-error', 'Could not read the digest: ' + dg.error);
   if (!dg.data) return el('p', 'history-digest-line muted', 'Reading the period…');
   if (!holdsAny(dg)) {
-    return el('p', 'history-digest-line muted', 'Every section is off. Turn one on in Settings → Period digest.');
+    return el('p', 'history-digest-line muted', 'Every section is off. Turn one on under Period digest in Settings.');
   }
   return el('p', 'history-digest-line', summary(dg.data));
 }
