@@ -8,6 +8,8 @@ lead = "Answer these questions about it, briefly and concretely:"
 # only when the data has task lines
 labels = "Each task line gives that task's own priority and status as [priority: …; status: …]. Use only those labels: never infer them from the section or list the task is in. A priority of none means none is set. In your answer name a task by its title, without the bracketed labels."
 answer_only = "Write the numbered answers and nothing else. Start directly with the answer to question 1: no introduction, coaching note, closing remark or comment about your answer. Keep a neutral, factual tone, with no praise and no lecturing."
+# only when the data has calendar time
+calendar_rule = "Calendar hours are what was scheduled, not proof it happened, and every event counts in full, so events that overlap add up. When the data says some recurring events were not counted, treat the hours as a minimum."
 close = "Base every point on the data below; say so when the data cannot answer something."
 
 [holds]
@@ -15,6 +17,7 @@ tasks = "the tasks I closed, added and re-dated"
 comments = "the comments I wrote, by task, with the start of each task's latest one"
 energy = "where my changes went by folder and how my tracked time split by area"
 mail = "how much mail I filed"
+calendar = "how my calendar time was scheduled, as hours per category and each category's share of my working day"
 plan = "my plan at the start of the period (every task due in it, whatever its priority, and every high-priority task) set against what happened to each"
 # added to the plan's clause when tangents are on too
 plan_tangents = ", plus the work I did outside that plan"
@@ -29,4 +32,5 @@ outcome = "What was finished or moved forward, and what only absorbed effort?"
 plan_tangents = "Did I follow the plan or drift? Point to the planned tasks that were moved or untouched and the tangents that took their place, and say whether the drift looks justified."
 plan = "Did I follow the plan or drift? Point to the planned tasks that were moved or untouched, and say whether the drift looks justified."
 tangents = "What pulled me outside my plan? Point to the tangents, and say whether they look justified."
+calendar = "How much of my time did the calendar claim, and which categories took most of it? Say whether that explains tasks that were moved or left untouched, and say so when the data cannot show it."
 change = "What should I change next period? Give at most three specific adjustments."

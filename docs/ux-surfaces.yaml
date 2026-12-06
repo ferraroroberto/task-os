@@ -1047,16 +1047,28 @@ surfaces:
         under **Comments**, the tasks commented on in the period, the most commented first: each
         with its title, its count and the start of its latest comment, five at most and then *and N
         more tasks*; no list in a period with no comment.
+      - >-
+        where **Calendar time** is switched on, under **Calendar time**, one row per category with its
+        hours and its share of the working day (*Meetings 3h · 7% of the working day*), then notes: time
+        outside the working day, all-day events (counted, no hours), where the period was counted up to when it
+        ends today, a copy of the calendar kept past a failed fetch, and what could not be counted.
     does:
       - >-
         **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one
         tap (tasks closed, added and re-dated; comments written, by task; changes per folder and tracked time; mail
-        filed; plan vs reality; tangents), each task line with its priority and status, and the button
-        flashes *Copied*.
+        filed; scheduled calendar hours per category where that section is on; plan vs reality;
+        tangents), each task line with its priority and status, and the button flashes *Copied*. Event
+        titles never reach the card or the copy, only the category names the rules in the config give.
       - >-
         mail filed counts what folder-explorer filed in the period and what task-os filed itself,
         each mail once; where folder-explorer is not asked (no address set, or **Email and folders**
         off) the line reads *mails filed through task-os* and counts task-os's own alone.
+      - >-
+        calendar time counts the timed events of the private calendar the Today lane reads, one by one
+        (events that overlap each add their full length), only up to the moment the digest is read, and
+        takes each event into the first category rule its title or its calendar categories match, else
+        *Uncategorised*. The share is the time inside the working day (Mon–Fri 09:00–17:30 unless the
+        config says otherwise) over all working hours of the period.
       - >-
         a section switched off in **Settings → Period digest** is left out of the line, the copy, the
         prompt and the summary; an answer written over another set of sections is not shown.
@@ -1081,6 +1093,11 @@ surfaces:
         length limit says so.
       - >-
         with every section off the line says so and names the Settings group, and both buttons are off.
+      - >-
+        a calendar that cannot be read reads *calendar unknown* in the line and says why in the block (no address
+        set, refused, unreachable, too slow, not a calendar), never 0 hours. A recurring event whose rule
+        is not expanded, an event that cannot be read and a period starting before the calendar's first event
+        are each stated, the line then reads *at least 7h 30m scheduled*, and the copy calls the hours a minimum.
     why: >-
       answers "where did my energy go, and did I follow the plan" with data any AI chat can read,
       or the local AI answers it in place.
@@ -1381,7 +1398,9 @@ surfaces:
     holds:
       - >-
         one switch row per digest section, each with one line on what it holds: **Tasks**,
-        **Comments**, **Energy and time**, **Mail filed**, **Plan vs reality**, **Tangents**; all on by default.
+        **Comments**, **Energy and time**, **Mail filed**, **Calendar time**, **Plan vs reality**,
+        **Tangents**; all on by default except **Calendar time**, which reads the calendar and waits for its switch.
+        Its category rules and working day are in `config.json`, not here.
     does:
       - >-
         a tap anywhere on a row switches the section at once, for this machine; History's digest

@@ -89,6 +89,7 @@ from src.ai.digest_summary import offers_summary, summarize_digest
 from src.dates import DateParseError, parse_date
 from src.db import get_db
 from src.search.folder_explorer import FILED_TIMEOUT_S, FolderExplorerClient
+from src.tasks import digest_calendar
 
 router = APIRouter(prefix="/api", tags=["tasks"])
 
@@ -645,6 +646,7 @@ def _own_digest(
     return repo.digest(
         db, _own_actors(request), day_from=day_from, day_to=day_to, people=_own_time_people(request),
         sections=request.app.state.config.digest_sections, filed=_filed_mail(request),
+        calendar=digest_calendar.source(request.app.state.calendar, request.app.state.config.digest_calendar),
     )
 
 

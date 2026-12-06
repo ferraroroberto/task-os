@@ -207,6 +207,7 @@ ${LINE}
   lifespan --> voice
   lifespan --> calendar
   viewsr -->|"today() · refresh()"| calendar
+  tasksr -->|"GET /api/digest: window() — calendar time"| calendar
   mirrorr -->|"status()"| calendar
   cli -->|"calendar status (app down)"| calendar
   calendar -->|"GET, bounded (pooled_http)"| icsfeed

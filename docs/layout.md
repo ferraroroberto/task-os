@@ -31,7 +31,7 @@ app/webapp/static/        the PWA: index.html, login.html, styles/ (fleet tokens
                           palette.js (Ctrl+K), format.js, api.js, toast.js, collapsible.js (the runtime disclosure cards),
                           manifest, icons/, _vendored/
 app/tray/                 tray.py + vendored single_instance.py / watchdog.py
-src/                      schema.py (versioned migrations) · db.py (get_db, WAL) · tasks/ (domain rules + write hooks: schema · queries · mutations · related · history and digest, the read-only History feed and period digest) · tasks_repo.py (re-export shim over it)
+src/                      schema.py (versioned migrations) · db.py (get_db, WAL) · tasks/ (domain rules + write hooks: schema · queries · mutations · related · history, digest and digest_calendar, the read-only History feed, period digest and its calendar-time section) · tasks_repo.py (re-export shim over it)
                           members/ (people.py: a member, its id and name rules, the legacy your_name migration · edit.py: add, rename, remove, You are)
                           dates.py (natural dates, recurrence) · quick_add.py (one-line parser) · cli.py (the `tasks` parser + one handler per command) · cli_support/ (its HTTP / local backends · its text formatters) · config.py
                           hub_probe.py (the cached TCP reachability probe the AI, voice and enrich clients share) · voice.py (voice quick-add: the hub transcribes, local whisper only as fallback) · enrich.py (the

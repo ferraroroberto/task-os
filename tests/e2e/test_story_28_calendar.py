@@ -27,6 +27,8 @@ are asserted in text; the shots are the ones a reader needs to see:
     docs/screenshots/story-28-calendar-4-desktop.png  today's events beside the tasks
     docs/screenshots/story-28-calendar-5-desktop.png  a failure after a good fetch (dark)
 
+    docs/screenshots/story-28-calendar-6-desktop.png  History's period digest with Calendar time on (#981)
+
 The walk against the owner's own calendar is recorded **not verified** in
 docs/validation/story-28-calendar.md until the owner does it.
 """
@@ -77,6 +79,13 @@ def calendar_webapp() -> Iterator[CalendarInstance]:
     with FakeCalendar(mode="404", delay_s=4.0) as fake:
         cfg = write_test_config(work / "config.json",
                                 calendar={"ics_url": fake.url, "timeout_seconds": TIMEOUT_S})
+        raw = json.loads(cfg.read_text(encoding="utf-8"))
+        raw["digest"] = {"calendar": {"rules": [
+            {"category": "Health", "keywords": ["gym"]},
+            {"category": "Meetings", "keywords": ["standup", "1:1"]},
+            {"category": "Home", "ics_categories": ["errands"]},
+        ]}}
+        cfg.write_text(json.dumps(raw), encoding="utf-8")
         with booted(work, work / "tasks.db", cfg) as base:
             yield CalendarInstance(base, fake)
 
@@ -185,6 +194,45 @@ def _dropped_then_real_feed(page: Page, base: str, shots: Path, card, fake, grou
     shot(page, shots / "story-28-calendar-4-desktop.png")
 
 
+def _calendar_time_in_the_digest(page: Page, base: str, shots: Path) -> None:
+    """Step 7: History's period digest holds Calendar time only once Settings switches it on (#981)."""
+    page.goto(f"{base}/")
+    page.click("nav.tabs .tab[data-tab='history']")
+    digest = page.locator("#historyDigest")
+    expect(digest).to_have_attribute("data-state", "ok")
+    expect(digest.locator(".history-digest-calendar")).to_have_count(0)
+    assert "calendar" not in _get(base, "/api/digest")
+
+    page.locator("#settingsBtn").click()
+    toggle = page.locator("#paneSettings [data-section-key='calendar'] .toggle")
+    expect(toggle).to_have_attribute("aria-checked", "false")
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-checked", "true")
+    leave_settings(page)
+
+    # The week to Monday 09:00 (the pinned clock): six mornings at the gym, two stand-ups, the garden
+    # centre trip on Sunday. The Monday meetings are still to come, so they are not counted.
+    block = digest.locator(".history-digest-calendar")
+    expect(block).to_have_attribute("data-state", "ok")
+    expect(digest.locator(".history-digest-line")).to_contain_text("at least 7h 30m scheduled")
+    expect(block.locator(".history-digest-cal-category")).to_have_text(["Health", "Home", "Meetings"])
+    expect(block.locator(".history-digest-cal-hours")).to_have_text([
+        "6h · 0% of the working day", "1h · 0% of the working day", "30m · 1% of the working day",
+    ])
+    notes = block.locator(".history-digest-cal-note")
+    expect(notes.nth(0)).to_contain_text("Outside the working day (Mon–Fri 09:00–17:30): 7h")
+    expect(block).to_contain_text("2 all-day events, with no hours counted.")
+    expect(block).to_contain_text("Counted up to Mon 7 Sep 09:00.")
+    expect(block).to_contain_text("1 recurring event could not be expanded. These hours are a minimum.")
+    # no title of any event reaches the card or the copy: only the rules' own category names
+    assert "Gym" not in block.inner_text() and "Garden" not in block.inner_text()
+    assert "Garden" not in _get(base, "/api/digest")["markdown"]
+    block.scroll_into_view_if_needed()
+    dismiss_toasts(page)
+    shot(page, shots / "story-28-calendar-6-desktop.png")
+    surface(page, "history.digest")
+
+
 def test_today_calendar_lane(
     seeded_webapp: str, calendar_webapp: CalendarInstance, browser: Browser, shots: Path
 ) -> None:
@@ -226,6 +274,8 @@ def test_today_calendar_lane(
         card, group = _not_a_calendar_and_hang(page, base, card, fake, lane)
         _dropped_then_real_feed(page, base, shots, card, fake, group, lane)
         surface(page, "today.calendar-lane")
+
+        _calendar_time_in_the_digest(page, base, shots)
 
         # The address is a secret: nothing the page or the API holds names it.
         assert SECRET not in page.content()

@@ -27,7 +27,13 @@ from src.features import features_block, off_keys, on_keys
 from src.members.people import IMPLICIT_PERSON, Person, resolve_you
 from src.runtime import files as runtime_files
 from src.runtime.checkout import is_linked_worktree
-from src.settings.digest import default_sections, on_sections, sections_block
+from src.settings.digest import (
+    CalendarDigest,
+    calendar_digest,
+    default_sections,
+    on_sections,
+    sections_block,
+)
 from src.settings.hub import AIConfig, ArchiveConfig, EnrichConfig, VoiceConfig
 from src.sharing.settings import NetworkSharingConfig, TeamSyncConfig
 
@@ -260,6 +266,7 @@ class AppConfig:
     features_off: frozenset[str] = frozenset()
     features_on: frozenset[str] = frozenset()
     digest_sections: frozenset[str] = field(default_factory=default_sections)
+    digest_calendar: CalendarDigest = field(default_factory=CalendarDigest)
     network_sharing: NetworkSharingConfig = field(default_factory=NetworkSharingConfig)
     team_sync: TeamSyncConfig = field(default_factory=TeamSyncConfig)
     source_path: Path | None = None
@@ -656,6 +663,7 @@ def load_config(path: Path | None = None) -> AppConfig:
         features_off=off_keys(raw.get("features")),
         features_on=on_keys(raw.get("features")),
         digest_sections=on_sections(_as_dict(raw.get("digest")).get("sections")),
+        digest_calendar=calendar_digest(_as_dict(raw.get("digest")).get("calendar")),
         network_sharing=NetworkSharingConfig.from_raw(raw.get("network_sharing")),
         team_sync=TeamSyncConfig.from_raw(raw.get("team_sync")),
         source_path=src,

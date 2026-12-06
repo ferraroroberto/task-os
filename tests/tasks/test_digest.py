@@ -250,7 +250,7 @@ def full(conn: sqlite3.Connection, week: dict[str, int]) -> sqlite3.Connection:
     return conn
 
 
-@pytest.mark.parametrize("off", [s.key for s in sections.SECTIONS])
+@pytest.mark.parametrize("off", [s.key for s in sections.SECTIONS if s.default_on])
 def test_an_off_section_is_in_neither_the_data_the_markdown_nor_the_prompt(full: sqlite3.Connection, off: str) -> None:
     everything = digest(full, ME, people=["me"], **WINDOW)
     assert all(word in everything["markdown"] for word in OWN_DATA[off])
