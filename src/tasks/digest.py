@@ -9,7 +9,9 @@ Mail filed also takes folder-explorer's own record of what it filed, when the
 caller hands in that read (``filed``): mail filed in its sheet, window or macro
 never reaches ``archive_items``. A mail in both is counted once, matched by
 Message-ID or ``.msg`` path. Without that read the section says ``scope: own``,
-task-os's filings only.
+task-os's filings only. A window starting before the first day folder-explorer has a full
+record of (``since``) is still counted, marked ``partial_since`` — unknown is only for a
+folder-explorer that does not answer.
 
 Calendar time is the one section read from the calendar the Today lane reads, through
 :mod:`src.tasks.digest_calendar`; it is off unless this machine switches it on.
@@ -264,10 +266,9 @@ def _mail(conn: sqlite3.Connection, start: str, end: str, filed: FiledSource | N
     if filed is None:
         return {"scope": "own", **_by_folder(r["chosen_folder"] for r in own)}
     since, mails = filed(start, end)
-    if start < since:
-        raise SourceUnreadable(
-            f"folder-explorer has a full record of filed mail from {since} on, and this period starts before that"
-        )
+    # a period starting before the record is a partial count, said so: what folder-explorer
+    # does hold is still real, and task-os's own rows cover the earlier days
+    partial = {"partial_since": since} if start < since else {}
     # task-os files through folder-explorer, so its own rows are in that list too
     ids = {m.get("message_id") for m in mails} - {None, ""}
     paths = {path_key(str(m.get("path") or "")) for m in mails} - {""}
@@ -277,7 +278,7 @@ def _mail(conn: sqlite3.Connection, start: str, end: str, filed: FiledSource | N
         start, end, len(mails), len(only_own), len(own),
     )
     folders = [m.get("folder") for m in mails] + [r["chosen_folder"] for r in only_own]
-    return {"scope": "all", **_by_folder(folders)}
+    return {"scope": "all", **partial, **_by_folder(folders)}
 
 
 def _calendar(read: CalendarSource | None, first: date, last: date) -> dict[str, Any]:
@@ -538,6 +539,11 @@ def _md_mail(s: dict[str, Any]) -> list[str]:
     head = [] if s["scope"] == "all" else [
         "Only mail filed through task-os: folder-explorer is not asked on this machine.",
     ]
+    if "partial_since" in s:
+        head.append(
+            f"Partial: folder-explorer has a full record from {s['partial_since']} on, so mail filed "
+            "before then outside task-os is not counted."
+        )
     head += [f"Total: {s['total']}"] if s["rows"] else []
     return head + _bullets([f"{r['folder']} — {r['count']}" for r in s["rows"]])
 

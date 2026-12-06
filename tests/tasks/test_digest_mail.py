@@ -83,9 +83,8 @@ def test_a_mail_filed_through_task_os_is_counted_once(conn: sqlite3.Connection, 
         (lambda fe: fe.set_state("filed", "error", "the filing log cannot be read"), "the filing log cannot be read"),
         (lambda fe: setattr(fe, "mode", "bare422"), "without a v1 envelope"),
         (lambda fe: setattr(fe, "filed_since", None), "not the documented shape"),
-        (lambda fe: setattr(fe, "filed_since", "2026-08-18"), "from 2026-08-18 on"),
     ],
-    ids=["down", "error", "no-envelope", "no-since", "before-since"],
+    ids=["down", "error", "no-envelope", "no-since"],
 )
 def test_a_period_folder_explorer_cannot_vouch_for_is_unknown_never_zero(
     conn: sqlite3.Connection, fe: FakeFolderExplorer, breakage, said: str
@@ -96,6 +95,24 @@ def test_a_period_folder_explorer_cannot_vouch_for_is_unknown_never_zero(
     assert d["mail"]["state"] == "unknown" and said in d["mail"]["reason"]
     assert "total" not in d["mail"] and "rows" not in d["mail"]
     assert "## Mail filed\nUnknown — " in d["markdown"]
+
+
+def test_a_window_starting_before_the_record_is_a_partial_count_never_unknown(
+    conn: sqlite3.Connection, fe: FakeFolderExplorer
+) -> None:
+    fe.filed_since = "2026-08-19"
+    fe.filed = [filed_mail(BILLS, 1, "2026-08-19"), filed_mail(BILLS, 2, "2026-08-20")]
+    _own_row(conn, "own-only@example.com", TRIPS)  # filed on the 18th, before the record starts
+    d = _mail(conn, fe)
+    assert d["mail"] == {
+        "state": "ok", "scope": "all", "partial_since": "2026-08-19", "total": 3,
+        "rows": [{"folder": BILLS, "count": 2}, {"folder": TRIPS, "count": 1}],
+    }
+    assert "## Mail filed\nPartial: folder-explorer has a full record from 2026-08-19 on" in d["markdown"]
+    assert "Total: 3" in d["markdown"]
+    # a window inside the record carries no such note
+    fe.filed_since = WINDOW["day_from"]
+    assert "partial_since" not in _mail(conn, fe)["mail"]
 
 
 def test_a_window_starting_on_the_first_recorded_day_is_a_real_zero(

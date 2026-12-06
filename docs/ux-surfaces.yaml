@@ -1083,9 +1083,9 @@ surfaces:
         the digest is read ahead whenever the tab is shown, the period changes or a write lands, so
         the copy never waits on the network; while it reads the line says so and the button is off.
         A source that cannot be read reads *unknown* in the line and the data, never 0; a digest
-        that cannot be read shows the reason. *mail unknown* also covers a folder-explorer that does
-        not answer, and a period starting before the day it has recorded filed mail from; the copied
-        data says which.
+        that cannot be read shows the reason. *mail unknown* is a folder-explorer that does not
+        answer; a period starting before the day it has a full record of filed mail from is a
+        partial count (*4 mails filed (folder-explorer from Thu 3 Dec)*), and the copied data says so.
       - >-
         while a summary is written the card says *Summarizing…* and **Summarize** is off. AI off or
         not set up: no button. A hub that cannot be reached or does not answer in time reads

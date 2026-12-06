@@ -62,11 +62,13 @@ function planPart(d) {
   return plural(p.tangents.length, 'tangent');
 }
 
-/** The mails filed, saying so when only task-os's own filings are counted. */
+/** The mails filed, saying so when only task-os's own filings are counted, or when the period
+ *  starts before the day folder-explorer's full record does (a partial count, not unknown). */
 function mailPart(m) {
   if (m.state !== 'ok') return 'mail unknown';
-  // the non-breaking hyphen keeps the app's name on one line
-  return plural(m.total, 'mail') + ' filed' + (m.scope === 'own' ? ' through task\u2011os' : '');
+  // the non-breaking hyphen keeps a name on one line
+  const note = m.partial_since ? ' (folder\u2011explorer from ' + fmtDay(m.partial_since) + ')' : '';
+  return plural(m.total, 'mail') + ' filed' + (m.scope === 'own' ? ' through task\u2011os' : '') + note;
 }
 
 /** The calendar's scheduled time; "at least" while something could not be counted. */
