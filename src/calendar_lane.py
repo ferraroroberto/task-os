@@ -2,8 +2,9 @@
 
 Read-only, one direction: calendar → eyes. :class:`CalendarService` fetches
 ``calendar.ics_url`` with a bounded request, keeps the last good copy, and
-answers the ``calendar`` group of ``GET /api/today`` and the ``calendar`` key
-of ``GET /api/status``::
+answers the ``calendar`` group of ``GET /api/today``, the ``calendar`` key
+of ``GET /api/status`` and, through :meth:`CalendarService.window`, the period
+digest's calendar-time section (a span of days off the same copy)::
 
     {"configured": true, "reason": null, "source": "calendar.example.com",
      "state": "ok", "error": null, "date": "2026-09-07",
