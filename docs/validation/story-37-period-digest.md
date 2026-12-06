@@ -124,3 +124,20 @@
 **Agent walk:** headless Chromium (desktop 1440×900 and a 390×844 viewport) on a disposable instance with three made-up tasks, a fake model giving the wrong claims: steps 1 to 3 on the card, no page error. The same walk against the real local hub with `gemma4_e4b` made no priority claim, so nothing was changed. Eight runs of that model over a synthetic week of 11 planned tasks, 2 of them high, passed through the check unchanged: no claim it tied to a title was wrong.
 
 **Result:** verified by tests and in the browser. **Limit:** only a claim tied to an exact title is checked. A shortened title, or a general sentence (*keep high-priority tasks from moving, as <task> was left untouched*), stays as written and is logged as unchecked. **Not verified:** a real phone; a headed walk; a real, non-synthetic period. **Date:** 2026-12-05.
+
+## Mail filed outside task-os (#980)
+
+**Tests:** `tests/tasks/test_digest_mail.py` (against a fake folder-explorer over loopback HTTP: its filed mail counted by folder across two pages; a mail task-os filed too counted once, by Message-ID and by path; folder-explorer down, in error, without the route, without `since`, or a window starting before `since` read *unknown*; the endpoint with no address and with the block switched off asks nothing and says `scope: own`) and the `walk_history` leg of `tests/e2e/test_story_07_phone.py` (an instance with no folder-explorer reads *0 mails filed through task-os*). The endpoint answered 0 for three filed mails, and 0 again with folder-explorer down, on the code before the fix.
+
+**User story:** The digest counts the mail I filed, wherever on this PC I filed it from, and never calls a period it cannot see empty.
+
+**Steps → expected**
+
+1. File mail in folder-explorer, and one through task-os, then open **History** → the line reads the real total (*3 mails filed*), and **Copy for AI** lists it per folder.
+2. Stop folder-explorer → *mail unknown*; the copied data says it did not answer.
+3. Pick a period starting before folder-explorer's record → *mail unknown*, with the first recorded day in the data.
+4. No folder-explorer set up → *N mails filed through task-os*.
+
+**Agent walk:** headless Chromium on a disposable instance over the synthetic seed with a fake folder-explorer (desktop 1440×900 light, 390×844 viewport), reading the real clipboard: steps 1 to 3 as above (three mails, one of them also in task-os's own rows), with no page error.
+
+**Result:** verified by tests and in the browser. Step 4 on screen is the e2e leg. **Not verified:** mail filed from a real Outlook into the real folder-explorer; a real phone; a headed walk. **Date:** 2026-12-06.

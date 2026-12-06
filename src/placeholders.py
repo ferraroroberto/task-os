@@ -69,6 +69,15 @@ def normalize_path(path: str) -> str:
     return p
 
 
+def path_key(path: str) -> str:
+    """One path in the form two spellings of it compare equal by.
+
+    folder-explorer reports Windows paths with backslashes and this app resolves
+    refs to forward slashes, so a raw comparison would call one folder two.
+    """
+    return normalize_path(path).casefold()
+
+
 def is_ref(value: str) -> bool:
     """``True`` when the value carries at least one ``{token}``."""
     return bool(unresolved_placeholders(value or ""))

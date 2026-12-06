@@ -71,6 +71,8 @@ def _copy_for_ai(page: Page, lamp: dict) -> None:
     digest = page.locator("#historyDigest")
     expect(digest.locator(".history-digest-period [aria-pressed='true']")).to_have_text("Last 7 days")
     expect(digest.locator(".history-digest-line")).to_contain_text("1 closed · 2 added")
+    # this instance names no folder-explorer: the count says it is task-os's own
+    expect(digest.locator(".history-digest-line")).to_contain_text("0 mails filed through task\u2011os")
     # AI is off on this instance: nothing offers a summary
     expect(digest.locator(".history-digest-summarize")).to_have_count(0)
     page.evaluate(_CAPTURE_CLIPBOARD)

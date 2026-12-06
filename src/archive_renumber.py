@@ -18,17 +18,9 @@ import sqlite3
 from typing import Any
 
 from src import archive_rank, email_capture, placeholders
+from src.placeholders import path_key
 
 logger = logging.getLogger(__name__)
-
-
-def path_key(path: str) -> str:
-    """One path in the form two spellings of it compare equal by.
-
-    The archiver reports Windows paths with backslashes and this app resolves
-    refs to forward slashes, so a raw comparison would call one folder two.
-    """
-    return placeholders.normalize_path(path).casefold()
 
 
 def last_component(folder: str) -> str:

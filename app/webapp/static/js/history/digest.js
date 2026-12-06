@@ -59,6 +59,13 @@ function planPart(d) {
   return plural(p.tangents.length, 'tangent');
 }
 
+/** The mails filed, saying so when only task-os's own filings are counted. */
+function mailPart(m) {
+  if (m.state !== 'ok') return 'mail unknown';
+  // the non-breaking hyphen keeps the app's name on one line
+  return plural(m.total, 'mail') + ' filed' + (m.scope === 'own' ? ' through task\u2011os' : '');
+}
+
 /** One line of what the copy will carry: a section that is off has no word in it,
  *  and an unreadable source says unknown, never 0. */
 function summary(d) {
@@ -72,7 +79,7 @@ function summary(d) {
   if (plan) parts.push(plan);
   if (d.folders && d.folders.state !== 'ok' && !t) parts.push('folders unknown');
   if (d.time) parts.push(d.time.state === 'ok' ? fmtMinutes(d.time.total_minutes) + ' tracked' : 'time unknown');
-  if (d.mail) parts.push(d.mail.state === 'ok' ? plural(d.mail.total, 'mail') + ' filed' : 'mail unknown');
+  if (d.mail) parts.push(mailPart(d.mail));
   return parts.join(' · ');
 }
 

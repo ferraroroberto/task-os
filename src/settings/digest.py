@@ -6,9 +6,11 @@ machine-local choice is ``digest.sections`` in ``config/config.json``:
 that is off by default.
 
 A section that is off is not built at all, so none of its data reaches the card,
-the copied text or the summary prompt. A section that reads a source outside
-task-os registers with ``default_on=False``: a machine that has not chosen it
-never has outside data in its digest.
+the copied text or the summary prompt. A section may read an outside source and
+be on by default only where this install already points at that source: *Mail
+filed* asks folder-explorer at ``search.folder_explorer_url``, and counts
+task-os's own filings alone where it does not. A section that would bring in a
+source the machine has not set up registers with ``default_on=False``.
 """
 
 from __future__ import annotations

@@ -1050,6 +1050,10 @@ surfaces:
         filed; plan vs reality; tangents), each task line with its priority and status, and the button
         flashes *Copied*.
       - >-
+        mail filed counts what folder-explorer filed in the period and what task-os filed itself,
+        each mail once; where folder-explorer is not asked (no address set, or **Email and folders**
+        off) the line reads *mails filed through task-os* and counts task-os's own alone.
+      - >-
         a section switched off in **Settings → Period digest** is left out of the line, the copy, the
         prompt and the summary; an answer written over another set of sections is not shown.
       - >-
@@ -1063,7 +1067,9 @@ surfaces:
         the digest is read ahead whenever the tab is shown, the period changes or a write lands, so
         the copy never waits on the network; while it reads the line says so and the button is off.
         A source that cannot be read reads *unknown* in the line and the data, never 0; a digest
-        that cannot be read shows the reason.
+        that cannot be read shows the reason. *mail unknown* also covers a folder-explorer that does
+        not answer, and a period starting before the day it has recorded filed mail from; the copied
+        data says which.
       - >-
         while a summary is written the card says *Summarizing…* and **Summarize** is off. AI off or
         not set up: no button. A hub that cannot be reached or does not answer in time reads

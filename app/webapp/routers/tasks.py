@@ -88,6 +88,7 @@ from src import tasks_repo as repo
 from src.ai.digest_summary import offers_summary, summarize_digest
 from src.dates import DateParseError, parse_date
 from src.db import get_db
+from src.search.folder_explorer import FILED_TIMEOUT_S, FolderExplorerClient
 
 router = APIRouter(prefix="/api", tags=["tasks"])
 
@@ -626,6 +627,16 @@ def _own_time_people(request: Request) -> list[str]:
     return [str(viewer.id)]
 
 
+def _filed_mail(request: Request) -> repo.FiledSource | None:
+    """folder-explorer's filed-mail read, or ``None`` where this machine does not ask it:
+    the block is switched off, or no address is set."""
+    config = request.app.state.config
+    if "email" in config.features_off:
+        return None
+    client = FolderExplorerClient(config.search.folder_explorer_url, timeout_s=FILED_TIMEOUT_S)
+    return client.filed if client.configured else None
+
+
 def _own_digest(
     db: sqlite3.Connection, request: Request, day_from: str | None, day_to: str | None
 ) -> dict[str, Any]:
@@ -633,7 +644,7 @@ def _own_digest(
     copied and what is summarized."""
     return repo.digest(
         db, _own_actors(request), day_from=day_from, day_to=day_to, people=_own_time_people(request),
-        sections=request.app.state.config.digest_sections,
+        sections=request.app.state.config.digest_sections, filed=_filed_mail(request),
     )
 
 
