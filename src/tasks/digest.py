@@ -14,6 +14,10 @@ task-os's filings only.
 Which sections there are, and which this machine builds, is
 :mod:`src.settings.digest`. A section that is off is not read, and is absent
 from the result, the Markdown and the prompt — never shown as zero or unknown.
+The *comments* section lists each task I commented on in the window with how many
+comments and the start of the latest one, and nowhere else carries a comment's
+words. Energy still counts them per folder, as numbers.
+
 The result's ``folders`` and ``time`` are the *energy* section; ``plan`` carries
 the plan's outcomes, the *tangents* list, or both, as those two are on.
 
@@ -53,7 +57,7 @@ from typing import Any
 from src.clock import today
 from src.placeholders import path_key
 from src.settings.digest import default_sections, ordered
-from src.tasks.history import parse_day
+from src.tasks.history import comment_preview, parse_day
 from src.tasks.schema import CLOSED_STATUSES, SourceUnreadable, ValidationError
 
 logger = logging.getLogger(__name__)
@@ -76,6 +80,9 @@ NO_FOLDER = "(no folder)"
 # A Markdown list longer than this ends in "… and N more": the model needs the
 # shape of the period, and a pasted prompt has to stay readable.
 MD_LIST_CAP = 25
+
+# A digest line holds the gist of a comment, shorter than the History feed's line.
+COMMENT_DIGEST_CHARS = 120
 
 _PLAN_OUTCOMES = ("done", "moved", "worked", "untouched")
 
@@ -146,7 +153,6 @@ def _ref(row: dict[str, Any]) -> dict[str, Any]:
 def _tasks(changes: list[dict[str, Any]]) -> dict[str, Any]:
     closed: dict[int, dict[str, Any]] = {}
     added: dict[int, dict[str, Any]] = {}
-    comments: dict[int, dict[str, Any]] = {}
     slips: dict[int, dict[str, Any]] = {}
     rolls = _rolls(changes)
     for r in changes:
@@ -155,8 +161,6 @@ def _tasks(changes: list[dict[str, Any]]) -> dict[str, Any]:
             closed[tid] = _ref(r)
         elif r["field"] == "created":
             added[tid] = _ref(r)
-        elif r["field"] == "comment":
-            comments.setdefault(tid, {**_ref(r), "count": 0})["count"] += 1
         elif r["field"] == "due" and r["old_value"] and (tid, r["ts"]) not in rolls:
             slip = slips.setdefault(tid, {**_ref(r), "from": r["old_value"], "moves": 0})
             slip["to"] = r["new_value"]
@@ -164,9 +168,34 @@ def _tasks(changes: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "closed": list(closed.values()),
         "added": list(added.values()),
-        "comments": sorted(comments.values(), key=lambda c: -c["count"]),
         "slips": list(slips.values()),
     }
+
+
+def _one_line(body: str) -> str:
+    """A comment's start on one line, marked where it was cut."""
+    text = " ".join(body.split())
+    short = comment_preview(text, COMMENT_DIGEST_CHARS)
+    return short if short == text else short.rstrip() + "…"
+
+
+def _comments(conn: sqlite3.Connection, actors: Sequence[str], start: str, end: str) -> dict[str, Any]:
+    """The tasks I commented on in the window, the most commented first and, among
+    equals, the latest commented: each with its count and its latest comment."""
+    rows = conn.execute(
+        f"""
+        SELECT c.task_id, c.body, t.title, t.priority, t.status
+        FROM comments c JOIN tasks t ON t.id = c.task_id
+        WHERE c.author IN ({_marks(actors)}) AND substr(c.ts, 1, 10) BETWEEN ? AND ?
+        ORDER BY c.ts DESC, c.id DESC
+        """,
+        (*actors, start, end),
+    ).fetchall()
+    by: dict[int, dict[str, Any]] = {}
+    for r in rows:
+        task = by.setdefault(r["task_id"], {**_ref(dict(r)), "count": 0, "latest": _one_line(r["body"])})
+        task["count"] += 1
+    return {"total": len(rows), "rows": sorted(by.values(), key=lambda c: -c["count"])}
 
 
 def _folders(changes: list[dict[str, Any]]) -> dict[str, Any]:
@@ -356,6 +385,8 @@ def digest(
 
     if "tasks" in on:
         out["tasks"] = from_changes(_tasks)
+    if "comments" in on:
+        out["comments"] = _section(lambda: _comments(conn, actors, start, end))
     if "energy" in on:
         out["folders"] = from_changes(_folders)
         if people:
@@ -385,7 +416,7 @@ def prompt(sections: Collection[str] | None = None) -> str:
     text = tomllib.loads(PROMPT_PATH.read_text(encoding="utf-8"))
     holds, questions = text["holds"], text["questions"]
 
-    clauses = [holds[k] for k in ("tasks", "energy", "mail") if k in on]
+    clauses = [holds[k] for k in ("tasks", "comments", "energy", "mail") if k in on]
     if "plan" in on:
         clauses.append(holds["plan"] + (holds["plan_tangents"] if "tangents" in on else ""))
     elif "tangents" in on:
@@ -402,7 +433,7 @@ def prompt(sections: Collection[str] | None = None) -> str:
         asked.append(questions["tangents"])
     asked.append(questions["change"])
 
-    rules = [text["labels"]] if on & {"tasks", "plan", "tangents"} else []
+    rules = [text["labels"]] if on & {"tasks", "comments", "plan", "tangents"} else []
     return "\n\n".join([
         text["intro"].format(holds="; ".join(clauses)),
         text["lead"],
@@ -451,14 +482,19 @@ def _md_tasks(s: dict[str, Any]) -> list[str]:
         return u
     lines = [f"### Closed ({len(s['closed'])})", *_bullets([_named(t) for t in s["closed"]])]
     lines += ["", f"### Added ({len(s['added'])})", *_bullets([_named(t) for t in s["added"]])]
-    n = sum(c["count"] for c in s["comments"])
-    lines += ["", f"### Comments written ({n})", *_bullets([f"{_named(c)} — {c['count']}" for c in s["comments"]])]
     lines += ["", f"### Due dates moved ({len(s['slips'])})"]
     lines += _bullets([
         f"{_named(t)} — {t['from']} → {t['to']}" + (f" ({t['moves']} moves)" if t["moves"] > 1 else "")
         for t in s["slips"]
     ])
     return lines
+
+
+def _md_comments(s: dict[str, Any]) -> list[str]:
+    if (u := _unknown(s)) is not None:
+        return u
+    head = [f"Total: {s['total']}"] if s["rows"] else []
+    return head + _bullets([f"{_named(c)} — {_n(c['count'], 'comment')}, latest: “{c['latest']}”" for c in s["rows"]])
 
 
 def _md_energy(folders: dict[str, Any], time: dict[str, Any]) -> list[str]:
@@ -535,6 +571,8 @@ def to_markdown(d: dict[str, Any]) -> str:
     lines = [f"# My period digest: {d['from']} to {d['to']} ({d['days']} days)"]
     if "tasks" in d:
         lines += ["", "## Tasks", *_md_tasks(d["tasks"])]
+    if "comments" in d:
+        lines += ["", "## Comments written", *_md_comments(d["comments"])]
     if "folders" in d:
         lines += ["", "## Energy", *_md_energy(d["folders"], d["time"])]
     if "mail" in d:

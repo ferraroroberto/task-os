@@ -52,7 +52,8 @@
 /* The period digest card above the chips (js/history/digest.js): the vendored
    segmented control picks the period, a custom range adds two date fields, the
    foot is the one counts line beside Summarize and Copy for AI, wrapping under
-   it on a phone, and the AI's answer sits below, set off by a rule. */
+   it on a phone; the AI's answer and the commented tasks sit below, each set
+   off by a rule, the tasks as flat rows on hairlines. */
 .history-digest {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -80,7 +81,8 @@
 }
 .history-digest-error { color: var(--danger-text); }
 .history-digest-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); flex: none; }
-.history-digest-answer {
+.history-digest-answer,
+.history-digest-comments {
   display: grid;
   gap: var(--space-sm);
   min-width: 0;
@@ -89,3 +91,16 @@
 }
 .history-digest-text { overflow-wrap: anywhere; }
 .history-digest-text > :last-child { margin-bottom: 0; }
+.history-digest-comment-list { list-style: none; margin: 0; padding: 0; }
+.history-digest-comment { padding: var(--space-sm) 0; overflow-wrap: anywhere; }
+.history-digest-comment + .history-digest-comment { border-top: 1px solid var(--line-muted); }
+.history-digest-comment-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.history-digest-comment-task { min-width: 0; font-weight: 600; }
+.history-digest-comment-count { flex: none; font-size: var(--font-body-sm); font-variant-numeric: tabular-nums; }
+.history-digest-comment-latest,
+.history-digest-comment-more { margin: 0; font-size: var(--font-body-sm); }

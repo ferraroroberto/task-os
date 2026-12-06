@@ -16,9 +16,10 @@ at the end, and their activity goes with them.
     docs/screenshots/story-37-digest-sections-1-phone.png   Settings → Period digest, Mail filed off (light)
     docs/screenshots/story-37-digest-sections-2-phone.png   the digest without it (light)
 
-The period digest card above the chips counts the same changes, and Copy for
-AI puts the prompt and the Markdown on the clipboard in one tap; the leg reads
-what was copied through a stand-in clipboard, the one every engine allows.
+The period digest card above the chips counts the same changes and lists the
+task commented on; Copy for AI puts the prompt and the Markdown on the
+clipboard in one tap, and the leg reads what was copied through a stand-in
+clipboard, the one every engine allows.
 Settings → Period digest then switches a section off, and neither the line nor
 the copy has a word of it; the leg switches it back on.
 """
@@ -70,7 +71,12 @@ def _copy_for_ai(page: Page, lamp: dict) -> None:
     """The digest line counts this leg's writes; one tap copies prompt + data."""
     digest = page.locator("#historyDigest")
     expect(digest.locator(".history-digest-period [aria-pressed='true']")).to_have_text("Last 7 days")
-    expect(digest.locator(".history-digest-line")).to_contain_text("1 closed · 2 added")
+    expect(digest.locator(".history-digest-line")).to_contain_text("1 closed · 2 added · 1 comment")
+    # the commented task, under the line, with the words of its latest comment
+    commented = digest.locator(".history-digest-comment")
+    expect(commented).to_have_count(1)
+    expect(commented.locator(".history-digest-comment-count")).to_have_text("1 comment")
+    expect(commented.locator(".history-digest-comment-latest")).to_have_text("Asked for a morning slot.")
     # this instance names no folder-explorer: the count says it is task-os's own
     expect(digest.locator(".history-digest-line")).to_contain_text("0 mails filed through task\u2011os")
     # AI is off on this instance: nothing offers a summary
@@ -83,6 +89,7 @@ def _copy_for_ai(page: Page, lamp: dict) -> None:
     copied = page.evaluate("() => window.__copied")
     assert "Where did my energy go?" in copied
     assert "## Plan vs reality" in copied and "## Mail filed" in copied
+    assert "## Comments written" in copied and "latest: “Asked for a morning slot.”" in copied
     assert f"### Closed (1)\n- {lamp['title']}" in copied
 
 
@@ -94,7 +101,7 @@ def _switch_mail_off(page: Page, shots: Path) -> None:
     page.locator("#settingsBtn").tap()
     row = page.locator("#paneSettings [data-section-key='mail']")
     toggle = row.locator(".toggle")
-    expect(page.locator("#paneSettings .settings-digest-section .toggle[aria-checked='true']")).to_have_count(5)
+    expect(page.locator("#paneSettings .settings-digest-section .toggle[aria-checked='true']")).to_have_count(6)
     assert_min_target(row)
     toggle.tap()
     expect(toggle).to_have_attribute("aria-checked", "false")

@@ -11,7 +11,8 @@ answer_only = "Write the numbered answers and nothing else. Start directly with 
 close = "Base every point on the data below; say so when the data cannot answer something."
 
 [holds]
-tasks = "the tasks I closed, added, commented on and re-dated"
+tasks = "the tasks I closed, added and re-dated"
+comments = "the comments I wrote, by task, with the start of each task's latest one"
 energy = "where my changes went by folder and how my tracked time split by area"
 mail = "how much mail I filed"
 plan = "my plan at the start of the period (every task due in it, whatever its priority, and every high-priority task) set against what happened to each"

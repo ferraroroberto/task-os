@@ -82,7 +82,7 @@ class _Claim:
 
 
 def _task_rows(data: Mapping[str, Any]) -> Iterator[Mapping[str, Any]]:
-    for section in (data.get("tasks"), data.get("plan")):
+    for section in (data.get("tasks"), data.get("comments"), data.get("plan")):
         for value in (section or {}).values():
             if isinstance(value, list):
                 yield from value

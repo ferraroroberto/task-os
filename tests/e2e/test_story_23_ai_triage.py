@@ -192,9 +192,15 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     card = open_settings_sheet(page, "ai")
     expect(card.locator("#statusAI")).to_contain_text("reachable")
 
+    # one comment of the owner's, so the digest has a commented task to list
+    assert desktop.request.post(
+        f"{base}/api/tasks/{first_task_id}/comments",
+        data={"body": "Asked two neighbours for a name; waiting to hear back before booking anything."},
+    ).ok
     history = desktop.new_page()
     history.goto(base + "/")
     _summarize(history)
+    expect(history.locator("#historyDigest .history-digest-comment")).to_have_count(1)
     shot(history, shots / "story-37-digest-summary-1-desktop.png")
     surface(history, "history.digest-summary")
     _summarize_in(history, "dark")

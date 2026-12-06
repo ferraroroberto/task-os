@@ -1,6 +1,6 @@
 /* task-os — History's period digest: a period picker, one line saying what
- * the period holds, Copy for AI (prompt + Markdown data, one action) and, where
- * this machine has AI set up, Summarize.
+ * the period holds, Copy for AI (prompt + Markdown data, one action), where
+ * this machine has AI set up Summarize, and the tasks commented on in the period.
  *
  * Settings → Period digest picks the sections: the server leaves one that is off
  * out of the data, the Markdown and the prompt, so the line has no word for it,
@@ -25,6 +25,9 @@ import { fmtMinutes } from '../../time-format.js';
 
 // The server's window cap (src/tasks/digest.py MAX_WINDOW_DAYS).
 const MAX_DAYS = 92;
+
+// The card lists this many commented tasks; the copy carries more of them.
+const COMMENT_ROWS = 5;
 
 const PERIODS = [
   { key: '7', label: 'Last 7 days' },
@@ -75,6 +78,8 @@ function summary(d) {
     if (t.state === 'ok') parts.push(t.closed.length + ' closed', t.added.length + ' added');
     else parts.push('tasks unknown');
   }
+  const c = d.comments;
+  if (c) parts.push(c.state === 'ok' ? plural(c.total, 'comment') : 'comments unknown');
   const plan = d.plan ? planPart(d) : null;
   if (plan) parts.push(plan);
   if (d.folders && d.folders.state !== 'ok' && !t) parts.push('folders unknown');
@@ -224,6 +229,28 @@ function actions(ctx) {
   return box;
 }
 
+/** The tasks commented on, each with its count and latest comment; null when the
+ *  period has none, the section is off, or it could not be read (the line says so). */
+function commentsBlock(dg) {
+  const c = dg.data && dg.data.comments;
+  if (!c || c.state !== 'ok' || !c.rows.length) return null;
+  const box = el('div', 'history-digest-comments');
+  box.appendChild(el('h4', 'overline history-digest-title', 'Comments'));
+  const list = el('ul', 'history-digest-comment-list');
+  c.rows.slice(0, COMMENT_ROWS).forEach(function (row) {
+    const item = el('li', 'history-digest-comment');
+    const head = el('div', 'history-digest-comment-head');
+    head.appendChild(el('span', 'history-digest-comment-task', row.title));
+    head.appendChild(el('span', 'history-digest-comment-count muted', plural(row.count, 'comment')));
+    item.append(head, el('p', 'history-digest-comment-latest muted', row.latest));
+    list.appendChild(item);
+  });
+  box.appendChild(list);
+  const more = c.rows.length - COMMENT_ROWS;
+  if (more > 0) box.appendChild(el('p', 'history-digest-comment-more muted', 'and ' + plural(more, 'more task')));
+  return box;
+}
+
 /** A section was switched: drop the answer written over the old set, and the held
  *  digest with it, so nothing can copy a section that is now off. */
 export function forgetDigest(ctx) {
@@ -233,7 +260,8 @@ export function forgetDigest(ctx) {
   renderDigest(ctx);
 }
 
-/** The digest card: period, the custom range when picked, the counts line, its actions and the AI's answer. */
+/** The digest card: period, the custom range when picked, the counts line, its actions,
+ *  the AI's answer and the commented tasks. */
 export function renderDigest(ctx) {
   const dg = ctx.st.digest;
   const host = ctx.els.digest;
@@ -254,6 +282,8 @@ export function renderDigest(ctx) {
   parts.push(foot);
   const answer = answerBlock(dg);
   if (answer) parts.push(answer);
+  const comments = commentsBlock(dg);
+  if (comments) parts.push(comments);
   host.dataset.state = dg.error ? 'error' : dg.data ? 'ok' : 'loading';
   host.replaceChildren.apply(host, parts);
 }
