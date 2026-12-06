@@ -97,7 +97,7 @@ def test_an_empty_window_says_none_in_every_section(conn: sqlite3.Connection, we
     d = digest(conn, ME, day_from="2026-07-01", day_to="2026-07-07", people=["me"])
     assert d["tasks"]["closed"] == [] and d["plan"]["planned"] == 0
     assert d["time"] == {"state": "ok", "total_minutes": 0, "rows": []}
-    assert d["mail"] == {"state": "ok", "total": 0, "rows": []}
+    assert d["mail"] == {"state": "ok", "scope": "own", "total": 0, "rows": []}
     md = d["markdown"]
     for head in ("### Closed (0)", "### Changes per folder", "## Mail filed", "### Untouched (0)"):
         assert head in md

@@ -50,7 +50,7 @@ flowchart LR
     issync["issue_sync.py<br/>sync_once: list → new coding tasks (inbox)<br/>title follows · closed → done · reopened → todo<br/>issue_from_task: task → new issue (route + CLI)<br/>IssueSyncService (poller.py base): 10 s after start, every sync_minutes"]
     issues["issues/<br/>base.py IssueProvider · IssueInfo · run_cli (the one subprocess + classify)<br/>github.py (gh search/view/create)<br/>gitlab.py (glab api: group issues/issue/POST)<br/>fake.py (tests, e2e) · get_provider(config)"]
     placeholders["placeholders.py<br/>resolve(ref) · to_ref(path) · opener_url"]
-    feclient["search/folder_explorer.py<br/>FolderExplorerClient: GET /api/v1/search/* · mail/flagged<br/>ok · indexing · not-configured · failed · unreachable<br/>(Unavailable carries the state, never an empty list)"]
+    feclient["search/folder_explorer.py<br/>FolderExplorerClient: GET /api/v1/search/* · mail/flagged · mail/filed (the period digest)<br/>ok · indexing · not-configured · failed · unreachable<br/>(Unavailable carries the state, never an empty list)"]
     openerinfo["opener.py<br/>install.txt commands · opener.env template"]
     fedsearch["search/ (federated)<br/>federated.py: 4 groups · thread pool · 2 s each<br/>tasks_adapter (tasks_fts) · folders_adapter + emails_adapter (folder-explorer)<br/>issues_adapter (refs + cache)"]
     capture["email_capture.py (#98)<br/>FlaggedEmailIndex: pages GET /api/v1/mail/flagged (10 s)<br/>source state: unreachable · slow · indexing · not-configured · failed<br/>capture_once → capture_task (external_id = email:‹ref›)<br/>one-way: a re-run never edits what it made<br/>a deleted task stays gone — counted dismissed (#254)<br/>EmailCaptureService (poller.py base): every capture.email_poll_minutes"]
@@ -99,7 +99,7 @@ ${LINE}
     bakfiles["backup_dir/tasks-YYYYMMDD.db"]
     sharefolder["shared folder/task-os-sync/<br/>queue/‹copy›/ batches · peers/‹copy›.json · snapshots/‹copy›-…db<br/>one writer per file"]
     roots["this PC's synced folders<br/>({onedrive}/…)"]
-    feapi["folder-explorer · :8453<br/>/api/v1/search/folders · emails · status<br/>/api/v1/mail/flagged (capture)<br/>search.folder_explorer_url"]
+    feapi["folder-explorer · :8453<br/>/api/v1/search/folders · emails · status<br/>/api/v1/mail/flagged (capture) · /api/v1/mail/filed (digest)<br/>search.folder_explorer_url"]
   end
 
   subgraph external["Other repos' data (read-only) + one spawned CLI"]
@@ -153,6 +153,7 @@ ${LINE}
   searchr --> fedsearch
   fedsearch -->|"tasks_repo.search"| repo
   fedsearch -->|"folders · emails"| feclient
+  tasksr -->|"GET /api/digest: filed mail"| feclient
   feclient -->|"GET"| feapi
   fedsearch -->|"list_issue_refs + cache"| issync
   fedsearch --> placeholders

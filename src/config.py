@@ -71,7 +71,8 @@ class SearchConfig:
 
     ``folder_explorer_url``  folder-explorer's address: the Folders and Emails
                         groups ask its v1 search API, task-os keeps no index of
-                        its own. Absent from the file = folder-explorer on this
+                        its own; capture, archiving and the period digest's
+                        filed mail ask the same address. Absent from the file = folder-explorer on this
                         PC (``https://127.0.0.1:8453``), or off in a linked git
                         worktree's own config; set = that address; set blank =
                         off, both groups say so. (The dataclass default is blank

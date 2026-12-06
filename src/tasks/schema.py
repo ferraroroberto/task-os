@@ -55,6 +55,15 @@ _ENUMS: dict[str, tuple[str, ...]] = {
 }
 
 
+class SourceUnreadable(Exception):
+    """A source outside the database that cannot answer right now; ``reason`` is plain
+    text for a person. What reads such a source says *unknown*, never zero."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
 class RepoError(Exception):
     """Base for domain errors the API maps to a JSON error body."""
 

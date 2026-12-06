@@ -2,8 +2,14 @@
 
 A read-only aggregate over tables that already record the work — ``activity``
 and ``comments`` (what changed), ``time_entries`` (tracked minutes) and
-``archive_items`` (mail filed) — shaped as sections and rendered as Markdown,
-so the History tab can hand prompt + data to any LLM in one copy.
+``archive_items`` (mail task-os filed) — shaped as sections and rendered as
+Markdown, so the History tab can hand prompt + data to any LLM in one copy.
+
+Mail filed also takes folder-explorer's own record of what it filed, when the
+caller hands in that read (``filed``): mail filed in its sheet, window or macro
+never reaches ``archive_items``. A mail in both is counted once, matched by
+Message-ID or ``.msg`` path. Without that read the section says ``scope: own``,
+task-os's filings only.
 
 Which sections there are, and which this machine builds, is
 :mod:`src.settings.digest`. A section that is off is not read, and is absent
@@ -13,7 +19,8 @@ the plan's outcomes, the *tangents* list, or both, as those two are on.
 
 Each section carries ``state``: ``ok`` with its rows (an empty list is a real
 "none"), or ``unknown`` with the reason it could not be read. A source that
-cannot be read is never reported as zero.
+cannot be read is never reported as zero, and neither is a period folder-explorer
+did not record in full.
 
 *Plan vs reality* compares the plan as it stood on the window's first day —
 open tasks, created before it, that were due inside the window or high
@@ -34,17 +41,26 @@ the History feed's rule.
 
 from __future__ import annotations
 
+import json
+import logging
 import sqlite3
 import tomllib
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 from src.clock import today
+from src.placeholders import path_key
 from src.settings.digest import default_sections, ordered
 from src.tasks.history import parse_day
-from src.tasks.schema import CLOSED_STATUSES, ValidationError
+from src.tasks.schema import CLOSED_STATUSES, SourceUnreadable, ValidationError
+
+logger = logging.getLogger(__name__)
+
+#: Another filer's read of a window: ``(first fully recorded day, the mails filed between the
+#: two days)``, or :class:`SourceUnreadable`.
+FiledSource = Callable[[str, str], tuple[str, list[dict[str, Any]]]]
 
 # A digest is counts and short lists, not a feed, so it reads a quarter at once.
 MAX_WINDOW_DAYS = 92
@@ -87,6 +103,8 @@ def _section(read: Callable[[], dict[str, Any]]) -> dict[str, Any]:
         return {"state": "ok", **read()}
     except sqlite3.Error as exc:
         return {"state": "unknown", "reason": f"could not read it: {exc}"}
+    except SourceUnreadable as exc:
+        return {"state": "unknown", "reason": exc.reason}
 
 
 def _my_changes(conn: sqlite3.Connection, actors: Sequence[str], start: str, end: str) -> list[dict[str, Any]]:
@@ -178,20 +196,52 @@ def _time(conn: sqlite3.Connection, people: Sequence[str], start: str, end: str)
     return {"total_minutes": sum(r["minutes"] for r in out), "rows": out}
 
 
-def _mail(conn: sqlite3.Connection, start: str, end: str) -> dict[str, Any]:
-    rows = conn.execute(
+def _by_folder(folders: Iterable[str | None]) -> dict[str, Any]:
+    """One mail per entry, counted per destination folder, the busiest first."""
+    by: dict[str, dict[str, Any]] = {}
+    for folder in folders:
+        name = folder or NO_FOLDER
+        by.setdefault(path_key(name), {"folder": name, "count": 0})["count"] += 1
+    rows = sorted(by.values(), key=lambda r: (-r["count"], r["folder"]))
+    return {"total": sum(r["count"] for r in rows), "rows": rows}
+
+
+def _file_keys(files_json: str | None) -> set[str]:
+    """The paths an archive row says it wrote; none for a column that is empty or not JSON."""
+    try:
+        return {path_key(str(p)) for p in json.loads(files_json or "[]")}
+    except (TypeError, ValueError):
+        return set()
+
+
+def _mail(conn: sqlite3.Connection, start: str, end: str, filed: FiledSource | None) -> dict[str, Any]:
+    own = conn.execute(
         """
-        SELECT COALESCE(i.chosen_folder, ?) AS folder, COUNT(*) AS count
+        SELECT i.message_id, i.chosen_folder, i.files_json
         FROM archive_items i JOIN archive_runs r ON r.id = i.run_id
         WHERE i.status IN ('archived', 'moved')
           AND substr(COALESCE(i.decided_at, r.started_at), 1, 10) BETWEEN ? AND ?
-        GROUP BY folder
-        ORDER BY count DESC, folder
+        ORDER BY i.id
         """,
-        (NO_FOLDER, start, end),
+        (start, end),
     ).fetchall()
-    out = [dict(r) for r in rows]
-    return {"total": sum(r["count"] for r in out), "rows": out}
+    if filed is None:
+        return {"scope": "own", **_by_folder(r["chosen_folder"] for r in own)}
+    since, mails = filed(start, end)
+    if start < since:
+        raise SourceUnreadable(
+            f"folder-explorer has a full record of filed mail from {since} on, and this period starts before that"
+        )
+    # task-os files through folder-explorer, so its own rows are in that list too
+    ids = {m.get("message_id") for m in mails} - {None, ""}
+    paths = {path_key(str(m.get("path") or "")) for m in mails} - {""}
+    only_own = [r for r in own if r["message_id"] not in ids and not paths & _file_keys(r["files_json"])]
+    logger.info(
+        "ℹ️ digest mail %s..%s: %d from folder-explorer, %d more only in task-os (of %d own rows)",
+        start, end, len(mails), len(only_own), len(own),
+    )
+    folders = [m.get("folder") for m in mails] + [r["chosen_folder"] for r in only_own]
+    return {"scope": "all", **_by_folder(folders)}
 
 
 def _at_start(conn: sqlite3.Connection, start: str) -> dict[int, dict[str, Any]]:
@@ -277,11 +327,13 @@ def digest(
     day_to: str | date | None = None,
     people: Sequence[str] = (),
     sections: Collection[str] | None = None,
+    filed: FiledSource | None = None,
 ) -> dict[str, Any]:
     """The digest for ``actors`` between two local days (both inclusive; default
     the last seven). ``people`` are the time-tracker ids whose minutes count as
     theirs; none means the time section is unknown, not zero. ``sections`` are
-    the ones to build (default: those on by default)."""
+    the ones to build (default: those on by default). ``filed`` is
+    folder-explorer's filed-mail read; ``None`` where this machine does not ask it."""
     if not actors:
         raise ValidationError("a digest needs at least one actor")
     start_d, end_d = _window(day_from, day_to)
@@ -311,7 +363,7 @@ def digest(
         else:
             out["time"] = {"state": "unknown", "reason": "this request is not signed in as a time-tracker member"}
     if "mail" in on:
-        out["mail"] = _section(lambda: _mail(conn, start, end))
+        out["mail"] = _section(lambda: _mail(conn, start, end, filed))
     if on & {"plan", "tangents"}:
         out["plan"] = from_changes(lambda mine: _plan_parts(_plan(conn, mine, start, end), on))
     out["markdown"] = to_markdown(out)
@@ -426,7 +478,10 @@ def _md_energy(folders: dict[str, Any], time: dict[str, Any]) -> list[str]:
 def _md_mail(s: dict[str, Any]) -> list[str]:
     if (u := _unknown(s)) is not None:
         return u
-    head = [f"Total: {s['total']}"] if s["rows"] else []
+    head = [] if s["scope"] == "all" else [
+        "Only mail filed through task-os: folder-explorer is not asked on this machine.",
+    ]
+    head += [f"Total: {s['total']}"] if s["rows"] else []
     return head + _bullets([f"{r['folder']} — {r['count']}" for r in s["rows"]])
 
 

@@ -1,7 +1,7 @@
 """A stand-in for folder-explorer's v1 search API — never a real mailbox or folder index.
 
 :class:`FakeFolderExplorer` is a real ``ThreadingHTTPServer`` on a loopback port
-answering ``/api/v1/search/{status,folders,emails}`` in the documented shapes
+answering ``/api/v1/search/{status,folders,emails}`` and ``/api/v1/mail/{flagged,filed}`` in the documented shapes
 (``docs/service-api.md`` in folder-explorer), so the client under test does its
 real GET and its real parse; only the data is imaginary. Each part has its own
 state (``ok`` · ``not-configured`` · ``indexing`` · ``error``) and ``mode``
@@ -62,6 +62,16 @@ def fixture_mails(root: Path) -> list[dict[str, Any]]:
     return out
 
 
+def filed_mail(folder: str, n: int, day: str, message_id: str | None = None) -> dict[str, Any]:
+    """One synthetic ``mail/filed`` entry: mail ``n``, filed into ``folder`` on ``day``."""
+    filename = f"{n:03d} - Note {n}.msg"
+    return {
+        "path": f"{folder}\\{filename}","filename": filename, "folder": folder,
+        "message_id": f"filed-{n}@example.com" if message_id is None else message_id,
+        "subject": f"Note {n}", "filed_at": f"{day}T09:00:00+02:00",
+    }
+
+
 def folders_under(root: Path) -> list[str]:
     """Every directory under ``root`` (and ``root``), as the paths a scan would list."""
     root = Path(root)
@@ -75,7 +85,10 @@ class FakeFolderExplorer:
         self.emails = list(emails or [])
         #: ``mail/flagged``'s mails (``flagged_mail.flagged_mails``), oldest first
         self.flagged = list(flagged or [])
-        self.state = {"folders": ("ok", None), "emails": ("ok", None), "flagged": ("ok", None)}
+        #: ``mail/filed``'s mails (:func:`filed_mail`), oldest first, and the first day it has them all from
+        self.filed: list[dict[str, Any]] = []
+        self.filed_since = "2000-01-01"
+        self.state = {part: ("ok", None) for part in ("folders", "emails", "flagged", "filed")}
         self.mode = "ok"
         #: when a query matches no folder, list them all as ``closest`` guesses
         self.closest = False
@@ -167,13 +180,15 @@ class FakeFolderExplorer:
             return self._explorer_answer()
         if route == "status":
             return 200, self._envelope("ok", None, folders=self._part("folders"), emails=self._part("emails"))
-        if route not in ("folders", "emails", "flagged"):
+        if route not in ("folders", "emails", "flagged", "filed"):
             return 404, {"detail": "Not Found"}
         state, reason = self.state[route]
         if route == "flagged":
             if state != "ok":
                 return _HTTP[state], self._envelope(state, reason, mails=[], total=0)
             return 200, self._envelope("ok", None, **flagged_page(self.flagged, raw))
+        if route == "filed":
+            return self._filed_answer(state, reason, q)
         empty = {"results": [], "total": 0} if route == "folders" else {"hits": [], "total": 0}
         if state != "ok":
             return _HTTP[state], self._envelope(state, reason, query=q.get("q", ""), **empty)
@@ -193,6 +208,14 @@ class FakeFolderExplorer:
         hits.sort(key=lambda h: 0 if any(w in h["subject"].replace(MARK_START, "").lower() for w in words) else 1)
         return 200, self._envelope("ok", None, query=q.get("q", ""), hits=hits[:limit], total=len(hits), notes=[],
                                    facets=None, marks={"start": MARK_START, "end": MARK_END}, page="/#search?mode=emails")
+
+    def _filed_answer(self, state: str, reason: str | None, q: dict[str, str]) -> tuple[int, Any]:
+        if state != "ok":
+            return _HTTP[state], self._envelope(state, reason, mails=[], total=0, since=self.filed_since)
+        held = [m for m in self.filed if q["from"] <= m["filed_at"][:10] <= q["to"]]
+        offset, limit = int(q.get("offset", "0")), int(q.get("limit", "200"))
+        return 200, self._envelope("ok", None, mails=held[offset:offset + limit], total=len(held),
+                                   since=self.filed_since)
 
     def _explorer_answer(self) -> tuple[int, Any]:
         kind, path = self.explorer

@@ -1,4 +1,4 @@
-"""Thin client for folder-explorer's v1 search API (``/api/v1/search/...``).
+"""Thin client for folder-explorer's v1 read API (``/api/v1/search/...`` and ``/api/v1/mail/...``).
 
 folder-explorer is the fleet's one folder and email search; task-os asks it
 over HTTP and keeps no index of its own. Every call ends in exactly one of
@@ -28,17 +28,20 @@ over ``http://``: only a v1 envelope there makes the client use it, and
 from __future__ import annotations
 
 import logging
+from datetime import date
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
 from src.pooled_http import pooled_request
+from src.tasks.schema import SourceUnreadable
 
 logger = logging.getLogger(__name__)
 
 __all__ = [
-    "FAILED", "INDEXING", "NOT_CONFIGURED", "OK", "UNREACHABLE", "FolderExplorerClient", "Unavailable",
+    "FAILED", "FILED_TIMEOUT_S", "INDEXING", "NOT_CONFIGURED", "OK", "UNREACHABLE", "FolderExplorerClient",
+    "Unavailable",
 ]
 
 OK, INDEXING, NOT_CONFIGURED, FAILED, UNREACHABLE = "ok", "indexing", "not-configured", "failed", "unreachable"
@@ -46,6 +49,10 @@ SCHEMA_VERSION = 1
 #: A hung folder-explorer must not hold the Search tab: the federated layer
 #: bounds each group at 2 s, so the request gives up a little sooner.
 DEFAULT_TIMEOUT_S = 1.8
+#: The filed-mail read belongs to the period digest, which has no 2 s group bound to keep.
+FILED_TIMEOUT_S = 5.0
+#: The most mails ``mail/filed`` answers at once.
+_FILED_PAGE = 200
 #: How the wire names a state → the name used here. folder-explorer reports a
 #: part it could not read as ``error`` today; ``failed`` is the same state.
 _WIRE_STATES = {"ok": OK, "indexing": INDEXING, "not-configured": NOT_CONFIGURED, "error": FAILED, "failed": FAILED}
@@ -53,16 +60,24 @@ _LOOPBACK = frozenset({"127.0.0.1", "localhost", "::1"})
 _STATUS_PATH = "/api/v1/search/status"
 
 
-class Unavailable(Exception):
+class Unavailable(SourceUnreadable):
     """A search part that cannot answer right now: its ``state`` and a plain-text ``reason``."""
 
     def __init__(self, state: str, reason: str, *, timed_out: bool = False) -> None:
-        super().__init__(f"{state}: {reason}")
+        super().__init__(reason)
+        self.args = (f"{state}: {reason}",)
         self.state = state
-        self.reason = reason
         #: ``unreachable`` splits in two for a caller that waits long enough to tell them
         #: apart: nothing answered (down) versus an answer that did not come in time.
         self.timed_out = timed_out
+
+
+def _is_day(value: Any) -> bool:
+    try:
+        date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return False
+    return True
 
 
 class FolderExplorerClient:
@@ -134,6 +149,25 @@ class FolderExplorerClient:
     def flagged(self, limit: int, offset: int = 0) -> dict[str, Any]:
         """``GET /api/v1/mail/flagged`` — one page of flagged mail, oldest first; the body when ``ok``."""
         return self._get("/api/v1/mail/flagged", {"limit": limit, "offset": offset})
+
+    def filed(self, day_from: str, day_to: str) -> tuple[str, list[dict[str, Any]]]:
+        """``GET /api/v1/mail/filed``, every page: ``(since, mails)`` for the mails filed between
+        two local days, both inclusive. ``since`` is the first fully recorded day, so a window
+        that starts before it is incomplete: the caller's to judge. Else :class:`Unavailable`."""
+        mails: list[dict[str, Any]] = []
+        while True:
+            body = self._get("/api/v1/mail/filed", {
+                "from": day_from, "to": day_to, "offset": len(mails), "limit": _FILED_PAGE,
+            })
+            page, total, since = body.get("mails"), body.get("total"), body.get("since")
+            if not (isinstance(page, list) and all(isinstance(m, dict) for m in page)
+                    and isinstance(total, int) and _is_day(since)):
+                raise Unavailable(FAILED, "folder-explorer's filed-mail answer is not the documented shape")
+            mails += page
+            if len(mails) >= total:
+                return since, mails
+            if not page:
+                raise Unavailable(FAILED, f"folder-explorer sent only {len(mails)} of {total} filed mails")
 
     def post(self, path: str, body: dict[str, Any], timeout_s: float) -> requests.Response:
         """One JSON POST over the shared pool, never resent: a write whose reply was lost may have run.
