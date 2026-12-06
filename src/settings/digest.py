@@ -31,7 +31,8 @@ class DigestSection:
 
 #: In the order the digest's Markdown carries them.
 SECTIONS: tuple[DigestSection, ...] = (
-    DigestSection("tasks", "Tasks", "Closed, added, commented, re-dated."),
+    DigestSection("tasks", "Tasks", "Closed, added, re-dated."),
+    DigestSection("comments", "Comments", "What you wrote, task by task."),
     DigestSection("energy", "Energy and time", "Changes per folder and tracked time."),
     DigestSection("mail", "Mail filed", "How many mails went to each folder."),
     DigestSection("plan", "Plan vs reality", "How the period's opening plan went."),

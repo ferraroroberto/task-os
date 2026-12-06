@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from src import archive_store, time_repo
 from src import tasks_repo as repo
 from src.settings import digest as sections
-from src.tasks.digest import MAX_WINDOW_DAYS, digest, prompt
+from src.tasks.digest import COMMENT_DIGEST_CHARS, MAX_WINDOW_DAYS, digest, prompt
 from tests.fixtures.seed import seed
 from tests.tasks._support import ANCHOR, _at
 
@@ -54,19 +54,44 @@ def week(conn: sqlite3.Connection) -> dict[str, int]:
     return ids
 
 
-def test_tasks_closed_added_comments_and_slips(conn: sqlite3.Connection, week: dict[str, int]) -> None:
+def test_tasks_closed_added_and_slips(conn: sqlite3.Connection, week: dict[str, int]) -> None:
     t = digest(conn, ME, **WINDOW)["tasks"]
     assert t["state"] == "ok"
     assert [c["title"] for c in t["closed"]] == ["Water the plants", "Pay the invoice"]
     assert [a["title"] for a in t["added"]] == ["Build a bird box"]
-    assert t["comments"] == [
-        {"id": week["fence"], "title": "Fix the fence", "priority": "high", "status": "todo", "count": 1}
-    ]
+    assert "comments" not in t  # their own section
     # the recurring roll is a completion, not a slip; the change after the window is out
     assert t["slips"] == [
         {"id": week["report"], "title": "Draft the report", "priority": "none", "status": "todo",
          "from": "2026-08-20", "to": "2026-08-27", "moves": 1}
     ]
+
+
+def test_comments_are_counted_inside_the_window_only(conn: sqlite3.Connection, week: dict[str, int]) -> None:
+    long = "Posts are in.\n\n" + "Next: dig the holes and set them. " * 10
+    for day, hour, task, body, author in (
+        (16, 23, "fence", "the evening before", "me"),
+        (17, 0, "bank", "first thing on the first day", "me"),
+        (23, 23, "fence", long, "me"),
+        (23, 23, "bank", "someone else's words", "someone"),
+        (24, 0, "fence", "the morning after", "me"),
+    ):
+        with _at(2026, 8, day, hour):
+            repo.add_comment(conn, week[task], body, author=author)
+    d = digest(conn, ME, **WINDOW)
+    c = d["comments"]
+    assert c["state"] == "ok" and c["total"] == 3  # the week's own one, the first day's, the last day's
+    assert [(r["title"], r["count"]) for r in c["rows"]] == [("Fix the fence", 2), ("Call the bank", 1)]
+    # the latest comment's start, on one line, marked where it was cut
+    assert c["rows"][0]["latest"] == " ".join(long.split())[:COMMENT_DIGEST_CHARS].rstrip() + "…"
+    assert c["rows"][1]["latest"] == "first thing on the first day"
+    md = d["markdown"]
+    assert "## Comments written\nTotal: 3\n" in md
+    assert (
+        "- Call the bank [priority: none; status: todo] — 1 comment, latest: “first thing on the first day”\n"
+    ) in md
+    for outside in ("the evening before", "someone else's words", "the morning after"):
+        assert outside not in md
 
 
 def test_energy_per_folder_counts_my_changes_and_comments(conn: sqlite3.Connection, week: dict[str, int]) -> None:
@@ -98,6 +123,7 @@ def test_an_empty_window_says_none_in_every_section(conn: sqlite3.Connection, we
     assert d["tasks"]["closed"] == [] and d["plan"]["planned"] == 0
     assert d["time"] == {"state": "ok", "total_minutes": 0, "rows": []}
     assert d["mail"] == {"state": "ok", "scope": "own", "total": 0, "rows": []}
+    assert d["comments"] == {"state": "ok", "total": 0, "rows": []}
     md = d["markdown"]
     for head in ("### Closed (0)", "### Changes per folder", "## Mail filed", "### Untouched (0)"):
         assert head in md
@@ -168,7 +194,7 @@ def test_the_window_defaults_to_the_last_week_and_is_capped(conn: sqlite3.Connec
 def test_reads_the_synthetic_seed_without_an_unknown(conn: sqlite3.Connection) -> None:
     seed(conn, ANCHOR)
     d = digest(conn, ["me"], day_to=ANCHOR.isoformat(), people=["me"])
-    assert all(d[k]["state"] == "ok" for k in ("tasks", "folders", "time", "mail", "plan"))
+    assert all(d[k]["state"] == "ok" for k in ("tasks", "comments", "folders", "time", "mail", "plan"))
     assert d["plan"]["planned"] > 0
 
 
@@ -195,7 +221,8 @@ def test_the_endpoint_returns_data_markdown_and_prompt(owner_client: TestClient)
 
 #: What only that section puts in the Markdown, and only it makes the prompt say.
 OWN_DATA = {
-    "tasks": ("## Tasks", "### Closed", "### Comments written"),
+    "tasks": ("## Tasks", "### Closed"),
+    "comments": ("## Comments written", "ordered the posts"),
     "energy": ("## Energy", "{docs}/Money", "Garden / Digging"),
     "mail": ("## Mail filed", "Bills"),
     "plan": ("## Plan vs reality", "Call the bank"),
@@ -203,6 +230,7 @@ OWN_DATA = {
 }
 OWN_PROMPT = {
     "tasks": ("the tasks I closed",),
+    "comments": ("the comments I wrote",),
     "energy": ("my tracked time", "Where did my energy go?"),
     "mail": ("mail",),
     "plan": ("set against what happened", "Did I follow the plan"),
@@ -233,7 +261,7 @@ def test_an_off_section_is_in_neither_the_data_the_markdown_nor_the_prompt(full:
     assert d["sections"] == sections.ordered(on)
     assert not [word for word in OWN_DATA[off] if word in d["markdown"]]
     assert not [word for word in OWN_PROMPT[off] if word in prompt(on)]
-    keys = {"tasks": ("tasks",), "energy": ("folders", "time"), "mail": ("mail",), "plan": ("planned", "untouched"),
+    keys = {"tasks": ("tasks",), "comments": ("comments",), "energy": ("folders", "time"), "mail": ("mail",), "plan": ("planned", "untouched"),
             "tangents": ("tangents",)}[off]
     held = d["plan"] if off in ("plan", "tangents") else d
     assert not [k for k in keys if k in held]

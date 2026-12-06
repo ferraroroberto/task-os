@@ -204,6 +204,24 @@ def test_a_section_switched_off_never_reaches_the_copy_or_the_summary(app_with, 
         assert "digest" not in json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
 
 
+def test_comments_switched_off_never_reach_the_copy_or_the_summary(app_with) -> None:
+    with FakeAnthropic(lambda _body: "ok") as hub, app_with(base_url=hub.url) as c:
+        tid = c.post("/api/tasks", json={"title": "Water the plants"}).json()["id"]
+        c.post(f"/api/tasks/{tid}/comments", json={"body": "Quiet words about the fern."})
+        assert "Quiet words" in c.get("/api/digest").json()["markdown"]
+
+        assert c.put("/api/digest/sections/comments", json={"enabled": False}).status_code == 200
+        copied = c.get("/api/digest").json()
+        assert "comments" not in copied and "comments" not in copied["sections"]
+        assert c.post("/api/digest/summary", json={}).status_code == 200
+        sent = hub.requests[-1]
+        assert sent["system"] == copied["prompt"]
+        assert sent["messages"] == [{"role": "user", "content": copied["markdown"]}]
+        for text in (copied["prompt"], copied["markdown"]):
+            assert "Quiet words" not in text and "comments I wrote" not in text
+        assert "## Comments written" not in copied["markdown"]
+
+
 def test_every_section_off_asks_the_model_nothing(app_with) -> None:
     with FakeAnthropic(lambda _body: "no") as hub, app_with(base_url=hub.url) as c:
         for key in c.get("/api/digest").json()["sections"]:

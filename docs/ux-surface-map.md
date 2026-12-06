@@ -747,9 +747,11 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** the top of History, above the kind chips.
-- **Holds:** **Last 7 days** (the default) · **Last 30 days** · **Custom** (a From and a To date, up to 92 days), one line of what the period holds (*3 closed · 1 added · 2 of 5 planned done · 1h 30m tracked · 4 mails filed*) and **Copy for AI**; where this machine has AI set up, **Summarize** beside it, and its answer below under *Summary · Tue 1 Sep – Mon 7 Sep*.
+- **Holds:**
+  - **Last 7 days** (the default) · **Last 30 days** · **Custom** (a From and a To date, up to 92 days), one line of what the period holds (*3 closed · 1 added · 2 comments · 2 of 5 planned done · 1h 30m tracked · 4 mails filed*) and **Copy for AI**; where this machine has AI set up, **Summarize** beside it, and its answer below under *Summary · Tue 1 Sep – Mon 7 Sep*.
+  - under **Comments**, the tasks commented on in the period, the most commented first: each with its title, its count and the start of its latest comment, five at most and then *and N more tasks*; no list in a period with no comment.
 - **Does:**
-  - **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one tap (tasks closed, added, commented and re-dated; changes per folder and tracked time; mail filed; plan vs reality; tangents), each task line with its priority and status, and the button flashes *Copied*.
+  - **Copy for AI** puts a ready prompt and the period's data as Markdown on the clipboard in one tap (tasks closed, added and re-dated; comments written, by task; changes per folder and tracked time; mail filed; plan vs reality; tangents), each task line with its priority and status, and the button flashes *Copied*.
   - mail filed counts what folder-explorer filed in the period and what task-os filed itself, each mail once; where folder-explorer is not asked (no address set, or **Email and folders** off) the line reads *mails filed through task-os* and counts task-os's own alone.
   - a section switched off in **Settings → Period digest** is left out of the line, the copy, the prompt and the summary; an answer written over another set of sections is not shown.
   - **Summarize** sends that same prompt and data to the summary model (a local one by default) and shows its answer in the card, with *Written by <model>* under it; a divider line in the answer draws as a divider; a priority the answer gives a task by its title is shown as the data's own where the two differ. The answer belongs to its period: another period hides it, coming back shows it again, and nothing stores it.
@@ -1123,7 +1125,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings → Period digest, above Available features.
-- **Holds:** one switch row per digest section, each with one line on what it holds: **Tasks**, **Energy and time**, **Mail filed**, **Plan vs reality**, **Tangents**; all on by default.
+- **Holds:** one switch row per digest section, each with one line on what it holds: **Tasks**, **Comments**, **Energy and time**, **Mail filed**, **Plan vs reality**, **Tangents**; all on by default.
 - **Does:** a tap anywhere on a row switches the section at once, for this machine; History's digest follows with no reload, and a line under the group says what changed.
 - **States:** a switch that cannot be saved stays where it was and says why; a list that cannot be read says *Digest sections unknown* with the reason.
 - **Why:** a machine that must keep some data out of what it pastes or summarizes switches that part off, and it is not read at all.

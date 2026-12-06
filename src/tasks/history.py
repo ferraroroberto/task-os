@@ -68,6 +68,11 @@ def parse_day(value: str | date | None, name: str, default: date) -> date:
         raise ValidationError(f"{name} must be a date (YYYY-MM-DD), got {value!r}") from exc
 
 
+def comment_preview(body: str, limit: int = COMMENT_PREVIEW_CHARS) -> str:
+    """A comment as a list shows it: its first ``limit`` characters."""
+    return body[:limit]
+
+
 def _changes(
     conn: sqlite3.Connection, actors: Sequence[str], where: str, args: Sequence[Any]
 ) -> list[dict[str, Any]]:
@@ -130,7 +135,7 @@ def _entry(row: dict[str, Any], labels: dict[str, str]) -> dict[str, Any]:
         "kind": classify(row["field"], old, new),
         "field": row["field"],
         "old": old,
-        "new": new[:COMMENT_PREVIEW_CHARS] if row["field"] == "comment" and new else new,
+        "new": comment_preview(new) if row["field"] == "comment" and new else new,
         "actor": row["actor"],
     }
     if row["field"] in _TASK_ID_FIELDS:

@@ -141,3 +141,29 @@
 **Agent walk:** headless Chromium on a disposable instance over the synthetic seed with a fake folder-explorer (desktop 1440×900 light, 390×844 viewport), reading the real clipboard: steps 1 to 3 as above (three mails, one of them also in task-os's own rows), with no page error.
 
 **Result:** verified by tests and in the browser. Step 4 on screen is the e2e leg. **Not verified:** mail filed from a real Outlook into the real folder-explorer; a real phone; a headed walk. **Date:** 2026-12-06.
+
+## Comments written in the period (#979)
+
+**Tests:** `tests/tasks/test_digest.py` (comments seeded before, inside, on both edge days of and after the window, and by someone else: the count holds mine inside it only; each commented task with its count and the latest comment cut to 120 characters on one line; switched off, none of it is in the data, the Markdown or the prompt), `tests/tasks/test_digest_summary.py` (switched off through the endpoint, a comment's words reach neither the copied text nor the summary prompt a fake hub receives), the `walk_history` leg of `tests/e2e/test_story_07_phone.py` (phone: the count, the list and the copy) and the History leg of `tests/e2e/test_story_23_ai_triage.py` (desktop: the list under a summary).
+
+**User story:** The comments I wrote in a period show in its digest, and go with the copy and the summary.
+
+**Steps → expected**
+
+1. Comment on a few tasks, then open **History** → the line reads *N comments*; under **Comments**, each commented task with its count and the start of its latest comment, the most commented first, five at most and then *and N more tasks*.
+2. **Copy for AI** → the Markdown holds *## Comments written*, its total and one line per task.
+3. Switch **Settings → Period digest → Comments** off → no count, no list, and the copy holds no comment words; the comments that were listed under **Tasks** before are gone with it. Back on, the copy is the same as before.
+4. A period with no comment → *0 comments* and no list.
+
+**Screenshots (synthetic seed)**
+
+| Step | Screenshot |
+| --- | --- |
+| 1 the count and the list (phone, light) | [story-37-digest-sections-2-phone.png](../screenshots/story-37-digest-sections-2-phone.png) |
+| 1 the same, a custom range (phone, dark) | [story-07-phone-21-phone.png](../screenshots/story-07-phone-21-phone.png) |
+| 1 the list under a summary (desktop, dark) | [story-37-digest-summary-2-desktop.png](../screenshots/story-37-digest-summary-2-desktop.png) |
+| 3 the switch (desktop, dark) | [story-37-digest-sections-3-desktop.png](../screenshots/story-37-digest-sections-3-desktop.png) |
+
+**Agent walk:** headless Chromium on a disposable instance over the synthetic seed with ten synthetic comments on seven tasks, 1440×900 and a 390×844 viewport, light and dark, reading the real clipboard: steps 1 to 4 as above. A long title and an unbroken 200-character comment wrap without horizontal overflow, markup in a comment draws as text, no page error.
+
+**Result:** verified by tests and in the browser. **Not verified:** a real phone; a headed walk; a summary of a period's comments by the real local model. **Date:** 2026-12-06.
