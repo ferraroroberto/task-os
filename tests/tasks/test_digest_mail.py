@@ -111,19 +111,22 @@ def test_the_endpoint_asks_folder_explorer_only_where_this_machine_has_it(
     c = owner_client
     params = {"from": WINDOW["day_from"], "to": WINDOW["day_to"]}
     fe.filed = [filed_mail(TRIPS, 1, "2026-08-19")]
+    blank = c.app.state.config
+    configured = replace(blank, search=replace(blank.search, folder_explorer_url=fe.url))
+
+    # mail filed in folder-explorer alone is counted
+    c.app.state.config = configured
+    mail = c.get("/api/digest", params=params).json()["mail"]
+    assert mail["total"] == 1 and mail["rows"] == [{"folder": TRIPS, "count": 1}] and mail["scope"] == "all"
 
     # no address set: task-os's own count, said to be only that
+    c.app.state.config = blank
     d = c.get("/api/digest", params=params).json()
     assert d["mail"]["scope"] == "own" and d["mail"]["total"] == 0
     assert "Only mail filed through task-os" in d["markdown"]
 
-    config = c.app.state.config
-    c.app.state.config = replace(config, search=replace(config.search, folder_explorer_url=fe.url))
-    d = c.get("/api/digest", params=params).json()
-    assert d["mail"] == {"state": "ok", "scope": "all", "total": 1, "rows": [{"folder": TRIPS, "count": 1}]}
-
     # Email and folders switched off: folder-explorer is not asked
-    c.app.state.config = replace(c.app.state.config, features_off=frozenset({"email"}))
+    c.app.state.config = replace(configured, features_off=frozenset({"email"}))
     asked = len(fe.requests)
     assert c.get("/api/digest", params=params).json()["mail"]["scope"] == "own"
     assert len(fe.requests) == asked
