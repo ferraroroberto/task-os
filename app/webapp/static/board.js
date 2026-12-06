@@ -116,8 +116,8 @@ function laneSpan(lane) {
 
 /**
  * The page header's line on the Board (design.md `page-header`): Inbox
- * arrivals in the accent, then what is overdue or due today in the attention
- * tone — at most two parts, from the very counts the lanes were drawn from.
+ * arrivals in the accent, then what is overdue in the attention tone and what
+ * is due today in the accent — at most two parts, from the very counts the lanes were drawn from.
  * With neither, the plain fact. Exported for tests.
  * @param {{inbox: number, overdue: number, today: number}} counts
  * @returns {Array<{text: string, tone: string}>}  tone: accent | attention | muted
@@ -126,7 +126,7 @@ export function boardHeadParts(counts) {
   const parts = [];
   if (counts.inbox) parts.push({ text: counts.inbox + ' in Inbox', tone: 'accent' });
   if (counts.overdue) parts.push({ text: counts.overdue + ' overdue', tone: 'attention' });
-  if (counts.today) parts.push({ text: counts.today + ' due today', tone: 'attention' });
+  if (counts.today) parts.push({ text: counts.today + ' due today', tone: 'accent' });
   return parts.length ? parts.slice(0, HEAD_MAX_PARTS) : [{ text: 'Nothing due today', tone: 'muted' }];
 }
 

@@ -69,19 +69,17 @@ export function bucketToday(items, today, sort) {
 
 /** The page header's line on Today: the exceptions, named from the
  *  counts the horizons were drawn from, so the header and the list never
- *  disagree. Overdue and due today are the attention tone (the row's own due
- *  tone); with neither, the plain fact. One text node, not per-part spans
- *  unlike Board's and Settings' own tone-mapped exceptions, this
- *  line is always one sentence in one tone, and splitting it across spans
- *  measurably reflows the browser's text shaping at the word boundary
- *  (a sub-pixel kerning drift the gallery catches). Exported for tests.
+ *  disagree. Each part wears its row's own due tone — overdue the attention
+ *  text, due today the accent text — so yellow stays the alert; with neither,
+ *  the plain fact in the muted tone. Parts, like the Board's, painted by the
+ *  header's `paintParts`. Exported for tests.
  *  @param {{overdue: number, today: number}} counts  `bucketToday(...).counts`
- *  @returns {{text: string, attention: boolean}} */
-export function headLine(counts) {
-  const bits = [];
-  if (counts.overdue) bits.push(counts.overdue + ' overdue');
-  if (counts.today) bits.push(counts.today + ' due today');
-  return bits.length ? { text: bits.join(' · '), attention: true } : { text: 'Nothing due today', attention: false };
+ *  @returns {Array<{text: string, tone: string}>}  tone: attention | accent | muted */
+export function todayHeadParts(counts) {
+  const parts = [];
+  if (counts.overdue) parts.push({ text: counts.overdue + ' overdue', tone: 'attention' });
+  if (counts.today) parts.push({ text: counts.today + ' due today', tone: 'accent' });
+  return parts.length ? parts : [{ text: 'Nothing due today', tone: 'muted' }];
 }
 
 /**
