@@ -7,7 +7,7 @@
 import { HEAD_MAX_PARTS } from '../../_vendored/home-head/home-head.js';
 import { boardHeadParts } from '../../board.js';
 import { statusCoverage } from '../../filters.js';
-import { headLine } from '../../today.js';
+import { todayHeadParts } from '../../today.js';
 
 // What a typed query covers while the status pill is untouched: the to-do tasks.
 const RESTING_COVERAGE = 'todo';
@@ -21,13 +21,10 @@ export function setHeadTitle(app, text, iconId) {
 }
 
 /** The line beside the title names an exception or states a plain fact
- *  (design.md `page-header`). On Today: `headLine` over the counts of
+ *  (design.md `page-header`). On Today: `todayHeadParts` over the counts of
  *  the horizons Today just drew, so the header and the list never disagree —
- *  one text node in one tone (`.status.is-attention`), never per-part spans:
- *  Today's line is always a single sentence, and splitting it across spans
- *  measurably shifts the browser's text shaping at the
- *  word boundary — a sub-pixel kerning drift the screenshot gallery caught
- *  that no eye would. On the Board: `boardHeadParts` over the counts its
+ *  overdue in the attention tone, due today in the accent. On the Board:
+ *  `boardHeadParts` over the counts its
  *  lanes were drawn from — Inbox arrivals in the accent, *ahead of* overdue /
  *  due today. On Settings: the mails the last archiving run left for
  *  you, ahead of a failing service even in the danger tone — "needs
@@ -35,7 +32,7 @@ export function setHeadTitle(app, text, iconId) {
  *  severity, which the vendored renderer's `TONE_RANK` (danger, then
  *  attention — nothing else ranked) cannot reproduce: handing it these two
  *  arrays would have it silently re-sort them by severity and lose that
- *  ordering. So Board and Settings paint their own two parts locally
+ *  ordering. So Today, Board and Settings paint their own parts locally
  *  (`paintParts` below) — sharing the vendored `.head-exception` markup/CSS
  *  and its `HEAD_MAX_PARTS` cap, short of the one piece that needs
  *  project-scaffolding's say: ranking by the caller's own importance, not
@@ -46,7 +43,6 @@ export function setHeadTitle(app, text, iconId) {
 export function renderHeadStatus(app) {
   const el = app.els.homeHeadStatus;
   let text = '';
-  let attention = false;
   let parts = null;
   const onPane = !app.state.journal.open;
   // An empty install's note speaks for the task views only: Time and
@@ -56,12 +52,13 @@ export function renderHeadStatus(app) {
   if (app.state.headNote) text = app.state.headNote;
   else if (app.state.total === 0 && taskView) text = 'No tasks yet';
   else if (app.state.tab === 'today' && onPane && app.state.todayCounts) {
-    const line = headLine(app.state.todayCounts);
-    text = line.text;
-    attention = line.attention;
+    parts = todayHeadParts(app.state.todayCounts);
     // A typed query names the statuses it covers, as the Search count line does — first, so a
     // phone's ellipsis never takes it, and with no "nothing due" filler beside it.
-    if (queried) text = line.attention ? statusCoverage(app.state.filters, RESTING_COVERAGE) + ' · ' + text : statusCoverage(app.state.filters, RESTING_COVERAGE);
+    if (queried) {
+      const cover = { text: statusCoverage(app.state.filters, RESTING_COVERAGE), tone: 'muted' };
+      parts = [cover].concat(parts.filter(function (x) { return x.tone !== 'muted'; }));
+    }
   } else if (app.state.tab === 'board' && onPane && app.state.boardCounts) {
     parts = boardHeadParts(app.state.boardCounts);
     if (queried) {
@@ -75,7 +72,6 @@ export function renderHeadStatus(app) {
   }
   // The Settings page covers the header: its own line sits under its title.
   if (app.state.settingsOpen) paintParts(app.els.settingsHeadStatus, app.settingsHeadParts());
-  el.classList.toggle('is-attention', attention);
   if (!parts) { el.textContent = text; return; }
   paintParts(el, parts);
 }

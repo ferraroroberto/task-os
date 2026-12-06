@@ -7,7 +7,7 @@ tomorrow starts. A lane whose days are all taken by an earlier one is left
 out (This week from Thursday, This weekend on a Saturday), and a row dropped
 on a lane is re-dated to that lane's own first day, so it always lands in the
 lane it was dropped on. The page header names the Inbox arrivals in the accent
-and what is overdue or due today in the attention tone, at most two parts.
+what is overdue in the attention tone and what is due today in the accent, at most two parts.
 """
 
 from __future__ import annotations
@@ -107,6 +107,6 @@ def test_the_header_names_inbox_arrivals_then_what_is_due() -> None:
         ["boardHeadParts", {"inbox": 0, "overdue": 0, "today": 0}],
     ]) == [
         [{"text": "2 in Inbox", "tone": "accent"}, {"text": "1 overdue", "tone": "attention"}],
-        [{"text": "3 due today", "tone": "attention"}],
+        [{"text": "3 due today", "tone": "accent"}],
         [{"text": "Nothing due today", "tone": "muted"}],
     ]

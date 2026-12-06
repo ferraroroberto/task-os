@@ -8,17 +8,13 @@
 /* The Settings gear while its pane is up: the active nav tab's
    accent-soft + accent-text, since it stands in for the tab it replaced. */
 .home-head .home-toggle[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); }
-/* The header line names an exception: overdue / due today on Today wear
-   the tone map's attention text, the same as the row's due date — one text
-   node, one class (`#homeHeadStatus.is-attention`), never per-part spans
-   (app.js's `renderHeadStatus`). A plain fact stays the vendored muted. */
-.home-head .status.is-attention { color: var(--attention-text); }
-/* The Board's and Settings' own lines name each part in its own tone via the vendored home-head's own `.head-exception[data-tone]` markup
-   (app.js's `paintParts`) — attention and danger are already ruled
-   there (home-head.css). The Board's "N in Inbox" is the one tone the
-   vendored file deliberately has no rule for (an 'accent' entry in its
-   `TONE_RANK` is project-scaffolding's call, not this app's to fork), so it
-   stays local. */
+/* The header line names an exception: Today's, the Board's and Settings' own
+   lines name each part in its own tone via the vendored home-head's own
+   `.head-exception[data-tone]` markup (head.js's `paintParts`) — attention and
+   danger are already ruled there (home-head.css). The accent tone ("N in
+   Inbox", "N due today") is the one the vendored file deliberately has no
+   rule for (an 'accent' entry in its `TONE_RANK` is project-scaffolding's
+   call, not this app's to fork), so it stays local. */
 .home-head .status .head-exception[data-tone="accent"] { color: var(--accent-text); }
 :root[data-theme="dark"] .theme-icon-moon { display: none; }
 :root:not([data-theme="dark"]) .theme-icon-sun { display: none; }
@@ -239,9 +235,11 @@ a.chip:hover { text-decoration: underline; }
 .status-word { color: var(--muted); font-size: var(--font-label); white-space: nowrap; }
 .status-word.is-cancelled { text-decoration: line-through; }
 
-/* Due tones (the tone map): overdue and due today both need you soon —
-   attention text, never the danger tone, which means broken. */
-.due-overdue, .due-today { color: var(--attention-text) !important; }
+/* Due tones (the tone map): overdue is the alert — attention text, never the
+   danger tone, which means broken; due today is plain news, the accent text,
+   so a list of due-today rows does not read as a list of alerts. */
+.due-overdue { color: var(--attention-text) !important; }
+.due-today { color: var(--accent-text) !important; }
 
 /* ------------------------------------------ section headers */
 /* A list's section header that only separates (Today's horizons): design.md's

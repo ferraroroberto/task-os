@@ -512,13 +512,23 @@ def _today_due_list(page: Page, base: str, shots: Path) -> tuple:
     expect(page.locator("#paneToday")).to_be_visible()
     today = _get(base, "/api/today")
     # One header and one count (#393): the page header names the
-    # exceptions in the attention tone, the due rows carry no header of
+    # exceptions (overdue attention, due today accent), the due rows carry no header of
     # their own, and the open count is the text field's placeholder.
     head = page.locator("#homeHeadStatus")
     expect(head).to_have_text(
         f"{today['counts']['overdue']} overdue · {today['counts']['today']} due today"
     )
-    expect(head).to_have_class(re.compile(r"\bis-attention\b"))
+    expect(head.locator('[data-tone="attention"]')).to_have_text(f"{today['counts']['overdue']} overdue")
+    expect(head.locator('[data-tone="accent"]')).to_have_text(f"{today['counts']['today']} due today")
+    # A row's due label wears the same tone as its header part: overdue the
+    # attention text, due today the accent text — yellow stays the alert.
+    colour = "el => getComputedStyle(el).color"
+    for row_tone, part_tone in (("overdue", "attention"), ("today", "accent")):
+        label = page.locator(f"#paneToday section.today .trow-due.due-{row_tone}").first
+        expect(label).to_be_visible()
+        assert label.evaluate(colour) == head.locator(f'[data-tone="{part_tone}"]').evaluate(colour), row_tone
+    assert (page.locator("#paneToday .trow-due.due-today").first.evaluate(colour)
+            != page.locator("#paneToday .trow-due.due-overdue").first.evaluate(colour))
     expect(page.locator("#paneToday section.today .today-head")).to_have_count(0)
     expect(filter_button(page, "paneToday")).to_have_attribute("aria-label", "Filter")
     open_rows = page.locator("#paneToday .trow[data-id]").count()

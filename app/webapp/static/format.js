@@ -57,7 +57,8 @@ export function addDays(iso, n) {
 
 /**
  * Relative due label + tone. `{text, tone}` where tone ∈ '' | 'today' |
- * 'overdue' — a row tints overdue with the danger token.
+ * 'overdue' — a row tints overdue with the attention text and due today with
+ * the accent text (components.css, the due tones).
  */
 export function relDue(iso, now) {
   const d = parseISO(iso);
