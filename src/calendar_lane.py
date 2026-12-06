@@ -2,8 +2,9 @@
 
 Read-only, one direction: calendar → eyes. :class:`CalendarService` fetches
 ``calendar.ics_url`` with a bounded request, keeps the last good copy, and
-answers the ``calendar`` group of ``GET /api/today`` and the ``calendar`` key
-of ``GET /api/status``::
+answers the ``calendar`` group of ``GET /api/today``, the ``calendar`` key
+of ``GET /api/status`` and, through :meth:`CalendarService.window`, the period
+digest's calendar-time section (a span of days off the same copy)::
 
     {"configured": true, "reason": null, "source": "calendar.example.com",
      "state": "ok", "error": null, "date": "2026-09-07",
@@ -42,7 +43,9 @@ import logging
 import threading
 import time
 from collections.abc import Callable
-from typing import Any
+from dataclasses import dataclass
+from datetime import date, tzinfo
+from typing import Any, NamedTuple
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
@@ -53,7 +56,7 @@ from src.pooled_http import pooled_request
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["STATES", "CalendarFetchError", "CalendarService", "fetch_ics", "source_host"]
+__all__ = ["STATES", "CalendarFetchError", "CalendarService", "WindowRead", "fetch_ics", "source_host"]
 
 STATES = ("ok", "off", "bad_url", "unreachable", "timeout", "parse_error")
 #: How soon a failed fetch is tried again by a Today request.
@@ -63,6 +66,29 @@ MAX_BYTES = 20 * 1024 * 1024
 #: Scheduling slack on top of the fetch's own bound before a waiting request
 #: gives up and reports the fetch as timed out.
 WAIT_GRACE_S = 0.25
+
+
+class _Settled(NamedTuple):
+    """What a request sees once any fetch it had to wait for is over."""
+
+    calendar: ics.Calendar | None
+    error: tuple[str, str] | None
+    expired: bool
+    fetched_at: str | None
+    failing_since: str | None
+    refreshing: bool
+
+
+@dataclass(frozen=True)
+class WindowRead:
+    """A span of days read off the good copy: ``stale`` (with ``error``, why) while the
+    copy is being kept past a failed fetch or its refresh time."""
+
+    window: ics.Window
+    source: str | None
+    stale: bool
+    error: str | None
+    fetched_at: str | None
 
 
 class CalendarFetchError(Exception):
@@ -195,6 +221,26 @@ class CalendarService:
         """Fetch now (joining a fetch already under way) and answer the group."""
         return self._group(force=True)
 
+    def window(self, first: date, last: date, *, tz: tzinfo | None = None) -> WindowRead:
+        """The calendar over ``first`` … ``last`` for the period digest, off the same
+        fetch and copy as the lane, or :class:`CalendarFetchError` carrying one of
+        :data:`STATES` when there is no copy to read (a copy kept past a failure is
+        read and marked ``stale``)."""
+        if not self.configured:
+            raise CalendarFetchError("off", "calendar.ics_url is blank — no calendar connected")
+        if self._problem:
+            raise CalendarFetchError("bad_url", self._problem)
+        seen = self._settle(force=False)
+        if seen.calendar is None:
+            code, message = seen.error or (
+                "timeout", f"{self.source} did not answer within {self.timeout_s:g} s")
+            raise CalendarFetchError(code, message)
+        return WindowRead(
+            window=ics.window_events(seen.calendar, first, last, tz), source=self.source,
+            stale=seen.error is not None or seen.expired,
+            error=seen.error[1] if seen.error else None, fetched_at=seen.fetched_at,
+        )
+
     def status(self) -> dict[str, Any]:
         """``GET /api/status``'s ``calendar`` key — the group without the rows."""
         group = self._group(force=False)
@@ -220,6 +266,25 @@ class CalendarService:
         if self._problem:
             return {**group, "state": "bad_url", "error": self._problem}
 
+        seen = self._settle(force=force)
+        cal, error = seen.calendar, seen.error
+        group.update(fetched_at=seen.fetched_at, failing_since=seen.failing_since, refreshing=seen.refreshing)
+        if error is not None:
+            group["state"], group["error"] = error
+        elif cal is None:
+            # Waited the full bound and the first fetch is still out.
+            group["state"] = "timeout"
+            group["error"] = f"{self.source} did not answer within {self.timeout_s:g} s"
+        if cal is not None:
+            group["stale"] = error is not None or seen.expired
+            agenda = self._agenda_for(cal, day)
+            group.update(all_day=agenda.all_day, events=agenda.timed,
+                         skipped_recurring=agenda.skipped_recurring, unreadable=agenda.unreadable)
+        return group
+
+    def _settle(self, *, force: bool) -> _Settled:
+        """Start the fetch a request needs, wait for it only when there is nothing to
+        serve (or ``force``), then read the copy, its error and its age."""
         with self._lock:
             pending = self._inflight
             if pending is None and (force or self._due()):
@@ -229,24 +294,11 @@ class CalendarService:
             pending.wait(self.timeout_s + WAIT_GRACE_S)
 
         with self._lock:
-            cal, error = self._calendar, self._error
-            group.update(
-                fetched_at=self._fetched_at, failing_since=self._failing_since,
-                refreshing=self._inflight is not None,
-            )
             expired = self._fetched_mono is not None and self._age() >= self.refresh_minutes * 60
-        if error is not None:
-            group["state"], group["error"] = error
-        elif cal is None:
-            # Waited the full bound and the first fetch is still out.
-            group["state"] = "timeout"
-            group["error"] = f"{self.source} did not answer within {self.timeout_s:g} s"
-        if cal is not None:
-            group["stale"] = error is not None or expired
-            agenda = self._agenda_for(cal, day)
-            group.update(all_day=agenda.all_day, events=agenda.timed,
-                         skipped_recurring=agenda.skipped_recurring, unreadable=agenda.unreadable)
-        return group
+            return _Settled(
+                self._calendar, self._error, expired, self._fetched_at, self._failing_since,
+                self._inflight is not None,
+            )
 
     def _age(self) -> float:
         return self._monotonic() - (self._fetched_mono or 0.0)

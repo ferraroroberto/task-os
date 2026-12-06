@@ -11,6 +11,9 @@ never reaches ``archive_items``. A mail in both is counted once, matched by
 Message-ID or ``.msg`` path. Without that read the section says ``scope: own``,
 task-os's filings only.
 
+Calendar time is the one section read from the calendar the Today lane reads, through
+:mod:`src.tasks.digest_calendar`; it is off unless this machine switches it on.
+
 Which sections there are, and which this machine builds, is
 :mod:`src.settings.digest`. A section that is off is not read, and is absent
 from the result, the Markdown and the prompt — never shown as zero or unknown.
@@ -65,6 +68,10 @@ logger = logging.getLogger(__name__)
 #: Another filer's read of a window: ``(first fully recorded day, the mails filed between the
 #: two days)``, or :class:`SourceUnreadable`.
 FiledSource = Callable[[str, str], tuple[str, list[dict[str, Any]]]]
+
+#: The calendar's read of a window: ``(first day, last day)`` → the section's data, or
+#: :class:`SourceUnreadable`.
+CalendarSource = Callable[[date, date], dict[str, Any]]
 
 # A digest is counts and short lists, not a feed, so it reads a quarter at once.
 MAX_WINDOW_DAYS = 92
@@ -273,6 +280,12 @@ def _mail(conn: sqlite3.Connection, start: str, end: str, filed: FiledSource | N
     return {"scope": "all", **_by_folder(folders)}
 
 
+def _calendar(read: CalendarSource | None, first: date, last: date) -> dict[str, Any]:
+    if read is None:
+        raise SourceUnreadable("this request does not read the calendar")
+    return read(first, last)
+
+
 def _at_start(conn: sqlite3.Connection, start: str) -> dict[int, dict[str, Any]]:
     """Every task created before ``start`` with its due, priority and status as they were that day,
     beside today's priority and status."""
@@ -357,12 +370,14 @@ def digest(
     people: Sequence[str] = (),
     sections: Collection[str] | None = None,
     filed: FiledSource | None = None,
+    calendar: CalendarSource | None = None,
 ) -> dict[str, Any]:
     """The digest for ``actors`` between two local days (both inclusive; default
     the last seven). ``people`` are the time-tracker ids whose minutes count as
     theirs; none means the time section is unknown, not zero. ``sections`` are
     the ones to build (default: those on by default). ``filed`` is
-    folder-explorer's filed-mail read; ``None`` where this machine does not ask it."""
+    folder-explorer's filed-mail read; ``None`` where this machine does not ask it.
+    ``calendar`` is the calendar's read; ``None`` makes the calendar section unknown."""
     if not actors:
         raise ValidationError("a digest needs at least one actor")
     start_d, end_d = _window(day_from, day_to)
@@ -395,6 +410,8 @@ def digest(
             out["time"] = {"state": "unknown", "reason": "this request is not signed in as a time-tracker member"}
     if "mail" in on:
         out["mail"] = _section(lambda: _mail(conn, start, end, filed))
+    if "calendar" in on:
+        out["calendar"] = _section(lambda: _calendar(calendar, start_d, end_d))
     if on & {"plan", "tangents"}:
         out["plan"] = from_changes(lambda mine: _plan_parts(_plan(conn, mine, start, end), on))
     out["markdown"] = to_markdown(out)
@@ -416,7 +433,7 @@ def prompt(sections: Collection[str] | None = None) -> str:
     text = tomllib.loads(PROMPT_PATH.read_text(encoding="utf-8"))
     holds, questions = text["holds"], text["questions"]
 
-    clauses = [holds[k] for k in ("tasks", "comments", "energy", "mail") if k in on]
+    clauses = [holds[k] for k in ("tasks", "comments", "energy", "mail", "calendar") if k in on]
     if "plan" in on:
         clauses.append(holds["plan"] + (holds["plan_tangents"] if "tangents" in on else ""))
     elif "tangents" in on:
@@ -431,9 +448,13 @@ def prompt(sections: Collection[str] | None = None) -> str:
         asked.append(questions["plan_tangents" if "tangents" in on else "plan"])
     elif "tangents" in on:
         asked.append(questions["tangents"])
+    if "calendar" in on:
+        asked.append(questions["calendar"])
     asked.append(questions["change"])
 
     rules = [text["labels"]] if on & {"tasks", "comments", "plan", "tangents"} else []
+    if "calendar" in on:
+        rules.append(text["calendar_rule"])
     return "\n\n".join([
         text["intro"].format(holds="; ".join(clauses)),
         text["lead"],
@@ -521,6 +542,49 @@ def _md_mail(s: dict[str, Any]) -> list[str]:
     return head + _bullets([f"{r['folder']} — {r['count']}" for r in s["rows"]])
 
 
+def _md_calendar(s: dict[str, Any]) -> list[str]:
+    if (u := _unknown(s)) is not None:
+        return u
+    wd = s["workday"]
+    lines = [
+        "Scheduled calendar time per category, event by event: events that overlap each add their full length, "
+        "all-day events have no hours, and an event no rule takes is Uncategorised.",
+        f"A share is the time inside the working day ({wd['label']}) over all {_hm(s['capacity_minutes'])} of "
+        "working hours in the period"
+        + (f", counted up to {s['through'][:10]} {s['through'][11:16]}" if s["through"] else "") + ".",
+    ]
+    if not s["rules"]:
+        lines.append("No category rules are set, so every event is Uncategorised.")
+    if s["stale"]:
+        lines.append(
+            "Read from the last copy of the calendar"
+            + (f" (fetched {s['fetched_at'][:16].replace('T', ' ')})" if s["fetched_at"] else "")
+            + f": {s['stale_reason'] or 'it is due for a refresh'}."
+        )
+    if s["rows"]:
+        lines.append(f"Total: {_hm(s['total_minutes'])}")
+        lines += _bullets([
+            f"{r['category']} — {_hm(r['minutes'])}, {_n(r['events'], 'event')}"
+            + (f", {round(r['share'] * 100)}% of the working day" if r["share"] is not None else "")
+            for r in s["rows"]
+        ])
+        lines.append(f"Outside the working day: {_hm(s['outside_workday_minutes'])}")
+    else:
+        lines.append("- none")
+    if s["all_day"]:
+        lines.append(f"All-day events: {s['all_day']} (no hours counted).")
+    gaps = []
+    if s["recurring_not_counted"]:
+        gaps.append(f"{_n(s['recurring_not_counted'], 'recurring event')} could not be expanded")
+    if s["unreadable"]:
+        gaps.append(f"{_n(s['unreadable'], 'event')} could not be read")
+    if s["feed_starts"]:
+        gaps.append(f"the calendar feed has nothing before {s['feed_starts']}")
+    if gaps:
+        lines.append(f"Not counted: {'; '.join(gaps)}. These hours are a minimum.")
+    return lines
+
+
 def _md_plan(s: dict[str, Any]) -> list[str]:
     def label(t: dict[str, Any]) -> str:
         line = _task(t["title"], t["priority"], t["status_now"])
@@ -577,6 +641,8 @@ def to_markdown(d: dict[str, Any]) -> str:
         lines += ["", "## Energy", *_md_energy(d["folders"], d["time"])]
     if "mail" in d:
         lines += ["", "## Mail filed", *_md_mail(d["mail"])]
+    if "calendar" in d:
+        lines += ["", "## Calendar time", *_md_calendar(d["calendar"])]
     if "plan" in d:
         lines += ["", *_md_plan_and_tangents(d["plan"], d["sections"])]
     return "\n".join(lines) + "\n"

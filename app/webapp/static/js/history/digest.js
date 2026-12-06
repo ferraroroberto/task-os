@@ -69,6 +69,12 @@ function mailPart(m) {
   return plural(m.total, 'mail') + ' filed' + (m.scope === 'own' ? ' through task\u2011os' : '');
 }
 
+/** The calendar's scheduled time; "at least" while something could not be counted. */
+function calendarPart(c) {
+  if (c.state !== 'ok') return 'calendar unknown';
+  return (c.minimum ? 'at least ' : '') + fmtMinutes(c.total_minutes) + ' scheduled';
+}
+
 /** One line of what the copy will carry: a section that is off has no word in it,
  *  and an unreadable source says unknown, never 0. */
 function summary(d) {
@@ -85,6 +91,7 @@ function summary(d) {
   if (d.folders && d.folders.state !== 'ok' && !t) parts.push('folders unknown');
   if (d.time) parts.push(d.time.state === 'ok' ? fmtMinutes(d.time.total_minutes) + ' tracked' : 'time unknown');
   if (d.mail) parts.push(mailPart(d.mail));
+  if (d.calendar) parts.push(calendarPart(d.calendar));
   return parts.join(' · ');
 }
 
@@ -251,6 +258,54 @@ function commentsBlock(dg) {
   return box;
 }
 
+/** What the calendar section could not count, in the words the copy uses. */
+function calendarGaps(c) {
+  const gaps = [];
+  if (c.recurring_not_counted) gaps.push(plural(c.recurring_not_counted, 'recurring event') + ' could not be expanded');
+  if (c.unreadable) gaps.push(plural(c.unreadable, 'event') + ' could not be read');
+  if (c.feed_starts) gaps.push('the calendar feed has nothing before ' + c.feed_starts);
+  return gaps.length ? 'Not counted: ' + gaps.join('; ') + '. These hours are a minimum.' : null;
+}
+
+/** The notes under the calendar rows, each a sentence the copy also carries. */
+function calendarNotes(c) {
+  const notes = [];
+  if (!c.rules) notes.push('No category rules are set in the config, so every event is Uncategorised.');
+  if (!c.rows.length) notes.push('No scheduled events in the period.');
+  else notes.push('Outside the working day (' + c.workday.label + '): ' + fmtMinutes(c.outside_workday_minutes));
+  if (c.all_day) notes.push(plural(c.all_day, 'all-day event') + ', with no hours counted.');
+  if (c.through) notes.push('Counted up to ' + fmtDay(c.through.slice(0, 10)) + ' ' + c.through.slice(11, 16) + '.');
+  if (c.stale) notes.push('Read from the last copy of the calendar: ' + (c.stale_reason || 'it is due for a refresh') + '.');
+  const gaps = calendarGaps(c);
+  if (gaps) notes.push(gaps);
+  return notes;
+}
+
+/** Calendar time: hours per category and each one's share of the working day; null when
+ *  the section is off. An unreadable calendar says why here, since the line only says unknown. */
+function calendarBlock(dg) {
+  const c = dg.data && dg.data.calendar;
+  if (!c) return null;
+  const box = el('div', 'history-digest-calendar');
+  box.dataset.state = c.state;
+  box.appendChild(el('h4', 'overline history-digest-title', 'Calendar time'));
+  if (c.state !== 'ok') {
+    box.appendChild(el('p', 'history-digest-line muted', 'Unknown — ' + c.reason));
+    return box;
+  }
+  const list = el('ul', 'history-digest-cal-list');
+  c.rows.forEach(function (row) {
+    const item = el('li', 'history-digest-cal-row');
+    const share = row.share == null ? '' : ' · ' + Math.round(row.share * 100) + '% of the working day';
+    item.appendChild(el('span', 'history-digest-cal-category', row.category));
+    item.appendChild(el('span', 'history-digest-cal-hours muted', fmtMinutes(row.minutes) + share));
+    list.appendChild(item);
+  });
+  if (c.rows.length) box.appendChild(list);
+  calendarNotes(c).forEach(function (note) { box.appendChild(el('p', 'history-digest-cal-note muted', note)); });
+  return box;
+}
+
 /** A section was switched: drop the answer written over the old set, and the held
  *  digest with it, so nothing can copy a section that is now off. */
 export function forgetDigest(ctx) {
@@ -261,7 +316,7 @@ export function forgetDigest(ctx) {
 }
 
 /** The digest card: period, the custom range when picked, the counts line, its actions,
- *  the AI's answer and the commented tasks. */
+ *  the AI's answer, the commented tasks and the calendar's hours. */
 export function renderDigest(ctx) {
   const dg = ctx.st.digest;
   const host = ctx.els.digest;
@@ -284,6 +339,8 @@ export function renderDigest(ctx) {
   if (answer) parts.push(answer);
   const comments = commentsBlock(dg);
   if (comments) parts.push(comments);
+  const calendar = calendarBlock(dg);
+  if (calendar) parts.push(calendar);
   host.dataset.state = dg.error ? 'error' : dg.data ? 'ok' : 'loading';
   host.replaceChildren.apply(host, parts);
 }

@@ -82,7 +82,8 @@
 .history-digest-error { color: var(--danger-text); }
 .history-digest-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); flex: none; }
 .history-digest-answer,
-.history-digest-comments {
+.history-digest-comments,
+.history-digest-calendar {
   display: grid;
   gap: var(--space-sm);
   min-width: 0;
@@ -104,3 +105,12 @@
 .history-digest-comment-count { flex: none; font-size: var(--font-body-sm); font-variant-numeric: tabular-nums; }
 .history-digest-comment-latest,
 .history-digest-comment-more { margin: 0; font-size: var(--font-body-sm); }
+.history-digest-cal-list { list-style: none; margin: 0; padding: 0; }
+.history-digest-cal-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  column-gap: var(--space-sm); padding: var(--space-xs) 0; overflow-wrap: anywhere;
+}
+.history-digest-cal-row + .history-digest-cal-row { border-top: 1px solid var(--line-muted); }
+.history-digest-cal-category { min-width: 0; font-weight: 600; }
+.history-digest-cal-hours { font-size: var(--font-body-sm); font-variant-numeric: tabular-nums; }
+.history-digest-cal-note { margin: 0; font-size: var(--font-body-sm); }

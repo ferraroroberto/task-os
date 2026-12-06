@@ -1,7 +1,9 @@
-"""Just enough iCalendar (RFC 5545) to answer "what is on my calendar today".
+"""Just enough iCalendar (RFC 5545) to answer "what is on my calendar" for a day or a span of days.
 
-Stdlib only, read-only, one question: given a feed's text and a local day,
-which events touch that day, and at what local times. Everything else in the
+Stdlib only, read-only, two questions: given a feed's text and a local day,
+which events touch that day, and at what local times (:func:`day_agenda`); and
+given a span of days, every occurrence that touches it, with its categories
+(:func:`window_events`, the period digest's look-back). Everything else in the
 format is ignored on purpose — attendees, alarms, free/busy, VTODO.
 
 What is understood:
@@ -13,13 +15,15 @@ What is understood:
   ship one, and Outlook's ids are Windows names no tz database knows), then
   from the tz database when this Python has one, else read as floating — the
   calendar's owner and this PC are almost always in the same zone;
+- ``CATEGORIES`` (comma-separated, on any number of lines), kept per event;
 - ``STATUS:CANCELLED``, ``EXDATE``, ``RDATE`` and ``RECURRENCE-ID`` overrides
   (a moved meeting shows once, where it moved to);
 - ``RRULE`` with ``FREQ=DAILY`` or ``FREQ=WEEKLY`` and only ``INTERVAL``,
   ``UNTIL``, ``COUNT``, plain ``BYDAY`` and ``WKST``.
 
 Every other recurrence rule is **not expanded and not dropped**: an event whose
-rule could still apply on the day is counted in ``skipped_recurring``, so the
+rule could still apply on the day (anywhere in the span, for a window) is counted
+in ``skipped_recurring``, so the
 lane can say "2 recurring events could not be checked" instead of implying a
 free afternoon. An event whose start cannot be read is counted in
 ``unreadable`` for the same reason.
@@ -37,7 +41,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-__all__ = ["Agenda", "Calendar", "ICSParseError", "day_agenda", "parse_calendar"]
+__all__ = [
+    "Agenda", "Calendar", "ICSParseError", "Occurrence", "Window", "day_agenda", "parse_calendar",
+    "window_events",
+]
 
 WEEKDAYS = {"MO": 0, "TU": 1, "WE": 2, "TH": 3, "FR": 4, "SA": 5, "SU": 6}
 #: The rule parts :func:`_rule_matcher` expands; any other part makes a rule
@@ -50,6 +57,8 @@ _DURATION_RE = re.compile(
 )
 _OFFSET_RE = re.compile(r"([+-])(\d{2})(\d{2})(\d{2})?")
 _BYDAY_RE = re.compile(r"([+-]?\d{1,2})?(MO|TU|WE|TH|FR|SA|SU)")
+# A comma that separates two CATEGORIES values, not one escaped inside a name.
+_VALUE_SEPARATOR_RE = re.compile(r"(?<!\\),")
 
 
 class ICSParseError(ValueError):
@@ -366,6 +375,7 @@ class Event:
     rdates: list[Moment] = field(default_factory=list)
     recurrence_id: Moment | None = None
     cancelled: bool = False
+    categories: tuple[str, ...] = ()
 
     @property
     def all_day(self) -> bool:
@@ -422,6 +432,8 @@ def _event(comp: _Component, values: _Values) -> Event:
         ev.recurrence_id = values.moment(rid.value, rid.params)
     status = comp.get("STATUS")
     ev.cancelled = bool(status and status.value.strip().upper() == "CANCELLED")
+    names = (_unescape(part).strip() for prop in comp.all("CATEGORIES") for part in _VALUE_SEPARATOR_RE.split(prop.value))
+    ev.categories = tuple(name for name in names if name)
     return ev
 
 
@@ -459,47 +471,17 @@ def day_agenda(cal: Calendar, day: date, tz: tzinfo | None = None) -> Agenda:
     """
     local = _Local(tz)
     day_start, day_end = local.midnight(day), local.midnight(day + timedelta(days=1))
-    overrides = _overrides(cal.events)
+    usable, skipped = _usable_events(cal, day, day, local)
     all_day: list[tuple[str, dict[str, object]]] = []
     timed: list[tuple[datetime, str, dict[str, object]]] = []
-    skipped = 0
-    for ev in cal.events:
-        # A cancelled override still hides its master's occurrence (it is in
-        # `overrides`); it just never shows itself. A live override is an
-        # ordinary single event at its own DTSTART.
-        if ev.cancelled:
-            continue
-        if ev.rule is not None or ev.rdates:
-            occurs = _occurrence_test(ev, local, overrides.get(ev.uid, []))
-            if occurs is None:
-                if _rule_may_apply(ev, day, local):
-                    skipped += 1
-                continue
-        else:
-            occurs = None
+    for ev, occurs in usable:
         summary = ev.summary or "(no title)"
         if ev.all_day:
-            span = _all_day_span(ev)
-            starts = [day - timedelta(days=k) for k in range(span)]
-            hit = any((occurs(d) if occurs else d == ev.start) for d in starts)
-            if hit:
+            if _all_day_starts(ev, occurs, day, day):
                 all_day.append((summary, {"summary": summary}))
             continue
-        start = ev.start
-        assert isinstance(start, datetime)
-        length = _timed_length(ev, local)
-        if occurs is None:
-            candidates = [local(start)]
-        else:
-            first = day - timedelta(days=length.days + 1)
-            candidates = [
-                local(datetime.combine(first + timedelta(days=k), start.time(), tzinfo=start.tzinfo))
-                for k in range(length.days + 3)
-                if occurs(first + timedelta(days=k))
-            ]
-        for s in candidates:
-            e = s + length
-            if s < day_end and (e > day_start or (e == s and s >= day_start)):
+        for s, e in _timed_spans(ev, occurs, day, day, local):
+            if _touches(s, e, day_start, day_end):
                 timed.append((s, summary, {
                     "summary": summary,
                     "start": s.strftime("%H:%M"),
@@ -514,6 +496,128 @@ def day_agenda(cal: Calendar, day: date, tz: tzinfo | None = None) -> Agenda:
         skipped_recurring=skipped,
         unreadable=cal.unreadable,
     )
+
+
+@dataclass
+class Occurrence:
+    """One timed occurrence that touches a window, whole (not cut at its edges)."""
+
+    summary: str
+    categories: tuple[str, ...]
+    start: datetime
+    end: datetime
+
+
+@dataclass
+class Window:
+    """Every event of a feed over a span of local days, expanded as far as this module can."""
+
+    first: date
+    last: date
+    timed: list[Occurrence]
+    #: All-day occurrences touching the span — counted, never given hours.
+    all_day: int
+    skipped_recurring: int
+    unreadable: int
+    #: The first day any event of the feed starts on; a span before it is not covered by the feed.
+    earliest: date | None
+    _local: _Local = field(repr=False)
+
+    def at(self, day: date, at: time = time.min) -> datetime:
+        """``at`` on ``day`` as an aware moment on the reader's wall clock."""
+        return self._local(datetime.combine(day, at))
+
+
+def window_events(cal: Calendar, first: date, last: date, tz: tzinfo | None = None) -> Window:
+    """What touches the days ``first`` … ``last`` (both inclusive) on the local wall clock.
+
+    Occurrences come out in start order, each whole; the caller clips them to the
+    span. A recurrence rule outside what this module expands is counted in
+    ``skipped_recurring`` when it could apply anywhere in the span.
+    """
+    local = _Local(tz)
+    usable, skipped = _usable_events(cal, first, last, local)
+    span_start, span_end = local.midnight(first), local.midnight(last + timedelta(days=1))
+    timed: list[Occurrence] = []
+    all_day = 0
+    for ev, occurs in usable:
+        if ev.all_day:
+            all_day += len(_all_day_starts(ev, occurs, first, last))
+            continue
+        timed += [
+            Occurrence(ev.summary or "(no title)", ev.categories, s, e)
+            for s, e in _timed_spans(ev, occurs, first, last, local)
+            if _touches(s, e, span_start, span_end)
+        ]
+    starts = [_start_date(ev) for ev in cal.events if not ev.cancelled]
+    return Window(
+        first=first, last=last, timed=sorted(timed, key=lambda o: (o.start, o.summary.casefold())),
+        all_day=all_day, skipped_recurring=skipped, unreadable=cal.unreadable,
+        earliest=min(starts, default=None), _local=local,
+    )
+
+
+def _usable_events(
+    cal: Calendar, first: date, last: date, local: _Local,
+) -> tuple[list[tuple[Event, Callable[[date], bool] | None]], int]:
+    """The events to place on ``first`` … ``last`` with their occurrence test (``None`` =
+    a single event), and how many unexpandable recurring ones could apply there."""
+    overrides = _overrides(cal.events)
+    usable: list[tuple[Event, Callable[[date], bool] | None]] = []
+    skipped = 0
+    for ev in cal.events:
+        # A cancelled override still hides its master's occurrence (it is in
+        # `overrides`); it just never shows itself. A live override is an
+        # ordinary single event at its own DTSTART.
+        if ev.cancelled:
+            continue
+        occurs = None
+        if ev.rule is not None or ev.rdates:
+            occurs = _occurrence_test(ev, local, overrides.get(ev.uid, []))
+            if occurs is None:
+                if _rule_may_apply(ev, first, last, local):
+                    skipped += 1
+                continue
+        usable.append((ev, occurs))
+    return usable, skipped
+
+
+def _all_day_starts(
+    ev: Event, occurs: Callable[[date], bool] | None, first: date, last: date,
+) -> list[date]:
+    """The days an all-day event (an occurrence of it) starts on that touch ``first`` … ``last``."""
+    span = _all_day_span(ev)
+    out = []
+    for k in range((last - first).days + span):
+        d = first - timedelta(days=span - 1) + timedelta(days=k)
+        if occurs(d) if occurs else d == ev.start:
+            out.append(d)
+    return out
+
+
+def _timed_spans(
+    ev: Event, occurs: Callable[[date], bool] | None, first: date, last: date, local: _Local,
+) -> list[tuple[datetime, datetime]]:
+    """``(start, end)`` on the local wall clock of each occurrence of a timed event
+    that may touch ``first`` … ``last`` (the caller tests the overlap)."""
+    start = ev.start
+    assert isinstance(start, datetime)
+    length = _timed_length(ev, local)
+    if occurs is None:
+        s = local(start)
+        return [(s, s + length)]
+    lead = first - timedelta(days=length.days + 1)
+    spans = []
+    for k in range((last - lead).days + 2):
+        d = lead + timedelta(days=k)
+        if occurs(d):
+            s = local(datetime.combine(d, start.time(), tzinfo=start.tzinfo))
+            spans.append((s, s + length))
+    return spans
+
+
+def _touches(start: datetime, end: datetime, window_start: datetime, window_end: datetime) -> bool:
+    return start < window_end and (end > window_start or (end == start and start >= window_start))
 
 
 def _all_day_span(ev: Event) -> int:
@@ -559,9 +663,9 @@ def _start_date(ev: Event) -> date:
     return ev.start.date() if isinstance(ev.start, datetime) else ev.start
 
 
-def _rule_may_apply(ev: Event, day: date, local: _Local) -> bool:
-    """Could an unexpandable rule put something on ``day``? Only those count."""
-    if _start_date(ev) > day:
+def _rule_may_apply(ev: Event, first: date, last: date, local: _Local) -> bool:
+    """Could an unexpandable rule put something on ``first`` … ``last``? Only those count."""
+    if _start_date(ev) > last:
         return False
     until = (ev.rule or {}).get("UNTIL")
     if not until:
@@ -570,7 +674,7 @@ def _rule_may_apply(ev: Event, day: date, local: _Local) -> bool:
         moment = _Values({}).moment(until, {})
     except ICSParseError:
         return True
-    return _wall_date(moment, ev, local) >= day - timedelta(days=1)
+    return _wall_date(moment, ev, local) >= first - timedelta(days=1)
 
 
 def _occurrence_test(ev: Event, local: _Local, replaced: list[Moment]) -> Callable[[date], bool] | None:

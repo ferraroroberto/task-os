@@ -185,7 +185,7 @@ def test_a_section_switched_off_never_reaches_the_copy_or_the_summary(app_with, 
         assert "Quiet Folder" in c.get("/api/digest").json()["markdown"]
 
         rows = c.put("/api/digest/sections/mail", json={"enabled": False}).json()["sections"]
-        assert [r["key"] for r in rows if not r["enabled"]] == ["mail"]
+        assert [r["key"] for r in rows if not r["enabled"]] == ["mail", "calendar"]   # calendar is off by default
         copied = c.get("/api/digest").json()
         assert "mail" not in copied and "mail" not in copied["sections"]
         assert c.post("/api/digest/summary", json={}).json()["sections"] == copied["sections"]
