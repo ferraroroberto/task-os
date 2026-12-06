@@ -3,7 +3,7 @@
 # so a section that is off is never named or asked about.
 
 # {holds} is the [holds] clauses of the sections that are on.
-intro = 'Below is a digest of my own work over one period, exported from my task manager: {holds}. A section marked "Unknown" could not be read; treat it as missing, not as zero.'
+intro = 'Below is a digest of my own work over one period, exported from my task manager: {holds}. A section marked "Unknown" could not be read; treat it as missing, not as zero. A section marked "Partial" counts only part of the period; treat its total as a minimum.'
 lead = "Answer these questions about it, briefly and concretely:"
 # only when the data has task lines
 labels = "Each task line gives that task's own priority and status as [priority: …; status: …]. Use only those labels: never infer them from the section or list the task is in. A priority of none means none is set. In your answer name a task by its title, without the bracketed labels."
