@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from tests.e2e.conftest import _wait_js_bundle
+from tests.e2e._js_bundle_wait import wait_js_bundle
 
 
 @contextmanager
@@ -42,19 +42,19 @@ def test_logged_build_failure_ends_the_wait_at_once(tmp_path: Path) -> None:
         "separately: npx not found on PATH (Node.js is not installed)\n", encoding="utf-8")
     with _page("<script type=module src=/static/main.js></script>") as base:
         started = time.monotonic()
-        why = _wait_js_bundle(base, 60, log)
+        why = wait_js_bundle(base, 60, log)
     assert why is not None and "npx not found on PATH" in why
     assert time.monotonic() - started < 10
 
 
 def test_bundled_shell_passes_without_reading_the_log(tmp_path: Path) -> None:
     with _page('<script type="module" src="/static/js-bundle/app.js"></script>') as base:
-        assert _wait_js_bundle(base, 5, tmp_path / "missing.log") is None
+        assert wait_js_bundle(base, 5, tmp_path / "missing.log") is None
 
 
 def test_no_bundle_and_no_logged_failure_times_out_with_its_own_reason(tmp_path: Path) -> None:
     log = tmp_path / "webapp.log"
     log.write_text("started\n", encoding="utf-8")
     with _page("<p>modules</p>") as base:
-        why = _wait_js_bundle(base, 1, log)
+        why = wait_js_bundle(base, 1, log)
     assert why is not None and "no build failure logged" in why

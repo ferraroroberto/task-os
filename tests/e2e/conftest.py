@@ -82,6 +82,7 @@ from tests.e2e._host_identity import (
     host_needles,
     leaks,
 )
+from tests.e2e._js_bundle_wait import wait_js_bundle
 from tests.e2e._port_pool import (  # noqa: F401 — the report hooks pytest looks for here
     get_json,
     post_json,
@@ -215,46 +216,6 @@ def _wait_healthz(base: str, timeout: float) -> bool:
     return False
 
 
-# The line `src/js_bundle.py` logs when its build ends without a bundle (no Node, a failed or
-# timed-out esbuild): the page then serves the separate modules for good.
-_BUNDLE_FAILED_MARKER = "could not bundle the ES modules"
-
-
-def _bundle_failure(log_path: Path) -> str | None:
-    """The webapp log's own line saying the bundle build gave up, or None while it has not."""
-    try:
-        text = log_path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
-    for line in text.splitlines():
-        if _BUNDLE_FAILED_MARKER in line:
-            return line.strip()
-    return None
-
-
-def _wait_js_bundle(base: str, timeout: float, log_path: Path | None = None) -> str | None:
-    """Wait for the shell to load the ES-module bundle: the build runs on a background thread
-    and the page serves the separate modules until it lands, so a story that walked a page
-    before then would walk a different page shape than every later one.
-
-    Returns None once it loads, else why it will not: the build's own logged failure the
-    moment it appears (a build that gave up never recovers, so waiting on is waste), or a
-    timeout note.
-    """
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        try:
-            with urllib.request.urlopen(f"{base}/", timeout=5) as res:
-                if "/static/js-bundle/app.js" in res.read().decode("utf-8", errors="replace"):
-                    return None
-        except OSError:
-            pass
-        if log_path is not None and (failure := _bundle_failure(log_path)):
-            return failure
-        time.sleep(0.25)
-    return f"no bundle within {timeout:.0f}s and no build failure logged"
-
-
 def _terminate(proc: subprocess.Popen | None) -> None:
     if proc is None or proc.poll() is not None:
         return
@@ -350,7 +311,7 @@ def _boot(work: Path, db_path: Path, config_path: Path | None = None,
         tail = log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
         pytest.fail(f"disposable webapp did not answer {base}/healthz within 20s\n{tail}")
     # A cold build downloads esbuild once per machine, so the bound is generous.
-    if env.get("TASKOS_JS_BUNDLE") != "off" and (why := _wait_js_bundle(base, 180, log_path)):
+    if env.get("TASKOS_JS_BUNDLE") != "off" and (why := wait_js_bundle(base, 180, log_path)):
         _terminate(proc)
         log.close()
         tail = log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
