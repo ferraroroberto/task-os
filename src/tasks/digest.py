@@ -86,10 +86,6 @@ PROMPT_PATH = Path(__file__).resolve().parents[2] / "assets" / "prompts" / "peri
 
 NO_FOLDER = "(no folder)"
 
-# A Markdown list longer than this ends in "… and N more": the model needs the
-# shape of the period, and a pasted prompt has to stay readable.
-MD_LIST_CAP = 25
-
 # A digest line holds the gist of a comment, shorter than the History feed's line.
 COMMENT_DIGEST_CHARS = 120
 
@@ -481,10 +477,7 @@ def _n(count: int, noun: str) -> str:
 def _bullets(items: list[str]) -> list[str]:
     if not items:
         return ["- none"]
-    lines = [f"- {s}" for s in items[:MD_LIST_CAP]]
-    if len(items) > MD_LIST_CAP:
-        lines.append(f"- … and {len(items) - MD_LIST_CAP} more")
-    return lines
+    return [f"- {s}" for s in items]
 
 
 def _task(title: str, priority: str | None, status: str) -> str:
