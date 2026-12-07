@@ -127,12 +127,20 @@ export function mountFeatures(ctx) {
   let pollsLeft = 0;
   let current = [];
 
+  // Each row is built once and only its switch and state line updated after: Settings re-reads
+  // the list on every open, and a rebuilt row would vanish under a tap or the keyboard. A row
+  // is added or dropped only when the server's list itself changes.
   function paint(features) {
     current = features;
-    list.replaceChildren();
-    features.forEach(function (f) {
-      const row = rowEl(f, function (next) { toggle(f, next); });
-      list.appendChild(row);
+    const keys = features.map(function (f) { return f.key; });
+    Array.from(list.children).forEach(function (row) {
+      if (keys.indexOf(row.dataset.featureKey) < 0) row.remove();
+    });
+    features.forEach(function (f, i) {
+      let row = list.querySelector('[data-feature-key="' + f.key + '"]');
+      // The switch acts on the latest read of its block, never the one the row was built from.
+      if (!row) row = rowEl(f, function (next) { toggle(latest(f.key), next); });
+      if (list.children[i] !== row) list.insertBefore(row, list.children[i] || null);
       paintState(row, f);
     });
     // The page attribute names the blocks whose screens hide; an opt-in block owns none.
@@ -146,6 +154,10 @@ export function mountFeatures(ctx) {
     ctx.sharedFolder.setOn(features.some(function (f) { return f.key === 'team_sync' && f.enabled; }));
   }
 
+  function latest(key) {
+    return current.find(function (f) { return f.key === key; });
+  }
+
   async function toggle(f, next) {
     if (busy) return;
     busy = true;
@@ -154,9 +166,6 @@ export function mountFeatures(ctx) {
     try {
       const res = await api('/api/features/' + f.key, { method: 'PUT', body: { enabled: next } });
       paint(res.features);
-      // The rows were redrawn: keep the keyboard where it was.
-      const again = list.querySelector('[data-feature-key="' + f.key + '"] .toggle');
-      if (again) again.focus({ preventScroll: true });
       note.textContent = f.label + (next ? ' is on.' : f.opt_in
         ? ' is off: what is already shared is left as it is.'
         : ' is off: its screens are hidden and its background work has stopped.');

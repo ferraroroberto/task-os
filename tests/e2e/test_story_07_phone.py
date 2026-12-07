@@ -78,7 +78,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Browser, Page, Playwright, expect
+from playwright.sync_api import Browser, Locator, Page, Playwright, expect
 
 from tests.e2e._features_steps import (
     assert_default_feature_rows,
@@ -449,6 +449,19 @@ def _assert_features_note_clear_of_card(page: Page) -> None:
     assert abs(rects["noteLeft"] - rects["headingLeft"]) <= 1, rects
 
 
+def _assert_rows_survive_reopen(page: Page, group: Locator) -> None:
+    """Opening Settings re-reads the feature list; the rows are updated in place, so a row
+    held before the re-read is the same connected element after it."""
+    page.evaluate("() => { window.__heldRow = document.querySelector('[data-feature-key=\"time\"]'); }")
+    leave_settings(page, tap=True)
+    with page.expect_response(lambda r: r.url.endswith("/api/features") and r.request.method == "GET"):
+        page.locator("#settingsBtn").tap()
+    expect(group.locator(".settings-feature")).to_have_count(8)
+    assert page.evaluate("() => window.__heldRow && window.__heldRow.isConnected"), (
+        "a feature row was rebuilt by the re-read on open"
+    )
+
+
 def _available_features(base: str, playwright: Playwright, shots: Path) -> None:
     """Settings → Available features at 390 wide: a block switched off leaves the
     app (its tab, its rows, its routes) and the choice survives a reload; switched
@@ -465,6 +478,7 @@ def _available_features(base: str, playwright: Playwright, shots: Path) -> None:
         page.locator("#settingsBtn").tap()
         group = page.locator("#paneSettings .settings-group[aria-labelledby='settingsGroupFeatures']")
         assert_default_feature_rows(group)
+        _assert_rows_survive_reopen(page, group)
         assert_min_target(group.locator(".toggle"))
         assert_no_horizontal_overflow(page)
         page.locator("#settingsGroupFeatures").scroll_into_view_if_needed()
