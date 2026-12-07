@@ -178,6 +178,17 @@ def test_the_markdown_names_each_section(conn: sqlite3.Connection, week: dict[st
     ) in md
 
 
+def test_a_long_list_is_copied_whole(conn: sqlite3.Connection) -> None:
+    ids = [_make(conn, f"Chore {n:02d}") for n in range(30)]
+    with _at(2026, 8, 18):
+        for task_id in ids:
+            repo.set_status(conn, task_id, "done", actor="me")
+    md = digest(conn, ME, **WINDOW)["markdown"]
+    assert "### Closed (30)" in md
+    assert all(f"- Chore {n:02d} [priority: none; status: done]" in md for n in range(30))
+    assert " more" not in md and "…" not in md
+
+
 def test_the_window_defaults_to_the_last_week_and_is_capped(conn: sqlite3.Connection) -> None:
     with _at(2026, 8, 23):
         d = digest(conn, ME)
