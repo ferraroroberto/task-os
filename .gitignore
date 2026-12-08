@@ -33,6 +33,7 @@ test-results/
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/verify-task-os/
+!/.claude/skills/disk-cleanup/
 .proof/
 
 # The app password hash (src/password.py)

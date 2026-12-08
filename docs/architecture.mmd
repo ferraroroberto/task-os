@@ -51,6 +51,7 @@ flowchart LR
     issues["issues/<br/>base.py IssueProvider · IssueInfo · run_cli (the one subprocess + classify)<br/>github.py (gh search/view/create)<br/>gitlab.py (glab api: group issues/issue/POST)<br/>fake.py (tests, e2e) · get_provider(config)"]
     placeholders["placeholders.py<br/>resolve(ref) · to_ref(path) · opener_url"]
     feclient["search/folder_explorer.py<br/>FolderExplorerClient: GET /api/v1/search/* · mail/flagged · mail/filed (the period digest)<br/>ok · indexing · not-configured · failed · unreachable<br/>(Unavailable carries the state, never an empty list)"]
+    diskclean["disk_cleanup/ (python -m src.disk_cleanup report · plan · recheck)<br/>read-only: confirms the disk's current finished scan, ranks candidates by allocated bytes,<br/>builds an exact dry-run plan, re-stats a plan's targets<br/>no delete code · anything not established is not-confirmed"]
     openerinfo["opener.py<br/>install.txt commands · opener.env template"]
     fedsearch["search/ (federated)<br/>federated.py: 4 groups · thread pool · 2 s each<br/>tasks_adapter (tasks_fts) · folders_adapter + emails_adapter (folder-explorer)<br/>issues_adapter (refs + cache)"]
     capture["email_capture.py (#98)<br/>FlaggedEmailIndex: pages GET /api/v1/mail/flagged (10 s)<br/>source state: unreachable · slow · indexing · not-configured · failed<br/>capture_once → capture_task (external_id = email:‹ref›)<br/>one-way: a re-run never edits what it made<br/>a deleted task stays gone — counted dismissed (#254)<br/>EmailCaptureService (poller.py base): every capture.email_poll_minutes"]
@@ -155,6 +156,7 @@ ${LINE}
   fedsearch -->|"folders · emails"| feclient
   tasksr -->|"GET /api/digest: filed mail"| feclient
   feclient -->|"GET"| feapi
+  diskclean -->|"roots · tree · top · reclaim (GET)"| feclient
   fedsearch -->|"list_issue_refs + cache"| issync
   fedsearch --> placeholders
   cli -->|"search (app down)"| fedsearch

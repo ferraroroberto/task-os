@@ -73,6 +73,12 @@ The e2e suite boots its own disposable webapp on a free port with a temp DB; it 
 
 The skill is generated, not hand-written: run project-scaffolding's `scripts/tools/gen_verify_skill.py --repo <this checkout>` after a `surface()` call, a `[[design.review.extra_steps]]` entry or `.fleet.toml [verify]` changes, and `--check` (add `--live-url` and `--junit` for the live half) reports `STATIC` / `MAINTAIN` `clean | changed | blocked`. Only the `## Gotchas` sections are hand-written.
 
+### Project skill: `disk-cleanup`
+
+`.claude/skills/disk-cleanup/` (scope: this repository) is a confirmation-first Windows disk cleanup playbook for an agent: pick a disk (default `C:`), diagnose it from folder-explorer's index, ask where to act (default nothing), build an exact dry-run plan, confirm each category against its target set, act through existing guarded tools, then verify with a measured before and after. folder-explorer must be running with a current finished scan of that disk, or the skill stops at `not confirmed`; it never falls back to a second disk walker.
+
+The read-only half is `src/disk_cleanup`: `& .\.venv\Scripts\python.exe -m src.disk_cleanup report --disk C:` (add `--json`), `plan --category <name> | --target <exact path>` and `recheck <plan.json>`. It only reads (folder-explorer's HTTP API and the volume's free space) and holds no delete code; exit 3 and `DISK_REPORT=not-confirmed state=<state>` mean a fact could not be established.
+
 ## Roadmap
 
 The roadmap issue in this repo lists the 13 steps (home v1 → integrations → a second site with a small team). Each step closes with its automated story test, on-screen screenshots and a `docs/validation.md` entry.
