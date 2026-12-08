@@ -125,7 +125,7 @@ fleet_glossary = { src = "docs/fleet-glossary.md", sha = "a43dfb7c90ac6b2d30b70f
 glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "dae54909419be4d63b1aca69552535eed3187073", dest = "scripts/glossary_ratchet.py" }
 port_host_ratchet = { src = "scripts/port_host_ratchet.py", sha = "d67ec150cab809a627379ce8fec036d0da96e4e6", dest = "scripts/port_host_ratchet.py" }
 hub_endpoint = { src = "src/hub_endpoint.py", sha = "d67ec150cab809a627379ce8fec036d0da96e4e6", dest = "src/hub_endpoint.py" }
-tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "7cd5f876f5b581a54f934db92009a45cb2a05499", dest = "scripts/tray_lifecycle.ps1" }
+tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
 
 # [install] -- what `setup.bat` (the vendored src/installer.py) does on this PC; the schema is
 # project-scaffolding docs/installer.md, this app's part is docs/install.md. The vendored top-up
