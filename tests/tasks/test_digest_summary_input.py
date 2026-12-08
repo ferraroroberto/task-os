@@ -103,3 +103,24 @@ def test_a_divider_line_is_drawn_as_a_divider() -> None:
     ])
     assert listed == "<ul><li>one</li><li>two</li></ul>"
     assert "<hr>" not in bold and "<hr>" not in code
+
+
+@requires_node
+def test_a_numbered_list_keeps_counting_across_blank_lines() -> None:
+    cases = [
+        "1. First.\n\n2. Second.",
+        "1. First.\n\n\n2. Second.\n3. Third.",
+        "1. First.\n\n2. Second.\n\nA paragraph.",
+        "1. First.\n\n## Heading\n\n2. Again.",
+        "1. First.\n\n- bullet\n\n- bullet",
+        "- one\n\n- two",
+    ]
+    out = call_js(FORMAT_JS, CALL_RUNNER, [["renderMarkdown", [c]] for c in cases])
+    assert out == [
+        "<ol><li>First.</li><li>Second.</li></ol>",
+        "<ol><li>First.</li><li>Second.</li><li>Third.</li></ol>",
+        "<ol><li>First.</li><li>Second.</li></ol><p>A paragraph.</p>",
+        "<ol><li>First.</li></ol><h4>Heading</h4><ol><li>Again.</li></ol>",
+        "<ol><li>First.</li></ol><ul><li>bullet</li></ul><ul><li>bullet</li></ul>",
+        "<ul><li>one</li></ul><ul><li>two</li></ul>",
+    ]

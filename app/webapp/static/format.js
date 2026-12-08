@@ -665,7 +665,9 @@ export function renderMarkdown(md) {
       return;
     }
     if (code) { out.push(escapeHtml(line) + '\n'); return; }
-    if (!line.trim()) { flushPara(); flushList(); return; }
+    // a numbered list survives a blank line so its next item keeps counting (a
+    // paragraph, heading or other list after it still closes it); bullets don't count
+    if (!line.trim()) { flushPara(); if (list !== 'ol') flushList(); return; }
     const h = /^(#{1,3})\s+(.*)$/.exec(line);
     if (h) { flushPara(); flushList(); out.push('<h' + (h[1].length + 2) + '>' + inline(h[2]) + '</h' + (h[1].length + 2) + '>'); return; }
     // before the lists: a spaced divider (`* * *`) also reads as a bullet
