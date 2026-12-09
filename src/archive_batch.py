@@ -208,6 +208,7 @@ class ArchiveBatchService(ItemActions):
         # tasks are different jobs.
         self.ai = ai_client if ai_client is not None else AIClient(
             config, model=cfg.model or None, timeout=cfg.ai_timeout_seconds,
+            feature="archive-rank",
         )
         self.model = getattr(self.ai, "model", "") or ""
         self.placeholders = dict(config.placeholders)

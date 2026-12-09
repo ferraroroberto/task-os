@@ -35,7 +35,7 @@ def summary_client(config: AppConfig) -> AIClient:
     in-flight lock, so a summary being written never refuses a triage."""
     return AIClient(
         config, model=config.ai.summary_model, model_key=MODEL_KEY,
-        timeout=config.ai.summary_timeout_seconds,
+        timeout=config.ai.summary_timeout_seconds, feature="digest-summary",
     )
 
 

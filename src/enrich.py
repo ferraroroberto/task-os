@@ -67,7 +67,7 @@ from src.config import AppConfig
 from src.dates import DateParseError, parse_date
 from src.hub_probe import CachedProbe, connect_failure, endpoint_of
 from src.pooled_http import pooled_request
-from src.settings.hub import CHAT_PATH, HUB_UNKNOWN, hub_target
+from src.settings.hub import CHAT_PATH, HUB_UNKNOWN, client_id_headers, hub_target
 
 logger = logging.getLogger(__name__)
 
@@ -240,7 +240,8 @@ class EnrichClient:
         try:
             res = pooled_request(
                 "POST", self.url, timeout=self.timeout,
-                data=payload, headers={"Content-Type": "application/json"},
+                data=payload,
+                headers={"Content-Type": "application/json", **client_id_headers("enrich")},
             )
         except requests.exceptions.RequestException as exc:
             # Nothing answered. `requests` collapses urllib's URLError, the

@@ -90,6 +90,7 @@ class FakeWhisper(LoopbackFake):
         content_type = handler.headers.get("Content-Type", "")
         record = {
             "path": handler.path, "content_type": content_type, "length": len(raw),
+            "client_id": handler.headers.get("X-Client-Id"),
             #: The client's (host, port) — two posts over one keep-alive
             #: connection share it, two fresh connections do not (#185).
             "peer": handler.client_address,

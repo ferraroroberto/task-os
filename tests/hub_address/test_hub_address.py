@@ -14,6 +14,7 @@ import pytest
 
 from src import hub_endpoint
 from src.ai.client import AIClient
+from src.ai.digest_summary import summary_client
 from src.config import AIConfig, AppConfig, EnrichConfig, VoiceConfig, load_config
 from src.enrich import EnrichClient
 from src.voice import VoiceClient
@@ -93,3 +94,17 @@ def test_the_sample_config_saves_no_hub_address() -> None:
     sample = load_config(SAMPLE_CONFIG)
     assert (sample.voice.transcribe_url, sample.enrich.url, sample.ai.base_url) == ("", "", "")
     assert (VoiceConfig().transcribe_url, EnrichConfig().url, AIConfig().base_url) == ("", "", "")
+
+
+def test_every_hub_request_names_the_feature_that_sent_it() -> None:
+    """The hub's observability ring can only say which feature called it from this header."""
+    with FakeWhisper(text="x") as whisper, FakeChat(content="{}") as chat, FakeAnthropic(lambda _body: "ok") as ai_hub:
+        saved = config(voice=whisper.url, enrich=chat.url, ai=ai_hub.url)
+        VoiceClient(saved).transcribe(WAV)
+        EnrichClient(saved).fields("water the plants", today=date(2026, 1, 5))
+        AIClient(saved).complete(system="s", user="u", max_tokens=10)
+        summary_client(saved).complete(system="s", user="u", max_tokens=10)
+        AIClient(saved, feature="archive-rank").complete(system="s", user="u", max_tokens=10)
+        assert whisper.requests[-1]["client_id"] == "task-os/voice"
+        assert chat.requests[-1]["client_id"] == "task-os/enrich"
+        assert ai_hub.client_ids == ["task-os/triage", "task-os/digest-summary", "task-os/archive-rank"]

@@ -13,6 +13,7 @@ Responder = Callable[[dict[str, Any]], str]
 
 class _Server(ThreadingHTTPServer):
     requests: list[dict[str, Any]]
+    client_ids: list[str | None]
     responder: Responder
     stop_reason: str
 
@@ -27,6 +28,7 @@ class _Handler(BaseHTTPRequestHandler):
             return
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
         self.server.requests.append(body)  # type: ignore[attr-defined]
+        self.server.client_ids.append(self.headers.get("X-Client-Id"))  # type: ignore[attr-defined]
         text = self.server.responder(body)  # type: ignore[attr-defined]
         payload = json.dumps({
             "id": "msg_fake",
@@ -49,6 +51,7 @@ class FakeAnthropic:
     def __init__(self, responder: Responder, *, stop_reason: str = "end_turn") -> None:
         self.server = _Server(("127.0.0.1", 0), _Handler)
         self.server.requests = []
+        self.server.client_ids = []
         self.server.responder = responder
         self.server.stop_reason = stop_reason
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -61,6 +64,11 @@ class FakeAnthropic:
     @property
     def requests(self) -> list[dict[str, Any]]:
         return self.server.requests
+
+    @property
+    def client_ids(self) -> list[str | None]:
+        """The ``X-Client-Id`` header of each request, in order."""
+        return self.server.client_ids
 
     def __enter__(self) -> FakeAnthropic:
         self.thread.start()

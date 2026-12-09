@@ -40,3 +40,5 @@ Secrets (the Notion token for the one-shot import — `NOTION_API_TOKEN`, option
 A variable or a file entry that is set but wrong (not an `http` or `https` URL, a file that does not parse) is **unknown**, with the reason, in Settings, `/api/status` and `tasks mirror status`; it never falls back to the default. Settings → **Voice quick-add** and **AI Inbox triage** show the address in use and where it came from.
 
 An empty value is not an off switch: Settings → **Available features** → *Local AI* turns voice, enrichment and AI off, `ai.enabled: false` the AI alone, and an empty `enrich.model` the enrichment alone. A config that already holds an address keeps using it, so empty the three values to let the PC's file decide.
+
+Every request to the hub carries `X-Client-Id: task-os/<feature>` (`triage`, `digest-summary`, `archive-rank`, `enrich`, `voice`), so the hub's observability ring can say which feature sent it. The header comes from `src/settings/hub.py::client_id_headers`; a new hub caller passes its own feature name there.

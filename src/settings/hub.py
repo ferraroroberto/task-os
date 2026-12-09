@@ -17,6 +17,15 @@ CHAT_PATH = "/v1/chat/completions"
 #: How every client's reason starts when the resolver cannot say where the hub is;
 #: the Settings page reads it to show *unknown* rather than *not reachable*.
 HUB_UNKNOWN = "hub address unknown"
+#: The header that tells the hub which feature of this app sent a request.
+CLIENT_ID_HEADER = "X-Client-Id"
+CLIENT_ID_PREFIX = "task-os"
+
+
+def client_id_headers(feature: str) -> dict[str, str]:
+    """``{"X-Client-Id": "task-os/<feature>"}`` — one entry per hub caller, so the
+    hub's observability ring can say which feature a request belongs to."""
+    return {CLIENT_ID_HEADER: f"{CLIENT_ID_PREFIX}/{feature}"}
 
 
 def hub_target(saved: str, path: str = "") -> hub_endpoint.HubEndpoint:
