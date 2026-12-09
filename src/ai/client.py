@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 from src.config import AppConfig
 from src.hub_probe import CachedProbe, connect_failure, endpoint_of
-from src.settings.hub import HUB_UNKNOWN, hub_target
+from src.settings.hub import HUB_UNKNOWN, client_id_headers, hub_target
 
 if TYPE_CHECKING:
     import anthropic
@@ -44,13 +44,16 @@ class AIClient:
     answer). Only ``model=None`` means ``ai.model``: an empty one is
     unconfigured, named after ``model_key``. Each instance carries its own in-flight lock, so two features never
     serialise each other on the hub; the endpoint and the enabled switch stay
-    one setting for the whole app.
+    one setting for the whole app. ``feature`` names the caller in the
+    ``X-Client-Id`` header every request carries (triage unless a feature says
+    otherwise).
     """
 
     def __init__(
         self, config: AppConfig, *, model: str | None = None, model_key: str = "ai.model",
-        timeout: float | None = None,
+        timeout: float | None = None, feature: str = "triage",
     ) -> None:
+        self.feature = feature
         self.configured_enabled = bool(config.ai.enabled)
         hub = hub_target(config.ai.base_url)
         self.base_url = hub.url.rstrip("/")
@@ -138,6 +141,7 @@ class AIClient:
             self._client = anthropic.Anthropic(
                 api_key="local-dummy",
                 base_url=self.base_url,
+                default_headers=client_id_headers(self.feature),
                 timeout=self.timeout,
                 max_retries=0,
             )

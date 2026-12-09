@@ -68,7 +68,7 @@ from src.config import AppConfig
 from src.hub_endpoint import SOURCE_SAVED
 from src.hub_probe import CachedProbe, connect_failure, endpoint_of
 from src.pooled_http import pooled_request
-from src.settings.hub import HUB_UNKNOWN, TRANSCRIBE_PATH, hub_target
+from src.settings.hub import HUB_UNKNOWN, TRANSCRIBE_PATH, client_id_headers, hub_target
 
 logger = logging.getLogger(__name__)
 
@@ -291,7 +291,7 @@ class VoiceClient:
             try:
                 res = pooled_request(
                     "POST", url, timeout=TRANSCRIBE_TIMEOUT_S,
-                    data=body, headers={"Content-Type": header},
+                    data=body, headers={"Content-Type": header, **client_id_headers("voice")},
                 )
             except requests.exceptions.RequestException as exc:
                 # Never reached at all — the one case that earns a second try

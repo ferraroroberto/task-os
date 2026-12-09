@@ -369,6 +369,7 @@ def test_the_ranking_gets_its_own_client_model_and_request_bound(
     triage_client = AIClient(config)
 
     assert svc.ai.model == "the_archive_model" and svc.ai.timeout == pytest.approx(175.0)
+    assert svc.ai.feature == "archive-rank"
     assert triage_client.model == "the_triage_model"
     # Separate in-flight locks: a triage in progress must not make an archiving
     # run wait, or the other way round.

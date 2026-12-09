@@ -61,7 +61,7 @@ class FakeChat(LoopbackFake):
             sent = json.loads(raw)
         except ValueError:
             sent = {"_unparseable": raw.decode("utf-8", errors="replace")}
-        self.requests.append({"path": handler.path, **sent})
+        self.requests.append({"path": handler.path, "client_id": handler.headers.get("X-Client-Id"), **sent})
         if self.body is not None:
             payload = self.body
         else:
