@@ -43,6 +43,7 @@ Each is a gate stage running a vendored script, configured in `.fleet.toml [<nam
 - `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`.
 - `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
 - `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`.
+- `[design_lint_ratchet]`: `docs/design-lint-ratchet.md`.
 - `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`. Local: the web app runs the vendored `request_timing` middleware and the baseline is empty; the runtime half is story 01's last leg (`tests/e2e/budget/_request_budget.py`), whose minute hidden sends only the usage log's one hide beacon.
 - `[windows_only_ratchet]`: `docs/windows-only-ratchet.md`. The baseline is empty.
 - `[probe_fake_ratchet]`: `docs/probe-fake-ratchet.md`. Probe tests live in `tests/probes/`; the run's `MAC_NIGHTLY: unverified` line is reported as unverified, never as part of the pass.
