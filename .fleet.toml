@@ -16,6 +16,8 @@ shape       = "webapp-tray"
 # apps for the modules the scaffold does not ship yet). sha = the source repo
 # commit the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
+design_lint_ratchet = { src = "scripts/ratchets/design_lint_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/design_lint_ratchet.py" }
+design_lint_ratchet_doc = { src = "docs/design-lint-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/design-lint-ratchet.md" }
 nav            = { src = "app/webapp/static/_vendored/nav",           sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/nav" }
 color-scheme   = { src = "app/webapp/static/_vendored/color-scheme", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/color-scheme" }
 icons          = { src = "app/webapp/static/_vendored/icons",         sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "app/webapp/static/_vendored/icons" }
@@ -998,3 +1000,6 @@ baseline = ".ratchets/glossary.json"
 [port_host_ratchet]
 enabled  = true
 baseline = ".ratchets/port-host.json"
+
+[design_lint_ratchet]
+enabled = true

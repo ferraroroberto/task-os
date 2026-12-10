@@ -250,6 +250,8 @@ Invoke-Stage "personal data ratchet"   { & $py -m scripts.personal_data_ratchet_
 # Same wrapper shape: it maps the port host script's exit 3 to NOT CONFIRMED
 # (tests/gates/test_port_host_ratchet_gate.py pins it). Whole tree, never routed.
 Invoke-Stage "port host ratchet"       { & $py -m scripts.port_host_ratchet_gate }
+# Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
+Invoke-Stage "design lint ratchet" { & $py "scripts/design_lint_ratchet.py" }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.

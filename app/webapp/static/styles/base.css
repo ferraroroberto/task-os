@@ -69,6 +69,8 @@
   --space-xl: 32px;
   --gap: 12px;
   --layout-measure: 772px; /* design.md layout.measure: one-dimensional views keep it */
+  --measure: var(--layout-measure); /* the name the vendored components read */
+  --bottom-tabs-icon: 20px; /* icons.size.nav-tab, read by action-row */
   /* typography roles */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-heading-xl: 2rem;
