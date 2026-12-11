@@ -112,6 +112,170 @@ function confirmClear(label) {
   });
 }
 
+// ------------------------------------------------------------ the writes
+// Each takes `sheet` (built by mountLabelSettings): its `write` toasts a
+// failure and answers null, its `changed` re-reads, redraws and toasts.
+
+async function restore(sheet, body, what) {
+  if (await sheet.write('/api/labels/restore', 'POST', body)) sheet.changed('Restored ' + what);
+}
+
+async function rename(sheet, l) {
+  const name = await promptText({ title: 'Rename label', label: 'Name', value: l.name });
+  if (!name) return;
+  const twin = labelStore.all().find(function (x) { return x.id !== l.id && x.name.toLowerCase() === name.trim().toLowerCase(); });
+  if (twin) {
+    const ok = await confirmDialog({
+      title: 'Merge into “' + twin.name + '”?',
+      lines: ['A label called “' + twin.name + '” already exists. “' + l.name + '” goes, and its '
+        + plural(l.open + l.closed, 'task gets', 'tasks get') + ' “' + twin.name + '” instead.'],
+      action: 'Merge',
+    });
+    if (!ok) return;
+  }
+  const out = await sheet.write('/api/labels/' + l.id, 'PATCH', { name: name });
+  if (out) sheet.changed(out.merged_from ? 'Merged into ' + out.name : 'Renamed to ' + out.name);
+}
+
+async function recolour(sheet, l) {
+  const hue = await pickColour(l);
+  if (hue && await sheet.write('/api/labels/' + l.id, 'PATCH', { colour: hue })) sheet.changed(null);
+}
+
+async function reorder(sheet, ids) {
+  const out = await sheet.write('/api/labels/order', 'PUT', { ids: ids });
+  if (out) { labelStore.replace(out.items); sheet.changed(null); }
+}
+
+async function move(sheet, l, by) {
+  const ids = labelStore.all().map(function (x) { return x.id; });
+  const at = ids.indexOf(l.id);
+  const to = at + by;
+  if (at < 0 || to < 0 || to >= ids.length) return;
+  ids.splice(to, 0, ids.splice(at, 1)[0]);
+  await reorder(sheet, ids);
+}
+
+async function clear(sheet, l) {
+  const total = (l.open || 0) + (l.closed || 0);
+  if (!total) { sheet.toast('No task carries “' + l.name + '”'); return; }
+  const pick = await confirmClear(l);
+  if (!pick) return;
+  const out = await sheet.write('/api/labels/' + l.id + '/clear', 'POST', { closed_only: pick.closedOnly });
+  if (!out) return;
+  sheet.changed('Removed “' + l.name + '” from ' + plural(out.task_ids.length, 'task', 'tasks'), function () {
+    return restore(sheet, { label_id: l.id, task_ids: out.task_ids }, '“' + l.name + '”');
+  });
+}
+
+async function remove(sheet, l) {
+  const total = (l.open || 0) + (l.closed || 0);
+  const ok = await confirmDialog({
+    title: 'Delete “' + l.name + '”?',
+    lines: [total ? 'Removes it from ' + plural(total, 'task', 'tasks') + '. The tasks stay as they are.' : 'No task carries it.'],
+    action: 'Delete',
+  });
+  if (!ok) return;
+  const out = await sheet.write('/api/labels/' + l.id, 'DELETE');
+  if (!out) return;
+  const gone = out.label;
+  sheet.changed('Deleted “' + l.name + '”', function () {
+    return restore(sheet, { name: gone.name, colour: gone.colour, position: gone.position, task_ids: out.task_ids }, '“' + gone.name + '”');
+  });
+}
+
+function menuItems(sheet, l, i, count) {
+  return [
+    { label: 'Rename', glyph: 'pencil', onTap: function () { rename(sheet, l); } },
+    { label: 'Colour…', glyph: 'palette', onTap: function () { recolour(sheet, l); } },
+    { label: 'Move up', glyph: 'arrow-up', hidden: i === 0, onTap: function () { move(sheet, l, -1); } },
+    { label: 'Move down', glyph: 'arrow-down', hidden: i === count - 1, onTap: function () { move(sheet, l, 1); } },
+    { label: 'Clear from tasks…', glyph: 'eraser', onTap: function () { clear(sheet, l); } },
+    { label: 'Delete…', glyph: 'trash-2', danger: true, onTap: function () { remove(sheet, l); } },
+  ];
+}
+
+// -------------------------------------------------------------- the list
+function clearDropMarks(ul) {
+  ul.querySelectorAll('.is-drop-before, .is-drop-after').forEach(function (x) { x.classList.remove('is-drop-before', 'is-drop-after'); });
+}
+
+/** Drag by the grip: a line marks where the row lands (the pointer against each
+ *  row's midpoint), and the release hands the whole new order to `onOrder` once. */
+function wireDrag(ul, onOrder) {
+  let drag = null;
+  ul.addEventListener('pointerdown', function (ev) {
+    const grip = ev.target.closest('.label-grip');
+    if (!grip) return;
+    ev.preventDefault();
+    grip.setPointerCapture(ev.pointerId);
+    drag = { li: grip.closest('li'), target: null, after: false };
+    drag.li.classList.add('is-dragging');
+  });
+  ul.addEventListener('pointermove', function (ev) {
+    if (!drag) return;
+    clearDropMarks(ul);
+    const rows = Array.from(ul.children).filter(function (x) { return x !== drag.li; });
+    const over = rows.find(function (r) { return ev.clientY < r.getBoundingClientRect().bottom; }) || rows[rows.length - 1];
+    if (!over) return;
+    const box = over.getBoundingClientRect();
+    drag.target = over;
+    drag.after = ev.clientY > box.top + box.height / 2;
+    over.classList.add(drag.after ? 'is-drop-after' : 'is-drop-before');
+  });
+  function end() {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    d.li.classList.remove('is-dragging');
+    clearDropMarks(ul);
+    if (!d.target) return;
+    const id = Number(d.li.dataset.id);
+    const ids = Array.from(ul.children).map(function (x) { return Number(x.dataset.id); }).filter(function (x) { return x !== id; });
+    ids.splice(ids.indexOf(Number(d.target.dataset.id)) + (d.after ? 1 : 0), 0, id);
+    const before = labelStore.all().map(function (x) { return x.id; });
+    if (ids.join(',') !== before.join(',')) onOrder(ids);
+  }
+  ul.addEventListener('pointerup', end);
+  ul.addEventListener('pointercancel', end);
+}
+
+/** One label's row: grip, dot, name over its counts, then its ⋮. */
+function labelRow(l) {
+  const li = el('li', 'action-row');
+  li.dataset.id = String(l.id);
+  const main = el('div', 'action-row-main');
+  const grip = el('span', 'label-grip');
+  grip.innerHTML = icon('grip-vertical');
+  grip.title = 'Drag to reorder';
+  const text = el('span', 'action-row-text');
+  text.append(el('span', 'action-row-title', l.name),
+    el('span', 'action-row-meta', l.open + ' open · ' + l.closed + ' closed'));
+  main.append(grip, labelDot(l), text);
+  const k = el('button', 'icon-button action-row-kebab');
+  k.type = 'button';
+  k.dataset.track = 'settings.label-menu';
+  k.setAttribute('aria-label', 'Label actions: ' + l.name);
+  k.setAttribute('aria-haspopup', 'menu');
+  k.setAttribute('aria-expanded', 'false');
+  k.innerHTML = icon('ellipsis-vertical');
+  li.append(main, k);
+  return { li: li, kebab: k };
+}
+
+function newLabelButton(sheet) {
+  const add = el('button', 'button-surface label-new');
+  add.type = 'button';
+  add.dataset.track = 'settings.label-new';
+  add.innerHTML = icon('plus');
+  add.appendChild(document.createTextNode('New label'));
+  add.addEventListener('click', async function () {
+    const name = await promptText({ title: 'New label', label: 'Name', action: 'Add' });
+    if (name && await sheet.write('/api/labels', 'POST', { name: name })) sheet.changed('Added ' + name.trim());
+  });
+  return add;
+}
+
 /**
  * @param {object} ctx  the Settings composer's ctx; `ctx.opts.onLabels()` re-reads after a write
  * @returns {{render: () => void, refreshValue: () => void}}
@@ -123,149 +287,25 @@ export function mountLabelSettings(ctx) {
   // The sheet is a modal in the top layer, so the page's toast would sit under
   // it: the sheet raises its own, the vendored in-dialog toast.
   const toastHost = document.getElementById('settingsSheetToast');
-  function toast(message, kind, action) {
-    showToast(message, kind, { host: toastHost, action: action });
-  }
+  const sheet = {
+    toast: function (message, kind, action) { showToast(message, kind, { host: toastHost, action: action }); },
+    write: async function (path, method, body) {
+      try {
+        return await api(path, { method: method, body: body });
+      } catch (err) {
+        sheet.toast(err.message || 'Could not change the label', 'error');
+        return null;
+      }
+    },
+    changed: async function (done, undo) {
+      await ctx.opts.onLabels();
+      render();
+      if (done) sheet.toast(done, 'success', undo ? { label: 'Undo', onClick: undo } : undefined);
+    },
+  };
 
   function refreshValue() {
     if (value) value.textContent = plural(labelStore.all().length, 'label', 'labels');
-  }
-
-  async function changed(done, undo) {
-    await ctx.opts.onLabels();
-    render();
-    if (done) toast(done, 'success', undo ? { label: 'Undo', onClick: undo } : undefined);
-  }
-
-  async function write(path, method, body) {
-    try {
-      return await api(path, { method: method, body: body });
-    } catch (err) {
-      toast(err.message || 'Could not change the label', 'error');
-      return null;
-    }
-  }
-
-  async function restore(body, what) {
-    if (await write('/api/labels/restore', 'POST', body)) changed('Restored ' + what);
-  }
-
-  async function rename(l) {
-    const name = await promptText({ title: 'Rename label', label: 'Name', value: l.name });
-    if (!name) return;
-    const twin = labelStore.all().find(function (x) { return x.id !== l.id && x.name.toLowerCase() === name.trim().toLowerCase(); });
-    if (twin) {
-      const ok = await confirmDialog({
-        title: 'Merge into “' + twin.name + '”?',
-        lines: ['A label called “' + twin.name + '” already exists. “' + l.name + '” goes, and its '
-          + plural(l.open + l.closed, 'task gets', 'tasks get') + ' “' + twin.name + '” instead.'],
-        action: 'Merge',
-      });
-      if (!ok) return;
-    }
-    const out = await write('/api/labels/' + l.id, 'PATCH', { name: name });
-    if (out) changed(out.merged_from ? 'Merged into ' + out.name : 'Renamed to ' + out.name);
-  }
-
-  async function recolour(l) {
-    const hue = await pickColour(l);
-    if (hue && await write('/api/labels/' + l.id, 'PATCH', { colour: hue })) changed(null);
-  }
-
-  async function move(l, by) {
-    const ids = labelStore.all().map(function (x) { return x.id; });
-    const at = ids.indexOf(l.id);
-    const to = at + by;
-    if (at < 0 || to < 0 || to >= ids.length) return;
-    ids.splice(to, 0, ids.splice(at, 1)[0]);
-    await reorder(ids);
-  }
-
-  async function reorder(ids) {
-    const out = await write('/api/labels/order', 'PUT', { ids: ids });
-    if (out) { labelStore.replace(out.items); changed(null); }
-  }
-
-  async function clear(l) {
-    const total = (l.open || 0) + (l.closed || 0);
-    if (!total) { toast('No task carries “' + l.name + '”'); return; }
-    const pick = await confirmClear(l);
-    if (!pick) return;
-    const out = await write('/api/labels/' + l.id + '/clear', 'POST', { closed_only: pick.closedOnly });
-    if (!out) return;
-    changed('Removed “' + l.name + '” from ' + plural(out.task_ids.length, 'task', 'tasks'), function () {
-      return restore({ label_id: l.id, task_ids: out.task_ids }, '“' + l.name + '”');
-    });
-  }
-
-  async function remove(l) {
-    const total = (l.open || 0) + (l.closed || 0);
-    const ok = await confirmDialog({
-      title: 'Delete “' + l.name + '”?',
-      lines: [total ? 'Removes it from ' + plural(total, 'task', 'tasks') + '. The tasks stay as they are.' : 'No task carries it.'],
-      action: 'Delete',
-    });
-    if (!ok) return;
-    const out = await write('/api/labels/' + l.id, 'DELETE');
-    if (!out) return;
-    const gone = out.label;
-    changed('Deleted “' + l.name + '”', function () {
-      return restore({ name: gone.name, colour: gone.colour, position: gone.position, task_ids: out.task_ids }, '“' + gone.name + '”');
-    });
-  }
-
-  function items(l, i, count) {
-    return [
-      { label: 'Rename', glyph: 'pencil', onTap: function () { rename(l); } },
-      { label: 'Colour…', glyph: 'palette', onTap: function () { recolour(l); } },
-      { label: 'Move up', glyph: 'arrow-up', hidden: i === 0, onTap: function () { move(l, -1); } },
-      { label: 'Move down', glyph: 'arrow-down', hidden: i === count - 1, onTap: function () { move(l, 1); } },
-      { label: 'Clear from tasks…', glyph: 'eraser', onTap: function () { clear(l); } },
-      { label: 'Delete…', glyph: 'trash-2', danger: true, onTap: function () { remove(l); } },
-    ];
-  }
-
-  /** Drag by the grip: the row follows the pointer's midpoint test, a line
-   *  marks where it lands, and the release writes the whole order once. */
-  function wireDrag(ul) {
-    let drag = null;
-    ul.addEventListener('pointerdown', function (ev) {
-      const grip = ev.target.closest('.label-grip');
-      if (!grip) return;
-      const li = grip.closest('li');
-      ev.preventDefault();
-      grip.setPointerCapture(ev.pointerId);
-      drag = { li: li, grip: grip, target: null, after: false };
-      li.classList.add('is-dragging');
-    });
-    ul.addEventListener('pointermove', function (ev) {
-      if (!drag) return;
-      ul.querySelectorAll('.is-drop-before, .is-drop-after').forEach(function (x) { x.classList.remove('is-drop-before', 'is-drop-after'); });
-      const rows = Array.from(ul.children).filter(function (x) { return x !== drag.li; });
-      const over = rows.find(function (r) { const b = r.getBoundingClientRect(); return ev.clientY < b.bottom; }) || rows[rows.length - 1];
-      if (!over) return;
-      const box = over.getBoundingClientRect();
-      drag.target = over;
-      drag.after = ev.clientY > box.top + box.height / 2;
-      over.classList.add(drag.after ? 'is-drop-after' : 'is-drop-before');
-    });
-    function end() {
-      if (!drag) return;
-      const d = drag;
-      drag = null;
-      d.li.classList.remove('is-dragging');
-      ul.querySelectorAll('.is-drop-before, .is-drop-after').forEach(function (x) { x.classList.remove('is-drop-before', 'is-drop-after'); });
-      if (!d.target) return;
-      const ids = Array.from(ul.children).map(function (x) { return Number(x.dataset.id); });
-      const from = ids.indexOf(Number(d.li.dataset.id));
-      ids.splice(from, 1);
-      const to = ids.indexOf(Number(d.target.dataset.id)) + (d.after ? 1 : 0);
-      ids.splice(to, 0, Number(d.li.dataset.id));
-      const before = labelStore.all().map(function (x) { return x.id; });
-      if (ids.join(',') !== before.join(',')) reorder(ids);
-    }
-    ul.addEventListener('pointerup', end);
-    ul.addEventListener('pointercancel', end);
   }
 
   function render() {
@@ -278,44 +318,18 @@ export function mountLabelSettings(ctx) {
       const card = el('section', 'card action-list');
       const ul = el('ul', 'action-rows label-rows');
       labels.forEach(function (l, i) {
-        const li = el('li', 'action-row');
-        li.dataset.id = String(l.id);
-        const main = el('div', 'action-row-main');
-        const grip = el('span', 'label-grip');
-        grip.innerHTML = icon('grip-vertical');
-        grip.title = 'Drag to reorder';
-        const text = el('span', 'action-row-text');
-        text.append(el('span', 'action-row-title', l.name),
-          el('span', 'action-row-meta', l.open + ' open · ' + l.closed + ' closed'));
-        main.append(grip, labelDot(l), text);
-        const k = el('button', 'icon-button action-row-kebab');
-        k.type = 'button';
-        k.dataset.track = 'settings.label-menu';
-        k.setAttribute('aria-label', 'Label actions: ' + l.name);
-        k.setAttribute('aria-haspopup', 'menu');
-        k.setAttribute('aria-expanded', 'false');
-        k.innerHTML = icon('ellipsis-vertical');
+        const row = labelRow(l);
         // the vendored menu builds its own element: the surface id goes on what attach returns
-        menu.attach('label-' + l.id, k, items(l, i, labels.length)).dataset.surface = 'settings.label-menu';
-        li.append(main, k);
-        ul.appendChild(li);
+        menu.attach('label-' + l.id, row.kebab, menuItems(sheet, l, i, labels.length)).dataset.surface = 'settings.label-menu';
+        ul.appendChild(row.li);
       });
-      wireDrag(ul);
+      wireDrag(ul, function (ids) { reorder(sheet, ids); });
       card.appendChild(ul);
       parts.push(card);
     } else {
       parts.push(el('p', 'label-empty', 'No labels yet. A label groups tasks however you like: a recurring review, a new project.'));
     }
-    const add = el('button', 'button-surface label-new');
-    add.type = 'button';
-    add.dataset.track = 'settings.label-new';
-    add.innerHTML = icon('plus');
-    add.appendChild(document.createTextNode('New label'));
-    add.addEventListener('click', async function () {
-      const name = await promptText({ title: 'New label', label: 'Name', action: 'Add' });
-      if (name && await write('/api/labels', 'POST', { name: name })) changed('Added ' + name.trim());
-    });
-    parts.push(add);
+    parts.push(newLabelButton(sheet));
     host.replaceChildren.apply(host, parts);
     menu.endRender();
   }

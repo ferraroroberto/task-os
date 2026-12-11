@@ -29,9 +29,8 @@ import { icon } from './_vendored/icons/icons.js';
 import { addDays, isBlocked, isDeferred, STATUSES, todayISO } from './format.js';
 import { modalCard, onceClosed } from './modal.js';
 import { CLOSED, SORTS, sortLabel } from './rows.js';
-import {
-  describeLabels, labelParams, labelSheetRows, labelsFromSearch, labelsToSearch, matchesLabels,
-} from './js/filters/labels.js';
+import { updatedBefore, updatedSince } from './js/filters/windows.js';
+import { describeLabels, labelParams, labelSheetRows, labelsFromSearch, labelsToSearch, matchesLabels } from './js/filters/labels.js';
 
 export const DEFAULT_FILTERS = { status: [], everyStatus: false, project: '', person: [], labels: [], labelMatch: 'any', due: '', updated: '', q: '', sort: 'due', scope: 'mine', whose: 'mine', owners: [] };
 /**
@@ -154,21 +153,7 @@ export function matchesScope(t, scope) {
 }
 
 // ------------------------------------------------------- server params
-/** `updated` window → the ISO date the list API's `updated_since` takes. */
-export function updatedSince(window, now) {
-  if (!window || window.indexOf('stale') === 0) return '';
-  const days = window === 'today' ? 0 : (window === 'week' ? 7 : 30);
-  return addDays(now || todayISO(), -days);
-}
-
-/** `stale*` window → the ISO boundary `updated_before` takes: untouched > N
- * days = last touched strictly before today − N (a task touched exactly N
- * days ago is not YET stale).
- * @param {string} [now]  an ISO *date* (``YYYY-MM-DD``, not a datetime; tests) */
-export function updatedBefore(window, now) {
-  if (!window || window.indexOf('stale') !== 0) return '';
-  return addDays(now || todayISO(), -Number(window.slice(5)));
-}
+export { updatedBefore, updatedSince } from './js/filters/windows.js';
 
 export {
   bumpRecentOwner, MAX_OWNER_SEGMENTS, ownerOf, pickedOwners, pickOwner, RECENT_OWNERS_KEY,

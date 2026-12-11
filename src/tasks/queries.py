@@ -349,8 +349,7 @@ def list_tasks(
     deferred: str | None = None,
     blocked: str | None = None,
     descriptions: bool = True,
-    labels: list[int | str] | None = None,
-    label_match: str | None = None,
+    labels: list[int | str] | None = None, label_match: str | None = None,
 ) -> list[dict[str, Any]]:
     """Filtered flat list (summaries), ordered due → priority → id.
 
@@ -382,9 +381,7 @@ def list_tasks(
       status filter names them.
     - ``deferred`` / ``blocked``: the working views' deferral and blocker
       rules — see :func:`_starts_and_blocker_gate`, where they live.
-    - ``labels``: label ids, plus ``"none"`` for tasks with no label;
-      ``label_match="all"`` asks for every id instead of any — see
-      :func:`_label_clause`.
+    - ``labels`` / ``label_match``: the label filter, see :func:`_label_clause`.
 
     Each item is a summary plus ``breadcrumb`` (root → parent), ``root`` (the
     top ancestor — the project the Board, Today and Search rows and the filter card name) and ``last_comment``.

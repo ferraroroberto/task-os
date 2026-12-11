@@ -128,6 +128,15 @@ function fillOwners(sel, members) {
  *          members: () => Array<{id:string,name:string}>}} handlers
  * @returns {{render: () => void}}
  */
+/** Labels…: the label picker over the selection (a label only some carry
+ *  starts mixed); the write and its Undo go through the row actions' runner. */
+function labelsButton(onPress) {
+  const b = iconButton('bulk-labels', 'Labels for the selected tasks…', 'Add or remove labels on the selected tasks', 'tag', { track: 'bulk.labels' });
+  b.setAttribute('aria-haspopup', 'dialog');
+  b.addEventListener('click', onPress);
+  return b;
+}
+
 export function mountBulkBar(host, handlers) {
   host.classList.add('bulk-bar');
   host.setAttribute('role', 'toolbar');
@@ -153,16 +162,7 @@ export function mountBulkBar(host, handlers) {
     const subject = { title: n + ' selected task' + (n === 1 ? '' : 's'), due: null, clearable: true };
     openDatePicker(subject, host, function (phrase) { apply({ due: phrase }, function () {}); });
   });
-
-  // Labels…: the label picker over the selection (a label only some carry
-  // starts mixed); the write and its Undo go through the row actions' runner.
-  const labels = iconButton('bulk-labels', 'Labels for the selected tasks…', 'Add or remove labels on the selected tasks', 'tag', { track: 'bulk.labels' });
-  labels.setAttribute('aria-haspopup', 'dialog');
-  labels.addEventListener('click', function () {
-    if (busy) return;
-    handlers.onLabels();
-  });
-
+  const labels = labelsButton(function () { if (!busy) handlers.onLabels(); });
   // Set owner…: the square's face is its native select, so the picker
   // is the platform's; its options follow the members list on every render.
   const owner = ownerControl();

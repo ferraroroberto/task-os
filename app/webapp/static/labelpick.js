@@ -58,6 +58,64 @@ function optionRow(label, state, onToggle) {
   return { el: row, hay: label.name.toLowerCase(), paint: paint };
 }
 
+function filterField() {
+  const filter = document.createElement('input');
+  filter.type = 'search';
+  filter.className = 'parent-filter';
+  filter.placeholder = 'Filter or create a label';
+  filter.setAttribute('aria-label', 'Filter or create a label');
+  filter.autocomplete = 'off';
+  return filter;
+}
+
+/** The footer's one primary: Done only closes, the close is what saves. */
+function doneFooter(dialog) {
+  const actions = document.createElement('div');
+  actions.className = 'detail-actions';
+  const done = document.createElement('button');
+  done.type = 'button';
+  done.className = 'button-primary detail-save-btn';
+  done.dataset.track = 'label-picker.done';
+  done.textContent = 'Done';
+  done.addEventListener('click', function () { dialog.close(); });
+  actions.appendChild(done);
+  return actions;
+}
+
+/** What the ticks changed: a label left mixed, or back where it started, is no change. */
+function changeOf(start, now) {
+  const add = [];
+  const remove = [];
+  now.forEach(function (state, id) {
+    if (state === start.get(id) || state === 'mixed') return;
+    if (state === 'on') add.push(id);
+    else if (start.has(id)) remove.push(id);
+  });
+  return { add: add, remove: remove };
+}
+
+/** A tick's next state: mixed → on → off → on …, so a mixed label never comes back to mixed. */
+function nextState(was) { return was === 'on' ? 'off' : 'on'; }
+
+/** The card's parts: what is labelled, the filter, the list, Create “…” and the empty line. */
+function pickerParts(title) {
+  const name = document.createElement('p');
+  name.className = 'parent-task muted';
+  name.textContent = title;
+  const list = document.createElement('div');
+  list.className = 'parent-list label-list';
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', 'Labels');
+  const create = document.createElement('button');
+  create.type = 'button';
+  create.className = 'label-opt is-create';
+  create.dataset.track = 'label-picker.create';
+  const empty = document.createElement('p');
+  empty.className = 'label-empty';
+  empty.textContent = 'No labels yet: type a name to create one.';
+  return { name: name, filter: filterField(), list: list, create: create, empty: empty };
+}
+
 /**
  * @param {{title: string, tasks: Array<{labels?: number[]}>,
  *          onDone: (change: {add: number[], remove: number[]}) => void}} o
@@ -75,36 +133,11 @@ export function openLabelPicker(o) {
   const start = startStates(o.tasks);
   const now = new Map(start);
 
-  const name = document.createElement('p');
-  name.className = 'parent-task muted';
-  name.textContent = o.title;
-
-  const filter = document.createElement('input');
-  filter.type = 'search';
-  filter.className = 'parent-filter';
-  filter.placeholder = 'Filter or create a label';
-  filter.setAttribute('aria-label', 'Filter or create a label');
-  filter.autocomplete = 'off';
-
-  const list = document.createElement('div');
-  list.className = 'parent-list label-list';
-  list.setAttribute('role', 'group');
-  list.setAttribute('aria-label', 'Labels');
-  const create = document.createElement('button');
-  create.type = 'button';
-  create.className = 'label-opt is-create';
-  create.dataset.track = 'label-picker.create';
-  const empty = document.createElement('p');
-  empty.className = 'label-empty';
-  empty.textContent = 'No labels yet: type a name to create one.';
-
+  const { name, filter, list, create, empty } = pickerParts(o.title);
   let rows = [];
   function cycle(id) {
-    const was = now.get(id);
-    // mixed → on → off → on …: a mixed label never comes back to mixed
-    const next = was === 'on' ? 'off' : 'on';
-    now.set(id, next);
-    return next;
+    now.set(id, nextState(now.get(id)));
+    return now.get(id);
   }
   function build() {
     list.replaceChildren();
@@ -153,29 +186,13 @@ export function openLabelPicker(o) {
     else if (first) first.el.querySelector('input').click();
   });
 
-  const actions = document.createElement('div');
-  actions.className = 'detail-actions';
-  const done = document.createElement('button');
-  done.type = 'button';
-  done.className = 'button-primary detail-save-btn';
-  done.dataset.track = 'label-picker.done';
-  done.textContent = 'Done';
-  done.addEventListener('click', function () { dialog.close(); });
-  actions.appendChild(done);
-
   build();
   refilter();
-  card.append(name, filter, list, create, empty, actions);
+  card.append(name, filter, list, create, empty, doneFooter(dialog));
 
   onceClosed(dialog, function () {
-    const add = [];
-    const remove = [];
-    now.forEach(function (state, id) {
-      if (state === start.get(id) || state === 'mixed') return;
-      if (state === 'on') add.push(id);
-      else if (start.has(id)) remove.push(id);
-    });
-    if (add.length || remove.length) o.onDone({ add: add, remove: remove });
+    const change = changeOf(start, now);
+    if (change.add.length || change.remove.length) o.onDone(change);
   });
   dialog.replaceChildren(card);
   dialog.showModal();
