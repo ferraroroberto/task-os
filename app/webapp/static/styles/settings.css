@@ -21,6 +21,10 @@
   --control-inset: 0px;
   font-size: var(--font-body-sm);
 }
+/* The sheet's footer holds its in-dialog toast (#settingsSheetToast), which the
+   vendored toast places against its positioned ancestor; settings-group leaves
+   the footer static, so without this the toast would anchor to the dialog's top. */
+.settings-sheet .detail-actions { position: relative; }
 .settings-sheet-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
 .settings-sheet-section[hidden] { display: none; }
 .settings-sheet-section .card-meta { margin: 0; font-size: var(--font-body-sm); line-height: 1.5; }

@@ -33,6 +33,8 @@ import {
   blockedLabel, breadcrumbText, fmtDay, isBlocked, isDeferred, relDue, startsLabel, toneChip,
 } from './format.js';
 import { recurrenceLabel } from './recurrence.js';
+import { labelChip } from './js/labels/chip.js';
+import { ofTask as labelsOf } from './js/labels/store.js';
 
 export const SORTS = [
   ['due', 'due date'], ['priority', 'priority'], ['updated', 'last modified'], ['created', 'created'], ['title', 'title'],
@@ -204,6 +206,7 @@ export function metaLine(t, opts) {
   }
   // who the task is assigned to, where the view shows everyone's (the Board's Everyone scope)
   if (o.assignee) words.appendChild(pill('assignee', o.assignee, 'neutral', 'Assigned to ' + o.assignee));
+  appendLabels(words, labelsOf(t));
   if (t.child_count) figures.appendChild(metaPart('kids trow-count', 'list-tree', String(t.child_count), t.child_count + (t.child_count === 1 ? ' child task' : ' child tasks')));
   if (t.comment_count) {
     figures.appendChild(metaPart('comments trow-count', 'message-square', String(t.comment_count),
@@ -211,6 +214,26 @@ export function metaLine(t, opts) {
   }
   if (figures.firstChild) meta.appendChild(figures);
   return meta;
+}
+
+/** The task's labels at the end of the words slot, in label order: every chip
+ *  is drawn with its rank, and styles/labels.css shows two on a desktop row and
+ *  one on the phone, each followed by its own "+N" naming the rest. */
+function appendLabels(words, labels) {
+  labels.forEach(function (label, i) {
+    const chip = labelChip(label, 'trow-pill trow-pill-label');
+    chip.dataset.rank = String(i + 1);
+    words.appendChild(chip);
+  });
+  [['desk', 2], ['phone', 1]].forEach(function (cap) {
+    if (labels.length <= cap[1]) return;
+    const rest = labels.slice(cap[1]);
+    const more = pill('label-more', '+' + rest.length, 'neutral',
+      rest.map(function (l) { return l.name; }).join(', '));
+    more.classList.add('label-more');
+    more.dataset.for = cap[0];
+    words.appendChild(more);
+  });
 }
 
 /** A pill: the vendored chip, its text in a label that ellipsizes before the

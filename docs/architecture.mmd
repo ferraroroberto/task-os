@@ -21,6 +21,7 @@ flowchart LR
     authr["routers/auth<br/>/login · /api/login · /api/logout<br/>/api/team · /api/team/name · /api/team/avatars (Step 12)<br/>access_status() → /api/status"]
     team["src/team.py<br/>taskos_name → the picked author (a label, not a credential)<br/>data/avatars/(name slug).png|jpg|webp"]
     tasksr["routers/tasks<br/>/api/tasks… (POST: external_id → idempotent capture, #98) (+done_from/done_to — the journal's window, #102) · POST /api/tasks/bulk (#81; +starts/priority #99) · POST /api/tasks/bulk/delete (#121)<br/>/api/activity · GET /api/history (the viewer's own changes by day and task) · GET /api/digest · POST /api/digest/summary (the digest answered by ai/) · /api/parse (quick-add) · GET /api/dates (what each date phrase means today, #391)"]
+    labelsr["routers/labels (#1020)<br/>/api/labels… · order · clear · restore (the Undo)<br/>PUT /api/tasks/{id}/labels"]
     peopler["routers/people<br/>/api/people…"]
     membersr["routers/members<br/>/api/members… · /api/you<br/>Team members · You are<br/>save_members() then reload the config"]
     searchr["routers/search<br/>/api/search?q=&kinds= (federated)<br/>/api/search/status"]
@@ -70,7 +71,7 @@ ${LINE}
     trepo["time_repo.py (#457)<br/>the ONE home of the time rules<br/>one timer per person · stop = delete timer + insert entry, one BEGIN IMMEDIATE<br/>end = start + minutes · day = the day it started, server zone<br/>archived, not deleted (an unused category can be) · totals count configured people only<br/>never reads the config; never touches a task"]
     dates["dates.py<br/>parse_date · next_due · anchors (#112)"]
     qa["quick_add.py<br/>parse · resolve_parent · strip_lead_in"]
-    schema["schema.py<br/>MIGRATIONS v1→v20 · migrate()"]
+    schema["schema.py<br/>MIGRATIONS v1→v23 · migrate()"]
     db["db.py<br/>connect · init_db · get_db"]
     config["config.py<br/>config/config.json · auth {token, password_hash} · team {enabled, people, password_hash} · time {people [{id, name}], compare_area, long_timer_minutes} (#457)<br/>save_auth() ← scripts/gen_token.py · set_password.py<br/>save_team_password_hash() ← scripts/set_team_password.py"]
     certs["certs.py<br/>webapp/certificates/{cert,key}.pem<br/>ensure_cert_fresh() → scripts/gen_tailscale_cert.py --check"]
@@ -92,6 +93,7 @@ ${LINE}
     ar["archive_runs · archive_items (v14)<br/>one run · one row per decided mail<br/>archived|needs_review|failed|reverted|moved<br/>UNIQUE(message_id) WHERE filed — a mail is filed once<br/>runs.agreement (v15) — NULL = the model ranked none"]
     acorr["archive_corrections (v15)<br/>suggested_folder → chosen_folder + hint<br/>written by move · by accept on a needs_review with a folder<br/>subject/sender COPIED, item_id ON DELETE SET NULL<br/>deleting a run never deletes what it taught"]
     tt["time_areas · time_categories · time_entries<br/>time_timers · time_guesses (v19, #457)<br/>timers PK person — one running each<br/>entry range both or neither · minutes 1–1440<br/>source_id UNIQUE — the importer's dedupe key"]
+    lab["labels · task_labels (v23, #1020)<br/>name unique ignoring case · colour · position<br/>both ends cascade · per install, not synced"]
     own["tasks.owner (v20, #476)<br/>a member id · NULL = the install owner<br/>the rule lives in tasks_repo only"]
   end
 
@@ -143,6 +145,9 @@ ${LINE}
   timeimp -->|"import_rows (one transaction)"| trepo
   cli --> dates
   tasksr --> repo
+  labelsr -->|"src/tasks/labels.py"| repo
+  authmw --> labelsr
+  repo --> lab
   tasksr --> qa
   tasksr -->|"due phrases"| dates
   qa --> dates

@@ -74,6 +74,7 @@
   <link rel="stylesheet" href="/static/styles/archive.css">
   <link rel="stylesheet" href="/static/styles/time.css">
   <link rel="stylesheet" href="/static/styles/history.css">
+  <link rel="stylesheet" href="/static/styles/labels.css">
   <link rel="stylesheet" href="/static/_vendored/toast/toast.css">
   <link rel="stylesheet" href="/static/_vendored/build-watch/build-watch.css">
   <title>task-os</title>
@@ -321,6 +322,29 @@
     <path d="M3 6h18" />
     <path d="M7 12h10" />
     <path d="M10 18h4" />
+  </symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none">
+    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+    <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+  </symbol>
+  <symbol id="i-grip-vertical" viewBox="0 0 24 24" fill="none">
+    <circle cx="9" cy="12" r="1" />
+    <circle cx="9" cy="5" r="1" />
+    <circle cx="9" cy="19" r="1" />
+    <circle cx="15" cy="12" r="1" />
+    <circle cx="15" cy="5" r="1" />
+    <circle cx="15" cy="19" r="1" />
+  </symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24" fill="none">
+    <path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" />
+    <path d="m5.082 11.09 8.828 8.828" />
+  </symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24" fill="none">
+    <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
   </symbol>
   <symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none">
     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
@@ -681,6 +705,7 @@
       </section>
       <h3 class="settings-group-label" id="settingsGroupTools">Tools</h3>
       <section class="card settings-group" aria-labelledby="settingsGroupTools">
+        <button data-track="settings-link.labels" type="button" class="settings-row" data-settings-sheet="labels" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-tag"></use></svg><span class="settings-row-label">Labels</span><span class="settings-row-value" id="labelsValue"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.timecats" type="button" class="settings-row" data-settings-sheet="timecats" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-timer"></use></svg><span class="settings-row-label">Time categories</span><span class="settings-row-value" id="timeCatsValue"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.search" type="button" class="settings-row" data-settings-sheet="search" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><span class="settings-row-label">Search</span><span class="settings-row-value" id="searchCardMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.opener" type="button" class="settings-row" data-settings-sheet="opener" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg><span class="settings-row-label">Folder opener</span><span class="settings-row-value" id="folderCardMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
@@ -747,6 +772,9 @@
   <!-- The parent picker: what the drawer head's Change parent opens,
        built per ask by parentpick.js — a filter over every open task. -->
   <dialog data-track-view="parent-picker" class="detail-dialog parent-dialog" id="parentDialog" data-surface="drawer.parent-picker" aria-labelledby="parentDialogTitle"></dialog>
+  <!-- The label picker: the drawer's Labels row, the row menu, the key and the
+       bulk bar, built per ask by labelpick.js — a checklist that saves on close. -->
+  <dialog data-track-view="label-picker" class="detail-dialog parent-dialog label-dialog" id="labelDialog" data-surface="drawer.label-picker" aria-labelledby="labelDialogTitle"></dialog>
   <dialog data-track-view="owners" class="detail-dialog parent-dialog owner-dialog" id="ownerDialog" data-surface="strip.people-sheet" aria-labelledby="ownerDialogTitle"></dialog>
   <!-- The filter sheet: what every strip's filter button opens —
        sort first, then status · project · person · due · modified, applied

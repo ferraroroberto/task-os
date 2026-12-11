@@ -50,8 +50,9 @@ The 1024px breakpoint (side panel, split, a list scrolling inside its own box) i
 | `t` `w` | due tomorrow, due next week |
 | `d` | the date sheet (Move…) |
 | `p` | cycles priority |
+| `g` | the label picker (Labels…) |
 | `e` with a task open in the drawer | opens that task's folder (the same key folder-explorer uses); in a text field it types the letter |
-| `1` `2` `3` `t` `w` `p` with a task open | act on the open task, with Undo, as on a focused row |
+| `1` `2` `3` `t` `w` `p` `g` with a task open | act on the open task, with Undo, as on a focused row |
 | `x` · `d` · `c` · `l` with a task open | Done (closes the drawer, with Undo) · the calendar · the comment field · the folder and link editors |
 | `z` | undo the last row action |
 | `.` or the menu key | the row menu |
@@ -68,7 +69,7 @@ Row keys act on the focused row, or on the whole selection when tasks are ticked
 | `#journal` · `#journal/task/<id>` | the Done journal, with the drawer |
 | `#search` · `?q=<text>` | the Search tab and its query |
 | `#settings` · `#settings/<row>` | Settings, a sheet open |
-| `?status=&project=&sort=&updated=&due=&scope=&whose=&owner=&person=` | the same filtered view on every list tab |
+| `?status=&project=&sort=&updated=&due=&scope=&whose=&owner=&person=&labels=&labelmatch=` | the same filtered view on every list tab |
 | `/login?next=<path>` | sign-in, then back to the path |
 
 An old `#table`, `#tree` or stored `table` / `tree` tab lands on Today; an old Archive tab link lands on Settings → Email archiving. Reading a link never rewrites the per-device Mine/Everyone pick.
@@ -107,12 +108,12 @@ Walked 2026-11-17 against build `3de7b58`, at widths 390, 1440, themes not recor
 | [Planner](#planner) | 5 |
 | [Shared strip above every list](#shared-strip-above-every-list) | 7 |
 | [The task row](#the-task-row) | 6 |
-| [Task drawer](#task-drawer) | 14 |
+| [Task drawer](#task-drawer) | 15 |
 | [Time](#time) | 7 |
 | [History](#history) | 3 |
 | [Search and command palette](#search-and-command-palette) | 3 |
 | [Done journal](#done-journal) | 1 |
-| [Settings](#settings) | 27 |
+| [Settings](#settings) | 29 |
 | [Sign-in and team name](#sign-in-and-team-name) | 2 |
 | [Overlay catalog](#overlay-catalog) | 2 |
 
@@ -127,18 +128,18 @@ flowchart LR
   s4["New-version notice"]
   s5["Startup update notice"]
   s6["Install shell"]
-  s56(["Settings · Settings"])
+  s57(["Settings · Settings"])
   s7(["List · Today"])
   s10(["Planner · Planner"])
-  s42(["Time · Time"])
-  s52(["History · History"])
-  s49(["Search tab · Search and command palette"])
-  s0 --> s56
+  s43(["Time · Time"])
+  s53(["History · History"])
+  s50(["Search tab · Search and command palette"])
+  s0 --> s57
   s1 --> s7
   s1 --> s10
-  s1 --> s42
-  s1 --> s52
-  s1 --> s49
+  s1 --> s43
+  s1 --> s53
+  s1 --> s50
 ```
 
 ### `chrome.header` Header
@@ -211,17 +212,17 @@ flowchart LR
   s1(["Nav · Chrome"])
   s15(["Top strip · Shared strip above every list"])
   s22(["Row · The task row"])
-  s50(["Command palette · Search and command palette"])
-  s83(["Sign-in · Sign-in and team name"])
-  s84(["Name picker · Sign-in and team name"])
+  s51(["Command palette · Search and command palette"])
+  s86(["Sign-in · Sign-in and team name"])
+  s87(["Name picker · Sign-in and team name"])
   s1 --> s7
   s7 --> s15
   s7 --> s9
   s7 --> s22
   s7 -->|"desktop"| s8
-  s50 --> s7
-  s83 --> s7
-  s84 --> s7
+  s51 --> s7
+  s86 --> s7
+  s87 --> s7
 ```
 
 ### `today.list` List
@@ -262,11 +263,11 @@ flowchart LR
   s13["AI suggestion strip"]
   s14["Row panel"]
   s1(["Nav · Chrome"])
-  s55(["Journal · Done journal"])
+  s56(["Journal · Done journal"])
   s15(["Top strip · Shared strip above every list"])
   s22(["Row · The task row"])
   s1 --> s10
-  s10 -->|"Done column: journal"| s55
+  s10 -->|"Done column: journal"| s56
   s10 --> s15
   s10 --> s22
   s10 -->|"Week mode"| s11
@@ -332,10 +333,10 @@ flowchart LR
   s7(["List · Today"])
   s10(["Planner · Planner"])
   s26(["Date sheet / popover · The task row"])
-  s85(["Confirm dialog · Overlay catalog"])
-  s41(["Folder picker · Task drawer"])
-  s49(["Search tab · Search and command palette"])
-  s55(["Journal · Done journal"])
+  s88(["Confirm dialog · Overlay catalog"])
+  s42(["Folder picker · Task drawer"])
+  s50(["Search tab · Search and command palette"])
+  s56(["Journal · Done journal"])
   s7 --> s15
   s10 --> s15
   s15 --> s16
@@ -343,10 +344,10 @@ flowchart LR
   s15 --> s20
   s18 -->|"+N more"| s19
   s20 --> s26
-  s20 --> s85
-  s21 --> s41
-  s49 --> s17
-  s55 --> s15
+  s20 --> s88
+  s21 --> s42
+  s50 --> s17
+  s56 --> s15
 ```
 
 ### `strip.top` Top strip
@@ -362,7 +363,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** filter button.
-- **Holds:** **sort** (Due · Priority · Modified · Created · Title); on Today and Planner the view toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Planner only), **AI triage** (Planner, Status layout, while the Inbox holds tasks; pressing it closes the sheet), **Kind of task** and **Whose tasks**; then **status** ticks (including `done` and `cancelled`), **project**, **person** ticks, **due window**, **modified window** (including *untouched over 30/60/90 days*, the stale pass), **Clear** (only while something is on), **Done**. On Search the status ticks are drawn with the open statuses ticked, and un-ticking them all means every status; on Today and Planner the status ticks are drawn with Todo ticked and are the strip's status pills (one state): none ticked means every status for a typed query, named at the end of the header line.
+- **Holds:** **sort** (Due · Priority · Modified · Created · Title); on Today and Planner the view toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Planner only), **AI triage** (Planner, Status layout, while the Inbox holds tasks; pressing it closes the sheet), **Kind of task** and **Whose tasks**; then **status** ticks (including `done` and `cancelled`), **project**, **person** ticks, **labels** ticks (each with its dot, plus *No label*; drawn once the install has a label) and, with two or more ticked, **Match labels** (*Any of them* · *All of them*), **due window**, **modified window** (including *untouched over 30/60/90 days*, the stale pass), **Clear** (only while something is on), **Done**. On Search the status ticks are drawn with the open statuses ticked, and un-ticking them all means every status; on Today and Planner the status ticks are drawn with Todo ticked and are the strip's status pills (one state): none ticked means every status for a typed query, named at the end of the header line.
 - **Does:** applies live; the state is the URL. The filter button's count adds the kind of task and whose tasks when they are off their default, and Clear resets them. The layout hides nothing, so it is neither counted nor cleared. On Search and the journal the sheet has no view toggles and Clear leaves the scope and person row alone.
 - **Phone:** a full-screen sheet with ticks two to a line. In the journal, status, due, modified and sort are hidden.
 
@@ -391,7 +392,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** **Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip. With a mouse, Ctrl+click (Cmd+click on a Mac) or Shift+click on a Today or Planner row.
-- **Does:** every row becomes a tick target (drag and phone swipe off; one selection shared across Today and Planner). With one or more ticked the bar replaces the strip: *N selected* · **Move** (date sheet, [date sheet](#the-task-row)) · **Set status…** (native select: inbox, todo, standby, complete, done, cancelled) · **Set owner…** (two or more members) · **Delete** (confirm names the count, projects whose children go too, and synced issue tasks the next sync would bring back) · **Leave select mode**. Escape leaves. On a phone, before anything is ticked, the strip's **Done** leaves.
+- **Does:** every row becomes a tick target (drag and phone swipe off; one selection shared across Today and Planner). With one or more ticked the bar replaces the strip: *N selected* · **Move** (date sheet, [date sheet](#the-task-row)) · **Set status…** (native select: inbox, todo, standby, complete, done, cancelled) · **Labels…** (the label picker over the selection) · **Set owner…** (two or more members) · **Delete** (confirm names the count, projects whose children go too, and synced issue tasks the next sync would bring back) · **Leave select mode**. Escape leaves. On a phone, before anything is ticked, the strip's **Done** leaves.
 - **States:** a task that fails in a bulk write is named in the toast.
 - **Leads to:**
   - [Date sheet / popover](#rowdate-date-sheet--popover)
@@ -401,7 +402,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** **+** · palette *New task* · no-tasks button.
-- **Holds:** the title line (natural language, parsed on the server: trailing date, `starts`, `#id` or `› parent`), a **Dictate** mic, then **Project** (a select of the open projects, opening on the project the list is filtered to) and **Owner** (the members, opening on the viewer; absent for one member), description, due, starts, status, folder (typed, **Find in folder index**, or on the PC itself **From Explorer window**), one link (URL and label). The parsed parent shows as a chip and wins over the picked project, a parent that matches nothing as a red chip and nothing is created.
+- **Holds:** the title line (natural language, parsed on the server: trailing date, `starts`, `#id` or `› parent`, `@label`), a **Dictate** mic, then **Project** (a select of the open projects, opening on the project the list is filtered to) and **Owner** (the members, opening on the viewer; absent for one member), description, due, starts, status, folder (typed, **Find in folder index**, or on the PC itself **From Explorer window**), one link (URL and label). The parsed parent shows as a chip and wins over the picked project, a parent that matches nothing as a red chip and nothing is created. Each `@label` shows as its chip; one that matches no label is a red chip and, again, nothing is created.
 - **Does:** **Add** or Enter creates and focuses the row; Escape, the backdrop and × discard.
 - **States:** dictation shows listening, settling and unreachable-service states. See [Views](views.md#views).
 - **Leads to:** [Folder picker](#folderpicker-folder-picker)
@@ -422,8 +423,8 @@ flowchart LR
   s10(["Planner · Planner"])
   s20(["Select mode and bulk bar · Shared strip above every list"])
   s28(["Task drawer · Task drawer"])
-  s49(["Search tab · Search and command palette"])
-  s55(["Journal · Done journal"])
+  s50(["Search tab · Search and command palette"])
+  s56(["Journal · Done journal"])
   s7 --> s22
   s10 --> s22
   s20 --> s26
@@ -435,14 +436,14 @@ flowchart LR
   s22 -->|"touch"| s27
   s25 --> s26
   s25 --> s28
-  s49 --> s22
-  s55 --> s22
+  s50 --> s22
+  s56 --> s22
 ```
 
 ### `row.item` Row
 
 - **Root:** `data-surface`
-- **Holds:** leading **project pill** (Today and Planner) · one-line title · one meta line (context name, then due, exception chips, counts). Tapping anywhere opens the drawer; in Select mode, or on a Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
+- **Holds:** leading **project pill** (Today and Planner) · one-line title · one meta line (context name and the task's **labels**, then due, exception chips, counts). Labels are neutral chips with a colour dot, in label order, flush with the project pill: two then *+N* on a desktop row, one then *+N* on the phone. Tapping anywhere opens the drawer; in Select mode, or on a Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
 - **Why:** nothing on the meta line is a target; 60px a row.
 - **Leads to:**
   - [Row menu (⋯)](#rowmenu-row-menu-)
@@ -465,7 +466,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** kebab · right-click · `.` · the menu key on a focused row.
-- **Holds:** the actions in the order set in Settings → Row actions: Complete or Reopen, **Move…**, Status (inbox, standby, cancelled, todo as it applies), **Cycle priority**, Due tomorrow, Due next week; then, when the task has them, **Open folder**, **Open AI conversation** (and **Resume in CLI** for a resumable session), **Open issue `repo#N`**; then **Copy link** (the clean `#task/<id>` link, toast *Link copied*); last **Open details**.
+- **Holds:** the actions in the order set in Settings → Row actions: Complete or Reopen, **Move…**, Status (inbox, standby, cancelled, todo as it applies), **Cycle priority**, Due tomorrow, Due next week, **Labels…** (the label picker); then, when the task has them, **Open folder**, **Open AI conversation** (and **Resume in CLI** for a resumable session), **Open issue `repo#N`**; then **Copy link** (the clean `#task/<id>` link, toast *Link copied*); last **Open details**.
 - **Why:** one table of actions (`actions.js`) feeds the menu, the keys, the palette and the swipes.
 - **Leads to:**
   - [Date sheet / popover](#rowdate-date-sheet--popover)
@@ -498,45 +499,47 @@ flowchart LR
   s35["Comments"]
   s36["Activity"]
   s37["Parent picker"]
-  s38["More fields"]
-  s39["Issue panel"]
-  s40["Delete task"]
-  s41["Folder picker"]
+  s38["Label picker"]
+  s39["More fields"]
+  s40["Issue panel"]
+  s41["Delete task"]
+  s42["Folder picker"]
   s21(["Quick-add dialog · Shared strip above every list"])
   s22(["Row · The task row"])
   s25(["Row menu (⋯) · The task row"])
-  s85(["Confirm dialog · Overlay catalog"])
-  s86(["Folder and conversation popover · Overlay catalog"])
-  s49(["Search tab · Search and command palette"])
-  s50(["Command palette · Search and command palette"])
-  s52(["History · History"])
-  s81(["Email archiving report · Settings"])
-  s21 --> s41
+  s88(["Confirm dialog · Overlay catalog"])
+  s89(["Folder and conversation popover · Overlay catalog"])
+  s50(["Search tab · Search and command palette"])
+  s51(["Command palette · Search and command palette"])
+  s53(["History · History"])
+  s84(["Email archiving report · Settings"])
+  s21 --> s42
   s22 -->|"tap / Enter"| s28
   s25 --> s28
   s28 --> s37
-  s28 --> s41
-  s28 --> s85
+  s28 --> s42
+  s28 --> s88
   s28 -->|"a block inside the drawer"| s32
   s28 -->|"a block inside the drawer"| s34
   s28 -->|"a block inside the drawer"| s30
   s28 -->|"a block inside the drawer"| s33
   s28 -->|"a block inside the drawer"| s36
   s28 -->|"a block inside the drawer"| s29
-  s28 -->|"a block inside the drawer"| s38
-  s28 -->|"a block inside the drawer"| s31
   s28 -->|"a block inside the drawer"| s39
+  s28 -->|"a block inside the drawer"| s31
   s28 -->|"a block inside the drawer"| s40
+  s28 -->|"a block inside the drawer"| s41
   s28 -->|"a block inside the drawer"| s35
   s29 -->|"the breadcrumb"| s37
-  s29 -->|"···"| s40
+  s29 -->|"···"| s41
   s32 -->|"the Parent row"| s37
-  s33 -->|"a folder or conversation chip"| s86
-  s33 -->|"Find in folder index"| s41
-  s49 --> s28
+  s32 -->|"the Labels row"| s38
+  s33 -->|"a folder or conversation chip"| s89
+  s33 -->|"Find in folder index"| s42
   s50 --> s28
-  s52 --> s28
-  s81 --> s41
+  s51 --> s28
+  s53 --> s28
+  s84 --> s42
 ```
 
 ### `drawer.panel` Task drawer
@@ -584,8 +587,10 @@ flowchart LR
 ### `drawer.fields` Status and the property list
 
 - **Root:** none — a block inside the drawer panel.
-- **Holds:** **Status** as a segmented control (*To do · Standby · Cancelled · Done*; an Inbox task raises none). **Done closes the drawer** with an Undo toast; a recurring task's Done rolls it. Then one inset group of 44px rows: **Links** (see below), **Due** typed in place (× clears it), **Owner** (only with two or more members; an `owner old → new` activity row names who), **Person**, **Parent** (the parent picker), **Repeat** (with *Every N* and the fixed day once there is a cadence) and, last and smaller, **Priority**. Owner, Person, Repeat and Priority each open a row menu of their values.
-- **Leads to:** [Parent picker](#drawerparent-picker-parent-picker) (the Parent row)
+- **Holds:** **Status** as a segmented control (*To do · Standby · Cancelled · Done*; an Inbox task raises none). **Done closes the drawer** with an Undo toast; a recurring task's Done rolls it. Then one inset group of 44px rows: **Links** (see below), **Due** typed in place (× clears it), **Owner** (only with two or more members; an `owner old → new` activity row names who), **Person**, **Parent** (the parent picker), **Labels** (every label as a chip, or *None*; the label picker), **Repeat** (with *Every N* and the fixed day once there is a cadence) and, last and smaller, **Priority**. Owner, Person, Repeat and Priority each open a row menu of their values.
+- **Leads to:**
+  - [Parent picker](#drawerparent-picker-parent-picker) (the Parent row)
+  - [Label picker](#drawerlabel-picker-label-picker) (the Labels row)
 
 ### `drawer.links` Links
 
@@ -615,6 +620,15 @@ flowchart LR
 - **Root:** `data-surface`
 - **Holds:** a centred card on desktop, full screen on the phone: a filter field (*Filter N open tasks*), then **Recent** (the parents this device used last) and **No parent (top level)**, hidden while a filter is typed, then every open task in tree order, indented, each with its path; the task itself, its descendants and closed tasks are not offered. Tap or Enter on the first match files it; No parent moves it to the top level (no confirm, no Undo); a cycle is refused with a toast. Reached from the breadcrumb or the Parent row; the one way to re-parent.
 
+### `drawer.label-picker` Label picker
+
+- **Root:** `data-surface`
+- **Reach:** the drawer's Labels row · the row menu's *Labels…* · key `g` · the bulk bar's Labels…
+- **Holds:** a centred card on desktop, full screen on the phone: the task's title (or *N tasks*), a filter field, then every label in label order as a tick with its colour dot and open-task count, and **Create “…”** when the typed name matches none. **Done**, ×, Escape and the backdrop all save the ticks: a checklist has no cancel.
+- **States:**
+  - over a selection, a label only some of the tasks carry starts mixed: left alone it changes nothing.
+  - no labels yet — a line saying to type a name to create one.
+
 ### `drawer.more` More fields
 
 - **Root:** none — a block inside the drawer panel.
@@ -643,26 +657,26 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s42["Time"]
-  s43["Log"]
-  s44["Totals"]
-  s45["History"]
-  s46["History row menu (⋮)"]
-  s47["Time dialogs"]
-  s48["Person picker"]
+  s43["Time"]
+  s44["Log"]
+  s45["Totals"]
+  s46["History"]
+  s47["History row menu (⋮)"]
+  s48["Time dialogs"]
+  s49["Person picker"]
   s1(["Nav · Chrome"])
-  s65(["Time categories sheet · Settings"])
-  s70(["Team members sheet · Settings"])
-  s1 --> s42
-  s42 --> s43
-  s42 --> s44
-  s42 --> s45
-  s42 --> s48
-  s43 --> s47
-  s45 --> s47
-  s45 --> s46
-  s65 --> s47
-  s70 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
+  s66(["Time categories sheet · Settings"])
+  s72(["Team members sheet · Settings"])
+  s1 --> s43
+  s43 --> s44
+  s43 --> s45
+  s43 --> s46
+  s43 --> s49
+  s44 --> s48
+  s46 --> s48
+  s46 --> s47
+  s66 --> s48
+  s72 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s48
 ```
 
 ### `time.pane` Time
@@ -717,17 +731,17 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s52["History"]
-  s53["Period digest"]
-  s54["Kind chips"]
+  s53["History"]
+  s54["Period digest"]
+  s55["Kind chips"]
   s1(["Nav · Chrome"])
   s28(["Task drawer · Task drawer"])
-  s77(["Period digest group · Settings"])
-  s1 --> s52
-  s52 --> s53
-  s52 --> s54
-  s52 --> s28
-  s77 --> s53
+  s79(["Period digest group · Settings"])
+  s1 --> s53
+  s53 --> s54
+  s53 --> s55
+  s53 --> s28
+  s79 --> s54
 ```
 
 ### `history.pane` History
@@ -775,27 +789,27 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s49["Search tab"]
-  s50["Command palette"]
-  s51["Keyboard shortcuts sheet"]
+  s50["Search tab"]
+  s51["Command palette"]
+  s52["Keyboard shortcuts sheet"]
   s1(["Nav · Chrome"])
   s17(["Scope switch · Shared strip above every list"])
   s22(["Row · The task row"])
   s28(["Task drawer · Task drawer"])
-  s55(["Journal · Done journal"])
+  s56(["Journal · Done journal"])
   s7(["List · Today"])
-  s56(["Settings · Settings"])
-  s57(["Settings sheet · Settings"])
-  s1 --> s49
-  s49 --> s17
-  s49 --> s22
-  s49 --> s28
-  s49 --> s51
-  s50 -->|"Journal command"| s55
+  s57(["Settings · Settings"])
+  s58(["Settings sheet · Settings"])
+  s1 --> s50
+  s50 --> s17
+  s50 --> s22
   s50 --> s28
-  s50 --> s7
-  s50 --> s56
-  s57 --> s50
+  s50 --> s52
+  s51 -->|"Journal command"| s56
+  s51 --> s28
+  s51 --> s7
+  s51 --> s57
+  s58 --> s51
 ```
 
 ### `search.pane` Search tab
@@ -832,15 +846,15 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s55["Journal"]
+  s56["Journal"]
   s10(["Planner · Planner"])
-  s50(["Command palette · Search and command palette"])
+  s51(["Command palette · Search and command palette"])
   s15(["Top strip · Shared strip above every list"])
   s22(["Row · The task row"])
-  s10 -->|"Done column: journal"| s55
-  s50 -->|"Journal command"| s55
-  s55 --> s15
-  s55 --> s22
+  s10 -->|"Done column: journal"| s56
+  s51 -->|"Journal command"| s56
+  s56 --> s15
+  s56 --> s22
 ```
 
 ### `journal.pane` Journal
@@ -886,74 +900,78 @@ Each sheet is one entry named by the row that opens it; what it holds is the tab
 
 ```mermaid
 flowchart LR
-  s56["Settings"]
-  s57["Settings sheet"]
-  s58["Row actions sheet"]
-  s59["Command palette sheet"]
-  s60["Phone access sheet"]
-  s61["Issues as tasks sheet"]
-  s62["Calendar sheet"]
-  s63["Capture into Inbox sheet"]
-  s64["Email archiving sheet"]
-  s65["Time categories sheet"]
-  s66["Search sheet"]
-  s67["Folder opener sheet"]
-  s68["Voice quick-add sheet"]
-  s69["AI Inbox triage sheet"]
-  s70["Team members sheet"]
-  s71["Team members menu (⋮)"]
-  s72["You are sheet"]
-  s73["Folder and sync sheet"]
-  s74["Conflicts sheet"]
-  s75["Database sheet"]
-  s76["Mirror and backup sheet"]
-  s77["Period digest group"]
-  s78["Data structure group"]
-  s79["Data structure sheet"]
-  s80["Time categories menu (⋮)"]
-  s81["Email archiving report"]
-  s82["Report row menu (⋮)"]
+  s57["Settings"]
+  s58["Settings sheet"]
+  s59["Row actions sheet"]
+  s60["Command palette sheet"]
+  s61["Phone access sheet"]
+  s62["Issues as tasks sheet"]
+  s63["Calendar sheet"]
+  s64["Capture into Inbox sheet"]
+  s65["Email archiving sheet"]
+  s66["Time categories sheet"]
+  s67["Labels sheet"]
+  s68["Search sheet"]
+  s69["Folder opener sheet"]
+  s70["Voice quick-add sheet"]
+  s71["AI Inbox triage sheet"]
+  s72["Team members sheet"]
+  s73["Team members menu (⋮)"]
+  s74["You are sheet"]
+  s75["Folder and sync sheet"]
+  s76["Conflicts sheet"]
+  s77["Database sheet"]
+  s78["Mirror and backup sheet"]
+  s79["Period digest group"]
+  s80["Data structure group"]
+  s81["Data structure sheet"]
+  s82["Time categories menu (⋮)"]
+  s83["Label menu (⋮)"]
+  s84["Email archiving report"]
+  s85["Report row menu (⋮)"]
   s0(["Header · Chrome"])
-  s50(["Command palette · Search and command palette"])
-  s47(["Time dialogs · Time"])
-  s85(["Confirm dialog · Overlay catalog"])
-  s53(["Period digest · History"])
-  s41(["Folder picker · Task drawer"])
-  s0 --> s56
-  s50 --> s56
-  s56 --> s57
-  s57 --> s81
-  s57 --> s65
-  s57 --> s50
+  s51(["Command palette · Search and command palette"])
+  s48(["Time dialogs · Time"])
+  s88(["Confirm dialog · Overlay catalog"])
+  s54(["Period digest · History"])
+  s42(["Folder picker · Task drawer"])
+  s0 --> s57
+  s51 --> s57
   s57 --> s58
-  s57 --> s70
-  s57 --> s72
-  s57 --> s73
-  s57 --> s74
-  s57 --> s67
-  s57 --> s62
-  s57 --> s59
-  s57 --> s60
-  s57 --> s69
-  s57 --> s75
-  s57 --> s68
-  s57 --> s61
-  s57 --> s66
-  s57 --> s76
-  s57 --> s64
-  s57 --> s63
-  s57 -->|"the Data structure group"| s78
-  s64 -->|"the report below"| s81
-  s65 --> s47
-  s65 -->|"the ⋮ beside an area or category"| s80
-  s70 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s47
-  s70 -->|"Remove of a member who owns no task"| s85
-  s70 -->|"the ⋮ beside a member"| s71
-  s77 --> s53
-  s78 -->|"a database row"| s79
-  s81 --> s41
-  s81 --> s85
-  s81 -->|"the ⋮ on a desktop row"| s82
+  s58 --> s84
+  s58 --> s67
+  s58 --> s66
+  s58 --> s51
+  s58 --> s59
+  s58 --> s72
+  s58 --> s74
+  s58 --> s75
+  s58 --> s76
+  s58 --> s69
+  s58 --> s63
+  s58 --> s60
+  s58 --> s61
+  s58 --> s71
+  s58 --> s77
+  s58 --> s70
+  s58 --> s62
+  s58 --> s68
+  s58 --> s78
+  s58 --> s65
+  s58 --> s64
+  s58 -->|"the Data structure group"| s80
+  s65 -->|"the report below"| s84
+  s66 --> s48
+  s66 -->|"the ⋮ beside an area or category"| s82
+  s67 -->|"the ⋮ beside a label"| s83
+  s72 -->|"Add member, Rename, Reassign, and Remove of a member who owns tasks"| s48
+  s72 -->|"Remove of a member who owns no task"| s88
+  s72 -->|"the ⋮ beside a member"| s73
+  s79 --> s54
+  s80 -->|"a database row"| s81
+  s84 --> s42
+  s84 --> s88
+  s84 -->|"the ⋮ on a desktop row"| s85
 ```
 
 ### `settings.pane` Settings
@@ -972,6 +990,7 @@ flowchart LR
 - **Desktop:** a centred modal sheet over the Settings page; Email archiving's spans the window.
 - **Leads to:**
   - [Email archiving report](#archivereport-email-archiving-report)
+  - [Labels sheet](#settingslabels-labels-sheet)
   - [Time categories sheet](#settingstime-categories-time-categories-sheet)
   - [Command palette](#searchpalette-command-palette)
   - [Row actions sheet](#settingsrow-actions-row-actions-sheet)
@@ -1042,6 +1061,14 @@ flowchart LR
 - **Leads to:**
   - [Time dialogs](#timedialog-time-dialogs)
   - [Time categories menu (⋮)](#settingstime-menu-time-categories-menu-) (the ⋮ beside an area or category)
+
+### `settings.labels` Labels sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings → Labels · `#settings/labels`.
+- **Holds:** every label in its order: a grip to drag it, its colour dot, its name and *N open · N closed*, then its ⋮. **New label** under the list. The order is the one every chip, the picker and the filter use.
+- **States:** no labels yet — a line saying what a label is for.
+- **Leads to:** [Label menu (⋮)](#settingslabel-menu-label-menu-) (the ⋮ beside a label)
 
 ### `settings.search` Search sheet
 
@@ -1171,6 +1198,12 @@ flowchart LR
 - **Reach:** the ⋮ beside an area or a category in the Time categories sheet.
 - **Holds:** Rename or Edit, Move up, Move down, Move to another area, Archive, and Delete only while nothing points at it.
 
+### `settings.label-menu` Label menu (⋮)
+
+- **Root:** `data-surface`
+- **Reach:** the ⋮ beside a label in the Labels sheet.
+- **Holds:** Rename (onto another label's name asks to merge the two), Colour… (the eight swatches), Move up, Move down, Clear from tasks… and Delete…. Clear confirms with a count and, when the label is on both open and closed tasks, an **All · N / Closed only · N** switch (All by default); Clear and Delete each raise the sheet's own toast with Undo.
+
 ### `archive.report` Email archiving report
 
 - **Root:** `data-surface`
@@ -1193,12 +1226,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s83["Sign-in"]
-  s84["Name picker"]
+  s86["Sign-in"]
+  s87["Name picker"]
   s7(["List · Today"])
-  s83 --> s84
-  s83 --> s7
-  s84 --> s7
+  s86 --> s87
+  s86 --> s7
+  s87 --> s7
 ```
 
 ### `login.card` Sign-in
@@ -1239,18 +1272,18 @@ A modal hides the phone's floating nav while it is open.
 
 ```mermaid
 flowchart LR
-  s85["Confirm dialog"]
-  s86["Folder and conversation popover"]
+  s88["Confirm dialog"]
+  s89["Folder and conversation popover"]
   s20(["Select mode and bulk bar · Shared strip above every list"])
   s28(["Task drawer · Task drawer"])
   s33(["Links · Task drawer"])
-  s70(["Team members sheet · Settings"])
-  s81(["Email archiving report · Settings"])
-  s20 --> s85
-  s28 --> s85
-  s33 -->|"a folder or conversation chip"| s86
-  s70 -->|"Remove of a member who owns no task"| s85
-  s81 --> s85
+  s72(["Team members sheet · Settings"])
+  s84(["Email archiving report · Settings"])
+  s20 --> s88
+  s28 --> s88
+  s33 -->|"a folder or conversation chip"| s89
+  s72 -->|"Remove of a member who owns no task"| s88
+  s84 --> s88
 ```
 
 ### `confirm.dialog` Confirm dialog
@@ -1323,6 +1356,7 @@ flowchart LR
 | [Head](#drawerhead-head) | the breadcrumb | [Parent picker](#drawerparent-picker-parent-picker) |
 | [Head](#drawerhead-head) | ··· | [Delete task](#drawerdelete-delete-task) |
 | [Status and the property list](#drawerfields-status-and-the-property-list) | the Parent row | [Parent picker](#drawerparent-picker-parent-picker) |
+| [Status and the property list](#drawerfields-status-and-the-property-list) | the Labels row | [Label picker](#drawerlabel-picker-label-picker) |
 | [Links](#drawerlinks-links) | a folder or conversation chip | [Folder and conversation popover](#chipfolder-popover-folder-and-conversation-popover) |
 | [Links](#drawerlinks-links) | Find in folder index | [Folder picker](#folderpicker-folder-picker) |
 | [Time](#timepane-time) |  | [Log](#timelog-log) |
@@ -1347,6 +1381,7 @@ flowchart LR
 | [Journal](#journalpane-journal) |  | [Row](#rowitem-row) |
 | [Settings](#settingspane-settings) |  | [Settings sheet](#settingssheet-settings-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Email archiving report](#archivereport-email-archiving-report) |
+| [Settings sheet](#settingssheet-settings-sheet) |  | [Labels sheet](#settingslabels-labels-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Time categories sheet](#settingstime-categories-time-categories-sheet) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Command palette](#searchpalette-command-palette) |
 | [Settings sheet](#settingssheet-settings-sheet) |  | [Row actions sheet](#settingsrow-actions-row-actions-sheet) |
@@ -1370,6 +1405,7 @@ flowchart LR
 | [Email archiving sheet](#settingsarchive-email-archiving-sheet) | the report below | [Email archiving report](#archivereport-email-archiving-report) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) |  | [Time dialogs](#timedialog-time-dialogs) |
 | [Time categories sheet](#settingstime-categories-time-categories-sheet) | the ⋮ beside an area or category | [Time categories menu (⋮)](#settingstime-menu-time-categories-menu-) |
+| [Labels sheet](#settingslabels-labels-sheet) | the ⋮ beside a label | [Label menu (⋮)](#settingslabel-menu-label-menu-) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | Add member, Rename, Reassign, and Remove of a member who owns tasks | [Time dialogs](#timedialog-time-dialogs) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | Remove of a member who owns no task | [Confirm dialog](#confirmdialog-confirm-dialog) |
 | [Team members sheet](#settingsmembers-team-members-sheet) | the ⋮ beside a member | [Team members menu (⋮)](#settingsmembers-menu-team-members-menu-) |

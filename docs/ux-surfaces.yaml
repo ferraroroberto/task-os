@@ -56,8 +56,9 @@ notes: |
   | `t` `w` | due tomorrow, due next week |
   | `d` | the date sheet (Move…) |
   | `p` | cycles priority |
+  | `g` | the label picker (Labels…) |
   | `e` with a task open in the drawer | opens that task's folder (the same key folder-explorer uses); in a text field it types the letter |
-  | `1` `2` `3` `t` `w` `p` with a task open | act on the open task, with Undo, as on a focused row |
+  | `1` `2` `3` `t` `w` `p` `g` with a task open | act on the open task, with Undo, as on a focused row |
   | `x` · `d` · `c` · `l` with a task open | Done (closes the drawer, with Undo) · the calendar · the comment field · the folder and link editors |
   | `z` | undo the last row action |
   | `.` or the menu key | the row menu |
@@ -74,7 +75,7 @@ notes: |
   | `#journal` · `#journal/task/<id>` | the Done journal, with the drawer |
   | `#search` · `?q=<text>` | the Search tab and its query |
   | `#settings` · `#settings/<row>` | Settings, a sheet open |
-  | `?status=&project=&sort=&updated=&due=&scope=&whose=&owner=&person=` | the same filtered view on every list tab |
+  | `?status=&project=&sort=&updated=&due=&scope=&whose=&owner=&person=&labels=&labelmatch=` | the same filtered view on every list tab |
   | `/login?next=<path>` | sign-in, then back to the path |
 
   An old `#table`, `#tree` or stored `table` / `tree` tab lands on Today; an old Archive tab link lands on Settings → Email archiving. Reading a link never rewrites the per-device Mine/Everyone pick.
@@ -454,7 +455,9 @@ surfaces:
         toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Planner only), **AI triage** (Planner, Status
         layout, while the Inbox holds tasks; pressing it closes the sheet),
         **Kind of task** and **Whose tasks**; then **status**
-        ticks (including `done` and `cancelled`), **project**, **person** ticks, **due window**,
+        ticks (including `done` and `cancelled`), **project**, **person** ticks, **labels** ticks (each
+        with its dot, plus *No label*; drawn once the install has a label) and, with two or more
+        ticked, **Match labels** (*Any of them* · *All of them*), **due window**,
         **modified window** (including *untouched over 30/60/90 days*, the stale pass), **Clear**
         (only while something is on), **Done**. On Search the status ticks are drawn with the open
         statuses ticked, and un-ticking them all means every status; on Today and Planner the status ticks are drawn with
@@ -521,7 +524,7 @@ surfaces:
         every row becomes a tick target (drag and phone swipe off; one selection shared across Today
         and Planner). With one or more ticked the bar replaces the strip: *N selected* · **Move**
         (date sheet, [date sheet](#the-task-row)) · **Set status…** (native select: inbox, todo,
-        standby, complete, done, cancelled) · **Set owner…** (two or more members) · **Delete**
+        standby, complete, done, cancelled) · **Labels…** (the label picker over the selection) · **Set owner…** (two or more members) · **Delete**
         (confirm names the count, projects whose children go too, and synced issue tasks the next
         sync would bring back) · **Leave select mode**. Escape leaves. On a phone, before anything is ticked, the strip's **Done** leaves.
     states:
@@ -538,12 +541,13 @@ surfaces:
     holds:
       - >-
         the title line (natural language, parsed on the server: trailing date, `starts`, `#id` or `›
-        parent`), a **Dictate** mic, then **Project** (a select of the open projects, opening on the
+        parent`, `@label`), a **Dictate** mic, then **Project** (a select of the open projects, opening on the
         project the list is filtered to) and **Owner** (the members, opening on the viewer; absent
         for one member), description, due, starts, status, folder (typed, **Find
         in folder index**, or on the PC itself **From Explorer window**), one link (URL and label). The parsed parent shows as a chip and wins over the
         picked project, a parent
-        that matches nothing as a red chip and nothing is created.
+        that matches nothing as a red chip and nothing is created. Each `@label` shows as its chip;
+        one that matches no label is a red chip and, again, nothing is created.
     does:
       - >-
         **Add** or Enter creates and focuses the row; Escape, the backdrop and × discard.
@@ -561,8 +565,10 @@ surfaces:
     root: data-surface
     holds:
       - >-
-        leading **project pill** (Today and Planner) · one-line title · one meta line (context name,
-        then due, exception chips, counts). Tapping anywhere opens the drawer; in Select mode, or on a
+        leading **project pill** (Today and Planner) · one-line title · one meta line (context name
+        and the task's **labels**, then due, exception chips, counts). Labels are neutral chips with a
+        colour dot, in label order, flush with the project pill: two then *+N* on a desktop row, one
+        then *+N* on the phone. Tapping anywhere opens the drawer; in Select mode, or on a
         Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
     why: nothing on the meta line is a target; 60px a row.
     links:
@@ -601,7 +607,7 @@ surfaces:
       - >-
         the actions in the order set in Settings → Row actions: Complete or Reopen, **Move…**,
         Status (inbox, standby, cancelled, todo as it applies), **Cycle priority**, Due tomorrow,
-        Due next week; then, when the task has them, **Open folder**, **Open AI conversation** (and
+        Due next week, **Labels…** (the label picker); then, when the task has them, **Open folder**, **Open AI conversation** (and
         **Resume in CLI** for a resumable session), **Open issue `repo#N`**; then **Copy link** (the clean `#task/<id>` link, toast *Link copied*); last
         **Open details**.
     why: >-
@@ -729,12 +735,15 @@ surfaces:
         raises none). **Done closes the drawer** with an Undo toast; a recurring task's Done rolls
         it. Then one inset group of 44px rows: **Links** (see below), **Due** typed in place (× clears
         it), **Owner** (only with two or more members; an `owner old → new` activity row names who),
-        **Person**, **Parent** (the parent picker), **Repeat** (with *Every N* and the fixed day once
-        there is a cadence) and, last and smaller, **Priority**. Owner, Person, Repeat and Priority
-        each open a row menu of their values.
+        **Person**, **Parent** (the parent picker), **Labels** (every label as a chip, or *None*; the
+        label picker), **Repeat** (with *Every N* and the fixed day once there is a cadence) and, last
+        and smaller, **Priority**. Owner, Person, Repeat and Priority each open a row menu of their
+        values.
     links:
       - to: drawer.parent-picker
         via: the Parent row
+      - to: drawer.label-picker
+        via: the Labels row
   - id: drawer.links
     area: drawer
     title: Links
@@ -802,6 +811,21 @@ surfaces:
         match files it; No parent moves it to the top level (no confirm, no Undo); a cycle is
         refused with a toast. Reached from the breadcrumb or the Parent row; the one way to
         re-parent.
+  - id: drawer.label-picker
+    area: drawer
+    title: Label picker
+    root: data-surface
+    reach:
+      - the drawer's Labels row · the row menu's *Labels…* · key `g` · the bulk bar's Labels…
+    holds:
+      - >-
+        a centred card on desktop, full screen on the phone: the task's title (or *N tasks*), a filter
+        field, then every label in label order as a tick with its colour dot and open-task count, and
+        **Create “…”** when the typed name matches none. **Done**, ×, Escape and the backdrop all
+        save the ticks: a checklist has no cancel.
+    states:
+      - "over a selection, a label only some of the tasks carry starts mixed: left alone it changes nothing."
+      - no labels yet — a line saying to type a name to create one.
   - id: drawer.more
     area: drawer
     title: More fields
@@ -1174,6 +1198,7 @@ surfaces:
     desktop: a centred modal sheet over the Settings page; Email archiving's spans the window.
     links:
       - to: archive.report
+      - to: settings.labels
       - to: settings.time-categories
       - to: search.palette
       - to: settings.row-actions
@@ -1261,6 +1286,22 @@ surfaces:
       - to: time.dialog
       - to: settings.time-menu
         via: the ⋮ beside an area or category
+  - id: settings.labels
+    area: settings
+    title: Labels sheet
+    root: data-surface
+    reach:
+      - "Settings → Labels · `#settings/labels`."
+    holds:
+      - >-
+        every label in its order: a grip to drag it, its colour dot, its name and *N open · N closed*,
+        then its ⋮. **New label** under the list. The order is the one every chip, the picker and the
+        filter use.
+    states:
+      - no labels yet — a line saying what a label is for.
+    links:
+      - to: settings.label-menu
+        via: the ⋮ beside a label
   - id: settings.search
     area: settings
     title: Search sheet
@@ -1463,6 +1504,18 @@ surfaces:
       - >-
         Rename or Edit, Move up, Move down, Move to another area, Archive, and Delete only while
         nothing points at it.
+  - id: settings.label-menu
+    area: settings
+    title: Label menu (⋮)
+    root: data-surface
+    reach:
+      - the ⋮ beside a label in the Labels sheet.
+    holds:
+      - >-
+        Rename (onto another label's name asks to merge the two), Colour… (the eight swatches), Move up,
+        Move down, Clear from tasks… and Delete…. Clear confirms with a count and, when the label is on
+        both open and closed tasks, an **All · N / Closed only · N** switch (All by default); Clear and
+        Delete each raise the sheet's own toast with Undo.
   - id: archive.report
     area: settings
     title: Email archiving report

@@ -31,7 +31,7 @@ import { createRowMenu } from './_vendored/row-menu/row-menu.js';
 import { actionById } from './actions.js';
 import { aiResumeHref, followLink, issueUrl, openTaskFolder, providerIcon, writeClipboard } from './format.js';
 import { menuOrder, rowPrefs } from './rowprefs.js';
-import { openDatePicker } from './snooze.js';
+import { askActionArg } from './js/actions/ask.js';
 import { bindSwipe } from './swipe.js';
 import { icon } from './_vendored/icons/icons.js';
 import { taskLink } from './js/tasks/link.js';
@@ -115,8 +115,8 @@ export function createTaskMenu(ctx) {
 
   function run(action, t, el) {
     if (action.menu) {
-      openDatePicker(t, el.closest('.trow') || el, function (phrase) {
-        ctx.actions.run(action, [t], phrase, refocus(t, el));
+      askActionArg(action, [t], el.closest('.trow') || el, function (arg) {
+        ctx.actions.run(action, [t], arg, refocus(t, el));
       });
       return Promise.resolve(false);
     }

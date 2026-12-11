@@ -85,6 +85,7 @@ import { JOURNAL_HASH } from './js/app/journal.js';
 import * as settingsPane from './js/app/settings.js';
 import { SETTINGS_HASH, SETTINGS_SHEET_HASH } from './js/app/settings.js';
 import * as writes from './js/app/writes.js';
+import * as labelStore from './js/labels/store.js';
 import { initBuildWatch } from './_vendored/build-watch/build-watch.js';
 
 const THEME_KEY = 'task-os.theme';
@@ -375,6 +376,7 @@ async function refreshAll() {
     const results = await Promise.all([
       loadTree(beginLoad('tree')), loadItems(beginLoad('items')),
       api('/api/tasks?include_closed=true&limit=1&descriptions=false'), api('/api/today'),
+      labelStore.load(),
     ]);
     if (isLatest('today', todaySeq)) {
       state.total = results[2].count;
@@ -690,6 +692,7 @@ function wireSelectMode() {
     if (!host) return;
     bulkBars.push(mountBulkBar(host, {
       onApply: app.bulkApply,
+      onLabels: app.bulkLabels,
       onDelete: app.bulkDelete,
       onExit: function () { selection.setActive(false); },
       members: function () { return state.members; },
@@ -825,6 +828,7 @@ function wireSettings() {
     onCaptured: function () { refreshAll(); },
     onFeatures: app.featuresChanged,
     onDigestSections: function () { historyTab.sectionsChanged(); },
+    onLabels: refreshAll,
     // Another copy's change arrived through the shared folder.
     onSynced: function () { refreshAll(); },
     // Team members or You are changed: re-read the members, then redraw the

@@ -154,6 +154,15 @@ export function mountBulkBar(host, handlers) {
     openDatePicker(subject, host, function (phrase) { apply({ due: phrase }, function () {}); });
   });
 
+  // Labels…: the label picker over the selection (a label only some carry
+  // starts mixed); the write and its Undo go through the row actions' runner.
+  const labels = iconButton('bulk-labels', 'Labels for the selected tasks…', 'Add or remove labels on the selected tasks', 'tag', { track: 'bulk.labels' });
+  labels.setAttribute('aria-haspopup', 'dialog');
+  labels.addEventListener('click', function () {
+    if (busy) return;
+    handlers.onLabels();
+  });
+
   // Set owner…: the square's face is its native select, so the picker
   // is the platform's; its options follow the members list on every render.
   const owner = ownerControl();
@@ -202,7 +211,7 @@ export function mountBulkBar(host, handlers) {
   function locked(work, reset) {
     if (busy) return;
     busy = true;
-    const controls = [move, status, ownerSel, del];
+    const controls = [move, labels, status, ownerSel, del];
     setDisabled(controls, true);
     Promise.resolve(work())
       .catch(function () { /* toasted by the caller */ })
@@ -213,7 +222,7 @@ export function mountBulkBar(host, handlers) {
       });
   }
 
-  host.append(count, move, status, owner, del, exit);
+  host.append(count, move, labels, status, owner, del, exit);
 
   function render() {
     const n = selection.size();

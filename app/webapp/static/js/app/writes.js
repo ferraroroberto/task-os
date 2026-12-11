@@ -8,6 +8,7 @@
 
 import { actionById, failedOf, failureText } from '../../actions.js';
 import { api } from '../../api.js';
+import { askActionArg } from '../actions/ask.js';
 import { confirmDialog } from '../../confirm.js';
 import * as selection from '../../selection.js';
 import { toast } from '../../toast.js';
@@ -184,6 +185,16 @@ export async function bulkApply(app, changes) {
   await app.refreshAll();
   if (app.drawer.currentId() != null && ids.indexOf(app.drawer.currentId()) >= 0) app.drawer.refresh();
   return res;
+}
+
+/** The bar's Labels…: the picker over the ticked tasks, then the row actions'
+ *  `labels` entry, so the change toasts with Undo like the keyboard's G. */
+export function bulkLabels(app) {
+  const ids = new Set(selection.selectedIds());
+  const tasks = app.state.items.filter(function (t) { return ids.has(t.id); });
+  if (!tasks.length) return;
+  const action = actionById('labels');
+  askActionArg(action, tasks, null, function (change) { app.actions.run(action, tasks, change); });
 }
 
 /** The task behind a row, for the keymap: the summary already on screen

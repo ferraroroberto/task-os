@@ -48,7 +48,7 @@ def test_the_table_keeps_its_ids_and_keys() -> None:
     (table,) = _call_js([[None, "keys", None, None, None]])
     assert [(a[0], a[1]) for a in table] == [
         ("complete", "e"), ("reopen", None), ("change-date", "d"), ("due-tomorrow", "t"),
-        ("due-next-week", "w"), ("priority", "p"), ("status-inbox", "1"),
+        ("due-next-week", "w"), ("priority", "p"), ("labels", "g"), ("status-inbox", "1"),
         ("status-todo", "2"), ("status-standby", "3"), ("status-cancelled", None),
     ]
 
@@ -68,6 +68,27 @@ def test_plans_write_one_group_through_the_bulk_fields() -> None:
         [{"ids": [1, 2], "changes": {"due": "next week"}}],
         [{"ids": [1, 2], "changes": {"due": "this weekend"}}],
         [{"ids": [1, 2], "changes": {"status": "standby"}}],
+    ]
+
+
+def test_labels_add_and_remove_per_task_and_undo_puts_each_set_back() -> None:
+    """Labels… keeps each task's other labels, groups tasks by the set they end
+    with, and its inverse writes each task's own prior set (#1020)."""
+    a = dict(PLAIN, labels=[5])
+    b = dict(WEEKLY, labels=[7, 5])
+    c = dict(OTHER, labels=[])
+    plan, invert = _call_js([
+        ["labels", "plan", [a, b, c], {"add": [9], "remove": [7]}, None],
+        ["labels", "invert", [a, b, c], None, None],
+    ])
+    assert plan == [
+        {"ids": [1, 2], "changes": {"labels": [5, 9]}},
+        {"ids": [3], "changes": {"labels": [9]}},
+    ]
+    assert invert == [
+        {"ids": [1], "changes": {"labels": [5]}},
+        {"ids": [2], "changes": {"labels": [7, 5]}},
+        {"ids": [3], "changes": {"labels": []}},
     ]
 
 
@@ -164,7 +185,8 @@ def test_no_row_action_writes_the_start_date() -> None:
         written = {field for group in result for field in group["changes"]}
         assert "starts" not in written, f"{action_id}.{method} writes starts"
     (menus,) = _call_js([[None, "menus", None, None, None]])
-    assert set(menus) <= {None, "due"}
+    # 'labels' asks the label picker, which writes no date at all
+    assert set(menus) <= {None, "due", "labels"}
 
 
 def test_the_due_pushes_are_one_tap_actions_with_their_own_undo() -> None:

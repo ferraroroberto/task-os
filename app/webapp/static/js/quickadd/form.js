@@ -61,6 +61,11 @@ export function wireSubmit(ctx) {
       }
       body.parent_id = parsed.parent.id;
     }
+    if (parsed && parsed.unknown_labels && parsed.unknown_labels.length) {
+      toast('No label called “' + parsed.unknown_labels[0] + '” — nothing created (Settings → Labels adds one)', 'error');
+      return;
+    }
+    if (parsed && parsed.label_ids && parsed.label_ids.length) body.labels = parsed.label_ids;
     submit.disabled = true;
     const ref = folder.value.trim();
     if (ref) {

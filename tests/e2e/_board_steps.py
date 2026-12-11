@@ -753,12 +753,12 @@ def _select_three_cards(page: Page, base: str, shots: Path) -> list[int]:
         " const t = e.tagName === 'SELECT' ? parseFloat(cs.borderTopWidth) : 0;"
         " const b = e.tagName === 'SELECT' ? parseFloat(cs.borderBottomWidth) : 0;"
         " return {y: r.y + t, h: r.height - t - b, w: r.width}; })")
-    assert len(boxes) == 5, boxes      # Move · status select · Set owner… (#476) · delete · ✕
+    assert len(boxes) == 6, boxes      # Move · Labels… (#1020) · status select · Set owner… (#476) · delete · ✕
     # Move is the bar's first action, as it is the row's (#392)
     expect(bar.locator("select, button").first).to_have_class(re.compile(r"\bbulk-move\b"))
     assert max(b["y"] for b in boxes) - min(b["y"] for b in boxes) < 2, boxes
     assert len({round(b["h"]) for b in boxes}) == 1, boxes
-    assert all(round(s["w"]) == round(s["h"]) for s in boxes[:1] + boxes[2:]), boxes
+    assert all(round(s["w"]) == round(s["h"]) for s in boxes[:2] + boxes[3:]), boxes   # every square but the status select
     assert_no_horizontal_overflow(page)
     shot(page, shots / "story-05-board-10-desktop.png")
     return ids

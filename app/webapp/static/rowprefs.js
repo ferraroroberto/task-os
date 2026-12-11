@@ -30,7 +30,7 @@ export const DEFAULTS = Object.freeze({
   left: 'change-date',
   menu: Object.freeze([
     'complete', 'reopen', 'change-date',
-    'status-inbox', 'status-todo', 'status-standby', 'status-cancelled', 'priority',
+    'status-inbox', 'status-todo', 'status-standby', 'status-cancelled', 'priority', 'labels',
   ]),
 });
 

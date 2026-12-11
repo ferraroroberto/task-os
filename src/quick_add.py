@@ -11,6 +11,8 @@ the PWA and the terminal agree on what a phrase means:
     order sensor #<id>                  → parent = the task with that id
     order sensor › garden-bot           → parent = the task whose title matches "garden-bot"
     fix tap > Bathroom tomorrow         → parent "Bathroom" (ASCII ">" works too), due tomorrow
+    plan budget @weekly review friday   → label "Weekly review" (the longest known name after
+                                          the @, ignoring case; ``@weekly-review`` works too), due Friday
 
 Date phrases are :func:`src.dates.parse_date`'s — this module never spells a
 date rule of its own; it only decides *which trailing words* form the phrase
@@ -50,6 +52,8 @@ _PARENT_TITLE_RE = re.compile(r"\s[›>]\s*(.+?)\s*$")
 _LEAD_INS = {"on", "by", "due", "before"}
 _STARTS_LEAD_INS = {"starts", "start", "starting"}
 _MAX_DATE_WORDS = 4
+#: The most words a label name in a quick-add line may span.
+_MAX_LABEL_WORDS = 4
 
 
 def strip_lead_in(phrase: str) -> str:
@@ -63,6 +67,44 @@ def strip_lead_in(phrase: str) -> str:
     if len(words) > 1 and words[0].lower() in _LEAD_INS:
         return " ".join(words[1:])
     return " ".join(words)
+
+
+def _split_labels(text: str, names: list[str]) -> tuple[str, list[str], list[str]]:
+    """Take every ``@label`` out of the line → (rest, known names, unknown names).
+
+    A label name may hold spaces, so after each ``@`` the longest run of words
+    (up to :data:`_MAX_LABEL_WORDS`) that equals a known name, ignoring case,
+    wins; ``-`` and ``_`` stand for a space. An ``@`` that names no label keeps
+    its one word as an *unknown* name: the caller shows it and creates nothing.
+    """
+    known = {" ".join(n.split()).lower(): n for n in names}
+    words = text.split(" ")
+    rest: list[str] = []
+    found: list[str] = []
+    unknown: list[str] = []
+    i = 0
+    while i < len(words):
+        w = words[i]
+        if len(w) > 1 and w.startswith("@"):
+            first = w[1:].replace("-", " ").replace("_", " ")
+            hit = None
+            for n in range(min(_MAX_LABEL_WORDS, len(words) - i), 0, -1):
+                cand = " ".join([first, *words[i + 1:i + n]]).lower()
+                cand = " ".join(cand.split())
+                if cand in known:
+                    hit = (known[cand], n)
+                    break
+            if hit:
+                if hit[0] not in found:
+                    found.append(hit[0])
+                i += hit[1]
+            else:
+                unknown.append(" ".join(first.split()))
+                i += 1
+            continue
+        rest.append(w)
+        i += 1
+    return " ".join(rest).strip(), found, unknown
 
 
 def _split_parent(text: str) -> tuple[str, dict[str, Any] | None]:
@@ -115,16 +157,18 @@ def _split_starts(text: str, today: date) -> tuple[str, str | None, str | None]:
     return text, None, None
 
 
-def parse(text: str, today: date | None = None) -> dict[str, Any]:
+def parse(text: str, today: date | None = None, label_names: list[str] | None = None) -> dict[str, Any]:
     """Split one quick-add line into
-    ``{title, due, due_phrase, starts, starts_phrase, parent_ref}``.
+    ``{title, due, due_phrase, starts, starts_phrase, parent_ref, labels, unknown_labels}``.
 
     ``parent_ref`` is ``None``, ``{"id": N}`` or ``{"title": "…"}``; ``due``
-    and ``starts`` are ISO dates or ``None``. Never raises — an unparseable
-    tail is simply part of the title.
+    and ``starts`` are ISO dates or ``None``; ``labels`` are the names out of
+    ``label_names`` the line tagged, ``unknown_labels`` the ``@`` words that
+    matched none. Never raises — an unparseable tail is simply part of the title.
     """
     today = today or clock.today()
     raw = re.sub(r"\s+", " ", (text or "").strip())
+    raw, labels, unknown_labels = _split_labels(raw, label_names or [])
     body, parent_ref = _split_parent(raw)
     body, starts, starts_phrase = _split_starts(body, today)
     title, due, phrase = _split_due(body, today)
@@ -137,6 +181,7 @@ def parse(text: str, today: date | None = None) -> dict[str, Any]:
     return {
         "title": title.strip(), "due": due, "due_phrase": phrase,
         "starts": starts, "starts_phrase": starts_phrase, "parent_ref": parent_ref,
+        "labels": labels, "unknown_labels": unknown_labels,
     }
 
 

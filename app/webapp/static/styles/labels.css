@@ -1,0 +1,81 @@
+/* task-os — labels (#1020): the dot palette and every surface that draws a label.
+ *
+ * A label is a neutral chip with one colour dot before its name (js/labels/chip.js).
+ * The dot is a non-text mark, so each hue is chosen for at least 3:1 against the
+ * chip fill in its own theme (WCAG 1.4.11); the dark theme gets lighter twins. */
+
+:root {
+  --label-blue: #2563eb;
+  --label-green: #16a34a;
+  --label-amber: #d97706;
+  --label-red: #dc2626;
+  --label-purple: #7c3aed;
+  --label-teal: #0d9488;
+  --label-pink: #db2777;
+  --label-grey: #64748b;
+}
+[data-theme="dark"] {
+  --label-blue: #60a5fa;
+  --label-green: #4ade80;
+  --label-amber: #fbbf24;
+  --label-red: #f87171;
+  --label-purple: #a78bfa;
+  --label-teal: #2dd4bf;
+  --label-pink: #f472b6;
+  --label-grey: #94a3b8;
+}
+
+.label-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--label-grey); }
+.label-dot[data-colour="blue"] { background: var(--label-blue); }
+.label-dot[data-colour="green"] { background: var(--label-green); }
+.label-dot[data-colour="amber"] { background: var(--label-amber); }
+.label-dot[data-colour="red"] { background: var(--label-red); }
+.label-dot[data-colour="purple"] { background: var(--label-purple); }
+.label-dot[data-colour="teal"] { background: var(--label-teal); }
+.label-dot[data-colour="pink"] { background: var(--label-pink); }
+.chip.label-chip { background: var(--neutral-soft); color: var(--fg); gap: 5px; }
+
+/* ---- the row's meta line (rows.js `metaLine`): the labels close the words slot,
+   in label order. Two on a desktop row, one on the phone, then "+N" naming the
+   rest; the drawer lists them all. */
+.trow-meta .label-chip[data-rank]:not([data-rank="1"]):not([data-rank="2"]) { display: none; }
+.trow-meta .label-more[data-for="phone"] { display: none; }
+@media (max-width: 520px) {
+  .trow-meta .label-chip[data-rank="2"] { display: none; }
+  .trow-meta .label-more[data-for="phone"] { display: inline-flex; }
+  .trow-meta .label-more[data-for="desk"] { display: none; }
+}
+/* The hidden project twin (styles/rows.css) is the words slot's first child, so a
+   label after it would inherit the pill gap: start flush with the project pill
+   on the title line instead. Where the twin shows (a narrow lane) the gap is back. */
+.action-row-meta-text > .trow-pill-project-compact:first-child + .label-chip { margin-left: 0; }
+@container lane (min-width: 260px) and (max-width: 279px) {
+  .action-row-meta-text > .trow-pill-project-compact:first-child + .label-chip { margin-left: 4px; }
+}
+
+/* ---- the drawer's Labels row (js/drawer/props.js) */
+.prop-val.label-vals { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+
+/* ---- the picker (labelpick.js) and the filter ticks */
+.label-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--hit-min); padding: 6px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+.label-opt:hover, .label-opt:focus-visible { background: var(--neutral-soft); }
+.label-opt .label-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label-opt .label-count { color: var(--muted); font-size: var(--font-body-sm); }
+.label-opt.is-create { color: var(--accent-text); }
+.label-opt.is-unknown { color: var(--danger-text); }
+.label-empty { padding: 10px; color: var(--muted); }
+.filter-check .label-dot { margin-inline-end: 6px; }
+
+/* ---- Settings → Labels (js/settings/labels.js) */
+.label-rows .action-row-main { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; text-align: start; }
+.label-rows .action-row-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.label-grip { flex: none; width: 18px; height: 18px; color: var(--muted); cursor: grab; touch-action: none; }
+.label-rows li.is-dragging { opacity: 0.5; }
+.label-rows li.is-drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.label-rows li.is-drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.label-new { margin-top: var(--space-md); }
+.label-swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: var(--space-sm) 0; }
+.label-swatch { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+.label-swatch.label-dot { width: 32px; height: 32px; }
+.label-swatch[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 2px; }
+.label-clear-scope { margin-top: var(--space-md); }

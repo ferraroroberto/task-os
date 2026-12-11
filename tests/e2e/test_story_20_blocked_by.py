@@ -1,4 +1,4 @@
-"""Story 20 — Blocked-by dependencies (issue #100).
+"""Story 20 — Blocked-by dependencies (issue #100) and labels (#1020).
 
     Board hides "Release v0.2" — it's blocked on "Write sensor driver" — while
     Search still finds it, wearing a lock and "blocked by 1" → open its
@@ -18,6 +18,18 @@ desktop, saving the proof shots the validation record links to:
     docs/screenshots/story-20-blocked-by-3-desktop.png   drawer: Blocked by section
     docs/screenshots/story-20-blocked-by-4-desktop.png   Board filtered to `blocked` — exactly one row
     docs/screenshots/story-20-blocked-by-5-desktop.png   drawer (dark): cycle rejected toast + the picker
+
+Then the labels leg (#1020), a task's other metadata beside its blockers:
+Settings → Labels makes two labels → the drawer's Labels row ticks both on a
+task → its row and drawer carry the chips → Filters & sort narrows Today to
+one label → the label's Clear from tasks… empties it and the sheet's Undo puts
+it back → the phone row shows the first label and "+1".
+
+    docs/screenshots/story-20-blocked-by-6-desktop.png   Settings → Labels, two made
+    docs/screenshots/story-20-blocked-by-7-desktop.png   the label picker, both ticked
+    docs/screenshots/story-20-blocked-by-8-desktop.png   Filters & sort: Labels ticked
+    docs/screenshots/story-20-blocked-by-9-desktop.png   Clear from tasks… confirm
+    docs/screenshots/story-20-blocked-by-10-phone.png    phone (dark): first label + "+1"
 """
 
 from __future__ import annotations
@@ -28,11 +40,15 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, expect
 
+from tests.e2e import _label_steps as labels
 from tests.e2e._geometry import assert_no_horizontal_overflow
+from tests.e2e._surface import surface
 from tests.e2e._ui import close_filter_sheet, open_filter_sheet, open_more_fields
 from tests.e2e.conftest import _get, shot
 
 DESKTOP = {"width": 1440, "height": 900}
+#: The seeded task the labels leg labels: overdue, so it leads Today.
+LABELLED = "Repair fence"
 
 
 def _trow(page, title: str, scope: str = ""):
@@ -191,5 +207,22 @@ def test_blocked_by_dependencies(seeded_webapp: str, browser: Browser, shots: Pa
         locked = _hidden_on_board_found_in_search(page, base, shots, release)
         drawer = _drawer_blocked_by_and_filter(page, base, shots, locked)
         _cycle_guard_in_the_ui(page, base, shots, drawer)
+        page.evaluate("localStorage.setItem('task-os.theme', 'light')")
+
+        # Labels (#1020): made in Settings, put on a task from its drawer,
+        # filtered by, cleared after a review and brought back by Undo.
+        names = ["Weekly review", "Errands"]
+        sheet = labels.new_labels(page, base, shots, names)
+        surface(page, "settings.labels")
+        labels.label_menu(page, sheet, "Weekly review")
+        surface(page, "settings.label-menu")
+        labels.label_a_task(page, base, shots, LABELLED, names)
+        surface(page, "drawer.label-picker")
+        labels.picked_labels_show(page, base, LABELLED, names)
+        labels.filter_by_label(page, base, shots, "Weekly review", LABELLED)
+        labels.clear_label(page, base, shots, "Weekly review")
+        surface(page, "confirm.dialog")
+        labels.cleared_and_undone(page, base, "Weekly review")
     finally:
         context.close()
+    labels.phone_rows(browser, base, shots, LABELLED)
