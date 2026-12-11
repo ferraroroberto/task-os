@@ -1,4 +1,4 @@
-/* task-os — the label filter (#1020): the pure rules behind the Labels and Match
+/* task-os — the label filter: the pure rules behind the Labels and Match
  * labels rows of the Filters & sort sheet. The filter state is filters.js's,
  * which calls these so the URL, the list query, the count and the sheet agree.
  *

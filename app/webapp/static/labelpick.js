@@ -1,4 +1,4 @@
-/* task-os — the label picker (#1020): which labels a task, or a selection, carries.
+/* task-os — the label picker: which labels a task, or a selection, carries.
  *
  * `openLabelPicker(o)` builds one modal sheet per ask into the
  * `<dialog id="labelDialog">` shell in index.html, the parent picker's pattern

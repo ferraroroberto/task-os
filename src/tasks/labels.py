@@ -1,4 +1,4 @@
-"""Labels — the owner's own tags, several per task (#1020).
+"""Labels — the owner's own tags, several per task.
 
 A label is independent of dates and status: nothing here sets or clears a due
 date, and closing a task keeps its labels. The rules:

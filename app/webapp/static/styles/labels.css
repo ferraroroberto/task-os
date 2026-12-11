@@ -1,4 +1,4 @@
-/* task-os — labels (#1020): the dot palette and every surface that draws a label.
+/* task-os — labels: the dot palette and every surface that draws a label.
  *
  * A label is a neutral chip with one colour dot before its name (js/labels/chip.js).
  * The dot is a non-text mark, so each hue is chosen for at least 3:1 against the

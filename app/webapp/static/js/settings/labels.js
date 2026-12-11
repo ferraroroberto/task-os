@@ -1,4 +1,4 @@
-/* task-os — Settings → Labels (#1020): the owner's labels, managed in one sheet.
+/* task-os — Settings → Labels: the owner's labels, managed in one sheet.
  *
  * Every label in the owner's order: a grip to drag it (pointer), its colour
  * dot, its name and its open and closed task counts, then a ⋮ with Rename,

@@ -1,4 +1,4 @@
-/* task-os — how one label is drawn (#1020): the neutral chip with a colour
+/* task-os — how one label is drawn: the neutral chip with a colour
  * dot before the name. The dot is the only colour: saturated colour on a
  * whole chip is kept for state (design.md), and a dot is a non-text mark that
  * only needs 3:1 against the chip in each theme (styles/labels.css). */

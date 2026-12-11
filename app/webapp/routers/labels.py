@@ -1,4 +1,4 @@
-"""Labels (#1020): the owner's tags, managed in Settings → Labels.
+"""Labels: the owner's tags, managed in Settings → Labels.
 
 ``/api/labels`` lists, creates, renames (a clash merges), recolours, reorders,
 deletes and clears them; ``/api/labels/restore`` is the Undo of a delete or a

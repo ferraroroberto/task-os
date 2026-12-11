@@ -1,4 +1,4 @@
-/* task-os — the labels this install has (#1020), read once per refresh.
+/* task-os — the labels this install has, read once per refresh.
  *
  * A task carries label ids only; every surface that draws a label (the row
  * chip, the drawer, the picker, the filter sheet, Settings) names and colours
