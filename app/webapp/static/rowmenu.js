@@ -29,11 +29,12 @@
 
 import { createRowMenu } from './_vendored/row-menu/row-menu.js';
 import { actionById } from './actions.js';
-import { aiResumeHref, followLink, issueUrl, openTaskFolder, providerIcon, taskLink, writeClipboard } from './format.js';
+import { aiResumeHref, followLink, issueUrl, openTaskFolder, providerIcon, writeClipboard } from './format.js';
 import { menuOrder, rowPrefs } from './rowprefs.js';
 import { openDatePicker } from './snooze.js';
 import { bindSwipe } from './swipe.js';
 import { icon } from './_vendored/icons/icons.js';
+import { taskLink } from './js/tasks/link.js';
 import { toast } from './toast.js';
 
 const CLOSED = { done: 1, cancelled: 1 };
@@ -47,6 +48,13 @@ function surfaceMenu(ctl) {
     return menu;
   };
   return ctl;
+}
+
+/** Copy the task's clean link, and say so. */
+function copyLink(t) {
+  writeClipboard(taskLink(window.location, t.id)).then(
+    function () { toast('Link copied'); },
+    function () { toast('Could not copy the link', 'error'); });
 }
 
 /**
@@ -125,11 +133,7 @@ export function createTaskMenu(ctx) {
       });
     }
     list.push({ label: 'Copy link', glyph: 'link', dataset: { action: 'copy-link' },
-      onTap: function () {
-        writeClipboard(taskLink(window.location, t.id)).then(
-          function () { toast('Link copied'); },
-          function () { toast('Could not copy the link', 'error'); });
-      } });
+      onTap: function () { copyLink(t); } });
     list.push({ label: 'Open details', glyph: 'file-text', dataset: { action: 'open' },
       onTap: function () { ctx.onOpen(t.id); } });
     return list;

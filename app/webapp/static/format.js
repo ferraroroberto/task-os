@@ -327,12 +327,6 @@ export async function writeClipboard(text, host) {
   }
 }
 
-/** The clean link to a task: this page's address with only the task's id, so it
- *  opens the main view with no filter and no tab carried in a query string. */
-export function taskLink(loc, id) {
-  return loc.origin + loc.pathname + '#task/' + Number(id);
-}
-
 /** A Copy button's write: the button flashes "Copied", or says it failed. */
 export async function copyText(text, btn) {
   try {
