@@ -26,27 +26,10 @@ import { modalCard, onceClosed } from '../../modal.js';
 import { promptText } from '../../time-dialogs.js';
 import { showToast } from '../../_vendored/toast/toast.js';
 import { labelDot } from '../labels/chip.js';
+import { el } from '../time/dom.js';
 import * as labelStore from '../labels/store.js';
 
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-
-/** The vendored menu builds its own element, so the app stamps the surface id on what `attach` returns. */
-function surfaceMenu(ctl) {
-  const attach = ctl.attach;
-  ctl.attach = function (key, anchor, items, opts) {
-    const menu = attach(key, anchor, items, opts);
-    menu.dataset.surface = 'settings.label-menu';
-    return menu;
-  };
-  return ctl;
-}
 
 /** The palette as swatches in the label dialog shell; resolves to the hue picked, or null. */
 function pickColour(label) {
@@ -136,7 +119,7 @@ function confirmClear(label) {
 export function mountLabelSettings(ctx) {
   const host = document.getElementById('labelsHost');
   const value = document.getElementById('labelsValue');
-  const menu = surfaceMenu(createRowMenu({ className: 'label-admin-menu' }));
+  const menu = createRowMenu({ className: 'label-admin-menu' });
   // The sheet is a modal in the top layer, so the page's toast would sit under
   // it: the sheet raises its own, the vendored in-dialog toast.
   const toastHost = document.getElementById('settingsSheetToast');
@@ -312,7 +295,8 @@ export function mountLabelSettings(ctx) {
         k.setAttribute('aria-haspopup', 'menu');
         k.setAttribute('aria-expanded', 'false');
         k.innerHTML = icon('ellipsis-vertical');
-        menu.attach('label-' + l.id, k, items(l, i, labels.length));
+        // the vendored menu builds its own element: the surface id goes on what attach returns
+        menu.attach('label-' + l.id, k, items(l, i, labels.length)).dataset.surface = 'settings.label-menu';
         li.append(main, k);
         ul.appendChild(li);
       });
