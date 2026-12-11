@@ -891,6 +891,17 @@ function readStoredTab() {
   return restorableTab(stored, TAB_KEY);
 }
 
+/** The build readout, the restart sheet and the three ways the page learns a newer build exists. */
+function startUpdateWatch() {
+  app.fetchVersion();
+  initRestartSheet({ fetchJson: api, postJson: postRestart });
+  // Once per start: "Update available · Pull and restart" when the checkout is behind.
+  initStartupUpdate({ fetchJson: api, postJson: postRestart });
+  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: api, postJson: postRestart });
+  // "New version available · Reload" when a deploy lands under an open page.
+  initBuildWatch();
+}
+
 async function boot() {
   wireTheme();
   wireActions();
@@ -965,13 +976,7 @@ async function boot() {
   wireEscape();
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('popstate', onHashChange);
-  app.fetchVersion();
-  initRestartSheet({ fetchJson: api, postJson: postRestart });
-  // Once per start: "Update available · Pull and restart" when the checkout is behind.
-  initStartupUpdate({ fetchJson: api, postJson: postRestart });
-  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: api, postJson: postRestart });
-  // "New version available · Reload" when a deploy lands under an open page.
-  initBuildWatch();
+  startUpdateWatch();
   settings.refreshStatus();
   app.paintSnapshot();
   await Promise.all([loadPeople(), loadMembers()]);

@@ -50,6 +50,36 @@ function surfaceMenu(ctl) {
   return ctl;
 }
 
+/** The menu rows that come from the task itself: its folder, AI conversation, issue, and link. */
+function linkItems(t, kebab) {
+  const list = [];
+  if (t.folder_ref) {
+    list.push({ label: 'Open folder', glyph: 'folder', dataset: { action: 'folder' },
+      onTap: function () { openTaskFolder(t, kebab); } });
+  }
+  if (t.ai_url) {
+    list.push({ label: 'Open AI conversation', glyph: 'bot', dataset: { action: 'ai' },
+      onTap: function () { window.open(t.ai_url, '_blank', 'noopener'); } });
+    const resume = aiResumeHref(t.ai_url);
+    // a phone has no CLI to resume into
+    if (resume && !window.matchMedia('(pointer: coarse)').matches) {
+      list.push({ label: 'Resume in CLI', glyph: 'terminal', dataset: { action: 'resume' },
+        onTap: function () { followLink(resume); } });
+    }
+  }
+  if (t.issue_ref) {
+    const ref = t.issue_ref;
+    list.push({
+      label: 'Open issue ' + String(ref.repo || '').split('/').pop() + '#' + ref.number,
+      glyph: providerIcon(ref.provider), dataset: { action: 'issue' },
+      onTap: function () { window.open(ref.url || issueUrl(ref.provider, ref.repo, ref.number), '_blank', 'noopener'); },
+    });
+  }
+  list.push({ label: 'Copy link', glyph: 'link', dataset: { action: 'copy-link' },
+    onTap: function () { copyLink(t); } });
+  return list;
+}
+
 /** Copy the task's clean link, and say so. */
 function copyLink(t) {
   writeClipboard(taskLink(window.location, t.id)).then(
@@ -110,30 +140,7 @@ export function createTaskMenu(ctx) {
         onTap: function () { run(a, t, kebab); },
       };
     });
-    if (t.folder_ref) {
-      list.push({ label: 'Open folder', glyph: 'folder', dataset: { action: 'folder' },
-        onTap: function () { openTaskFolder(t, kebab); } });
-    }
-    if (t.ai_url) {
-      list.push({ label: 'Open AI conversation', glyph: 'bot', dataset: { action: 'ai' },
-        onTap: function () { window.open(t.ai_url, '_blank', 'noopener'); } });
-      const resume = aiResumeHref(t.ai_url);
-      // a phone has no CLI to resume into
-      if (resume && !window.matchMedia('(pointer: coarse)').matches) {
-        list.push({ label: 'Resume in CLI', glyph: 'terminal', dataset: { action: 'resume' },
-          onTap: function () { followLink(resume); } });
-      }
-    }
-    if (t.issue_ref) {
-      const ref = t.issue_ref;
-      list.push({
-        label: 'Open issue ' + String(ref.repo || '').split('/').pop() + '#' + ref.number,
-        glyph: providerIcon(ref.provider), dataset: { action: 'issue' },
-        onTap: function () { window.open(ref.url || issueUrl(ref.provider, ref.repo, ref.number), '_blank', 'noopener'); },
-      });
-    }
-    list.push({ label: 'Copy link', glyph: 'link', dataset: { action: 'copy-link' },
-      onTap: function () { copyLink(t); } });
+    list.push.apply(list, linkItems(t, kebab));
     list.push({ label: 'Open details', glyph: 'file-text', dataset: { action: 'open' },
       onTap: function () { ctx.onOpen(t.id); } });
     return list;
