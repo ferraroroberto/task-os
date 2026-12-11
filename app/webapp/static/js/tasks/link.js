@@ -12,9 +12,18 @@ export function taskLink(loc, id) {
   return loc.origin + loc.pathname + '#task/' + Number(id);
 }
 
-/** True when `loc` is a task link, not a filtered view that happens to have a task open. */
+/** A reload or Back/Forward puts the page where the person already was, so only a
+ *  fresh navigation (a pasted or followed link) is a landing. */
+function isFreshNavigation() {
+  const nav = typeof performance !== 'undefined' && performance.getEntriesByType
+    ? performance.getEntriesByType('navigation')[0] : null;
+  return !nav || nav.type === 'navigate';
+}
+
+/** True when this page load is a task link followed from elsewhere, not a filtered
+ *  view that happens to have a task open, and not a reload of one. */
 export function isTaskLink(loc) {
-  return /^#task\/\d+$/.test(loc.hash) && !loc.search;
+  return /^#task\/\d+$/.test(loc.hash) && !loc.search && isFreshNavigation();
 }
 
 /** Bring task `id`'s row in `host` into view and tint it, when the list shows it.

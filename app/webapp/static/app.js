@@ -123,8 +123,7 @@ const els = {
 };
 
 const state = {
-  // a task link carries no filter, so this device's remembered Everyone pick does not apply to it
-  filters: filtersFromSearch(location.search, isTaskLink(location) ? 'mine' : storedWhose(safeStorage())),
+  filters: filtersFromSearch(location.search, storedWhose(safeStorage())),
   people: [],
   members: [],      // [{id, name}] — /api/me's people: the install's members, the owner first
   viewer: null,     // /api/me's id — who this request is; null = not established
