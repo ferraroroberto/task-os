@@ -40,8 +40,17 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, expect
 
-from tests.e2e import _label_steps as labels
 from tests.e2e._geometry import assert_no_horizontal_overflow
+from tests.e2e._label_steps import (
+    clear_label,
+    cleared_and_undone,
+    filter_by_label,
+    label_a_task,
+    label_menu,
+    new_labels,
+    phone_rows,
+    picked_labels_show,
+)
 from tests.e2e._surface import surface
 from tests.e2e._ui import close_filter_sheet, open_filter_sheet, open_more_fields
 from tests.e2e.conftest import _get, shot
@@ -212,17 +221,17 @@ def test_blocked_by_dependencies(seeded_webapp: str, browser: Browser, shots: Pa
         # Labels (#1020): made in Settings, put on a task from its drawer,
         # filtered by, cleared after a review and brought back by Undo.
         names = ["Weekly review", "Errands"]
-        sheet = labels.new_labels(page, base, shots, names)
+        sheet = new_labels(page, base, shots, names)
         surface(page, "settings.labels")
-        labels.label_menu(page, sheet, "Weekly review")
+        label_menu(page, sheet, "Weekly review")
         surface(page, "settings.label-menu")
-        labels.label_a_task(page, base, shots, LABELLED, names)
+        label_a_task(page, base, shots, LABELLED, names)
         surface(page, "drawer.label-picker")
-        labels.picked_labels_show(page, base, LABELLED, names)
-        labels.filter_by_label(page, base, shots, "Weekly review", LABELLED)
-        labels.clear_label(page, base, shots, "Weekly review")
+        picked_labels_show(page, base, LABELLED, names)
+        filter_by_label(page, base, shots, "Weekly review", LABELLED)
+        clear_label(page, base, shots, "Weekly review")
         surface(page, "confirm.dialog")
-        labels.cleared_and_undone(page, base, "Weekly review")
+        cleared_and_undone(page, base, "Weekly review")
     finally:
         context.close()
-    labels.phone_rows(browser, base, shots, LABELLED)
+    phone_rows(browser, base, shots, LABELLED)
