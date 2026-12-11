@@ -219,6 +219,7 @@ def test_desktop_board_day(
         shot(page, shots / "story-05-board-15-desktop.png")
         page.keyboard.press("Escape")                    # the row keys are inert under the drawer
         expect(page.locator("#taskDrawer")).to_be_hidden()
+        page.click("nav.tabs .tab[data-tab='board']")    # the task link above landed on Today
 
         _walk_whose_switch(page, base, shots, ids[0])
 

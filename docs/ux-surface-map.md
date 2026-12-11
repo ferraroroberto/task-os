@@ -465,7 +465,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** kebab · right-click · `.` · the menu key on a focused row.
-- **Holds:** the actions in the order set in Settings → Row actions: Complete or Reopen, **Move…**, Status (inbox, standby, cancelled, todo as it applies), **Cycle priority**, Due tomorrow, Due next week; then, when the task has them, **Open folder**, **Open AI conversation** (and **Resume in CLI** for a resumable session), **Open issue `repo#N`**; last **Open details**.
+- **Holds:** the actions in the order set in Settings → Row actions: Complete or Reopen, **Move…**, Status (inbox, standby, cancelled, todo as it applies), **Cycle priority**, Due tomorrow, Due next week; then, when the task has them, **Open folder**, **Open AI conversation** (and **Resume in CLI** for a resumable session), **Open issue `repo#N`**; then **Copy link** (the clean `#task/<id>` link, toast *Link copied*); last **Open details**.
 - **Why:** one table of actions (`actions.js`) feeds the menu, the keys, the palette and the swipes.
 - **Leads to:**
   - [Date sheet / popover](#rowdate-date-sheet--popover)
@@ -542,7 +542,7 @@ flowchart LR
 ### `drawer.panel` Task drawer
 
 - **Root:** `data-surface`
-- **Reach:** a row tap or Enter · menu *Open details* · `#task/<id>` · Today's auto-opened first task.
+- **Reach:** a row tap or Enter · menu *Open details* · `#task/<id>` (what the menu's *Copy link* copies) · Today's auto-opened first task.
 - **Holds:** the blocks below, in the order of the usual flow on a task: head, title, status, due chips, comments, the property list, notes, more fields, activity. With a task open the row keys act on it (see the keyboard map).
 - **Phone:** full-screen sheet below 1024px, one column, two from 720px of sheet width; the comment field is pinned to the foot across the whole sheet. Escape or **Close** closes it (then leaves Select mode).
 - **Desktop:** side panel or split pane; one column, and from 720px of drawer width the content beside the property list. Each control shows its key, and a line under the property list lists them.

@@ -150,7 +150,8 @@ export function createDrawer(el, opts) {
         el.scrollTop = 0;
       } catch (err) {
         if (seq !== loads) return;
-        toast(err.message || 'Task not found', 'error');
+        // a link to a task that is gone says so by name, not by the server's terse envelope
+        toast(err.status === 404 ? 'Task #' + id + ' was not found. It may have been deleted.' : (err.message || 'Could not load the task'), 'error');
         opts.onClose();
       } finally {
         if (seq === loads) opening = null;

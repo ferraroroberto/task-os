@@ -68,6 +68,7 @@ import { CLOSED } from './rows.js';
 import { mountSearch } from './search.js';
 import * as selection from './selection.js';
 import { mountSettings } from './settings.js';
+import { isTaskLink, showLinkedRow } from './js/tasks/link.js';
 import { featureOn, restorableTab } from './js/features.js';
 import { mountHistory } from './history.js';
 import { mountTime } from './time.js';
@@ -889,6 +890,17 @@ function readStoredTab() {
   return restorableTab(stored, TAB_KEY);
 }
 
+/** The build readout, the restart sheet and the three ways the page learns a newer build exists. */
+function startUpdateWatch() {
+  app.fetchVersion();
+  initRestartSheet({ fetchJson: api, postJson: postRestart });
+  // Once per start: "Update available · Pull and restart" when the checkout is behind.
+  initStartupUpdate({ fetchJson: api, postJson: postRestart });
+  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: api, postJson: postRestart });
+  // "New version available · Reload" when a deploy lands under an open page.
+  initBuildWatch();
+}
+
 async function boot() {
   wireTheme();
   wireActions();
@@ -935,6 +947,7 @@ async function boot() {
       else dropPreselected();
     },
   });
+  if (isTaskLink(location)) nav.setTab('today');   // a task link lands on Today, whatever tab this device left on
   if (wantsSearch) { nav.setTab('search'); if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search); }
   // A PWA last left on the retired Settings tab reopens on Settings once;
   // the nav has already stored its default tab in that key's place.
@@ -962,19 +975,14 @@ async function boot() {
   wireEscape();
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('popstate', onHashChange);
-  app.fetchVersion();
-  initRestartSheet({ fetchJson: api, postJson: postRestart });
-  // Once per start: "Update available · Pull and restart" when the checkout is behind.
-  initStartupUpdate({ fetchJson: api, postJson: postRestart });
-  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: api, postJson: postRestart });
-  // "New version available · Reload" when a deploy lands under an open page.
-  initBuildWatch();
+  startUpdateWatch();
   settings.refreshStatus();
   app.paintSnapshot();
   await Promise.all([loadPeople(), loadMembers()]);
   await Promise.all([refreshAll(), app.fetchIssuesStatus(), loadStatus()]);
   if (state.total) renderBoardPane();
   onHashChange();
+  if (isTaskLink(location)) showLinkedRow(els.todayHost, hashTaskId());
   preselectToday();
 }
 

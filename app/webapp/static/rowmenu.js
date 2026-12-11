@@ -11,7 +11,7 @@
  *                                   menu tap gets the same toast and Undo
  *   the row's own links             open folder, open the AI
  *                                   conversation (resume it in a CLI on a PC),
- *                                   open the issue, open details
+ *                                   open the issue, copy its link, open details
  *
  * Each item shows only when it applies to the task (`applies()` on an action;
  * a link only when the task has one). Which actions the menu lists, and in
@@ -29,11 +29,13 @@
 
 import { createRowMenu } from './_vendored/row-menu/row-menu.js';
 import { actionById } from './actions.js';
-import { aiResumeHref, followLink, issueUrl, openTaskFolder, providerIcon } from './format.js';
+import { aiResumeHref, followLink, issueUrl, openTaskFolder, providerIcon, writeClipboard } from './format.js';
 import { menuOrder, rowPrefs } from './rowprefs.js';
 import { openDatePicker } from './snooze.js';
 import { bindSwipe } from './swipe.js';
 import { icon } from './_vendored/icons/icons.js';
+import { taskLink } from './js/tasks/link.js';
+import { toast } from './toast.js';
 
 const CLOSED = { done: 1, cancelled: 1 };
 
@@ -46,6 +48,43 @@ function surfaceMenu(ctl) {
     return menu;
   };
   return ctl;
+}
+
+/** The menu rows that come from the task itself: its folder, AI conversation, issue, and link. */
+function linkItems(t, kebab) {
+  const list = [];
+  if (t.folder_ref) {
+    list.push({ label: 'Open folder', glyph: 'folder', dataset: { action: 'folder' },
+      onTap: function () { openTaskFolder(t, kebab); } });
+  }
+  if (t.ai_url) {
+    list.push({ label: 'Open AI conversation', glyph: 'bot', dataset: { action: 'ai' },
+      onTap: function () { window.open(t.ai_url, '_blank', 'noopener'); } });
+    const resume = aiResumeHref(t.ai_url);
+    // a phone has no CLI to resume into
+    if (resume && !window.matchMedia('(pointer: coarse)').matches) {
+      list.push({ label: 'Resume in CLI', glyph: 'terminal', dataset: { action: 'resume' },
+        onTap: function () { followLink(resume); } });
+    }
+  }
+  if (t.issue_ref) {
+    const ref = t.issue_ref;
+    list.push({
+      label: 'Open issue ' + String(ref.repo || '').split('/').pop() + '#' + ref.number,
+      glyph: providerIcon(ref.provider), dataset: { action: 'issue' },
+      onTap: function () { window.open(ref.url || issueUrl(ref.provider, ref.repo, ref.number), '_blank', 'noopener'); },
+    });
+  }
+  list.push({ label: 'Copy link', glyph: 'link', dataset: { action: 'copy-link' },
+    onTap: function () { copyLink(t); } });
+  return list;
+}
+
+/** Copy the task's clean link, and say so. */
+function copyLink(t) {
+  writeClipboard(taskLink(window.location, t.id)).then(
+    function () { toast('Link copied'); },
+    function () { toast('Could not copy the link', 'error'); });
 }
 
 /**
@@ -101,28 +140,7 @@ export function createTaskMenu(ctx) {
         onTap: function () { run(a, t, kebab); },
       };
     });
-    if (t.folder_ref) {
-      list.push({ label: 'Open folder', glyph: 'folder', dataset: { action: 'folder' },
-        onTap: function () { openTaskFolder(t, kebab); } });
-    }
-    if (t.ai_url) {
-      list.push({ label: 'Open AI conversation', glyph: 'bot', dataset: { action: 'ai' },
-        onTap: function () { window.open(t.ai_url, '_blank', 'noopener'); } });
-      const resume = aiResumeHref(t.ai_url);
-      // a phone has no CLI to resume into
-      if (resume && !window.matchMedia('(pointer: coarse)').matches) {
-        list.push({ label: 'Resume in CLI', glyph: 'terminal', dataset: { action: 'resume' },
-          onTap: function () { followLink(resume); } });
-      }
-    }
-    if (t.issue_ref) {
-      const ref = t.issue_ref;
-      list.push({
-        label: 'Open issue ' + String(ref.repo || '').split('/').pop() + '#' + ref.number,
-        glyph: providerIcon(ref.provider), dataset: { action: 'issue' },
-        onTap: function () { window.open(ref.url || issueUrl(ref.provider, ref.repo, ref.number), '_blank', 'noopener'); },
-      });
-    }
+    list.push.apply(list, linkItems(t, kebab));
     list.push({ label: 'Open details', glyph: 'file-text', dataset: { action: 'open' },
       onTap: function () { ctx.onOpen(t.id); } });
     return list;
