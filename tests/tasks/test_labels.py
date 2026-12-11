@@ -146,8 +146,8 @@ def test_quick_add_takes_the_longest_known_name() -> None:
     assert (out["title"], out["labels"], out["due"]) == ("plan budget", ["Weekly review"], "2026-12-11")
     out = quick_add.parse("call @new-project @nope", date(2026, 12, 7), names)
     assert (out["title"], out["labels"], out["unknown_labels"]) == ("call", ["New project"], ["nope"])
-    out = quick_add.parse("mail a@b.com", date(2026, 12, 7), names)
-    assert (out["title"], out["labels"]) == ("mail a@b.com", [])
+    out = quick_add.parse("mail a@example.com", date(2026, 12, 7), names)
+    assert (out["title"], out["labels"]) == ("mail a@example.com", [])
 
 
 def test_labels_over_http(owner_client: TestClient) -> None:

@@ -37,10 +37,10 @@ function optionRow(label, state, onToggle) {
   const row = document.createElement('label');
   row.className = 'label-opt';
   row.dataset.id = String(label.id);
-  row.dataset.track = 'label-picker.option';
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.className = 'check';
+  box.dataset.track = 'label-picker.option';
   const name = document.createElement('span');
   name.className = 'label-name';
   name.textContent = label.name;
@@ -62,6 +62,7 @@ function filterField() {
   const filter = document.createElement('input');
   filter.type = 'search';
   filter.className = 'parent-filter';
+  filter.dataset.track = 'label-picker.filter';
   filter.placeholder = 'Filter or create a label';
   filter.setAttribute('aria-label', 'Filter or create a label');
   filter.autocomplete = 'off';
