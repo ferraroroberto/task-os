@@ -11,7 +11,7 @@
  *                                   menu tap gets the same toast and Undo
  *   the row's own links             open folder, open the AI
  *                                   conversation (resume it in a CLI on a PC),
- *                                   open the issue, open details
+ *                                   open the issue, copy its link, open details
  *
  * Each item shows only when it applies to the task (`applies()` on an action;
  * a link only when the task has one). Which actions the menu lists, and in
@@ -29,11 +29,12 @@
 
 import { createRowMenu } from './_vendored/row-menu/row-menu.js';
 import { actionById } from './actions.js';
-import { aiResumeHref, followLink, issueUrl, openTaskFolder, providerIcon } from './format.js';
+import { aiResumeHref, followLink, issueUrl, openTaskFolder, providerIcon, taskLink, writeClipboard } from './format.js';
 import { menuOrder, rowPrefs } from './rowprefs.js';
 import { openDatePicker } from './snooze.js';
 import { bindSwipe } from './swipe.js';
 import { icon } from './_vendored/icons/icons.js';
+import { toast } from './toast.js';
 
 const CLOSED = { done: 1, cancelled: 1 };
 
@@ -123,6 +124,12 @@ export function createTaskMenu(ctx) {
         onTap: function () { window.open(ref.url || issueUrl(ref.provider, ref.repo, ref.number), '_blank', 'noopener'); },
       });
     }
+    list.push({ label: 'Copy link', glyph: 'link', dataset: { action: 'copy-link' },
+      onTap: function () {
+        writeClipboard(taskLink(window.location, t.id)).then(
+          function () { toast('Link copied'); },
+          function () { toast('Could not copy the link', 'error'); });
+      } });
     list.push({ label: 'Open details', glyph: 'file-text', dataset: { action: 'open' },
       onTap: function () { ctx.onOpen(t.id); } });
     return list;

@@ -20,6 +20,7 @@ from tests.e2e._ui import (
     assert_date_sheet,
     board_mode,
     close_filter_sheet,
+    copy_without_clipboard,
     filter_button,
     open_filter_sheet,
     pick_prop,
@@ -565,3 +566,36 @@ def walk_phone_clear_all(page: Page, base: str, shots: Path) -> None:
     _filter_on_then_clear_all(page, base, "dark", shots)
     page.emulate_media(color_scheme="light")
     page.evaluate("() => { document.documentElement.dataset.theme = 'light'; }")
+
+
+def walk_copy_link(page: Page, base: str, task_id: int, title: str) -> None:
+    """The row menu's Copy link takes the clean task link, and opening it lands on the task.
+
+    The link holds only the task's id. A fresh tab opens Today with the drawer on
+    that task and its row marked, whatever filter the first page carries; a link
+    to an id that does not exist says so and leaves the working view, not a blank.
+    """
+    page.goto(f"{base}/?sort=title")   # a filtered address bar: what the link must not carry
+    expect(page.locator("#paneToday")).to_be_visible()
+    row = _trow(page, title, "#paneToday")
+    row.locator(".trow-kebab").click()
+    copied = copy_without_clipboard(page, page.locator(".row-menu [data-action='copy-link']"))
+    assert copied == f"{base}/#task/{task_id}", copied
+    expect(page.locator("#toast")).to_contain_text("Link copied")
+
+    fresh = page.context.new_page()
+    try:
+        fresh.goto(copied)
+        expect(fresh.locator("#taskDrawer")).to_be_visible()
+        expect(fresh.locator("#taskDrawer .drawer-title")).to_have_value(title)
+        expect(fresh.locator("nav.tabs .tab[data-tab='today']")).to_have_attribute("aria-selected", "true")
+        assert "?" not in fresh.url, fresh.url
+        expect(_trow(fresh, title, "#paneToday")).to_have_class(re.compile(r"\bis-linked\b"))
+
+        fresh.goto(f"{base}/#task/999999")
+        expect(fresh.locator("#toast")).to_contain_text("Task #999999 was not found")
+        expect(fresh.locator("#taskDrawer")).to_be_hidden()
+        expect(fresh.locator("#paneToday")).to_be_visible()
+        assert "#task" not in fresh.url, fresh.url
+    finally:
+        fresh.close()

@@ -603,6 +603,16 @@ function openTask(id) {
   drawer.open(id);
 }
 
+/** Where a task link landed: bring the task's row into view and mark it, when
+ *  Today lists it. The drawer is the landing; this only keeps the row findable
+ *  behind it. */
+function showLinkedRow(id) {
+  const row = id == null ? null : els.todayHost.querySelector('.trow[data-id="' + id + '"]');
+  if (!row) return;
+  row.classList.add('is-linked');
+  row.scrollIntoView({ block: 'center' });
+}
+
 /** Desktop Today never opens on an empty detail half while a task is due:
  *  on entering the tab with nothing open, the
  *  first due row (the first row on screen) fills the right half. No hash is
@@ -897,6 +907,11 @@ async function boot() {
   wireSettings();
   // The filters are shared by every tab, so a shared URL never moves the tab
   // by itself. First visit: Today, on every pointer — the first tab in the nav.
+  // A task link (`#task/<id>`, no query) is a clean landing, not a shared view:
+  // default filters, and Today under the open task whatever tab or Everyone pick
+  // this device last left on.
+  const taskLanding = /^#task\/\d+$/.test(location.hash) && !location.search;
+  if (taskLanding) state.filters = filtersFromSearch('', 'mine');
   const f = state.filters;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   // ?q= belongs to the Search tab when the page lands there (#search deep
@@ -935,6 +950,7 @@ async function boot() {
       else dropPreselected();
     },
   });
+  if (taskLanding) nav.setTab('today');
   if (wantsSearch) { nav.setTab('search'); if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search); }
   // A PWA last left on the retired Settings tab reopens on Settings once;
   // the nav has already stored its default tab in that key's place.
@@ -975,6 +991,7 @@ async function boot() {
   await Promise.all([refreshAll(), app.fetchIssuesStatus(), loadStatus()]);
   if (state.total) renderBoardPane();
   onHashChange();
+  if (taskLanding) showLinkedRow(hashTaskId());
   preselectToday();
 }
 

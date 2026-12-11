@@ -602,7 +602,8 @@ surfaces:
         the actions in the order set in Settings → Row actions: Complete or Reopen, **Move…**,
         Status (inbox, standby, cancelled, todo as it applies), **Cycle priority**, Due tomorrow,
         Due next week; then, when the task has them, **Open folder**, **Open AI conversation** (and
-        **Resume in CLI** for a resumable session), **Open issue `repo#N`**; last **Open details**.
+        **Resume in CLI** for a resumable session), **Open issue `repo#N`**; then **Copy link** (the clean `#task/<id>` link, toast *Link copied*); last
+        **Open details**.
     why: >-
       one table of actions (`actions.js`) feeds the menu, the keys, the palette and the swipes.
     links:
@@ -643,7 +644,7 @@ surfaces:
     root: data-surface
     reach:
       - >-
-        a row tap or Enter · menu *Open details* · `#task/<id>` · Today's auto-opened first task.
+        a row tap or Enter · menu *Open details* · `#task/<id>` (what the menu's *Copy link* copies) · Today's auto-opened first task.
     holds:
       - >-
         the blocks below, in the order of the usual flow on a task: head, title, status, due chips,

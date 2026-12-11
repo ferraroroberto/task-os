@@ -27,7 +27,7 @@
 .trows > .trow:first-child { border-top: 0; }
 .trow:hover { background: var(--card-2); }
 .trow.is-dragging { opacity: 0.5; }
-.trow.is-new { background: var(--accent-soft); }
+.trow.is-new, .trow.is-linked { background: var(--accent-soft); }
 /* after :hover so a ticked row stays visibly ticked under the cursor */
 .trow.is-selected, .trow.is-selected:hover { background: var(--accent-soft); }
 /* Select mode: the checkbox takes the circle's place. The box is 16px;

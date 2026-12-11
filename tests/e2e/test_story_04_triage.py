@@ -97,6 +97,7 @@ from tests.e2e._triage_steps import (
     _trow,
     _walk_recurrence_anchor,
     _walk_recurrence_interval,
+    walk_copy_link,
     walk_old_comment_dates,
     walk_phone_clear_all,
 )
@@ -761,6 +762,7 @@ def _walk_starts_and_snooze(page: Page, base: str, shots: Path) -> None:
     picker = _move_from_the_menu(page, base, menu, task_id, toast, today)
     _settings_row_actions(page, base, shots, actions, picker, row, task_id)
     _drawer_edits_starts(page, base, task_id, today)
+    walk_copy_link(page, base, task_id, "School enrolment forms")
 
 
 # ------------------------------------------------------------- phone leg
