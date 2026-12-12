@@ -322,10 +322,13 @@ function rowKebab(t, menu, li) {
 }
 
 /** A mouse click holding Ctrl, Cmd or Shift. A touch or pen tap and a key
- *  press (no click count) are not one. */
-function isPickClick(ev) {
+ *  press (no click count) are not one. `pressed` is the pointer type of the
+ *  press before the click: WebKit calls a tap's click a mouse click, and only
+ *  its `pointerdown` says touch. */
+function isPickClick(ev, pressed) {
+  const pointer = pressed || ev.pointerType;
   return (ev.ctrlKey || ev.metaKey || ev.shiftKey) && ev.detail > 0
-    && ev.pointerType !== 'touch' && ev.pointerType !== 'pen';
+    && pointer !== 'touch' && pointer !== 'pen';
 }
 
 /** The ids of the rows on screen in `row`'s pane, in document order. */
@@ -378,8 +381,9 @@ export function taskRow(t, handlers, opts) {
   // Today's rows, because both render this row.
   // Where the view can select, Ctrl / Cmd+click ticks the row and Shift+click
   // the range up to it, in Select mode or not.
+  let pressed = '';
   const activate = function (ev) {
-    if (handlers.onPickSelect && isPickClick(ev)) {
+    if (handlers.onPickSelect && isPickClick(ev, pressed)) {
       ev.preventDefault();
       // the order is read first: entering Select mode rebuilds the rows
       handlers.onPickSelect(t.id, ev.shiftKey ? visibleIds(li) : null);
@@ -424,6 +428,7 @@ export function taskRow(t, handlers, opts) {
   }
   const meta = metaLine(t, o);
   if (meta.childNodes.length) main.appendChild(meta);
+  main.addEventListener('pointerdown', function (ev) { pressed = ev.pointerType; });
   main.addEventListener('click', activate);
   li.appendChild(main);
 
