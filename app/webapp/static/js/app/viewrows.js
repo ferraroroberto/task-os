@@ -83,7 +83,7 @@ function createOwnerActions(app) {
     applyOwners(pickOwner(id, state.viewer), id === state.viewer ? null : id);
   }
 
-  /** A tick in the "+N more" sheet: toggle them in the set. */
+  /** A pick or a removal in the "+N more" sheet: toggle them in the set. */
   function onOwnerToggle(id) {
     const next = toggleOwner(state.filters, id, state.viewer);
     const added = next.owners.indexOf(id) >= 0 && state.filters.owners.indexOf(id) < 0;
@@ -98,7 +98,9 @@ function createOwnerActions(app) {
   function openMoreOwners() {
     openOwnerSheet({
       people: ownerRow ? ownerRow.ordered() : [],
+      viewer: state.viewer,
       picked: function () { return state.filters.owners; },
+      recent: function () { return state.recentOwners; },
       onToggle: onOwnerToggle,
     });
   }

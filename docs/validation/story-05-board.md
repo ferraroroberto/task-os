@@ -141,3 +141,17 @@
 **Measurement** (headless Chromium, seeded instance, median of 8 warm reloads, selector `#todayHost section.today`; the sample is small, so the figures are lower than a real install's): rows on screen at **116 ms without the saved read, 63 ms with it** on loopback; with 150 ms of simulated round-trip latency on every request, **766 ms without, 214 ms with**. Not measured through `/perf-review` against the live install.
 
 **Result:** the unit and e2e legs pass; synthetic data only. **Not verified:** a real phone, and the live install's own warm-open figure. Date: 2026-12-02.
+
+## People are picked by search, not from the whole roster (#1026)
+
+**Story:** on an install with many members, the owner finds one person in the "+N more" sheet by typing part of a name, instead of scrolling every member.
+
+**Steps:** open Filters & sort → **+N more** → nothing is listed → type `zoe` and tap the match → type `SON 8` and tap the match → type a name nobody has → clear the box → tap a picked chip → **Done**; then the same sheet by touch at 390px in dark.
+
+**Expected:** matches ignore case and accents and match any part of the name; each tap adds a chip and narrows the lists at once; a chip removes that pick; the empty box lists only the recently picked who are not picked already; every match and chip is a 44px target with no sideways scroll.
+
+**Screenshots:** [desktop](../screenshots/story-05-board-21-desktop.png) · [phone, dark](../screenshots/story-05-board-22-phone-dark.png)
+
+**Test:** `tests/e2e/test_story_05_board.py` — `_walk_many_members` (`_search_pick_and_remove`, `_phone_dark_people_sheet`; folded into the existing test, no new test function); `tests/test_scope.py` for the matching rules.
+
+**Result:** the unit and e2e legs pass; light phone and dark desktop were also walked headless with 60 synthetic members and a very long name, and looked at. **Not verified:** a headed walk by hand, and a real phone with its on-screen keyboard up. Date: 2026-12-12.

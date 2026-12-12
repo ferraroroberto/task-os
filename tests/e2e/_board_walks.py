@@ -740,14 +740,15 @@ def _pick_one_person(page: Page, shots: Path, row, switch, stored: str) -> None:
     assert page.evaluate(stored) == "mine"
 
 
-def _walk_many_members(engine: BrowserType) -> None:
+def _walk_many_members(engine: BrowserType, shots: Path) -> None:
     """An install with eight members keeps Mine, two people, "+5 more" and
     Everyone in the row (five segments, the most one segmented control holds);
-    the sheet filters by name, a tick there picks several people, "+N more" is
-    the raised segment while they are, the picked person joins the row (the
-    pick leads it from then on) and the URL carries it through a reload. A tap
-    on a person in the row picks that one alone. A throwaway instance on the
-    sample with six more members."""
+    the sheet lists no roster, searches by part of a name ignoring case and
+    accents, picks several people and removes one by its chip (#1026), "+N
+    more" is the raised segment while they are, the picked person joins the row
+    (the pick leads it from then on) and the URL carries it through a reload. A
+    tap on a person in the row picks that one alone. A throwaway instance on
+    the sample with six more members."""
     from tests.conftest import write_test_config
     from tests.fixtures.seed import seed_db
 
@@ -755,12 +756,12 @@ def _walk_many_members(engine: BrowserType) -> None:
     seed_db(work / "tasks.db", E2E_ANCHOR)
     cfg = write_test_config(work / "config.json")
     raw = json.loads(cfg.read_text(encoding="utf-8"))
-    raw["time"]["people"] = [{"id": f"p{i}", "name": f"Person {i}"} for i in range(1, 9)]
+    raw["time"]["people"] = [{"id": f"p{i}", "name": "Zoé Example" if i == 7 else f"Person {i}"} for i in range(1, 9)]
     cfg.write_text(json.dumps(raw), encoding="utf-8")
     with booted(work, work / "tasks.db", cfg) as base:
         browser = engine.launch(headless=True)
         try:
-            page = browser.new_page(viewport=DESKTOP)
+            page = browser.new_context(viewport=DESKTOP).new_page()
             page.goto(f"{base}/")
             people = page.locator("#filterSheet .owner-switch")
             open_filter_sheet(page, "paneToday")
@@ -770,11 +771,8 @@ def _walk_many_members(engine: BrowserType) -> None:
             sheet = page.locator("#ownerDialog")
             expect(sheet).to_be_visible()
             surface(page, "strip.people-sheet")
-            expect(sheet.locator(".filter-check")).to_have_count(7)
-            sheet.locator(".owner-filter").fill("person 8")
-            expect(sheet.locator(".filter-check:not([hidden])")).to_have_text(["Person 8"])
-            sheet.locator(".filter-check:not([hidden]) input").check()
-            expect(page).to_have_url(re.compile(r"[?&]owner=p1%2Cp8"))
+            _search_pick_and_remove(page, sheet)
+            shot(page, shots / "story-05-board-21-desktop.png")
             sheet.locator(".filter-done").click()
             expect(sheet).to_be_hidden()
             several = people.locator(".segmented-item[aria-pressed='true']")
@@ -785,9 +783,65 @@ def _walk_many_members(engine: BrowserType) -> None:
             expect(several).to_have_text("+5 more")
             # the picked and the recently picked lead the row, the rest wait behind it
             expect(people.locator(".segmented-item")).to_have_text(
-                ["Mine", "Person 8", "Person 2", "+5 more", "Everyone"])
+                ["Mine", "Person 8", "Zoé Example", "+5 more", "Everyone"])
             people.locator(".segmented-item[data-owner='p8']").click()
             expect(several).to_have_text("Person 8")
             expect(page).to_have_url(re.compile(r"[?&]owner=p8(&|$)"))
+            _phone_dark_people_sheet(browser, base, shots)
         finally:
             browser.close()
+
+
+def _search_pick_and_remove(page: Page, sheet) -> None:
+    """The people sheet on a fresh device (#1026): nothing listed until typed,
+    two people picked by part of their name, one removed by its chip and
+    offered again under Recent."""
+    box = sheet.locator(".owner-filter")
+    options, chips = sheet.locator(".owner-opt"), sheet.locator(".owner-chip")
+    hint = sheet.locator(".parent-empty")
+    expect(chips).to_have_count(0)
+    expect(options).to_have_count(0)
+    expect(hint).to_have_text("Type a name to find people")
+    box.fill("zoe")                                  # no case, no accent
+    expect(options).to_have_text(["Zoé Example"])
+    options.first.click()
+    expect(chips).to_have_text(["Mine", "Zoé Example"])
+    expect(hint).to_have_text("Everyone who matches is picked")
+    box.fill("SON 8")                                # any part of the name
+    expect(options).to_have_text(["Person 8"])
+    options.first.click()
+    expect(chips).to_have_text(["Mine", "Zoé Example", "Person 8"])
+    expect(page).to_have_url(re.compile(r"[?&]owner=p1%2Cp7%2Cp8"))
+    box.fill("nobody")
+    expect(hint).to_have_text("No one matches")
+    box.fill("")
+    expect(options).to_have_count(0)                 # both recent picks are chips
+    chips.filter(has_text="Zoé Example").click()
+    expect(chips).to_have_text(["Mine", "Person 8"])
+    expect(page).to_have_url(re.compile(r"[?&]owner=p1%2Cp8"))
+    expect(sheet.locator(".owner-recent-label")).to_be_visible()
+    expect(options).to_have_text(["Zoé Example"])
+
+
+def _phone_dark_people_sheet(browser: Browser, base: str, shots: Path) -> None:
+    """The same sheet by touch at 390px in dark: matches and chips are real
+    targets and nothing scrolls sideways."""
+    context = browser.new_context(
+        viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark",
+    )
+    try:
+        page = context.new_page()
+        page.goto(f"{base}/")
+        open_filter_sheet(page, "paneToday")
+        page.locator("#filterSheet .segmented-item[data-kind='more']").tap()
+        sheet = page.locator("#ownerDialog")
+        sheet.locator(".owner-filter").fill("person")
+        sheet.locator(".owner-opt[data-owner='p5']").tap()
+        sheet.locator(".owner-opt[data-owner='p6']").tap()
+        expect(sheet.locator(".owner-chip")).to_have_text(["Mine", "Person 5", "Person 6"])
+        assert_min_target(sheet.locator(".owner-chip, .owner-opt"))
+        assert_no_overlap(sheet.locator(".owner-chip, .owner-opt"))
+        assert_no_horizontal_overflow(page)
+        shot(page, shots / "story-05-board-22-phone-dark.png")
+    finally:
+        context.close()

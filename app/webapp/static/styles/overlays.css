@@ -179,8 +179,12 @@
 .parent-recent { display: flex; flex-direction: column; gap: var(--space-xs); }
 .parent-recent-list { max-height: none; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--line-muted); }
 .parent-recent .parent-list { flex: none; }
-/* The person row's "+N more": the parent picker's shell holding ticks. */
-.owner-list { max-height: min(52vh, 480px); overflow-y: auto; overscroll-behavior: contain; }
+/* The person row's "+N more" is the parent picker's shell: the picked as chips
+   over the search box, the people to add listed under it. */
+.owner-chips { display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); }
+.owner-chips[hidden], .owner-recent-label[hidden] { display: none; }
+.owner-chips .filter-pill { height: var(--row-sm); max-width: 100%; }
+.owner-chips .chip { max-width: 100%; }
 @media (max-width: 520px) {
   .detail-dialog.parent-dialog {
     width: 100vw;
@@ -192,7 +196,7 @@
     border-radius: 0;
   }
   .parent-card { box-sizing: border-box; min-height: 100%; border-radius: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
-  .parent-list, .owner-list { flex: 1 1 auto; max-height: none; }
+  .parent-list { flex: 1 1 auto; max-height: none; }
 }
 
 .keys-lead { margin: 0 0 10px; font-size: var(--font-caption); }

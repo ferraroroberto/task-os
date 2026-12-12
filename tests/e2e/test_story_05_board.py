@@ -235,7 +235,7 @@ def test_desktop_board_day(
     _walk_phone_today_landing_and_board_carousel(base, playwright, shots)
     _walk_second_member_phone(authed_webapp, playwright, shots)
     _walk_one_member(browser.browser_type)
-    _walk_many_members(browser.browser_type)
+    _walk_many_members(browser.browser_type, shots)
 
 
 _JSON = {"content-type": "application/json"}
