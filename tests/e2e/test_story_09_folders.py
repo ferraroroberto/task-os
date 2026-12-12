@@ -35,6 +35,20 @@ record links to:
 
 Issue #833 rides it too: the Links row leaves out a stored link whose URL a comment already shows (display only; the editor still lists every link), proven on a task built like an import leaves it, light and dark, desktop and phone.
 
+Issue #1022 rides it too (a task's folder is what a pasted screenshot is filed in): a
+screenshot pasted into the comment field waits as a thumbnail, goes with the comment into
+`<folder>/screens`, shows under it and is requested only when the task is open; a task with no folder
+refuses the paste; a moved file reads as missing; deleting the comment recycles the file; the phone
+attaches with a button:
+
+    docs/screenshots/story-09-folders-15-desktop.png  a pasted screenshot staged above the field
+    docs/screenshots/story-09-folders-16-desktop.png  the sent comment with its thumbnail
+    docs/screenshots/story-09-folders-17-desktop.png  no folder on the task: the paste is refused
+    docs/screenshots/story-09-folders-18-desktop.png  the file moved away: a missing tile, dark
+    docs/screenshots/story-09-folders-19-desktop.png  deleting the comment: the Recycle Bin line
+    docs/screenshots/story-09-folders-20-phone.png    phone: the attach button and a staged screenshot
+    docs/screenshots/story-09-folders-21-phone.png    phone: the sent comment, dark
+
 Issue #77 rides this walk (same surface: a chip that opens things through the
 per-PC opener, kept inside the <15-test budget): the AI-conversation chip —
 bot glyph on the row and its ⋯ menu's Open / Resume, the drawer chip's desktop
@@ -63,6 +77,7 @@ from playwright.sync_api import Browser, Page, expect
 from tests.conftest import write_test_config
 from tests.e2e._geometry import assert_no_horizontal_overflow
 from tests.e2e._port_pool import post_json
+from tests.e2e._screens_steps import paste_a_screenshot, phone_attach
 from tests.e2e._ui import copy_without_clipboard, leave_settings, open_links_editor
 from tests.e2e._uniform import (
     assert_code_off_canvas_subtle,
@@ -584,6 +599,8 @@ def test_open_a_folder(folder_webapp: FolderInstance, browser: Browser, shots: P
     ai_row, ai_url, drawer, pop, watering = _ai_chip_from_the_board(page, base, shots, drawer, pop)
     _ai_pill_dark_and_phone(page, ctx, browser, base, shots, ai_row, ai_url, drawer, folder_pill, inst, kitchen, pop, watering)
     _links_leave_out_comment_urls(browser, base)
+    paste_a_screenshot(browser, base, inst.od, shots)
+    phone_attach(browser, base, inst.od, shots)
 
 
 def _links_leave_out_comment_urls(browser: Browser, base: str) -> None:

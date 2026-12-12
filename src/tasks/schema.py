@@ -146,6 +146,14 @@ def set_folder_resolver(fn: FolderResolver | None) -> None:
     _folder_resolver = fn
 
 
+def resolve_folder(ref: str | None) -> str | None:
+    """The absolute path ``ref`` names on this machine, or ``None`` — no ref, no
+    resolver installed, or a placeholder this install does not know."""
+    if not ref or _folder_resolver is None:
+        return None
+    return _folder_resolver(str(ref))
+
+
 _folder_web_resolver: FolderResolver | None = None
 
 

@@ -353,7 +353,16 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .blocker-form { display: flex; gap: 6px; flex-wrap: nowrap; }
 .blocker-form .select-native { flex: 1 1 auto; min-width: 0; }
 .blocker-form .button-surface { white-space: nowrap; flex: none; }
-.comment-composer { display: flex; align-items: flex-end; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.comment-composer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+/* Screenshots waiting to be sent: a row of small thumbnails above the field, each
+   with its own remove. Hidden (and so absent from the layout) until one is staged. */
+.comment-staged { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.comment-staged[hidden] { display: none; }
+.comment-staged-item { position: relative; display: inline-flex; }
+.comment-staged-item img { display: block; width: 96px; height: 64px; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.comment-staged-remove { position: absolute; top: 2px; right: 2px; --icon-btn-box: 24px; background: var(--card); border-radius: var(--radius-pill); }
+/* The phone's attach button sits level with Send, at the field's height. */
+.comment-attach { flex: none; --icon-btn-box: var(--row-sm); }
 /* One line at the 44px row, growing with what is typed (`field-sizing`, a
    cap so a long comment scrolls inside it). `align-content` centres the text
    in the box, level with Send; `safe` keeps the first line reachable once the
@@ -412,6 +421,12 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .comment-author { color: var(--muted); }
 /* 28px box, 44px target: the vendored icon-button grows it with ::before. */
 .comment-more { --icon-btn-box: 28px; margin: -2px 0; }
+/* A comment's screenshots: thumbnails under its text, in the text's column, each
+   a link to the full image. A file that cannot be found draws a quiet tile. */
+.comment-screens { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
+.comment-screen { display: inline-flex; width: 160px; height: 100px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); }
+.comment-screen img { width: 100%; height: 100%; object-fit: cover; }
+.comment-screen-missing { align-items: center; justify-content: center; gap: var(--space-xs); padding: var(--space-sm); color: var(--muted); font-size: var(--font-body-sm); text-align: center; border-style: dashed; }
 /* The inline editor is the composer, re-pointed at an existing body: it wears
    `.comment-composer` + `.comment-input` + `.comment-send` and adds only what
    the composer has no need for — a textarea allowed to shrink now that TWO buttons share its row (without

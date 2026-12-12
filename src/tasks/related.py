@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import re
 import sqlite3
+from collections.abc import Sequence
 from typing import Any
 
 from src.clock import now_iso
@@ -16,6 +17,7 @@ from src.schema import (
     ISSUE_PROVIDERS,
     LINK_KINDS,
 )
+from src.tasks import attachments
 from src.tasks.queries import _person_task_ids, count_mirror_events, get_person, get_task
 from src.tasks.schema import (
     DEFAULT_ACTOR,
@@ -40,30 +42,49 @@ def add_comment(
     origin: str = "ui",
     ts: str | None = None,
     external_id: str | None = None,
+    screens: Sequence[bytes] = (),
 ) -> dict[str, Any]:
     """Append a comment (thread order = ``ts``).
 
     ``ts`` / ``external_id`` are the import path: a historical comment keeps
     its original timestamp and source id (dedupe key) and does **not** bump
     the task's ``updated_at`` — only a fresh comment (no ``ts``) does.
+
+    ``screens`` are pasted images, filed in the task's folder
+    (:mod:`src.tasks.attachments`): they are all checked before a byte is
+    written, and the files and the comment's rows land together — a comment of
+    screenshots alone needs no text. The returned comment carries ``screens``.
     """
-    _require_task(conn, task_id)
+    task = _require_task(conn, task_id)
     body = (body or "").strip()
-    if not body:
+    folder, prepared = attachments.prepare(task.get("folder_ref"), screens)
+    if not body and not prepared:
         raise ValidationError("comment body is required")
     if origin not in COMMENT_ORIGINS:
         raise ValidationError(f"origin must be one of {', '.join(COMMENT_ORIGINS)} (got {origin!r})")
     historical = ts is not None
     ts = ts or now_iso()
-    cur = conn.execute(
-        "INSERT INTO comments(task_id, author, ts, body, origin, external_id) VALUES (?,?,?,?,?,?)",
-        (task_id, author or DEFAULT_ACTOR, ts, body, origin, external_id),
-    )
-    if not historical:
-        conn.execute("UPDATE tasks SET updated_at = ? WHERE id = ?", (ts, task_id))
-    conn.commit()
+    saved = attachments.write_files(folder, prepared) if folder is not None else []
+    try:
+        cur = conn.execute(
+            "INSERT INTO comments(task_id, author, ts, body, origin, external_id) VALUES (?,?,?,?,?,?)",
+            (task_id, author or DEFAULT_ACTOR, ts, body, origin, external_id),
+        )
+        attachments.insert_rows(conn, int(cur.lastrowid), saved)
+        if not historical:
+            conn.execute("UPDATE tasks SET updated_at = ? WHERE id = ?", (ts, task_id))
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        attachments.discard(saved)
+        raise
     _touched(task_id)
-    return _row(conn.execute("SELECT * FROM comments WHERE id = ?", (cur.lastrowid,)).fetchone())  # type: ignore[return-value]
+    comment = _row(conn.execute("SELECT * FROM comments WHERE id = ?", (cur.lastrowid,)).fetchone())
+    assert comment is not None
+    comment["screens"] = attachments.screens_by_comment(conn, task_id).get(comment["id"], [])
+    if saved:
+        logger.info("ℹ️ comment %d on task %d: %d screenshot(s) filed", comment["id"], task_id, len(saved))
+    return comment
 
 
 def update_comment(
@@ -76,9 +97,12 @@ def update_comment(
     not re-attribute the comment. ``comments_au`` re-indexes ``comments_fts``,
     so search follows the new words; ``_touched`` re-exports the markdown file,
     so a stale mirror copy cannot resurrect the old line on the next import.
+    A comment holding screenshots may have its text cleared.
     """
     body = (body or "").strip()
-    if not body:
+    if not body and not conn.execute(
+        "SELECT 1 FROM comment_attachments WHERE comment_id = ?", (comment_id,)
+    ).fetchone():
         raise ValidationError("comment body is required")
     cur = conn.execute(
         "UPDATE comments SET body = ? WHERE id = ? AND task_id = ?", (body, comment_id, task_id)
@@ -91,12 +115,19 @@ def update_comment(
 
 
 def delete_comment(conn: sqlite3.Connection, task_id: int, comment_id: int) -> None:
-    cur = conn.execute(
-        "DELETE FROM comments WHERE id = ? AND task_id = ?", (comment_id, task_id)
-    )
-    conn.commit()
-    if cur.rowcount == 0:
+    """Delete a comment and, with it, its screenshots.
+
+    The files go to the Recycle Bin first and the rows after, so a file the bin
+    refuses leaves the comment (and its link to the file) standing.
+    """
+    task = _require_task(conn, task_id)
+    if conn.execute(
+        "SELECT 1 FROM comments WHERE id = ? AND task_id = ?", (comment_id, task_id)
+    ).fetchone() is None:
         raise NotFound(f"comment {comment_id} on task {task_id} not found")
+    attachments.trash_comment_files(conn, task.get("folder_ref"), comment_id)
+    conn.execute("DELETE FROM comments WHERE id = ? AND task_id = ?", (comment_id, task_id))
+    conn.commit()
     _touched(task_id)
 
 

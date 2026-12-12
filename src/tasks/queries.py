@@ -17,6 +17,7 @@ from src.schema import (
     CLOSED_SQL,
     CLOSED_STATUSES,
 )
+from src.tasks.attachments import screens_by_comment
 from src.tasks.schema import (
     ValidationError,
     _ancestors,
@@ -123,6 +124,10 @@ def get_task(conn: sqlite3.Connection, task_id: int) -> dict[str, Any]:
     )
     out["links"] = list_links(conn, task_id)
     out["comments"] = list_comments(conn, task_id)
+    # the drawer is the one reader of a comment's screenshots; a list never joins them
+    screens = screens_by_comment(conn, task_id)
+    for comment in out["comments"]:
+        comment["screens"] = screens.get(comment["id"], [])
     out["activity"] = list_activity(conn, task_id)
     return out
 
