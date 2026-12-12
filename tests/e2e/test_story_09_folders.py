@@ -80,7 +80,12 @@ import pytest
 from playwright.sync_api import Browser, Page, expect
 
 from tests.conftest import write_test_config
-from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow, assert_no_overlap, effective_rects
+from tests.e2e._geometry import (
+    assert_min_target,
+    assert_no_horizontal_overflow,
+    assert_no_overlap,
+    effective_rects,
+)
 from tests.e2e._port_pool import post_json
 from tests.e2e._screens_steps import edit_screenshots, paste_a_screenshot, phone_attach
 from tests.e2e._ui import copy_without_clipboard, leave_settings, open_links_editor
