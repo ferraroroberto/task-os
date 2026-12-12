@@ -785,7 +785,10 @@ surfaces:
         column (time today, *Yest.*, a short date), the text clamped to two lines (tap the row to
         open the rest), the author after the text only when it is somebody else, and one **···**
         menu with **Edit** (in place, Ctrl+Enter saves, Escape cancels) and **Delete** (asks first,
-        no undo). A comment with exactly one web link is that link: its text opens the URL in a
+        no undo). The editor also edits screenshots: each saved one is a thumbnail with its own
+        **×**, a paste (on the phone the **Attach a screenshot** button at the end of the thumbnail
+        row) adds more, and one **Save** applies text, removals (files to the Recycle Bin) and
+        additions together; **Cancel** or Escape changes nothing. A comment with exactly one web link is that link: its text opens the URL in a
         new window (the raw URL is not shown); a URL-only comment, several targets, a folder,
         an issue ref or an AI conversation keep chips. A pasted screenshot (Ctrl+V of an image into the
         comment field; on the phone an **Attach a screenshot** button beside **Send**) waits as a small

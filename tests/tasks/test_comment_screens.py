@@ -46,6 +46,16 @@ def trashed(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
 
 
 @pytest.fixture
+def refusing_bin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A Recycle Bin that takes nothing."""
+
+    def refuse(_path: Path | str) -> None:
+        raise OSError("refused")
+
+    monkeypatch.setattr(attachments, "send_to_recycle_bin", refuse)
+
+
+@pytest.fixture
 def folder(tmp_path: Path) -> Path:
     d = tmp_path / "work" / "kitchen"
     d.mkdir(parents=True)
@@ -148,15 +158,10 @@ def test_a_file_already_gone_does_not_block_the_delete(
 
 
 def test_a_refusing_recycle_bin_keeps_the_comment(
-    conn: sqlite3.Connection, folder: Path, monkeypatch: pytest.MonkeyPatch
+    conn: sqlite3.Connection, folder: Path, refusing_bin: None
 ) -> None:
     t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
     c = repo.add_comment(conn, t["id"], "see", screens=[_png()])
-
-    def refuse(_path: Path | str) -> None:
-        raise OSError("refused")
-
-    monkeypatch.setattr(attachments, "send_to_recycle_bin", refuse)
     with pytest.raises(attachments.ScreenTrashFailed):
         repo.delete_comment(conn, t["id"], c["id"])
     assert len(repo.list_comments(conn, t["id"])) == 1
@@ -172,6 +177,83 @@ def test_a_screenshot_only_comment_cannot_be_edited_to_nothing_without_one(
     with pytest.raises(repo.ValidationError):
         repo.update_comment(conn, t["id"], plain["id"], " ")
     assert repo.update_comment(conn, t["id"], shot["id"], " ")["body"] == ""
+
+
+def test_an_edit_removes_and_adds_screenshots_in_one_save(
+    conn: sqlite3.Connection, folder: Path, trashed: list[Path]
+) -> None:
+    t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
+    c = repo.add_comment(conn, t["id"], "tiles", screens=[_png(colour="blue"), _png(colour="green")])
+    wrong, keep = c["screens"]
+    edited = repo.update_comment(
+        conn, t["id"], c["id"], "tiles, right photo", screens=[_png(8, 8)], remove_screens=[wrong["id"]]
+    )
+    assert edited["body"] == "tiles, right photo"
+    assert [s["name"] for s in edited["screens"]] == ["2026-12-11_1945_2.png", "2026-12-11_1945_3.png"]
+    assert edited["screens"][0]["id"] == keep["id"]
+    assert [p.name for p in trashed] == ["2026-12-11_1945.png"]
+    assert sorted(p.name for p in (folder / "screens").iterdir()) == [s["name"] for s in edited["screens"]]
+
+
+def test_an_edit_can_leave_screenshots_alone_without_text_but_not_nothing(
+    conn: sqlite3.Connection, folder: Path, trashed: list[Path]
+) -> None:
+    t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
+    c = repo.add_comment(conn, t["id"], "see", screens=[_png()])
+    sid = c["screens"][0]["id"]
+    with pytest.raises(repo.ValidationError, match="body is required"):
+        repo.update_comment(conn, t["id"], c["id"], "", remove_screens=[sid])
+    assert trashed == [] and len(repo.get_task(conn, t["id"])["comments"][0]["screens"]) == 1
+    edited = repo.update_comment(conn, t["id"], c["id"], "", screens=[_png()], remove_screens=[sid])
+    assert edited["body"] == "" and len(edited["screens"]) == 1
+
+
+def test_a_removed_file_already_gone_never_takes_its_replacement(
+    conn: sqlite3.Connection, folder: Path, trashed: list[Path]
+) -> None:
+    t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
+    c = repo.add_comment(conn, t["id"], "see", screens=[_png()])
+    (folder / "screens" / "2026-12-11_1945.png").unlink()
+    edited = repo.update_comment(
+        conn, t["id"], c["id"], "see", screens=[_png(8, 8)], remove_screens=[c["screens"][0]["id"]]
+    )
+    assert trashed == [] and [s["width"] for s in edited["screens"]] == [8]
+    assert (folder / "screens" / "2026-12-11_1945.png").is_file()
+
+
+def test_a_refused_edit_writes_and_removes_nothing(
+    conn: sqlite3.Connection, folder: Path, trashed: list[Path]
+) -> None:
+    t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
+    c = repo.add_comment(conn, t["id"], "see", screens=[_png()])
+    other = repo.add_comment(conn, t["id"], "other", screens=[_png()])
+    sid = c["screens"][0]["id"]
+    before = sorted(p.name for p in (folder / "screens").iterdir())
+    with pytest.raises(repo.NotFound):
+        repo.update_comment(conn, t["id"], c["id"], "x", remove_screens=[other["screens"][0]["id"]])
+    with pytest.raises(repo.ValidationError, match="at most"):
+        repo.update_comment(conn, t["id"], c["id"], "x", screens=[_png()] * attachments.MAX_PER_COMMENT)
+    with pytest.raises(repo.ValidationError, match="PNG, JPEG, GIF or WebP"):
+        repo.update_comment(conn, t["id"], c["id"], "x", screens=[b"no"], remove_screens=[sid])
+    conn.execute("UPDATE tasks SET folder_ref = NULL WHERE id = ?", (t["id"],))
+    with pytest.raises(attachments.NoFolder, match="Set a folder on this task first"):
+        repo.update_comment(conn, t["id"], c["id"], "x", screens=[_png()])
+    assert trashed == [] and sorted(p.name for p in (folder / "screens").iterdir()) == before
+    assert repo.list_comments(conn, t["id"])[0]["body"] == "see"
+
+
+def test_a_refusing_recycle_bin_leaves_the_edit_unapplied(
+    conn: sqlite3.Connection, folder: Path, refusing_bin: None
+) -> None:
+    t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
+    c = repo.add_comment(conn, t["id"], "see", screens=[_png()])
+    with pytest.raises(attachments.ScreenTrashFailed):
+        repo.update_comment(
+            conn, t["id"], c["id"], "new", screens=[_png()], remove_screens=[c["screens"][0]["id"]]
+        )
+    [left] = repo.get_task(conn, t["id"])["comments"]
+    assert left["body"] == "see" and [s["id"] for s in left["screens"]] == [c["screens"][0]["id"]]
+    assert [p.name for p in (folder / "screens").iterdir()] == ["2026-12-11_1945.png"]
 
 
 @pytest.fixture
@@ -202,6 +284,20 @@ def test_api_paste_serve_and_delete(client: TestClient, folder: Path, trashed: l
     assert client.delete(f"/api/tasks/{tid}/comments/{cid}").status_code == 200
     assert len(trashed) == 1
     assert client.get(f"/api/tasks/{tid}/comments/{cid}/screens/{sid}").status_code == 404
+
+
+def test_api_an_edit_swaps_a_screenshot(client: TestClient, folder: Path, trashed: list[Path]) -> None:
+    tid = _task(client, "{work}/kitchen")
+    c = client.post(f"/api/tasks/{tid}/comments", json={"body": "hi", "screens": [_b64(_png())]}).json()
+    old = c["screens"][0]["id"]
+    r = client.patch(
+        f"/api/tasks/{tid}/comments/{c['id']}",
+        json={"body": "hi", "screens": ["data:image/png;base64," + _b64(_png(8, 8))], "remove_screens": [old]},
+    )
+    assert r.status_code == 200, r.text
+    assert [s["width"] for s in r.json()["screens"]] == [8] and len(trashed) == 1
+    assert len(list((folder / "screens").iterdir())) == 1
+    assert client.get(f"/api/tasks/{tid}/comments/{c['id']}/screens/{old}").status_code == 404
 
 
 def test_api_no_folder_is_the_clear_422(client: TestClient, tmp_path: Path) -> None:

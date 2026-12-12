@@ -11,12 +11,14 @@ The rules, so nothing else needs to know them:
   format — neither name nor type comes from the client, the bytes are decoded;
 - the database holds the link (path relative to the task's folder, byte size,
   pixel size), never the image bytes;
-- deleting a comment sends its files to the Recycle Bin (a file already gone is
-  skipped) before its rows go, so a mistaken delete is recoverable;
+- deleting a comment, or removing one screenshot while editing it, sends the
+  files to the Recycle Bin (a file already gone is skipped) before the rows go,
+  so a mistaken delete is recoverable;
 - a file moved or renamed outside the app leaves the comment intact: the row
   stays and :func:`resolve_screen` finds nothing to serve.
 
-Part of the ``src.tasks`` package; :func:`src.tasks.related.add_comment` and
+Part of the ``src.tasks`` package; :func:`src.tasks.related.add_comment`,
+:func:`~src.tasks.related.update_comment` and
 :func:`~src.tasks.related.delete_comment` are the entry points.
 """
 
@@ -128,15 +130,18 @@ def _decode(data: bytes) -> Prepared:
     return Prepared(data, ext, width, height)
 
 
-def prepare(folder_ref: str | None, images: Sequence[bytes]) -> tuple[Path | None, list[Prepared]]:
+def prepare(
+    folder_ref: str | None, images: Sequence[bytes], *, held: int = 0
+) -> tuple[Path | None, list[Prepared]]:
     """Check everything a paste needs before any file is written.
 
     Returns the folder and the decoded images; no images → ``(None, [])`` without
-    looking at the folder, so a plain comment never depends on one.
+    looking at the folder, so a plain comment never depends on one. ``held`` is
+    how many screenshots the comment keeps beside the new ones.
     """
     if not images:
         return None, []
-    if len(images) > MAX_PER_COMMENT:
+    if held + len(images) > MAX_PER_COMMENT:
         raise ValidationError(f"at most {MAX_PER_COMMENT} screenshots per comment")
     if not (folder_ref or "").strip():
         raise NoFolder("Set a folder on this task first")
@@ -195,6 +200,17 @@ def insert_rows(conn: sqlite3.Connection, comment_id: int, saved: Sequence[Saved
     )
 
 
+def comment_files(conn: sqlite3.Connection, comment_id: int) -> dict[int, str]:
+    """``attachment id → stored path`` for one comment's screenshots."""
+    rows = conn.execute("SELECT id, rel_path FROM comment_attachments WHERE comment_id = ?", (comment_id,))
+    return {int(r["id"]): r["rel_path"] for r in rows}
+
+
+def delete_rows(conn: sqlite3.Connection, ids: Sequence[int]) -> None:
+    """Drop these screenshots' rows; the caller's transaction commits."""
+    conn.executemany("DELETE FROM comment_attachments WHERE id = ?", [(i,) for i in ids])
+
+
 def screens_by_comment(conn: sqlite3.Connection, task_id: int) -> dict[int, list[dict[str, Any]]]:
     """``comment id → its screenshots`` for one task, oldest first — one query, no file read."""
     out: dict[int, list[dict[str, Any]]] = {}
@@ -210,22 +226,19 @@ def screens_by_comment(conn: sqlite3.Connection, task_id: int) -> dict[int, list
     return out
 
 
-def trash_comment_files(conn: sqlite3.Connection, folder_ref: str | None, comment_id: int) -> int:
-    """Send a comment's screenshot files to the Recycle Bin; returns how many went.
+def trash_files(folder_ref: str | None, rel_paths: Sequence[str]) -> int:
+    """Send these screenshot files to the Recycle Bin; returns how many went.
 
     A file that is already gone is skipped (it was moved or deleted outside the
     app); a file the Recycle Bin refuses raises :class:`ScreenTrashFailed` so the
     comment, still pointing at it, is kept rather than orphaning it.
     """
-    rows = conn.execute(
-        "SELECT rel_path FROM comment_attachments WHERE comment_id = ?", (comment_id,)
-    ).fetchall()
-    if not rows:
+    if not rel_paths:
         return 0
     folder = task_folder(folder_ref)
     moved = 0
-    for row in rows:
-        path = _inside(folder, row["rel_path"]) if folder else None
+    for rel_path in rel_paths:
+        path = _inside(folder, rel_path) if folder else None
         if path is None or not path.is_file():
             continue
         try:

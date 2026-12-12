@@ -38,7 +38,7 @@ export function commentComposer(ctx, t, pinned) {
   const send = formButton(composer, 'button-primary comment-send', icon('send-horizontal') + ' Send', { track: 'drawer.comment-send' });
   send.setAttribute('aria-label', 'Send comment');
   send.title = 'Send (Ctrl+Enter)';
-  const screens = stageScreens(composer, ta, t, pinned);
+  const screens = stageScreens(composer, ta, t, { attachButton: pinned });
   composer.append(ta);
   if (screens.button) composer.append(screens.button);
   composer.append(send);
@@ -72,8 +72,13 @@ export function commentComposer(ctx, t, pinned) {
  *  line beside it — so the thread never grows a second control vocabulary and
  *  the phone never spends a row on a button bar. Save keeps the accent tint
  *  (the committing action) as *colour only*; the geometry stays Send's.
+ *
+ *  Screenshots are edited here too: saved ones can be removed and new ones
+ *  pasted (on the phone, attached), all applied by the one Save. Cancel drops
+ *  the lot without a request.
+ *  @param {boolean} pinned  the phone's
  */
-function commentEditor(ctx, t, c) {
+function commentEditor(ctx, t, c, pinned) {
   const wrap = document.createElement('div');
   wrap.className = 'comment-composer comment-edit-wrap';
   const ta = document.createElement('textarea');
@@ -81,24 +86,44 @@ function commentEditor(ctx, t, c) {
   ta.rows = 2;
   ta.value = c.body;
   ta.setAttribute('aria-label', 'Edit comment by ' + c.author);
-  ta.title = 'Ctrl+Enter to save, Escape to cancel';
-  const cancel = function () { ctx.editingCommentId = null; ctx.render(); };
+  ta.title = 'Ctrl+Enter to save, Escape to cancel; paste a screenshot to attach it';
+  wrap.append(ta);
+  const screens = stageScreens(wrap, ta, t, { attachButton: pinned, comment: c });
+  // a second Save while one is in flight would file the same screenshots twice
+  let saving = false;
+  const cancel = function () {
+    if (saving) return;
+    screens.clear();
+    ctx.editingCommentId = null;
+    ctx.render();
+  };
   const save = async function () {
+    if (saving) return;
     const v = ta.value.trim();
-    if (!v) { toast('A comment cannot be empty', 'error'); ta.focus(); return; }
-    if (v === c.body) { cancel(); return; }
+    const removed = screens.removed();
+    if (!v && !screens.count() && !screens.kept()) { toast('A comment cannot be empty', 'error'); ta.focus(); return; }
+    if (v === c.body && !screens.count() && !removed.length) { cancel(); return; }
+    saving = true;
+    saveBtn.disabled = true;
     try {
-      await api('/api/tasks/' + t.id + '/comments/' + c.id, { method: 'PATCH', body: { body: v } });
+      const body = { body: v };
+      if (screens.count()) body.screens = await screens.encoded();
+      if (removed.length) body.remove_screens = removed;
+      await api('/api/tasks/' + t.id + '/comments/' + c.id, { method: 'PATCH', body: body });
       // only now: a failed save leaves the editor open with the text still in
       // it, so a rejected or dropped request never eats what was typed
+      screens.clear();
       ctx.editingCommentId = null;
       await ctx.refresh();
       ctx.opts.onChanged();
     } catch (err) {
       toast(err.message || 'Edit failed', 'error');
+    } finally {
+      saving = false;
+      saveBtn.disabled = false;
     }
   };
-  ta.addEventListener('keydown', function (ev) {
+  wrap.addEventListener('keydown', function (ev) {
     // stopPropagation for the same reason the link-label editor does it: the
     // handlers below re-render the drawer synchronously and detach this
     // textarea, so app.js's document-level Escape would no longer see a field
@@ -122,7 +147,7 @@ function commentEditor(ctx, t, c) {
   cancelBtn.title = 'Escape';
   cancelBtn.textContent = 'Cancel';
   cancelBtn.addEventListener('click', cancel);
-  wrap.append(ta, saveBtn, cancelBtn);
+  wrap.append(saveBtn, cancelBtn);
   requestAnimationFrame(function () {
     ta.focus();
     ta.setSelectionRange(ta.value.length, ta.value.length);
@@ -198,7 +223,7 @@ function commentMenuItems(ctx, t, c) {
  *  (two lines, a tap on the row opens the rest), the author after it only when
  *  it is somebody else, and one "···" for edit and delete. An edit swaps the
  *  text for the inline editor; author, time and origin never change under it. */
-function commentRow(ctx, t, c) {
+function commentRow(ctx, t, c, pinned) {
   const row = document.createElement('article');
   row.className = 'comment';
   row.dataset.commentId = String(c.id);
@@ -210,7 +235,7 @@ function commentRow(ctx, t, c) {
   row.appendChild(when);
   if (ctx.editingCommentId === c.id) {
     row.classList.add('is-editing');
-    row.appendChild(commentEditor(ctx, t, c));
+    row.appendChild(commentEditor(ctx, t, c, pinned));
     return row;
   }
   const bodyEl = document.createElement('div');
@@ -262,7 +287,7 @@ export function commentsSection(ctx, t, pinned) {
   const clist = document.createElement('div');
   clist.className = 'comment-list';
   const shown = ctx.commentsAll ? ordered : ordered.slice(0, RECENT_COMMENTS);
-  shown.forEach(function (c) { clist.appendChild(commentRow(ctx, t, c)); });
+  shown.forEach(function (c) { clist.appendChild(commentRow(ctx, t, c, pinned)); });
   menu.endRender();
   if (!ordered.length) {
     const none = document.createElement('p');
