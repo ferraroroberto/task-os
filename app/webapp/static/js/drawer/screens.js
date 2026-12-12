@@ -40,8 +40,9 @@ function missingTile(name, label) {
   return gone;
 }
 
-/** One thumbnail of the staging strip, with its own remove. */
-function stagedCell(url, alt, track, label, onRemove) {
+/** One thumbnail of the staging strip, with its own remove. `isSaved` tells a
+ *  screenshot the comment already holds from one only staged. */
+function stagedCell(url, alt, label, isSaved, onRemove) {
   const cell = document.createElement('span');
   cell.className = 'comment-staged-item';
   const img = document.createElement('img');
@@ -51,12 +52,52 @@ function stagedCell(url, alt, track, label, onRemove) {
   const drop = document.createElement('button');
   drop.type = 'button';
   drop.className = 'icon-button comment-staged-remove';
-  drop.dataset.track = track;
+  if (isSaved) drop.dataset.track = 'drawer.screen-remove';
+  else drop.dataset.track = 'drawer.screen-unstage';
   drop.setAttribute('aria-label', label);
   drop.innerHTML = icon('x');
   drop.addEventListener('click', onRemove);
   cell.append(img, drop);
   return cell;
+}
+
+/** Hands the images of a paste into the comment box to `add`; a text paste is left alone. */
+function takePastedImages(ta, add) {
+  ta.addEventListener('paste', function (ev) {
+    const items = ev.clipboardData ? Array.from(ev.clipboardData.items) : [];
+    const images = items
+      .filter(function (it) { return it.kind === 'file' && it.type.startsWith('image/'); })
+      .map(function (it) { return it.getAsFile(); })
+      .filter(Boolean);
+    if (!images.length) return;
+    ev.preventDefault();
+    add(images);
+  });
+}
+
+/** The phone's attach button and the hidden file input it opens. */
+function attachPicker(t, add) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = true;
+  input.hidden = true;
+  input.addEventListener('change', function () {
+    add(Array.from(input.files || []));
+    input.value = '';
+  });
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon-button comment-attach';
+  button.dataset.track = 'drawer.screen-attach';
+  button.setAttribute('aria-label', 'Attach a screenshot');
+  button.title = 'Attach a screenshot';
+  button.innerHTML = icon('image');
+  button.addEventListener('click', function () {
+    if (!t.folder_ref) { toast(NO_FOLDER, 'error'); return; }
+    input.click();
+  });
+  return { input: input, button: button };
 }
 
 /** Adds screenshot staging to a comment composer, or to the inline editor.
@@ -92,19 +133,18 @@ export function stageScreens(composer, ta, t, opts) {
     strip.replaceChildren();
     saved.forEach(function (s) {
       strip.appendChild(stagedCell(screenUrl(t.id, comment.id, s), 'Screenshot ' + s.name,
-        'drawer.screen-remove', 'Remove screenshot ' + s.name, function () {
+        'Remove screenshot ' + s.name, true, function () {
           saved.splice(saved.indexOf(s), 1);
           removed.push(s.id);
           redraw();
         }));
     });
     staged.forEach(function (item) {
-      strip.appendChild(stagedCell(item.url, 'Screenshot to attach',
-        'drawer.screen-unstage', 'Remove screenshot', function () {
-          URL.revokeObjectURL(item.url);
-          staged.splice(staged.indexOf(item), 1);
-          redraw();
-        }));
+      strip.appendChild(stagedCell(item.url, 'Screenshot to attach', 'Remove screenshot', false, function () {
+        URL.revokeObjectURL(item.url);
+        staged.splice(staged.indexOf(item), 1);
+        redraw();
+      }));
     });
     if (comment && button) strip.appendChild(button);
     strip.hidden = !strip.childElementCount;
@@ -120,39 +160,12 @@ export function stageScreens(composer, ta, t, opts) {
     draw();
   }
 
-  ta.addEventListener('paste', function (ev) {
-    const items = ev.clipboardData ? Array.from(ev.clipboardData.items) : [];
-    const images = items
-      .filter(function (it) { return it.kind === 'file' && it.type.startsWith('image/'); })
-      .map(function (it) { return it.getAsFile(); })
-      .filter(Boolean);
-    if (!images.length) return;
-    ev.preventDefault();
-    add(images);
-  });
+  takePastedImages(ta, add);
 
   if (opts.attachButton) {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.multiple = true;
-    input.hidden = true;
-    input.addEventListener('change', function () {
-      add(Array.from(input.files || []));
-      input.value = '';
-    });
-    button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'icon-button comment-attach';
-    button.dataset.track = 'drawer.screen-attach';
-    button.setAttribute('aria-label', 'Attach a screenshot');
-    button.title = 'Attach a screenshot';
-    button.innerHTML = icon('image');
-    button.addEventListener('click', function () {
-      if (!t.folder_ref) { toast(NO_FOLDER, 'error'); return; }
-      input.click();
-    });
-    composer.appendChild(input);
+    const picker = attachPicker(t, add);
+    button = picker.button;
+    composer.appendChild(picker.input);
   }
   composer.prepend(strip);
   draw();
