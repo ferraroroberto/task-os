@@ -31,7 +31,7 @@ app/webapp/static/        the PWA: index.html, login.html, styles/ (fleet tokens
                           palette.js (Ctrl+K), format.js, api.js, toast.js, collapsible.js (the runtime disclosure cards),
                           manifest, icons/, _vendored/
 app/tray/                 tray.py + vendored single_instance.py / watchdog.py
-src/                      schema.py (versioned migrations) · db.py (get_db, WAL) · tasks/ (domain rules + write hooks: schema · queries · mutations · related · labels · history, digest and digest_calendar, the read-only History feed, period digest and its calendar-time section) · tasks_repo.py (re-export shim over it)
+src/                      schema.py (versioned migrations) · db.py (get_db, WAL) · tasks/ (domain rules + write hooks: schema · queries · mutations · related · attachments (a comment's screenshots, filed in the task's folder) · labels · history, digest and digest_calendar, the read-only History feed, period digest and its calendar-time section) · tasks_repo.py (re-export shim over it)
                           members/ (people.py: a member, its id and name rules, the legacy your_name migration · edit.py: add, rename, remove, You are)
                           dates.py (natural dates, recurrence) · quick_add.py (one-line parser) · cli.py (the `tasks` parser + one handler per command) · cli_support/ (its HTTP / local backends · its text formatters) · config.py
                           hub_probe.py (the cached TCP reachability probe the AI, voice and enrich clients share) · voice.py (voice quick-add: the hub transcribes, local whisper only as fallback) · enrich.py (the
@@ -61,7 +61,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           install/ (the per-PC install: config_merge.py — configs from samples, missing keys only when harmless · machine.py — opener + opt-in sign-in start · requirements.py · checklist.py · __main__.py)
                           ps_script.py (starts a repo .ps1 under any execution policy, AllSigned included, without overriding it)
                           disk_cleanup/ (the read-only half of the disk cleanup playbook — `python -m src.disk_cleanup report|plan|recheck`: source.py confirms folder-explorer's current scan and reads its API · classify.py the category of a path and what is never offered · report.py ranked candidates · plan.py the exact dry-run plan and the recheck · render.py the text views; it holds no delete code)
-                          runtime/ (files.py: the one writer for runtime files whose path a caller names, refusing any path under a code folder at run time · checkout.py: whether this is a linked git worktree) · logger.py · static_versioning.py
+                          runtime/ (files.py: the one writer for runtime files whose path a caller names, refusing any path under a code folder at run time · checkout.py: whether this is a linked git worktree · recycle.py: a file to the Recycle Bin, never a hard delete) · logger.py · static_versioning.py
 assets/opener/            the per-PC folder opener: opener.js (the registered launcher) · opener.ps1 (resume; the launcher without Script Host) · opener.cmd (the fallback) · install.txt (one-line PowerShell
                           install / uninstall) · install_opener.py (same via winreg) · README.md
 assets/prompts/           the text an AI is handed: period-digest.toml (the parts of what History's Copy for AI puts in front of the digest, assembled per section; src/tasks/digest.py)
@@ -110,7 +110,7 @@ Every offender that existed on adoption is recorded in `.structure-ratchet-basel
 
 ### Where new code goes
 
-- A new endpoint: `app/webapp/routers/<concern>.py`, parsing the request and returning the response; the rule lives in `src/` (domain rules in `src/tasks/` — a read in `queries.py`, a task write in `mutations.py`, a comment / link / issue-ref / person write in `related.py`; callers import through the `src/tasks_repo.py` shim — time-tracker rules in `src/time_repo.py`).
+- A new endpoint: `app/webapp/routers/<concern>.py`, parsing the request and returning the response; the rule lives in `src/` (domain rules in `src/tasks/` — a read in `queries.py`, a task write in `mutations.py`, a comment / link / issue-ref / person write in `related.py`, a comment's pasted screenshots in `attachments.py`; callers import through the `src/tasks_repo.py` shim — time-tracker rules in `src/time_repo.py`).
 - A new view: its own stylesheet under `app/webapp/static/styles/` linked from both `index.html` and `login.html`, and its own script beside the other views' scripts. Never a new block in `base.css` or another view's sheet.
 - A new logic module: `src/` sits near its flat-directory cap (38 of 40), so a new module goes in a domain subpackage (`src/<domain>/`, as `src/search/`, `src/ai/` and `src/issues/` already are), not beside the flat ones.
 - A new test: `tests/` sits one module under its cap (39 of 40), so a new file goes in a subfolder named for its subject (`tests/gates/` for the gate wrappers' tests, `tests/e2e/` for stories), with an `__init__.py`.

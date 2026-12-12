@@ -11,6 +11,7 @@ import { fmtCommentWhen, fmtTs, linkify, singleLink } from '../../format.js';
 import { keyHint } from '../../snooze.js';
 import { toast } from '../../toast.js';
 import { formButton, section } from './dom.js';
+import { screenThumbs, stageScreens } from './screens.js';
 
 // One menu for the whole thread: at most one comment's menu is open at a time.
 const menu = createRowMenu({ className: 'comment-menu' });
@@ -20,7 +21,9 @@ const menu = createRowMenu({ className: 'comment-menu' });
 const RECENT_COMMENTS = 3;
 
 /** The new-comment form: Ctrl+Enter sends, origin=ui. Send is the drawer's
- *  one primary button, labelled, at the field's own 44px height.
+ *  one primary button, labelled, at the field's own 44px height. A pasted image
+ *  (or, on the phone, the attach button's) rides along as a screenshot filed in
+ *  the task's folder; screenshots alone make a comment too.
  *  @param {boolean} pinned  the phone's: pinned to the drawer's foot */
 export function commentComposer(ctx, t, pinned) {
   const composer = document.createElement('form');
@@ -31,19 +34,25 @@ export function commentComposer(ctx, t, pinned) {
   ta.placeholder = 'Comment or paste a link…';
   ta.setAttribute('aria-label', 'New comment');
   ta.setAttribute('aria-keyshortcuts', 'Control+Enter');
-  ta.title = 'Ctrl+Enter to send; links become chips';
+  ta.title = 'Ctrl+Enter to send; links become chips; paste a screenshot to attach it';
   const send = formButton(composer, 'button-primary comment-send', icon('send-horizontal') + ' Send', { track: 'drawer.comment-send' });
   send.setAttribute('aria-label', 'Send comment');
   send.title = 'Send (Ctrl+Enter)';
-  composer.append(ta, send);
+  const screens = stageScreens(composer, ta, t, pinned);
+  composer.append(ta);
+  if (screens.button) composer.append(screens.button);
+  composer.append(send);
   composer.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     const bodyText = ta.value.trim();
-    if (!bodyText) return;
+    if (!bodyText && !screens.count()) return;
     send.disabled = true;
     try {
-      await api('/api/tasks/' + t.id + '/comments', { method: 'POST', body: { body: bodyText, origin: 'ui' } });
+      const body = { body: bodyText, origin: 'ui' };
+      if (screens.count()) body.screens = await screens.encoded();
+      await api('/api/tasks/' + t.id + '/comments', { method: 'POST', body: body });
       ta.value = '';
+      screens.clear();
       await ctx.refresh();
       ctx.opts.onChanged();
     } catch (err) {
@@ -123,10 +132,14 @@ function commentEditor(ctx, t, c) {
 
 /** Delete: asks first, as Delete task does — there is no undo. */
 async function deleteComment(ctx, t, c) {
+  const n = (c.screens || []).length;
   const preview = c.body.length > 80 ? c.body.slice(0, 80).trim() + '…' : c.body;
   const ok = await confirmDialog({
     title: 'Delete this comment?',
-    lines: ['"' + preview + '"', 'This cannot be undone.'],
+    lines: [
+      preview ? '"' + preview + '"' : n + (n === 1 ? ' screenshot' : ' screenshots'),
+      n ? 'Its ' + (n === 1 ? 'screenshot goes' : 'screenshots go') + ' to the Recycle Bin.' : 'This cannot be undone.',
+    ],
     action: 'Delete',
   });
   if (!ok || !ctx.current || ctx.current.id !== t.id) return;
@@ -222,6 +235,8 @@ function commentRow(ctx, t, c) {
   more.innerHTML = icon('ellipsis');
   row.appendChild(more);
   menu.attach('comment-' + c.id, more, commentMenuItems(ctx, t, c));
+  const thumbs = screenThumbs(t.id, c);
+  if (thumbs) row.appendChild(thumbs);
   return row;
 }
 

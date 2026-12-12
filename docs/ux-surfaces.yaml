@@ -787,7 +787,15 @@ surfaces:
         menu with **Edit** (in place, Ctrl+Enter saves, Escape cancels) and **Delete** (asks first,
         no undo). A comment with exactly one web link is that link: its text opens the URL in a
         new window (the raw URL is not shown); a URL-only comment, several targets, a folder,
-        an issue ref or an AI conversation keep chips.
+        an issue ref or an AI conversation keep chips. A pasted screenshot (Ctrl+V of an image into the
+        comment field; on the phone an **Attach a screenshot** button beside **Send**) waits as a small
+        thumbnail above the field, each with its own **×**, and goes with the comment: it is filed in
+        the task's own folder, in a `screens` subfolder, and screenshots alone make a comment. A
+        task with no folder refuses the paste (*Set a folder on this task first*) and nothing is
+        written. A comment's screenshots show as thumbnails under its text (a tap opens the full
+        image in a new tab), loaded only when the task is open; a file moved away shows a dashed
+        *Screenshot missing* tile and the comment stays. Deleting a comment says its screenshots go
+        to the Recycle Bin, and sends them there.
   - id: drawer.activity
     area: drawer
     title: Activity

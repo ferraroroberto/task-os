@@ -15,7 +15,10 @@
     POST   /api/tasks/{id}/move          {parent_id | null}
     POST   /api/tasks/{id}/done          complete (recurring → roll due)
     GET    /api/tasks/{id}/comments      thread order
-    POST   /api/tasks/{id}/comments      {body, origin?, author?} → 201
+    POST   /api/tasks/{id}/comments      {body, origin?, author?, screens?: [base64 image]} → 201;
+                                         a screenshot is filed in the task's folder (422 no_folder
+                                         when it names none, folder_unreachable when it is not here)
+    GET    /api/tasks/{id}/comments/{cid}/screens/{sid}   the file, from inside the task's folder only
     PATCH  /api/tasks/{id}/comments/{cid} {body} — text only; author/ts/origin stay
     DELETE /api/tasks/{id}/comments/{cid}
     GET    /api/tasks/{id}/links
@@ -75,11 +78,13 @@ envelope via the app-level ``RepoError`` handler.
 
 from __future__ import annotations
 
+import base64
 import sqlite3
 from datetime import date
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.webapp.routers._helpers import require_feature, resolve_actor
@@ -89,7 +94,7 @@ from src.ai.digest_summary import offers_summary, summarize_digest
 from src.dates import DateParseError, parse_date
 from src.db import get_db
 from src.search.folder_explorer import FILED_TIMEOUT_S, FolderExplorerClient
-from src.tasks import digest_calendar
+from src.tasks import attachments, digest_calendar
 
 router = APIRouter(prefix="/api", tags=["tasks"])
 
@@ -188,9 +193,12 @@ class ActorBody(BaseModel):
 
 
 class CommentBody(BaseModel):
-    body: str
+    #: may be empty when the comment is screenshots alone
+    body: str = ""
     origin: str = "ui"
     author: str | None = None
+    #: pasted images, base64 (a ``data:`` prefix is tolerated); filed in the task's folder
+    screens: list[str] = []
 
 
 class CommentEditBody(BaseModel):
@@ -535,8 +543,27 @@ def add_comment(
     task_id: int, body: CommentBody, request: Request, db: sqlite3.Connection = Depends(get_db)
 ) -> dict[str, Any]:
     return repo.add_comment(
-        db, task_id, body.body, author=resolve_actor(request, body.author), origin=body.origin
+        db, task_id, body.body, author=resolve_actor(request, body.author), origin=body.origin,
+        screens=[_decode_screen(raw) for raw in body.screens],
     )
+
+
+def _decode_screen(raw: str) -> bytes:
+    """One base64 image out of the JSON body; a ``data:image/…;base64,`` prefix is dropped."""
+    try:
+        return base64.b64decode(raw.split(",", 1)[-1], validate=True)
+    except ValueError as exc:
+        raise repo.ValidationError("a screenshot is not valid base64") from exc
+
+
+@router.get("/tasks/{task_id}/comments/{comment_id}/screens/{screen_id}")
+def comment_screen(
+    task_id: int, comment_id: int, screen_id: int, db: sqlite3.Connection = Depends(get_db)
+) -> FileResponse:
+    """One screenshot's file, served only from inside the task's own folder."""
+    task = repo.get_task(db, task_id)
+    path, media_type = attachments.resolve_screen(db, task_id, comment_id, screen_id, task.get("folder_ref"))
+    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "private, no-cache"})
 
 
 @router.patch("/tasks/{task_id}/comments/{comment_id}")

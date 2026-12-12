@@ -170,3 +170,34 @@ The cause, confirmed in `src/imports/sharepoint.py`: the import writes a `web` l
 - [x] Measured through a registered scheme and `ShellExecute`, as a browser hands it over, seven interleaved runs each, the box under load: plain path 948 ms → 252 ms (median), accented path 1696 ms → 727 ms; the shell opening the same folders with no opener at all took 552 and 610 ms. Apart from Explorer's own, no other window appeared.
 - [x] Walked through the registered throwaway scheme: a folder beside a same-named `.cmd` and `.exe` (nothing ran), a folder named `prog.exe`, an awkward name, a program revealed and not started, the not-synced popup, two links with a raw quote (refused, nothing ran), a folder already open (a new window). The pasted install line ran in Windows PowerShell and PowerShell 7 against a throwaway key and folder, and in both degraded modes with its self-test made to fail.
 - [ ] Not verified: the click from a real browser tab (that its window comes to the front), the owner's other computers, and a PC where policy really blocks Windows Script Host.
+
+---
+
+## Amendment — 2026-12-12: a screenshot pasted into a comment is filed in the task's folder (#1022)
+
+The story is unchanged (a task's folder is a real place); what it now also holds is the screenshots its comments carry. The leg rides the folders instance because that is the one whose `{onedrive}` placeholder points at a real temp tree.
+
+**Test:** `tests/e2e/test_story_09_folders.py` → `tests/e2e/_screens_steps.py` (the same Chromium walk, a leg at its end; no new e2e test). Unit coverage: `tests/tasks/test_comment_screens.py` (the rules and the route), `tests/runtime/test_recycle.py` (the real Recycle Bin call, `windows_only`).
+
+**Steps → expected**
+
+1. A task with a folder; Ctrl+V of an image into the comment field → the image waits as a thumbnail above the field with a remove ×; nothing is written yet (no `screens` folder).
+2. Type text, Ctrl+Enter → the comment shows its thumbnail; the file is `<folder>/screens/<timestamp>.png` and the comment's `screens` row names it relative to the folder. Boards and reloads on a list view request no `/screens/` URL; opening the task requests exactly its one image.
+3. A task with no folder: the same paste raises *Set a folder on this task first*, stages nothing, and the same POST answers 422 `no_folder`; no `screens` folder appears anywhere and the task keeps no comment.
+4. The file renamed outside the app → the comment still renders and its screenshot is a dashed *Screenshot missing* tile (light, then dark).
+5. ··· → Delete → the confirm names the Recycle Bin → Delete: the comment, its row and its file are gone.
+6. Phone (390 wide, touch): the **Attach a screenshot** button sits beside Send at a 44px target; choosing a file stages it, Send files it, no horizontal overflow, light and dark.
+
+| Step | Shot |
+| --- | --- |
+| 1 pasted screenshot staged above the field | [story-09-folders-15-desktop.png](../screenshots/story-09-folders-15-desktop.png) |
+| 2 the sent comment with its thumbnail | [story-09-folders-16-desktop.png](../screenshots/story-09-folders-16-desktop.png) |
+| 3 no folder: the paste is refused | [story-09-folders-17-desktop.png](../screenshots/story-09-folders-17-desktop.png) |
+| 4 the file moved away: a missing tile (dark) | [story-09-folders-18-desktop.png](../screenshots/story-09-folders-18-desktop.png) |
+| 5 deleting the comment: the Recycle Bin line | [story-09-folders-19-desktop.png](../screenshots/story-09-folders-19-desktop.png) |
+| 6 phone: attach button and a staged screenshot | [story-09-folders-20-phone.png](../screenshots/story-09-folders-20-phone.png) |
+| 6 phone: the sent comment (dark) | [story-09-folders-21-phone.png](../screenshots/story-09-folders-21-phone.png) |
+
+The phone's composer gained the attach button, so the two earlier phone shots that frame it (`story-09-folders-7-phone.png`, `story-11-ai-links-4-phone.png`) were re-baselined; nothing else in them moved.
+
+**Result — 2026-12-12:** walked by the automated Chromium leg against a disposable instance and read back on screen for every shot above (paste staged, filed on disk, thumbnail decoded, refusal, missing tile, delete). The real `SHFileOperationW` call is exercised by the `windows_only` unit test. **Not verified:** the Mac Trash path (written for the Mac nightly, run on no Mac here); a paste from a real clipboard on a real phone (the walk dispatches the paste event and drives the file input).
