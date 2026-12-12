@@ -80,7 +80,7 @@ import pytest
 from playwright.sync_api import Browser, Page, expect
 
 from tests.conftest import write_test_config
-from tests.e2e._geometry import assert_no_horizontal_overflow
+from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow, assert_no_overlap, effective_rects
 from tests.e2e._port_pool import post_json
 from tests.e2e._screens_steps import edit_screenshots, paste_a_screenshot, phone_attach
 from tests.e2e._ui import copy_without_clipboard, leave_settings, open_links_editor
@@ -609,6 +609,16 @@ def test_open_a_folder(folder_webapp: FolderInstance, browser: Browser, shots: P
     edit_screenshots(browser, base, inst.od, shots)
 
 
+def _assert_stacked_links(page: Page) -> None:
+    """Two link pills on two lines: a small visible gap, 44px targets that never overlap."""
+    chips = page.locator("#taskDrawer .prop-links .drawer-pill-row a.chip")
+    first, second = (rect.visual for rect in effective_rects(chips))
+    assert second.top >= first.bottom, (first, second)   # they did wrap
+    assert second.top - first.bottom <= 13, (first, second)
+    assert_min_target(chips)
+    assert_no_overlap(chips)
+
+
 def _links_leave_out_comment_urls(browser: Browser, base: str) -> None:
     """The Links row leaves out a link a comment already shows: an import writes a
     web link for every URL in a thread it also keeps as comments, which buried the
@@ -628,7 +638,7 @@ def _links_leave_out_comment_urls(browser: Browser, base: str) -> None:
         post_json(base, f"/api/tasks/{tid}/comments", {"body": text})
     for url in pasted:
         post_json(base, f"/api/tasks/{tid}/links", {"url": url})
-    post_json(base, f"/api/tasks/{tid}/links", {"url": "https://example.com/garage/brochure", "label": "Brochure"})
+    post_json(base, f"/api/tasks/{tid}/links", {"url": "https://example.com/garage/brochure", "label": "Brochure from the installer"})
     post_json(base, f"/api/tasks/{tid}/links", {"url": "https://github.com/example/garden-bot/issues/12", "label": "garden-bot#12"})
     assert len(_get(base, f"/api/tasks/{tid}/links")["items"]) == 5          # nothing stored is dropped
     # a task whose every link a comment shows has nothing to list
@@ -667,6 +677,7 @@ def _links_leave_out_comment_urls(browser: Browser, base: str) -> None:
     p = phone.new_page()
     check(p)
     assert_no_horizontal_overflow(p)
+    _assert_stacked_links(p)
     shot(p, local / "story-09-folders-13-phone.png")
     p.emulate_media(color_scheme="dark")
     p.evaluate("document.documentElement.dataset.theme = 'dark'")

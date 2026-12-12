@@ -226,3 +226,11 @@ A wrong screenshot is fixed in one edit: remove it, paste the right one, save.
 | 4 phone: the editor, dark | [story-09-folders-26-phone.png](../screenshots/story-09-folders-26-phone.png) |
 
 **Result — 2026-12-12:** walked by the automated Chromium leg against a disposable instance, with the shots above read back. A second walk by hand-written script on another disposable instance used a real Ctrl+V from the browser's clipboard and real keys: Escape after a × cancels the edit and leaves the drawer open, a double Ctrl+Enter sends one PATCH, emptying a comment of text and screenshots is refused, a task with no folder refuses a paste into the editor, no page error. **Not verified:** a real phone's file picker (the walk drives the file input), the Mac Trash path.
+
+## Amendment — 2026-12-12: stacked Links pills sit closer together
+
+In the drawer's **Links** row the pill paints 34px tall instead of 24px, so wrapped lines sit 12px apart instead of 26px. The pill keeps its shape, padding and type. Each still has a 44px-tall target and neighbouring targets do not overlap. Other chips in the app are unchanged.
+
+1. Phone (390 wide, touch): open a task whose two link pills wrap onto two lines. The visible gap is at most 13px, both targets are at least 44px and they do not overlap (asserted in the leg above that leaves comment links out).
+
+**Result — 2026-12-12:** the automated Chromium leg passed, and the same assertion failed on the previous stylesheet (26px gap). A walk by hand-written script with five pills on a disposable instance measured a 12px gap on phone and desktop, with shots read back in light and dark. The gallery shots that show the Links row are re-baselined. **Not verified:** a real phone.

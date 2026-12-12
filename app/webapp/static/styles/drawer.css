@@ -229,7 +229,13 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .prop-clear { flex: none; }
 /* Links: the pills wrap under each other, never sideways out of the row. */
 .prop-links { padding: var(--space-xs) 0; }
-.prop-links > .prop-val { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); white-space: normal; overflow: visible; }
+.prop-links > .prop-val { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); white-space: normal; overflow: visible; }
+/* Stacked lines of pills read as one group: the pill paints 34px here, so its
+   44px target needs only 6px above and below and lines sit 12px apart. The
+   margin equals the ::before reach and the column gap twice the sideways one,
+   so neighbouring targets never overlap. */
+.prop-links .folder-chips .chip { min-height: 34px; margin: 6px 0; }
+.prop-links .folder-chips .chip::before { inset: -6px -2px; }
 .prop-links .chip + .key-hint { margin-left: calc(-1 * var(--space-xs) / 2); }
 .prop-links > .icon-button { flex: none; }
 /* Repeat's every-N and fixed day: a row each, the label in the name column. */
