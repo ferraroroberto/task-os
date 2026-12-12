@@ -632,6 +632,13 @@ def _open_multi_pick(page: Page, base: str, shots: Path) -> Locator:
     expect(person.locator(".filter-pick-panel")).to_be_visible()
     page.keyboard.press("Tab")
     first = person.locator("input[name='person']").first
+    # macOS WebKit's Tab skips checkboxes (only Option+Tab visits every control),
+    # and tabbing past the list shuts it: open it again and hold Option there.
+    if not first.evaluate("el => el === document.activeElement"):
+        button.focus()
+        if not person.locator(".filter-pick-panel").is_visible():
+            page.keyboard.press("Enter")
+        page.keyboard.press("Alt+Tab")
     expect(first).to_be_focused()
     page.keyboard.press("Space")
     expect(first).to_be_checked()
