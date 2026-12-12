@@ -52,7 +52,7 @@ from tests.e2e._label_steps import (
     picked_labels_show,
 )
 from tests.e2e._surface import surface
-from tests.e2e._ui import close_filter_sheet, open_filter_sheet, open_more_fields
+from tests.e2e._ui import close_filter_sheet, open_filter_sheet, open_more_fields, open_pick
 from tests.e2e.conftest import _get, shot
 
 DESKTOP = {"width": 1440, "height": 900}
@@ -125,7 +125,7 @@ def _drawer_blocked_by_and_filter(page, base: str, shots: Path, locked):
     # 4. The filter sheet's `blocked` pseudo-filter (a status tick, the
     #    same shape `deferred` uses) narrows the Board to exactly this task.
     page.click("nav.tabs .tab[data-tab='board']")
-    open_filter_sheet(page, "paneBoard").locator(".filter-checks[data-name='status'] input[value='blocked']").check()
+    open_pick(open_filter_sheet(page, "paneBoard"), "status").locator("input[value='blocked']").check()
     expect(page).to_have_url(f"{base}/?status=blocked")
     close_filter_sheet(page)
     rows = page.locator("#paneBoard .trow")

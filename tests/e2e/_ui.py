@@ -156,6 +156,22 @@ def close_filter_sheet(page: Page) -> None:
     expect(sheet).to_be_hidden()
 
 
+def open_pick(sheet: Locator, name: str) -> Locator:
+    """Open one multi-pick dropdown of the filter sheet (``status``, ``person``,
+    ``labels``) by its closed control, as a person does. Already open → as it is."""
+    pick = sheet.locator(f".filter-pick[data-name='{name}']")
+    panel = pick.locator(".filter-pick-panel")
+    if not panel.is_visible():
+        pick.locator(".filter-pick-open").click()
+    expect(panel).to_be_visible()
+    return pick
+
+
+def picked_chips(sheet: Locator, name: str) -> Locator:
+    """The removable chips in *name*'s closed control: what is picked."""
+    return sheet.locator(f".filter-pick[data-name='{name}'] .filter-pill")
+
+
 def filter_button(page: Page, pane: str) -> Locator:
     """*pane*'s filter button: its count and its name say what is on (#395)."""
     return page.locator(f"#{pane} .filter-open")

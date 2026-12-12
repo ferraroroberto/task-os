@@ -12,7 +12,7 @@ import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
 
-from playwright.sync_api import BrowserContext, Page, expect
+from playwright.sync_api import BrowserContext, Locator, Page, expect
 
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow
 from tests.e2e._ui import (
@@ -23,7 +23,9 @@ from tests.e2e._ui import (
     copy_without_clipboard,
     filter_button,
     open_filter_sheet,
+    open_pick,
     pick_prop,
+    picked_chips,
 )
 from tests.e2e._work_root import E2E_WORK_ROOT
 from tests.e2e.conftest import E2E_ANCHOR, _get, dismiss_toasts, shot
@@ -59,13 +61,11 @@ def _filtered_board(page: Page, base: str, shots: Path) -> object:
     button = filter_button(page, "paneBoard")
     expect(button.locator(".filter-count")).to_have_text("1")
     expect(button).to_have_attribute("aria-label", "Filter, 1 on: todo")
-    # the sheet it opens leads with the sort; status is ticks in place, the
-    # URL's one ticked (#48)
+    # the sheet it opens leads with the sort; status is a dropdown holding the
+    # URL's one as its chip (#48, #1029)
     sheet = open_filter_sheet(page, "paneBoard")
     expect(sheet.locator(".filter-sheet-row").first).to_have_attribute("data-name", "sort")
-    status = sheet.locator(".filter-checks[data-name='status']")
-    expect(status.locator("input[name='status']:checked")).to_have_count(1)
-    expect(status.locator("input[name='status'][value='todo']")).to_be_checked()
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
     close_filter_sheet(page)
     # the count's one home is the text field's placeholder (#393)
     expect(page.locator("#boardFilterText .filter-q")).to_have_attribute(
@@ -291,8 +291,7 @@ def _quick_add_create(page: Page, base: str, shots: Path, quick_add, qa, friday:
     open_filter_sheet(page, "paneBoard").locator(".filter-clear").click()
     expect(page).to_have_url(f"{base}/")
     # Clear is the resting filter: the sheet draws only Todo ticked (the strip's Todo pill), nothing counted
-    expect(page.locator("#filterSheet .filter-checks[data-name='status'] input:checked")).to_have_count(1)
-    expect(page.locator("#filterSheet .filter-checks[data-name='status'] input[value='todo']")).to_be_checked()
+    expect(picked_chips(page.locator("#filterSheet"), "status")).to_have_text(["Todo"])
     close_filter_sheet(page)
     expect(filter_button(page, "paneBoard").locator(".filter-count")).to_be_hidden()
     new_row = _trow(page, "renew passport", "#paneBoard .board-status section.board-col[data-col='standby']")
@@ -536,7 +535,7 @@ def _filter_on_then_clear_all(page: Page, base: str, theme: str, shots: Path) ->
     resting = rows.count()
     page.emulate_media(color_scheme=theme)
     page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
-    open_filter_sheet(page, "paneBoard").locator(".filter-checks[data-name='status'] input[value='deferred']").check()
+    open_pick(open_filter_sheet(page, "paneBoard"), "status").locator("input[value='deferred']").check()
     close_filter_sheet(page)
     expect(page).to_have_url(re.compile(r"\?status="))
     expect(clear_all).to_be_visible()
@@ -599,3 +598,59 @@ def walk_copy_link(page: Page, base: str, task_id: int, title: str) -> None:
         assert "#task" not in fresh.url, fresh.url
     finally:
         fresh.close()
+
+
+def _open_multi_pick(page: Page, base: str, shots: Path) -> Locator:
+    """#1029: two statuses and one person, each picked in its own dropdown.
+
+    Returns the sheet with the Person list open, for the caller to capture.
+    """
+    page.goto(f"{base}/")
+    page.click("nav.tabs .tab[data-tab='board']")
+    board_mode(page, "status")
+    sheet = open_filter_sheet(page, "paneBoard")
+    # closed: the resting chip for status, the resting words for the rest, no list on the sheet
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
+    expect(sheet.locator(".filter-pick[data-name='person'] .filter-pick-open")).to_have_text("Anyone")
+    expect(sheet.locator(".filter-pick-panel:visible")).to_have_count(0)
+    status = open_pick(sheet, "status")
+    # a short list needs no search box
+    expect(status.locator(".filter-pick-search")).to_have_count(0)
+    status.locator("input[value='done']").check()
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo", "Done"])
+    expect(page).to_have_url(re.compile(r"[?&]status=todo%2Cdone(&|$)"))
+    # Escape shuts the list, not the sheet, and gives the focus back to its button
+    page.keyboard.press("Escape")
+    expect(status.locator(".filter-pick-panel")).to_be_hidden()
+    expect(sheet).to_be_visible()
+    expect(status.locator(".filter-pick-open")).to_be_focused()
+    # the person by keyboard alone: open, Tab to the first name, Space
+    button = sheet.locator(".filter-pick[data-name='person'] .filter-pick-open")
+    button.focus()
+    page.keyboard.press("Enter")
+    person = sheet.locator(".filter-pick[data-name='person']")
+    expect(person.locator(".filter-pick-panel")).to_be_visible()
+    page.keyboard.press("Tab")
+    first = person.locator("input[name='person']").first
+    expect(first).to_be_focused()
+    page.keyboard.press("Space")
+    expect(first).to_be_checked()
+    expect(picked_chips(sheet, "person")).to_have_count(1)
+    person_id = first.get_attribute("value")
+    expect(page).to_have_url(re.compile(rf"[?&]person={person_id}(&|$)"))
+    expect(filter_button(page, "paneBoard").locator(".filter-count")).to_have_text("2")
+    assert_no_horizontal_overflow(page)
+    shot(page, shots / "story-04-triage-15-desktop.png")
+    return sheet
+
+
+def _clear_multi_pick(page: Page, sheet: Locator) -> None:
+    """A click elsewhere shuts the list, and each chip's × takes its value off."""
+    sheet.locator(".detail-header").click()
+    expect(sheet.locator(".filter-pick-panel:visible")).to_have_count(0)
+    picked_chips(sheet, "person").first.click()
+    expect(picked_chips(sheet, "person")).to_have_count(0)
+    sheet.locator(".filter-pick[data-name='status'] .filter-pill[data-value='done']").click()
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
+    expect(page).not_to_have_url(re.compile(r"person=|done"))
+    close_filter_sheet(page)

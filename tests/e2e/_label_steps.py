@@ -13,7 +13,13 @@ from urllib.parse import quote
 from playwright.sync_api import Browser, Locator, Page, expect
 
 from tests.e2e._geometry import assert_no_horizontal_overflow
-from tests.e2e._ui import close_filter_sheet, leave_settings, open_filter_sheet, open_settings_sheet
+from tests.e2e._ui import (
+    close_filter_sheet,
+    leave_settings,
+    open_filter_sheet,
+    open_pick,
+    open_settings_sheet,
+)
 from tests.e2e.conftest import _get, dismiss_toasts, shot
 
 PHONE = {"width": 390, "height": 844}
@@ -87,7 +93,8 @@ def filter_by_label(page: Page, base: str, shots: Path, name: str, title: str) -
     page.keyboard.press("Escape")
     label_id = next(lab["id"] for lab in _get(base, "/api/labels")["items"] if lab["name"] == name)
     sheet = open_filter_sheet(page, "paneToday")
-    sheet.locator(f".filter-checks[data-name='labels'] input[value='{label_id}']").check()
+    open_pick(sheet, "labels").locator(f"input[value='{label_id}']").check()
+    expect(sheet.locator(".filter-pick[data-name='labels'] .filter-pill")).to_have_text([name])
     expect(sheet.locator(".filter-sheet-row[data-name='labelmatch']")).to_be_hidden()
     expect(page).to_have_url(re.compile(rf"[?&]labels={label_id}\b"))
     shot(page, shots / "story-20-blocked-by-8-desktop.png")

@@ -9,8 +9,9 @@
 
 'use strict';
 
-import { labelDot } from '../labels/chip.js';
 import * as labelStore from '../labels/store.js';
+import { LONG_LIST, multiPick } from './multipick.js';
+import { searchOwners } from './owners.js';
 
 export const NO_LABEL = 'none';
 export const LABEL_MATCHES = [['any', 'Any of them'], ['all', 'All of them']];
@@ -66,7 +67,7 @@ export function describeLabels(f) {
 
 function row(name, label, control) {
   const r = document.createElement('div');
-  r.className = 'row filter-sheet-row is-stacked';
+  r.className = 'row filter-sheet-row';
   r.dataset.name = name;
   const l = document.createElement('span');
   l.id = 'filterSheet-' + name;
@@ -75,10 +76,22 @@ function row(name, label, control) {
   return r;
 }
 
+/** A long label list's search: the same name matching as the people's, with
+ *  every label listed while the box is empty and the picked ones kept ticked. */
+function labelSearch(options) {
+  const items = options.map(function (o) { return { id: o.value, name: o.label, option: o }; });
+  const every = items.map(function (i) { return i.id; });
+  return {
+    noun: 'labels',
+    match: function (query) { return searchOwners(items, [], every, query).map(function (i) { return i.option; }); },
+    empty: function () { return 'No label matches'; },
+  };
+}
+
 /**
- * The sheet's two rows: a tick per label (dot, name) plus No label, then Match
- * labels, shown only while two or more labels are ticked. Nothing is drawn on an
- * install with no labels and no label filter on.
+ * The sheet's two rows: the Labels multi-pick (dot, name, plus No label), then
+ * Match labels, shown only while two or more labels are picked. Nothing is drawn
+ * on an install with no labels and no label filter on.
  * @param {object} f  the filter state as drawn
  * @param {(name: string) => (value: *) => void} set  the sheet's setter factory
  * @param {Function} segmented  filters.js's segmented-control builder
@@ -88,39 +101,27 @@ export function labelSheetRows(f, set, segmented) {
   const all = labelStore.all();
   const picked = (f.labels || []).slice();
   if (!all.length && !picked.length) return [];
-  const group = document.createElement('div');
-  group.className = 'filter-checks';
-  group.dataset.name = 'labels';
-  group.setAttribute('role', 'group');
-  group.setAttribute('aria-labelledby', 'filterSheet-labels');
-  const values = all.map(function (l) { return [String(l.id), l]; }).concat([[NO_LABEL, null]]);
+  const options = all.map(function (l) { return { value: String(l.id), label: l.name, dot: l }; })
+    .concat([{ value: NO_LABEL, label: 'No label' }]);
   const match = row('labelmatch', 'Match labels',
     segmented('labelmatch', 'Match labels', LABEL_MATCHES, f.labelMatch || 'any', set('labelMatch')));
+  match.classList.add('is-stacked');
   function syncMatch(ticked) {
     match.hidden = ticked.filter(function (v) { return v !== NO_LABEL; }).length < 2;
   }
-  values.forEach(function (v) {
-    const opt = document.createElement('label');
-    opt.className = 'filter-check';
-    opt.dataset.value = v[0];
-    const cb = document.createElement('input');
-    cb.dataset.track = 'filters.option';
-    cb.type = 'checkbox';
-    cb.className = 'check';
-    cb.name = 'labels';
-    cb.value = v[0];
-    cb.checked = picked.indexOf(v[0]) >= 0;
-    cb.addEventListener('change', function () {
-      const ticked = [];
-      group.querySelectorAll('input:checked').forEach(function (el) { ticked.push(el.value); });
-      syncMatch(ticked);
-      set('labels')(ticked);
-    });
-    opt.appendChild(cb);
-    if (v[1]) opt.appendChild(labelDot(v[1]));
-    opt.appendChild(document.createTextNode(v[1] ? v[1].name : 'No label'));
-    group.appendChild(opt);
+  const control = multiPick({
+    name: 'labels',
+    label: 'Labels',
+    resting: 'Any label',
+    options: options,
+    selected: picked,
+    unknown: function (v) { return 'label #' + v; },
+    search: all.length > LONG_LIST ? labelSearch(options) : null,
+    onChange: function (next) {
+      syncMatch(next);
+      set('labels')(next);
+    },
   });
   syncMatch(picked);
-  return [row('labels', 'Labels', group), match];
+  return [row('labels', 'Labels', control), match];
 }

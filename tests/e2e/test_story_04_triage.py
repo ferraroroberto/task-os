@@ -88,9 +88,11 @@ from tests.e2e._surface import surface
 from tests.e2e._triage_steps import (
     _change_due_from_row,
     _change_parent_picker,
+    _clear_multi_pick,
     _drawer_quick_moves_and_comment,
     _filtered_board,
     _open_drawer_with_activity,
+    _open_multi_pick,
     _parent_move_remove_and_cycle,
     _quick_add_create,
     _quick_add_fill,
@@ -111,7 +113,9 @@ from tests.e2e._ui import (
     leave_settings,
     open_filter_sheet,
     open_more_fields,
+    open_pick,
     open_settings_sheet,
+    picked_chips,
     press_in_sheet,
     text_contrast,
 )
@@ -183,6 +187,11 @@ def test_desktop_triage(seeded_webapp: str, browser: Browser, playwright: Playwr
 
         # ------------------------------------- recurrence interval (#229) ----
         _walk_recurrence_interval(page, base, shots)
+
+        # --------------------------- the filter dropdowns (#1029) ----
+        sheet = _open_multi_pick(page, base, shots)
+        surface(page, "strip.filter-picker")
+        _clear_multi_pick(page, sheet)
     finally:
         context.close()
 
@@ -252,7 +261,7 @@ def _walk_closed_on_demand(page: Page, base: str) -> None:
         #    the filtered list, and nothing ever reads the closed forest.
         p.click("nav.tabs .tab[data-tab='board']")
         expect(_trow(p, "Buy a birthday gift", "#paneBoard")).to_have_count(0)
-        open_filter_sheet(p, "paneBoard").locator(".filter-checks[data-name='status'] input[value='done']").check()
+        open_pick(open_filter_sheet(p, "paneBoard"), "status").locator("input[value='done']").check()
         close_filter_sheet(p)
         expect(_trow(p, "Buy a birthday gift", "#paneBoard")).to_be_visible()
         assert [r.url for r in calls("/api/tasks/tree") if "include_closed" in query(r)] == []
@@ -525,11 +534,11 @@ def _quick_add_with_both_dates(page: Page, base: str, shots: Path, due, starts) 
 
 def _deferred_is_visible(page: Page, base: str, shots: Path):
     """Step 3: Deferred is a visible state, not an absence."""
-    # 3. Deferred is a visible state, not an absence: the status ticks'
+    # 3. Deferred is a visible state, not an absence: the status list's
     #    pseudo-value lists exactly the sleeping tasks, each wearing the marker
     #    that says why the working views are quiet about it, and the state is
     #    the URL.
-    open_filter_sheet(page, "paneBoard").locator(".filter-checks[data-name='status'] input[value='deferred']").check()
+    open_pick(open_filter_sheet(page, "paneBoard"), "status").locator("input[value='deferred']").check()
     expect(page).to_have_url(f"{base}/?status=deferred")
     close_filter_sheet(page)
     expect(filter_button(page, "paneBoard")).to_have_attribute("aria-label", "Filter, 1 on: deferred")
@@ -839,10 +848,10 @@ def _phone_filter_sheet_and_drawer(page: Page, base: str, shots: Path):
     # (after the shot: the pill hides while a dialog is up, and a capture
     # right after one closes can catch the frosted bar mid-repaint)
     # the filter sheet (#395): every filter and the sort in one place, sort
-    # first; status holds the five statuses + `deferred` (#87) + `blocked`
-    # (#100), the pseudo-values that show the sleeping and the locked tasks
-    # the working views leave out, the URL's one ticked; on the phone the
-    # ticks sit two per line, every one a 44px target, none overlapping
+    # first; status is a dropdown of the five statuses + `deferred` (#87) +
+    # `blocked` (#100), the pseudo-values that show the sleeping and the locked
+    # tasks the working views leave out, the URL's one its chip; on the phone
+    # every row and option is a 44px target, none overlapping
     sheet = open_filter_sheet(page, "paneBoard")
     names = sheet.locator(".filter-sheet-row").evaluate_all("els => els.map(e => e.dataset.name)")
     assert names == ["sort", "select", "layout", "triage", "kind", "whose", "status", "project", "person", "due", "updated"], names
@@ -852,23 +861,26 @@ def _phone_filter_sheet_and_drawer(page: Page, base: str, shots: Path):
     expect(sort.locator(".segmented-item[aria-pressed='true']")).to_have_text("Due")
     assert not any(sort.locator(".segmented-item").evaluate_all("els => els.map(e => e.scrollWidth > e.clientWidth)"))
     expect(sheet.locator("select[name='sort']")).to_have_count(0)
-    status = sheet.locator(".filter-checks[data-name='status']")
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
+    assert_min_target(sheet.locator(".filter-pick-field .filter-pill, .filter-pick-open"))
+    status = open_pick(sheet, "status")
     expect(status.locator("input[name='status']")).to_have_count(7)
     expect(status.locator("input[name='status'][value='deferred']")).to_have_count(1)
     expect(status.locator("input[name='status'][value='blocked']")).to_have_count(1)
     expect(status.locator("input[name='status'][value='todo']")).to_be_checked()
-    ticks = sheet.locator(".filter-check")
+    ticks = status.locator(".filter-check")
     assert_min_target(ticks)
     assert_no_overlap(ticks)
-    lefts = sorted(set(status.locator(".filter-check").evaluate_all(
-        "els => els.map(e => Math.round(e.getBoundingClientRect().x))")))
-    assert len(lefts) == 2, lefts                                   # two columns
+    assert_no_horizontal_overflow(page)
+    shot(page, shots / "story-04-triage-16-phone.png")
+    status.locator(".filter-pick-open").click()
+    expect(status.locator(".filter-pick-panel")).to_be_hidden()
     assert_min_target(sheet.locator(".filter-select, .detail-close, .filter-done"))
     # a sheet that outgrows the phone scrolls its rows above a pinned footer (the
     # view toggles make this one outgrow it): what shows at the top of the scroll
     # area never meets the footer's Done, which sits below it in the flow
     assert sheet.locator(".filter-actions").evaluate("el => getComputedStyle(el).position") == "static"
-    controls = sheet.locator(".filter-select, .filter-check")
+    controls = sheet.locator(".filter-select, .filter-pick-field")
     shown = controls.evaluate_all(
         """els => { const body = document.querySelector('#filterSheet .filter-body').getBoundingClientRect();
                      return els.map((e, i) => [i, e.getBoundingClientRect().bottom <= body.bottom]).filter(x => x[1]).map(x => x[0]); }""")

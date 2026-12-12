@@ -51,7 +51,13 @@ from playwright.sync_api import Browser, Page, expect
 from tests.conftest import write_test_config
 from tests.e2e._port_pool import post_json
 from tests.e2e._surface import surface
-from tests.e2e._ui import assert_control_boundaries, close_filter_sheet, open_filter_sheet
+from tests.e2e._ui import (
+    assert_control_boundaries,
+    close_filter_sheet,
+    open_filter_sheet,
+    open_pick,
+    picked_chips,
+)
 from tests.e2e.conftest import (
     E2E_ANCHOR,
     FAKE_ISSUES,
@@ -410,12 +416,12 @@ def _cleared_status_searches_every_task(base: str, p: Page) -> None:
     expect(p.locator(f"{bikes} .search-hit")).to_have_count(0)
     expect(p.locator(".search-fold")).to_contain_text("1 task hit hidden by the filters")
     sheet = open_filter_sheet(p, "paneSearch")
-    status = sheet.locator(".filter-checks[data-name='status']")
-    # the default is drawn as the open statuses ticked, so clearing them is a visible act
-    ticked = status.locator("input:checked").evaluate_all("els => els.map(e => e.value)")
-    assert ticked == ["inbox", "todo", "standby"], ticked
-    for value in ticked:
-        status.locator(f"input[value='{value}']").uncheck()
+    # the default is drawn as the open statuses' chips, so clearing them is a visible act
+    chips = picked_chips(sheet, "status")
+    expect(chips).to_have_text(["Inbox", "Todo", "Standby"])
+    for value in ("inbox", "todo", "standby"):
+        sheet.locator(f".filter-pick[data-name='status'] .filter-pill[data-value='{value}']").click()
+    expect(sheet.locator(".filter-pick[data-name='status'] .filter-pick-open")).to_have_text("Every status")
     close_filter_sheet(p)
     expect(p.locator("#searchMeta")).to_have_text("1 hit · every status")
     expect(_task_hit(p, "Sell the old bikes")).to_have_attribute("data-status", "cancelled")
@@ -501,10 +507,10 @@ def _pill_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     _on_one_line(p, "paneToday")
     if scheme == "dark":
         shot(p, shots / "story-10-search-11-phone.png")
-    # the sheet draws the pills' state: nothing ticked; ticking Todo brings the resting pill back
+    # the sheet draws the pills' state: nothing picked; ticking Todo brings the resting pill back
     sheet = open_filter_sheet(p, "paneToday")
-    status = sheet.locator(".filter-checks[data-name='status']")
-    expect(status.locator("input:checked")).to_have_count(0)
+    expect(picked_chips(sheet, "status")).to_have_count(0)
+    status = open_pick(sheet, "status")
     status.locator("input[value='todo']").check()
     status.locator("input[value='done']").check()
     close_filter_sheet(p)
@@ -515,10 +521,7 @@ def _pill_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     expect(pill).to_have_count(1)
     expect(pill).to_have_text("Todo")
     expect(rows).to_have_count(1)
-    status = open_filter_sheet(p, "paneToday").locator(".filter-checks[data-name='status']")
-    expect(status.locator("input:checked")).to_have_count(1)
-    expect(status.locator("input[value='todo']")).to_be_checked()
-    expect(status.locator("input[value='done']")).not_to_be_checked()
+    expect(picked_chips(open_filter_sheet(p, "paneToday"), "status")).to_have_text(["Todo"])
     close_filter_sheet(p)
 
 

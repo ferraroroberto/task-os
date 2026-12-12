@@ -16,7 +16,7 @@
  *                                     editor modal, "Filters & sort": sort,
  *                                     the view toggles a tab brings (`views`),
  *                                     then status · project · person · due · modified;
- *                                     status and person are ticks in place
+ *                                     status, person and labels are multi-picks
  *
  * Nothing about the state needs the sheet open to read: the count is on the
  * button, and the button's name says what is on in words. The text input is
@@ -30,6 +30,8 @@ import { addDays, isBlocked, isDeferred, STATUSES, todayISO } from './format.js'
 import { modalCard, onceClosed } from './modal.js';
 import { CLOSED, SORTS, sortLabel } from './rows.js';
 import { updatedBefore, updatedSince } from './js/filters/windows.js';
+import { multiPick } from './js/filters/multipick.js';
+import { personPick } from './js/filters/people.js';
 import { describeLabels, labelParams, labelSheetRows, labelsFromSearch, labelsToSearch, matchesLabels } from './js/filters/labels.js';
 
 export const DEFAULT_FILTERS = { status: [], everyStatus: false, project: '', person: [], labels: [], labelMatch: 'any', due: '', updated: '', q: '', sort: 'due', scope: 'mine', whose: 'mine', owners: [] };
@@ -435,42 +437,21 @@ function segmentedEl(name, label, values, current, onChange) {
   return group;
 }
 
-/**
- * Several-allowed choices as ticks in place: the sheet has the room the
- * old card's popover checklist lacked, so status and person are a group of
- * checkboxes, one tap each.
- * @param {string} name
- * @param {string} labelId   the id of the row label that names the group
- * @param {Array<[string,string]>} values   [value, label]
- * @param {Array<string>} selected
- * @param {(next: Array<string>) => void} onChange
- */
-function checkGroup(name, labelId, values, selected, onChange) {
-  const group = document.createElement('div');
-  group.className = 'filter-checks';
-  group.dataset.name = name;
-  group.setAttribute('role', 'group');
-  group.setAttribute('aria-labelledby', labelId);
-  values.forEach(function (v) {
-    const opt = document.createElement('label');
-    opt.className = 'filter-check';
-    opt.dataset.value = String(v[0]);
-    const cb = document.createElement('input');
-    cb.dataset.track = 'filters.option';
-    cb.type = 'checkbox';
-    cb.className = 'check';
-    cb.name = name;
-    cb.value = String(v[0]);
-    cb.checked = selected.indexOf(String(v[0])) >= 0;
-    cb.addEventListener('change', function () {
-      const ticked = [];
-      group.querySelectorAll('input:checked').forEach(function (el) { ticked.push(el.value); });
-      onChange(ticked);
-    });
-    opt.append(cb, document.createTextNode(v[1]));
-    group.appendChild(opt);
+/** Status as a multi-pick. `deferred` and `blocked` ride the end of the list:
+ *  the one visible way to see the sleeping and the locked tasks the working
+ *  views leave out. With the tick model (Search and the working views) the
+ *  resting statuses are its chips; none picked is the open tasks, or every
+ *  status on Search and under a typed query. */
+function statusPick(f, statusDefaults, set) {
+  const every = statusDefaults === OPEN_STATUSES || !!(f.q && f.q.trim());
+  return multiPick({
+    name: 'status',
+    label: 'Status',
+    resting: every ? 'Every status' : 'Open tasks',
+    options: STATUSES.concat([DEFERRED, BLOCKED]).map(function (s) { return { value: s, label: cap(s) }; }),
+    selected: statusDefaults ? searchStatusTicks(f, statusDefaults) : f.status,
+    onChange: statusDefaults ? function (ticks) { set('status')(ticks, true); } : set('status'),
   });
-  return group;
 }
 
 /** One labelled row of the sheet; `viewrows.js` builds its toggle rows with it. */
@@ -498,18 +479,8 @@ function sheetControls(body, f, options, hidden, set, afterSort, statusDefaults)
     body.appendChild(r);
   }
   afterSort(body);
-  // 2. status — `deferred` and `blocked` ride the end: the one visible way
-  //    to see the sleeping and the locked tasks the working views
-  //    leave out. None ticked = the open tasks (on Search, every status).
-  if (!hidden.has('status')) {
-    const statusValues = STATUSES.concat([DEFERRED, BLOCKED]).map(function (s) { return [s, cap(s)]; });
-    // Search and the working views draw their resting statuses ticked and take "none ticked" as every status
-    const r = sheetRow('status', 'Status', statusDefaults
-      ? checkGroup('status', 'filterSheet-status', statusValues, searchStatusTicks(f, statusDefaults), function (ticks) { set('status')(ticks, true); })
-      : checkGroup('status', 'filterSheet-status', statusValues, f.status, set('status')));
-    r.classList.add('is-stacked');
-    body.appendChild(r);
-  }
+  // 2. status
+  if (!hidden.has('status')) body.appendChild(sheetRow('status', 'Status', statusPick(f, statusDefaults, set)));
   // 3. project · person
   if (!hidden.has('project')) {
     const projectValues = [['', 'All projects']].concat((options.projects || []).map(function (p) {
@@ -519,10 +490,7 @@ function sheetControls(body, f, options, hidden, set, afterSort, statusDefaults)
   }
   const people = options.people || [];
   if (!hidden.has('person') && (people.length || f.person.length)) {
-    const r = sheetRow('person', 'Person', checkGroup('person', 'filterSheet-person',
-      people.map(function (p) { return [String(p.id), p.name]; }), f.person, set('person')));
-    r.classList.add('is-stacked');
-    body.appendChild(r);
+    body.appendChild(sheetRow('person', 'Person', personPick(people, f.person, set('person'))));
   }
   // 3b. labels, and how several of them match
   if (!hidden.has('labels')) labelSheetRows(f, set, segmentedEl).forEach(function (r) { body.appendChild(r); });
