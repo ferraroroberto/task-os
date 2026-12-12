@@ -24,6 +24,10 @@ from tests.e2e.conftest import hold_toasts, shot
 DESKTOP = {"width": 1440, "height": 900}
 PHONE = {"width": 390, "height": 844}
 
+GATE = "Replace the garden gate"
+ROOFER = "Call the roofer"
+HINGES = "Order the gate hinges"
+
 _PASTE = """([b64, name]) => {
   const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
   const data = new DataTransfer();
@@ -52,9 +56,12 @@ def _b64(data: bytes) -> str:
     return base64.b64encode(data).decode()
 
 
-def _open(page: Page, base: str, task_id: int) -> None:
+def _open(page: Page, base: str, task_id: int, title: str) -> None:
+    """Open the task's drawer and wait for it to be that task's: a paste sent while the
+    drawer still shows the previous task would land in the wrong composer."""
     page.goto(base + "/#task/" + str(task_id))
     expect(page.locator("#taskDrawer")).to_be_visible()
+    expect(page.locator("#drawerTitle")).to_have_value(title)
 
 
 def _loaded(page: Page, count: int) -> None:
@@ -70,8 +77,8 @@ def _loaded(page: Page, count: int) -> None:
 def paste_a_screenshot(browser: Browser, base: str, od: Path, shots: Path) -> None:
     folder = "{onedrive}/house/garden"
     garden = od / "house" / "garden"
-    task = post_json(base, "/api/tasks", {"title": "Replace the garden gate", "folder_ref": folder, "priority": "medium"})
-    bare = post_json(base, "/api/tasks", {"title": "Call the roofer", "priority": "low"})
+    task = post_json(base, "/api/tasks", {"title": GATE, "folder_ref": folder, "priority": "medium"})
+    bare = post_json(base, "/api/tasks", {"title": ROOFER, "priority": "low"})
     sheet = post_json(base, f"/api/tasks/{task['id']}/comments", {"body": "Measured both posts, the gap is 92 cm."})
     assert sheet["screens"] == []
 
@@ -82,7 +89,7 @@ def paste_a_screenshot(browser: Browser, base: str, od: Path, shots: Path) -> No
     page.on("request", lambda r: asked.append(r.url) if "/screens/" in r.url else None)
 
     # 1. paste: staged as a thumbnail above the field, nothing written yet
-    _open(page, base, task["id"])
+    _open(page, base, task["id"], GATE)
     page.evaluate(_PASTE, [_b64(_screenshot("Gate quote", "#2f81f7")), "image.png"])
     staged = page.locator("#taskDrawer .comment-staged-item img")
     expect(staged).to_have_count(1)
@@ -104,13 +111,13 @@ def paste_a_screenshot(browser: Browser, base: str, od: Path, shots: Path) -> No
     page.reload()
     page.wait_for_load_state("networkidle")
     assert asked == [], asked
-    _open(page, base, task["id"])
+    _open(page, base, task["id"], GATE)
     _loaded(page, 1)
     assert len(asked) == 1, asked                                             # opening the task is what asks
     shot(page, shots / "story-09-folders-16-desktop.png")
 
     # 3. a task with no folder refuses the paste, and nothing is written
-    _open(page, base, bare["id"])
+    _open(page, base, bare["id"], ROOFER)
     hold_toasts(page)
     page.evaluate(_PASTE, [_b64(_screenshot("Roof", "#d29922")), "image.png"])
     expect(page.locator("#toastHost .toast, .toast").filter(has_text="Set a folder on this task first").first).to_be_visible()
@@ -123,14 +130,14 @@ def paste_a_screenshot(browser: Browser, base: str, od: Path, shots: Path) -> No
 
     # 4. moved away outside the app: the comment stays, the screenshot reads as missing
     moved = filed.rename(garden / "moved-away.png")
-    _open(page, base, task["id"])
+    _open(page, base, task["id"], GATE)
     page.reload()                                                             # a fresh document: the browser's in-page image cache is not the file
     expect(page.locator("#taskDrawer .comment-screen-missing")).to_have_count(1)
     expect(page.locator("#taskDrawer .comment", has_text="Quote from the fitter")).to_have_count(1)
     ctx.close()
     dark = browser.new_context(viewport=DESKTOP, color_scheme="dark")
     page = dark.new_page()
-    _open(page, base, task["id"])
+    _open(page, base, task["id"], GATE)
     expect(page.locator("#taskDrawer .comment-screen-missing")).to_have_count(1)
     shot(page, shots / "story-09-folders-18-desktop.png")
     dark.close()
@@ -139,7 +146,7 @@ def paste_a_screenshot(browser: Browser, base: str, od: Path, shots: Path) -> No
     # 5. delete: the confirm names the Recycle Bin; the file and its rows go
     ctx = browser.new_context(viewport=DESKTOP, color_scheme="light")
     page = ctx.new_page()
-    _open(page, base, task["id"])
+    _open(page, base, task["id"], GATE)
     _loaded(page, 1)
     row = page.locator("#taskDrawer .comment", has_text="Quote from the fitter")
     row.locator(".comment-more").click()
@@ -156,10 +163,10 @@ def paste_a_screenshot(browser: Browser, base: str, od: Path, shots: Path) -> No
 def phone_attach(browser: Browser, base: str, od: Path, shots: Path) -> None:
     """The phone has no reliable image paste: an attach button beside Send takes the file."""
     garden = od / "house" / "garden"
-    task = post_json(base, "/api/tasks", {"title": "Order the gate hinges", "folder_ref": "{onedrive}/house/garden"})
+    task = post_json(base, "/api/tasks", {"title": HINGES, "folder_ref": "{onedrive}/house/garden"})
     phone = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")
     p = phone.new_page()
-    _open(p, base, task["id"])
+    _open(p, base, task["id"], HINGES)
     attach = p.locator("#taskDrawer .comment-attach")
     expect(attach).to_be_visible()
     box = attach.bounding_box()
