@@ -120,10 +120,22 @@ function wireOpening(ui, onOpen) {
   function tabbedAway(ev) {
     if (ev.key === 'Tab' && !ui.root.contains(document.activeElement)) close();
   }
+  // heard on the document: WebKit leaves the focus on the dialog after a click
+  // on a button or a tick, so the key never passes through this control
+  function escape(ev) {
+    if (ev.key !== 'Escape') return;
+    const dialog = ui.root.closest('dialog');
+    if (!ui.root.isConnected || (dialog && !dialog.open)) { close(); return; }
+    ev.preventDefault();
+    ev.stopPropagation();
+    close();
+    ui.toggle.focus();
+  }
   function close() {
     ui.panel.hidden = true;
     ui.toggle.setAttribute('aria-expanded', 'false');
     document.removeEventListener('click', outside, true);
+    document.removeEventListener('keydown', escape, true);
     document.removeEventListener('keyup', tabbedAway, true);
   }
   function open() {
@@ -132,6 +144,7 @@ function wireOpening(ui, onOpen) {
     ui.panel.hidden = false;
     ui.toggle.setAttribute('aria-expanded', 'true');
     document.addEventListener('click', outside, true);
+    document.addEventListener('keydown', escape, true);
     document.addEventListener('keyup', tabbedAway, true);
     // a keyboard that opens over a phone's list hides what it offers
     if (ui.search && finePointer()) ui.search.focus({ preventScroll: true });
@@ -141,13 +154,6 @@ function wireOpening(ui, onOpen) {
   ui.field.addEventListener('click', function (ev) {
     if (ev.target.closest('.filter-pill')) return;
     if (ui.panel.hidden) open(); else close();
-  });
-  ui.root.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Escape' || ui.panel.hidden) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    close();
-    ui.toggle.focus();
   });
 }
 
