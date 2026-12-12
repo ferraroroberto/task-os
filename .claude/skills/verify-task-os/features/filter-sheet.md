@@ -16,4 +16,6 @@
 
 ## Gotchas
 
-_None recorded yet._ Add one line per trap: the symptom, then the fix. Regeneration never touches this section.
+Add one line per trap: the symptom, then the fix. Regeneration never touches this section.
+
+- No status, person or label checkbox is found on the sheet: each is a dropdown; click `.filter-pick[data-name=status] .filter-pick-open` first.

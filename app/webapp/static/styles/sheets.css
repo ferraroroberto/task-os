@@ -141,7 +141,8 @@
    field-and-button pair at the control height; the button carries how many
    settings are on. The sheet it opens is the vendored editor modal — sort
    first, then status · project · person · due · modified — the label/value
-   rows of the modal contract, status and person as ticks in place. */
+   rows of the modal contract: every filter a dropdown of one look, status,
+   person and labels picking several. */
 .filter-text { display: flex; align-items: center; gap: var(--space-sm); }
 .filter-q { flex: 1 1 auto; min-width: 0; width: 100%; }
 /* Today and Board: the status filter shows as removable pills inside the text
@@ -245,10 +246,107 @@
 .filter-card .detail-header { flex: none; }
 .filter-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .filter-actions { flex: none; }
-.filter-card .row .select-native { width: 55%; }
-/* Status and person: the label over a wrap of ticks. */
+.filter-card .row .select-native,
+.filter-card .row .filter-pick { width: 55%; }
+/* Sort and the view toggles: the label over a control the sheet's width. */
 .filter-card .row.is-stacked { flex-direction: column; align-items: stretch; gap: var(--space-xs); }
-.filter-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px var(--space-xs); }
+/* The multi-pick (js/filters/multipick.js). Closed it is a select of one look
+   with its neighbours: the control fill, its boundary, the same chevron. The
+   picked chips wrap in their own box; the button that opens the list takes the
+   rest of the width, never less than the chevron's 44px. */
+.filter-pick { position: relative; min-width: 0; }
+.filter-pick-field {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: var(--control-h);
+  margin: var(--control-inset) 0;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background-color: var(--input-bg);
+  cursor: pointer;
+}
+.filter-pick-chips {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 12px var(--space-xs);
+  min-width: 0;
+  padding: 1px 0 1px 6px;
+}
+.filter-pick-chips:empty { display: none; }
+.filter-pick-chips .filter-pill { flex: 0 1 auto; height: 32px; max-width: 100%; min-width: 0; }
+.filter-pick-chips .filter-pill .chip { min-width: 0; }
+.filter-pick-open {
+  flex: 1 0 44px;
+  min-width: 44px;
+  padding: 0 34px 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--font-label);
+  text-align: left;
+  cursor: pointer;
+}
+.filter-pick-chips:not(:empty) + .filter-pick-open { padding: 0; }
+/* 32 + 2x6 = 44: the lines of chips stand 12px apart, so no two rects meet. */
+@media (pointer: fine) {
+  .filter-pick-chips .filter-pill, .filter-pick-open { position: relative; }
+  .filter-pick-chips .filter-pill::before { content: ""; position: absolute; inset: -6px 0; }
+  .filter-pick-open::before { content: ""; position: absolute; inset: -5px 0; }
+}
+@media (pointer: coarse) {
+  .filter-pick-field { min-height: var(--hit-min); margin: 0; }
+  .filter-pick-chips { row-gap: 0; padding-block: 0; }
+  .filter-pick-chips .filter-pill { height: var(--hit-min); }
+  .filter-pick-open { min-height: var(--hit-min); }
+}
+/* The one chevron, on both kinds of dropdown: base.css's `background` shorthand
+   takes the vendored select's away, so it is drawn again here. */
+.filter-pick-field,
+.filter-card .row .filter-select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.filter-card .row .filter-select { padding-right: 34px; }
+/* The open list floats over the rows under it; `.filter-body` scrolls to it. */
+.filter-pick-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: max(100%, 220px);
+  max-height: min(344px, 50vh);
+  max-height: min(344px, 50dvh);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.filter-pick-panel[hidden] { display: none; }
+.filter-pick-panel .filter-pick-search { flex: none; width: 100%; box-sizing: border-box; }
+.filter-pick-note { flex: none; margin: 0; padding: var(--space-xs) var(--space-sm); font-size: var(--font-body-sm); }
+.filter-pick-note[hidden] { display: none; }
+.filter-pick-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .filter-check {
   display: flex;
   align-items: center;
@@ -299,9 +397,11 @@
   }
   .quickadd-card .detail-actions { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
-/* Phone: ticks two to a line, and room under the footer for the home indicator. */
+/* Phone: the dropdowns take more of the row, so chips sit side by side; and
+   room under the footer for the home indicator. */
 @media (max-width: 520px) {
-  .filter-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-card .row .select-native,
+  .filter-card .row .filter-pick { width: 65%; min-width: 65%; }
   .filter-actions { margin-top: var(--space-sm); padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 

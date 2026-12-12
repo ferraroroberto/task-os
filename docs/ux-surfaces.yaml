@@ -455,14 +455,16 @@ surfaces:
         toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Planner only), **AI triage** (Planner, Status
         layout, while the Inbox holds tasks; pressing it closes the sheet),
         **Kind of task** and **Whose tasks**; then **status**
-        ticks (including `done` and `cancelled`), **project**, **person** ticks, **labels** ticks (each
-        with its dot, plus *No label*; drawn once the install has a label) and, with two or more
-        ticked, **Match labels** (*Any of them* · *All of them*), **due window**,
+        (including `done` and `cancelled`), **project**, **person**, **labels** (drawn once the
+        install has a label), each a dropdown of one look: status, person and labels pick several,
+        shown as removable chips in the closed control (resting: *Open tasks* / *Every status*,
+        *Anyone*, *Any label*); and, with two or more
+        labels picked, **Match labels** (*Any of them* · *All of them*), **due window**,
         **modified window** (including *untouched over 30/60/90 days*, the stale pass), **Clear**
-        (only while something is on), **Done**. On Search the status ticks are drawn with the open
-        statuses ticked, and un-ticking them all means every status; on Today and Planner the status ticks are drawn with
-        Todo ticked and are the strip's status pills (one state): none ticked means every status
-        for a typed query, named at the end of the header line.
+        (only while something is on), **Done**. On Search the status chips rest on the open
+        statuses, and removing them all means every status; on Today and Planner they rest on
+        Todo and are the strip's status pills (one state): none picked means the open tasks, and
+        every status for a typed query, named at the end of the header line.
     does:
       - >-
         applies live; the state is the URL. The filter button's count adds the kind of task and
@@ -470,8 +472,29 @@ surfaces:
         nothing, so it is neither counted nor cleared. On Search and the journal the sheet has no
         view toggles and Clear leaves the scope and person row alone.
     phone: >-
-      a full-screen sheet with ticks two to a line. In the journal, status, due, modified and sort
-      are hidden.
+      a full-screen sheet; the dropdowns take 65% of the row. In the journal, status, due, modified
+      and sort are hidden.
+    links:
+      - to: strip.filter-picker
+        via: status, person or labels
+  - id: strip.filter-picker
+    area: strip
+    title: Multi-pick dropdown
+    root: data-surface
+    reach:
+      - the closed **status**, **person** or **labels** control on **strip.filter-sheet**.
+    holds:
+      - >-
+        a list of ticks over the rows below (status: every status plus *Deferred* and *Blocked*;
+        labels: each with its dot, plus *No label*). Past 8 entries the person and label lists get
+        a search box; the long person list shows only the recently picked until something is typed,
+        and leaves the picked out (they are the chips).
+    does:
+      - >-
+        a tick or a chip's × applies at once and the list stays open; a click elsewhere, Tab past
+        it, Escape (the sheet stays) or the control again closes it. One list is open at a time.
+    states:
+      - "*Type a name to find people* · *No one matches* · *Everyone who matches is picked* · *No label matches*."
   - id: strip.scope
     area: strip
     title: Scope switch

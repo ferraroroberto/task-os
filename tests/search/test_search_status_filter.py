@@ -147,3 +147,16 @@ def test_removing_pills_widens_one_status_at_a_time() -> None:
         {"status": ["done"], "everyStatus": False},
         {"status": ["blocked"], "everyStatus": True},
     ]
+
+
+def test_the_dropdown_reports_picks_in_the_list_order_the_url_has_always_had() -> None:
+    """#1029: picking done, then inbox, writes the same words the ticks wrote;
+    a picked value the list does not hold is kept, not dropped unseen."""
+    pick = MODULE.parent / "js" / "filters" / "multipick.js"
+    options = [{"value": v} for v in ("inbox", "todo", "standby", "done", "cancelled", "deferred", "blocked")]
+    assert call_js(pick, CALL_RUNNER, [
+        ["inListOrder", [options, ["blocked", "done", "inbox"]]],
+        ["inListOrder", [options, []]],
+        ["inListOrder", [[{"value": "3"}, {"value": "5"}], ["99", "5", "3"]]],
+    ]) == [["inbox", "done", "blocked"], [], ["3", "5", "99"]]
+

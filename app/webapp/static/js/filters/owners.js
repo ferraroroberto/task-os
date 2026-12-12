@@ -127,10 +127,11 @@ export function searchOwners(people, picked, recent, query) {
 export const RECENT_OWNERS_KEY = 'task-os.recent-owners';
 const MAX_RECENT_OWNERS = 8;
 
-/** The remembered ids; an empty, odd or unreadable store reads as none. */
-export function storedRecentOwners(storage) {
+/** The remembered ids; an empty, odd or unreadable store reads as none.
+ *  `key` names another remembered list of the same shape. */
+export function storedRecentOwners(storage, key = RECENT_OWNERS_KEY) {
   try {
-    const v = JSON.parse(storage && storage.getItem(RECENT_OWNERS_KEY));
+    const v = JSON.parse(storage && storage.getItem(key));
     return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }).slice(0, MAX_RECENT_OWNERS) : [];
   } catch (_) { return []; }
 }
