@@ -46,6 +46,16 @@ def trashed(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
 
 
 @pytest.fixture
+def refusing_bin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A Recycle Bin that takes nothing."""
+
+    def refuse(_path: Path | str) -> None:
+        raise OSError("refused")
+
+    monkeypatch.setattr(attachments, "send_to_recycle_bin", refuse)
+
+
+@pytest.fixture
 def folder(tmp_path: Path) -> Path:
     d = tmp_path / "work" / "kitchen"
     d.mkdir(parents=True)
@@ -148,15 +158,10 @@ def test_a_file_already_gone_does_not_block_the_delete(
 
 
 def test_a_refusing_recycle_bin_keeps_the_comment(
-    conn: sqlite3.Connection, folder: Path, monkeypatch: pytest.MonkeyPatch
+    conn: sqlite3.Connection, folder: Path, refusing_bin: None
 ) -> None:
     t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
     c = repo.add_comment(conn, t["id"], "see", screens=[_png()])
-
-    def refuse(_path: Path | str) -> None:
-        raise OSError("refused")
-
-    monkeypatch.setattr(attachments, "send_to_recycle_bin", refuse)
     with pytest.raises(attachments.ScreenTrashFailed):
         repo.delete_comment(conn, t["id"], c["id"])
     assert len(repo.list_comments(conn, t["id"])) == 1
@@ -238,15 +243,10 @@ def test_a_refused_edit_writes_and_removes_nothing(
 
 
 def test_a_refusing_recycle_bin_leaves_the_edit_unapplied(
-    conn: sqlite3.Connection, folder: Path, monkeypatch: pytest.MonkeyPatch
+    conn: sqlite3.Connection, folder: Path, refusing_bin: None
 ) -> None:
     t = repo.create_task(conn, "Kitchen", folder_ref=str(folder))
     c = repo.add_comment(conn, t["id"], "see", screens=[_png()])
-
-    def refuse(_path: Path | str) -> None:
-        raise OSError("refused")
-
-    monkeypatch.setattr(attachments, "send_to_recycle_bin", refuse)
     with pytest.raises(attachments.ScreenTrashFailed):
         repo.update_comment(
             conn, t["id"], c["id"], "new", screens=[_png()], remove_screens=[c["screens"][0]["id"]]
