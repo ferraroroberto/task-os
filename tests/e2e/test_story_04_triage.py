@@ -100,6 +100,7 @@ from tests.e2e._triage_steps import (
     _trow,
     _walk_recurrence_anchor,
     _walk_recurrence_interval,
+    tap_with_ctrl_down,
     walk_copy_link,
     walk_old_comment_dates,
     walk_phone_clear_all,
@@ -875,8 +876,9 @@ def _phone_filter_sheet_and_drawer(page: Page, base: str, shots: Path):
     assert_no_overlap([controls.nth(i) for i in shown] + [sheet.locator(".filter-done")])
     close_filter_sheet(page)
 
-    # the drawer is a full-screen sheet; the pill is hidden while it is up
-    _trow(page, "Get three quotes", "#paneBoard").locator(".trow-main").tap()
+    # the drawer is a full-screen sheet; the pill is hidden while it is up.
+    # A touch never picks the row, whatever modifier its click carries.
+    tap_with_ctrl_down(page, _trow(page, "Get three quotes", "#paneBoard").locator(".trow-main"))
     drawer = page.locator("#taskDrawer")
     expect(drawer).to_be_visible()
     box = drawer.bounding_box()

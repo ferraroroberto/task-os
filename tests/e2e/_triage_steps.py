@@ -663,6 +663,15 @@ def _clear_multi_pick(page: Page, sheet: Locator) -> None:
     close_filter_sheet(page)
 
 
+def tap_with_ctrl_down(page: Page, control: Locator) -> None:
+    """Tap *control* as headless WebKit reports it while a Ctrl key is down on
+    the desktop: on Windows the tap's click takes the real keyboard's modifiers
+    and calls itself a mouse click. The tap is real; only Ctrl is added."""
+    page.evaluate("""() => window.addEventListener('click',
+        e => Object.defineProperty(e, 'ctrlKey', { value: true }), { capture: true, once: true })""")
+    control.tap()
+
+
 def _phone_status_pick(page: Page, sheet: Locator, shots: Path) -> None:
     """#1029 on the phone: the closed controls and the open status list are all
     44px targets, none overlapping. Leaves the list shut."""
