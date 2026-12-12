@@ -248,10 +248,8 @@ function labelRow(l) {
   const grip = el('span', 'label-grip');
   grip.innerHTML = icon('grip-vertical');
   grip.title = 'Drag to reorder';
-  const text = el('span', 'action-row-text');
-  text.append(el('span', 'action-row-title', l.name),
+  main.append(el('span', 'action-row-title', l.name),
     el('span', 'action-row-meta', l.open + ' open · ' + l.closed + ' closed'));
-  main.append(grip, labelDot(l), text);
   const k = el('button', 'icon-button action-row-kebab');
   k.type = 'button';
   k.dataset.track = 'settings.label-menu';
@@ -259,7 +257,7 @@ function labelRow(l) {
   k.setAttribute('aria-haspopup', 'menu');
   k.setAttribute('aria-expanded', 'false');
   k.innerHTML = icon('ellipsis-vertical');
-  li.append(main, k);
+  li.append(grip, labelDot(l), main, k);
   return { li: li, kebab: k };
 }
 
