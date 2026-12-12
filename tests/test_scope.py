@@ -38,6 +38,9 @@ const out = JSON.parse(input).map(([fn, a, b]) => {
   if (fn === 'pick') return mod.pickOwner(a.id, a.viewer);
   if (fn === 'picked') return mod.pickedOwners(mod.filtersFromSearch(a.search), a.viewer);
   if (fn === 'names') return mod.showsAssignees(mod.filtersFromSearch(a.search), a.members);
+  if (fn === 'search') {
+    return mod.searchOwners(a.people, a.picked, a.recent, a.query).map((m) => m.id);
+  }
   if (fn === 'visible') {
     const v = mod.visibleOwners(a.members, a.viewer, a.picked, a.recent);
     return { shown: v.shown.map((m) => m.id), more: v.more, ordered: v.ordered.map((m) => m.id) };
@@ -246,6 +249,35 @@ def test_a_small_install_shows_every_member_and_a_large_one_folds_the_rest() -> 
     assert front["shown"] == ["p8", "p7"] and front["more"] == 6
     assert front["ordered"][:2] == ["p8", "p7"] and len(front["ordered"]) == 8
     assert held["shown"] == ["p9", "p8"] and held["more"] == 6
+
+
+def test_an_empty_search_box_offers_only_the_recent_picks_not_yet_picked() -> None:
+    def search(picked: list[str], recent: list[str], query: str = "") -> list:
+        return ["search", {"people": _roster(9), "picked": picked, "recent": recent, "query": query}]
+
+    assert _call_js([
+        search([], []),                              # nothing remembered: nothing, never the roster
+        search([], ["p8", "p3", "gone"]),            # newest first, a removed member skipped
+        search(["p8"], ["p8", "p3"]),                # a picked one is a chip, not an offer
+        search([], ["p8"], "   "),                   # blanks are an empty box
+    ]) == [[], ["p8", "p3"], ["p3"], ["p8"]]
+
+
+def test_the_people_search_ignores_case_and_accents_and_matches_any_part() -> None:
+    people = [
+        {"id": "a", "name": "Zoé Example"}, {"id": "b", "name": "Renée Sample"},
+        {"id": "c", "name": "Andre Placeholder"},
+    ]
+
+    def search(query: str, picked: list[str] | None = None) -> list:
+        return ["search", {"people": people, "picked": picked or [], "recent": ["c"], "query": query}]
+
+    assert _call_js([
+        search("zoe"), search("ZOÉ"), search("nee"), search("ample"),
+        search("sam ren"),                           # every word, in any order
+        search("e", ["a"]),                          # a picked one is never offered again
+        search("nobody"),
+    ]) == [["a"], ["a"], ["b"], ["a", "b"], ["b"], ["b", "c"], []]
 
 
 def test_the_recent_picks_keep_the_newest_first_and_survive_a_bad_store() -> None:

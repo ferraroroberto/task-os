@@ -51,7 +51,7 @@ export function pickOwner(id, viewer) {
 }
 
 /**
- * The state after a tick in the "+N more" sheet (the one place several people
+ * The state after a pick or a removal in the "+N more" sheet (the one place several people
  * can be picked): the pick toggles in the set the row shows, and a set that
  * empties falls back to Mine, so the row never shows nothing. The viewer alone
  * is Mine, no key.
@@ -92,6 +92,35 @@ export function visibleOwners(members, viewer, picked, recent) {
   const room = MAX_OWNER_SEGMENTS - (viewer ? 2 : 1);
   if (others.length <= room) return { shown: others, more: 0, ordered: ordered };
   return { shown: ordered.slice(0, room - 1), more: ordered.length - (room - 1), ordered: ordered };
+}
+
+/** A name as the picker compares it: no case, no accents. */
+function foldName(name) {
+  return String(name).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/**
+ * The members the people sheet offers under its search box, never one already
+ * picked (those are its chips). With nothing typed, only the recently picked,
+ * newest first — a long roster is never listed; otherwise every member whose
+ * name holds each typed word anywhere, ignoring case and accents, in
+ * `people`'s order.
+ * @param {Array<{id: string, name: string}>} people
+ * @param {string[]} picked  the picked ids
+ * @param {string[]} recent  member ids, most recently picked first
+ * @param {string} query  what the box holds
+ * @returns {Array<{id: string, name: string}>}
+ */
+export function searchOwners(people, picked, recent, query) {
+  const open = people.filter(function (m) { return picked.indexOf(m.id) < 0; });
+  const words = foldName(query).split(/\s+/).filter(Boolean);
+  if (!words.length) {
+    return (recent || []).map(function (id) { return open.find(function (m) { return m.id === id; }); }).filter(Boolean);
+  }
+  return open.filter(function (m) {
+    const hay = foldName(m.name);
+    return words.every(function (w) { return hay.indexOf(w) !== -1; });
+  });
 }
 
 /** The device's remembered picks, newest first. */

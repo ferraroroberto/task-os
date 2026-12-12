@@ -7,8 +7,8 @@
  * other members between, Everyone last, the raised segment the state. A tap
  * picks that one person. At most five segments fit, so an install with more
  * members keeps the picked and the recently picked ones in the row and puts the
- * rest behind "+N more", a sheet with a name filter where several people can be
- * ticked; "+N more" is the raised segment while the pick is several people. The
+ * rest behind "+N more", a sheet with a name search where several people can be
+ * picked; "+N more" is the raised segment while the pick is several people. The
  * state is the shared filter's (`owners` + `whose`, filters.js); this file only
  * draws it and reports taps.
  *
@@ -18,8 +18,9 @@
 
 'use strict';
 
+import { icon } from '../../_vendored/icons/icons.js';
 import { modalCard, onceClosed } from '../../modal.js';
-import { pickedOwners, visibleOwners } from '../../filters.js';
+import { pickedOwners, searchOwners, visibleOwners } from '../../filters.js';
 
 const MORE = 'more';
 const EVERYONE = 'everyone';
@@ -102,12 +103,51 @@ export function mountOwners(host, on) {
   return { render: render, ordered: function () { return ordered; } };
 }
 
+/** One picked person, as the fleet chip with its × on a button that removes them. */
+function pickedChip(id, name, onRemove) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'filter-pill owner-chip';
+  b.dataset.owner = id;
+  b.dataset.track = 'owners.chip';
+  b.setAttribute('aria-label', 'Remove ' + name);
+  b.title = 'Remove ' + name;
+  const chip = document.createElement('span');
+  chip.className = 'chip';
+  const text = document.createElement('span');
+  text.className = 'chip-label';
+  text.textContent = name;
+  chip.appendChild(text);
+  chip.insertAdjacentHTML('beforeend', icon('x'));
+  b.appendChild(chip);
+  b.addEventListener('click', function () { onRemove(id); });
+  return b;
+}
+
+/** One person under the box; a tap adds them to the picked. */
+function matchRow(person, onAdd) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'parent-opt owner-opt';
+  b.dataset.owner = person.id;
+  b.dataset.track = 'owners.add';
+  const name = document.createElement('span');
+  name.className = 'parent-opt-title';
+  name.textContent = person.name;
+  b.appendChild(name);
+  b.addEventListener('click', function () { onAdd(person.id); });
+  return b;
+}
+
 /**
- * The "+N more" sheet: every member besides the viewer, the picked and the
- * recently picked first, a name filter above and one tick per person. A tick
- * applies at once (like the filter sheet); Done closes.
- * @param {{people: Array<{id: string, name: string}>, picked: () => string[],
- *          onToggle: (id: string) => void}} o
+ * The "+N more" sheet, where several people are picked: the picked as removable
+ * chips, a search box, and under it the people to add — the recently picked
+ * while the box is empty, the name matches once something is typed
+ * (`searchOwners`). A pick or a removal applies at once (like the filter
+ * sheet); Done closes.
+ * @param {{people: Array<{id: string, name: string}>, viewer: string|null,
+ *          picked: () => string[], recent: () => string[],
+ *          onToggle: (id: string) => void}} o  `people` is every member but the viewer
  */
 export function openOwnerSheet(o) {
   const dialog = document.getElementById('ownerDialog');
@@ -117,53 +157,64 @@ export function openOwnerSheet(o) {
     closeLabel: 'Close people', onClose: function () { dialog.close(); },
   });
   const card = shell.card;
+  const fine = window.matchMedia('(pointer: fine)').matches;
+
+  const chips = document.createElement('div');
+  chips.className = 'owner-chips';
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-label', 'Picked people');
 
   const filter = document.createElement('input');
   filter.type = 'search';
   filter.className = 'parent-filter owner-filter';
-  filter.placeholder = 'Filter ' + o.people.length + ' people';
-  filter.setAttribute('aria-label', 'Filter people');
+  filter.placeholder = 'Search ' + o.people.length + ' people';
+  filter.setAttribute('aria-label', 'Search people');
   filter.autocomplete = 'off';
 
+  const label = document.createElement('div');
+  label.className = 'parent-group-label owner-recent-label';
+  label.textContent = 'Recent';
   const list = document.createElement('div');
-  list.className = 'filter-checks owner-list';
+  list.className = 'parent-list owner-list';
   list.setAttribute('role', 'group');
   list.setAttribute('aria-label', 'People');
   const empty = document.createElement('p');
   empty.className = 'parent-empty muted';
-  empty.textContent = 'No one matches';
-  empty.hidden = true;
+  empty.setAttribute('aria-live', 'polite');
 
-  const rows = o.people.map(function (p) {
-    const label = document.createElement('label');
-    label.className = 'filter-check';
-    label.dataset.value = p.id;
-    const cb = document.createElement('input');
-    cb.dataset.track = 'owners.option';
-    cb.type = 'checkbox';
-    cb.className = 'check';
-    cb.value = p.id;
-    cb.checked = o.picked().indexOf(p.id) >= 0;
-    cb.addEventListener('change', function () {
-      o.onToggle(p.id);
-      const now = o.picked();
-      rows.forEach(function (r) { r.cb.checked = now.indexOf(r.id) >= 0; });
-    });
-    label.append(cb, document.createTextNode(p.name));
-    list.appendChild(label);
-    return { id: p.id, el: label, cb: cb, hay: p.name.toLowerCase() };
-  });
+  function nameOf(id) {
+    if (id === o.viewer) return 'Mine';
+    const person = o.people.find(function (p) { return p.id === id; });
+    return person ? person.name : id;
+  }
 
-  filter.addEventListener('input', function () {
-    const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
-    rows.forEach(function (r) {
-      const hit = words.every(function (w) { return r.hay.indexOf(w) !== -1; });
-      r.el.hidden = !hit;
-      if (hit) shown += 1;
-    });
-    empty.hidden = shown !== 0;
-  });
+  // nobody left to add is not the same as nobody by that name
+  function emptyText(query) {
+    if (!query) return 'Type a name to find people';
+    return searchOwners(o.people, [], [], query).length ? 'Everyone who matches is picked' : 'No one matches';
+  }
+
+  function draw() {
+    const picked = o.picked();
+    chips.replaceChildren.apply(chips, picked.map(function (id) { return pickedChip(id, nameOf(id), toggle); }));
+    chips.hidden = !picked.length;
+    const query = filter.value.trim();
+    const found = searchOwners(o.people, picked, o.recent(), query);
+    list.replaceChildren.apply(list, found.map(function (p) { return matchRow(p, toggle); }));
+    label.hidden = Boolean(query) || !found.length;
+    empty.hidden = found.length > 0;
+    empty.textContent = emptyText(query);
+  }
+
+  // the tapped button is gone after the redraw, so the focus returns to the box;
+  // not on touch, where it would open the keyboard over the list
+  function toggle(id) {
+    o.onToggle(id);
+    draw();
+    if (fine) filter.focus();
+  }
+
+  filter.addEventListener('input', draw);
 
   const actions = document.createElement('div');
   actions.className = 'filter-actions';
@@ -175,10 +226,12 @@ export function openOwnerSheet(o) {
   done.addEventListener('click', function () { dialog.close(); });
   actions.appendChild(done);
 
-  card.append(filter, list, empty, actions);
+  // the hint sits under the box: the list fills a phone's screen even when it holds nothing
+  card.append(chips, filter, empty, label, list, actions);
+  draw();
   onceClosed(dialog, function () {});
   dialog.replaceChildren(card);
   dialog.showModal();
-  // a keyboard that opens over a phone's list hides what it filters
-  if (window.matchMedia('(pointer: fine)').matches) filter.focus();
+  // a keyboard that opens over a phone's list hides what it offers
+  if (fine) filter.focus();
 }

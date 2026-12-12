@@ -509,8 +509,16 @@ surfaces:
       - "**+N more**."
     holds:
       - >-
-        a name filter, one tick per member, **Done**. The only place several people are picked at
-        once; an emptied set falls back to Mine.
+        the picked people as removable chips, a name search box, **Done**. With the box empty it
+        lists only the recently picked (*Type a name to find people* when there are none); it never
+        lists the whole roster.
+    does:
+      - >-
+        typing lists the members whose name holds it (case and accents ignored), one tap adds that
+        person, a chip removes them. The only place several people are picked at once; an emptied
+        set falls back to Mine.
+    states:
+      - "*No one matches* · *Everyone who matches is picked*."
   - id: strip.bulk-bar
     area: strip
     title: Select mode and bulk bar

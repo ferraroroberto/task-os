@@ -157,7 +157,7 @@ export { updatedBefore, updatedSince } from './js/filters/windows.js';
 
 export {
   bumpRecentOwner, MAX_OWNER_SEGMENTS, ownerOf, pickedOwners, pickOwner, RECENT_OWNERS_KEY,
-  showsAssignees, storedRecentOwners, toggleOwner, visibleOwners,
+  searchOwners, showsAssignees, storedRecentOwners, toggleOwner, visibleOwners,
 } from './js/filters/owners.js';
 
 /** The /api/tasks query for a filter state (undefined = not sent; arrays join with commas).

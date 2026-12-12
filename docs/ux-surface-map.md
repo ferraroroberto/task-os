@@ -386,7 +386,9 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** **+N more**.
-- **Holds:** a name filter, one tick per member, **Done**. The only place several people are picked at once; an emptied set falls back to Mine.
+- **Holds:** the picked people as removable chips, a name search box, **Done**. With the box empty it lists only the recently picked (*Type a name to find people* when there are none); it never lists the whole roster.
+- **Does:** typing lists the members whose name holds it (case and accents ignored), one tap adds that person, a chip removes them. The only place several people are picked at once; an emptied set falls back to Mine.
+- **States:** *No one matches* · *Everyone who matches is picked*.
 
 ### `strip.bulk-bar` Select mode and bulk bar
 
