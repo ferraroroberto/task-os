@@ -94,6 +94,7 @@ from tests.e2e._triage_steps import (
     _open_drawer_with_activity,
     _open_multi_pick,
     _parent_move_remove_and_cycle,
+    _phone_status_pick,
     _quick_add_create,
     _quick_add_fill,
     _trow,
@@ -115,7 +116,6 @@ from tests.e2e._ui import (
     open_more_fields,
     open_pick,
     open_settings_sheet,
-    picked_chips,
     press_in_sheet,
     text_contrast,
 )
@@ -861,20 +861,7 @@ def _phone_filter_sheet_and_drawer(page: Page, base: str, shots: Path):
     expect(sort.locator(".segmented-item[aria-pressed='true']")).to_have_text("Due")
     assert not any(sort.locator(".segmented-item").evaluate_all("els => els.map(e => e.scrollWidth > e.clientWidth)"))
     expect(sheet.locator("select[name='sort']")).to_have_count(0)
-    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
-    assert_min_target(sheet.locator(".filter-pick-field .filter-pill, .filter-pick-open"))
-    status = open_pick(sheet, "status")
-    expect(status.locator("input[name='status']")).to_have_count(7)
-    expect(status.locator("input[name='status'][value='deferred']")).to_have_count(1)
-    expect(status.locator("input[name='status'][value='blocked']")).to_have_count(1)
-    expect(status.locator("input[name='status'][value='todo']")).to_be_checked()
-    ticks = status.locator(".filter-check")
-    assert_min_target(ticks)
-    assert_no_overlap(ticks)
-    assert_no_horizontal_overflow(page)
-    shot(page, shots / "story-04-triage-16-phone.png")
-    status.locator(".filter-pick-open").click()
-    expect(status.locator(".filter-pick-panel")).to_be_hidden()
+    _phone_status_pick(page, sheet, shots)
     assert_min_target(sheet.locator(".filter-select, .detail-close, .filter-done"))
     # a sheet that outgrows the phone scrolls its rows above a pinned footer (the
     # view toggles make this one outgrow it): what shows at the top of the scroll

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from playwright.sync_api import BrowserContext, Locator, Page, expect
 
-from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow
+from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow, assert_no_overlap
 from tests.e2e._ui import (
     assert_crumb_trail,
     assert_date_sheet,
@@ -654,3 +654,22 @@ def _clear_multi_pick(page: Page, sheet: Locator) -> None:
     expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
     expect(page).not_to_have_url(re.compile(r"person=|done"))
     close_filter_sheet(page)
+
+
+def _phone_status_pick(page: Page, sheet: Locator, shots: Path) -> None:
+    """#1029 on the phone: the closed controls and the open status list are all
+    44px targets, none overlapping. Leaves the list shut."""
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
+    assert_min_target(sheet.locator(".filter-pick-field .filter-pill, .filter-pick-open"))
+    status = open_pick(sheet, "status")
+    expect(status.locator("input[name='status']")).to_have_count(7)
+    expect(status.locator("input[name='status'][value='deferred']")).to_have_count(1)
+    expect(status.locator("input[name='status'][value='blocked']")).to_have_count(1)
+    expect(status.locator("input[name='status'][value='todo']")).to_be_checked()
+    ticks = status.locator(".filter-check")
+    assert_min_target(ticks)
+    assert_no_overlap(ticks)
+    assert_no_horizontal_overflow(page)
+    shot(page, shots / "story-04-triage-16-phone.png")
+    status.locator(".filter-pick-open").click()
+    expect(status.locator(".filter-pick-panel")).to_be_hidden()
