@@ -186,9 +186,8 @@ def discard(saved: Sequence[Saved]) -> None:
             logger.warning("⚠️ screens: could not remove the half-filed %s", item.path)
 
 
-def insert_rows(conn: sqlite3.Connection, comment_id: int, saved: Sequence[Saved]) -> None:
-    """The rows for ``saved``; the caller's transaction commits them with the comment."""
-    created = now_iso()
+def insert_rows(conn: sqlite3.Connection, comment_id: int, saved: Sequence[Saved], created: str) -> None:
+    """The rows for ``saved``, stamped ``created``; the caller's transaction commits them with the comment."""
     conn.executemany(
         "INSERT INTO comment_attachments(comment_id, rel_path, size, width, height, created_at)"
         " VALUES (?,?,?,?,?,?)",

@@ -70,7 +70,7 @@ def add_comment(
             "INSERT INTO comments(task_id, author, ts, body, origin, external_id) VALUES (?,?,?,?,?,?)",
             (task_id, author or DEFAULT_ACTOR, ts, body, origin, external_id),
         )
-        attachments.insert_rows(conn, int(cur.lastrowid), saved)
+        attachments.insert_rows(conn, int(cur.lastrowid), saved, ts)
         if not historical:
             conn.execute("UPDATE tasks SET updated_at = ? WHERE id = ?", (ts, task_id))
         conn.commit()
