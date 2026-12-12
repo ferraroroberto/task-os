@@ -48,6 +48,11 @@ attaches with a button:
     docs/screenshots/story-09-folders-19-desktop.png  deleting the comment: the Recycle Bin line
     docs/screenshots/story-09-folders-20-phone.png    phone: the attach button and a staged screenshot
     docs/screenshots/story-09-folders-21-phone.png    phone: the sent comment, dark
+    docs/screenshots/story-09-folders-22-desktop.png  editing a comment: one screenshot removed, one pasted
+    docs/screenshots/story-09-folders-23-desktop.png  the same editor, dark
+    docs/screenshots/story-09-folders-24-desktop.png  saved: the right screenshot in place of the wrong one
+    docs/screenshots/story-09-folders-25-phone.png    phone: the editor with its attach button
+    docs/screenshots/story-09-folders-26-phone.png    phone: the same editor, dark
 
 Issue #77 rides this walk (same surface: a chip that opens things through the
 per-PC opener, kept inside the <15-test budget): the AI-conversation chip —
@@ -77,7 +82,7 @@ from playwright.sync_api import Browser, Page, expect
 from tests.conftest import write_test_config
 from tests.e2e._geometry import assert_no_horizontal_overflow
 from tests.e2e._port_pool import post_json
-from tests.e2e._screens_steps import paste_a_screenshot, phone_attach
+from tests.e2e._screens_steps import edit_screenshots, paste_a_screenshot, phone_attach
 from tests.e2e._ui import copy_without_clipboard, leave_settings, open_links_editor
 from tests.e2e._uniform import (
     assert_code_off_canvas_subtle,
@@ -601,6 +606,7 @@ def test_open_a_folder(folder_webapp: FolderInstance, browser: Browser, shots: P
     _links_leave_out_comment_urls(browser, base)
     paste_a_screenshot(browser, base, inst.od, shots)
     phone_attach(browser, base, inst.od, shots)
+    edit_screenshots(browser, base, inst.od, shots)
 
 
 def _links_leave_out_comment_urls(browser: Browser, base: str) -> None:

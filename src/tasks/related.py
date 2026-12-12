@@ -88,30 +88,65 @@ def add_comment(
 
 
 def update_comment(
-    conn: sqlite3.Connection, task_id: int, comment_id: int, body: str
+    conn: sqlite3.Connection,
+    task_id: int,
+    comment_id: int,
+    body: str,
+    *,
+    screens: Sequence[bytes] = (),
+    remove_screens: Sequence[int] = (),
 ) -> dict[str, Any]:
-    """Rewrite one comment's body in place.
+    """Rewrite one comment in place: its text and, in the same save, its screenshots.
 
     Author, ``ts`` and ``origin`` are deliberately kept: the row stays whose it
-    was and keeps saying where it came from — an edit corrects the text, it does
-    not re-attribute the comment. ``comments_au`` re-indexes ``comments_fts``,
-    so search follows the new words; ``_touched`` re-exports the markdown file,
-    so a stale mirror copy cannot resurrect the old line on the next import.
-    A comment holding screenshots may have its text cleared.
+    was and keeps saying where it came from — an edit corrects the comment, it
+    does not re-attribute it. ``comments_au`` re-indexes ``comments_fts``, so
+    search follows the new words; ``_touched`` re-exports the markdown file, so
+    a stale mirror copy cannot resurrect the old line on the next import.
+
+    ``screens`` are added as :func:`add_comment` adds them, ``remove_screens``
+    (attachment ids) go to the Recycle Bin. Everything is checked before a byte
+    moves; a failure leaves the rows as they were and removes what was written.
+    A comment left holding screenshots may have its text cleared.
     """
-    body = (body or "").strip()
-    if not body and not conn.execute(
-        "SELECT 1 FROM comment_attachments WHERE comment_id = ?", (comment_id,)
-    ).fetchone():
-        raise ValidationError("comment body is required")
-    cur = conn.execute(
-        "UPDATE comments SET body = ? WHERE id = ? AND task_id = ?", (body, comment_id, task_id)
-    )
-    conn.commit()
-    if cur.rowcount == 0:
+    task = _require_task(conn, task_id)
+    if conn.execute(
+        "SELECT 1 FROM comments WHERE id = ? AND task_id = ?", (comment_id, task_id)
+    ).fetchone() is None:
         raise NotFound(f"comment {comment_id} on task {task_id} not found")
+    body = (body or "").strip()
+    held = attachments.comment_files(conn, comment_id)
+    drop = sorted(set(remove_screens))
+    if any(i not in held for i in drop):
+        raise NotFound(f"screenshot not found on comment {comment_id}")
+    kept = len(held) - len(drop)
+    folder, prepared = attachments.prepare(task.get("folder_ref"), screens, held=kept)
+    if not body and not kept and not prepared:
+        raise ValidationError("comment body is required")
+    ts = now_iso() if prepared else ""
+    saved = attachments.write_files(folder, prepared) if folder is not None else []
+    try:
+        # A new file only takes a removed one's name when that one was already
+        # gone, so its path must not be trashed with the removals.
+        written = {s.rel_path for s in saved}
+        attachments.trash_files(task.get("folder_ref"), [held[i] for i in drop if held[i] not in written])
+        conn.execute("UPDATE comments SET body = ? WHERE id = ?", (body, comment_id))
+        # inserted before the delete, so SQLite cannot hand a removed id to a new file
+        attachments.insert_rows(conn, comment_id, saved, ts)
+        attachments.delete_rows(conn, drop)
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        attachments.discard(saved)
+        raise
     _touched(task_id)
-    return _row(conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone())  # type: ignore[return-value]
+    comment = _row(conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone())
+    assert comment is not None
+    comment["screens"] = attachments.screens_by_comment(conn, task_id).get(comment_id, [])
+    if saved or drop:
+        logger.info("ℹ️ comment %d on task %d: %d screenshot(s) added, %d removed",
+                    comment_id, task_id, len(saved), len(drop))
+    return comment
 
 
 def delete_comment(conn: sqlite3.Connection, task_id: int, comment_id: int) -> None:
@@ -125,7 +160,7 @@ def delete_comment(conn: sqlite3.Connection, task_id: int, comment_id: int) -> N
         "SELECT 1 FROM comments WHERE id = ? AND task_id = ?", (comment_id, task_id)
     ).fetchone() is None:
         raise NotFound(f"comment {comment_id} on task {task_id} not found")
-    attachments.trash_comment_files(conn, task.get("folder_ref"), comment_id)
+    attachments.trash_files(task.get("folder_ref"), list(attachments.comment_files(conn, comment_id).values()))
     conn.execute("DELETE FROM comments WHERE id = ? AND task_id = ?", (comment_id, task_id))
     conn.commit()
     _touched(task_id)

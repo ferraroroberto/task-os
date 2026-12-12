@@ -361,6 +361,9 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .comment-staged-item { position: relative; display: inline-flex; }
 .comment-staged-item img { display: block; width: 96px; height: 64px; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .comment-staged-remove { position: absolute; top: 2px; right: 2px; --icon-btn-box: 24px; background: var(--card); border-radius: var(--radius-pill); }
+.comment-staged-item .comment-screen-missing { width: 96px; height: 64px; }
+/* The editor's attach button, on the phone, ends the row of thumbnails. */
+.comment-staged > .comment-attach { align-self: center; }
 /* The phone's attach button sits level with Send, at the field's height. */
 .comment-attach { flex: none; --icon-btn-box: var(--row-sm); }
 /* One line at the 44px row, growing with what is typed (`field-sizing`, a

@@ -19,7 +19,8 @@
                                          a screenshot is filed in the task's folder (422 no_folder
                                          when it names none, folder_unreachable when it is not here)
     GET    /api/tasks/{id}/comments/{cid}/screens/{sid}   the file, from inside the task's folder only
-    PATCH  /api/tasks/{id}/comments/{cid} {body} — text only; author/ts/origin stay
+    PATCH  /api/tasks/{id}/comments/{cid} {body, screens?, remove_screens?: [sid]} —
+                                         text and screenshots in one save; author/ts/origin stay
     DELETE /api/tasks/{id}/comments/{cid}
     GET    /api/tasks/{id}/links
     POST   /api/tasks/{id}/links         {url, label?, kind?} → 201
@@ -202,8 +203,12 @@ class CommentBody(BaseModel):
 
 
 class CommentEditBody(BaseModel):
-    #: An edit corrects the text only — author / ts / origin stay as they were.
+    #: An edit corrects the text and the screenshots — author / ts / origin stay as they were.
     body: str
+    #: pasted images to add, base64, as on a new comment
+    screens: list[str] = []
+    #: ids of the comment's screenshots to remove (files to the Recycle Bin)
+    remove_screens: list[int] = []
 
 
 class LinkBody(BaseModel):
@@ -570,7 +575,10 @@ def comment_screen(
 def update_comment(
     task_id: int, comment_id: int, body: CommentEditBody, db: sqlite3.Connection = Depends(get_db)
 ) -> dict[str, Any]:
-    return repo.update_comment(db, task_id, comment_id, body.body)
+    return repo.update_comment(
+        db, task_id, comment_id, body.body,
+        screens=[_decode_screen(raw) for raw in body.screens], remove_screens=body.remove_screens,
+    )
 
 
 @router.delete("/tasks/{task_id}/comments/{comment_id}")

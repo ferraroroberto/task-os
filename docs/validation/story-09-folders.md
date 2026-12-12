@@ -201,3 +201,28 @@ The story is unchanged (a task's folder is a real place); what it now also holds
 The phone's composer gained the attach button, so the two earlier phone shots that frame it (`story-09-folders-7-phone.png`, `story-11-ai-links-4-phone.png`) were re-baselined; nothing else in them moved.
 
 **Result — 2026-12-12:** walked by the automated Chromium leg against a disposable instance and read back on screen for every shot above (paste staged, filed on disk, thumbnail decoded, refusal, missing tile, delete). The real `SHFileOperationW` call is exercised by the `windows_only` unit test. **Not verified:** the Mac Trash path (written for the Mac nightly, run on no Mac here); a paste from a real clipboard on a real phone (the walk dispatches the paste event and drives the file input).
+
+---
+
+## Amendment — 2026-12-12: screenshots are added or removed while editing a comment (#1025)
+
+A wrong screenshot is fixed in one edit: remove it, paste the right one, save.
+
+**Test:** `tests/e2e/test_story_09_folders.py` → `tests/e2e/_screens_steps.py::edit_screenshots` (the same Chromium walk, a leg after the paste one; no new e2e test). Unit coverage: `tests/tasks/test_comment_screens.py` (the edit rule and the PATCH route).
+
+**Steps → expected**
+
+1. A comment with two screenshots; ··· → Edit → each is a thumbnail with its own ×. Remove one, paste another, press Escape → no request is sent, both files and both rows are as they were.
+2. Edit again: remove the wrong one, paste the right one, change the text → nothing on disk moves yet (light, then dark). Ctrl+Enter → the wrong file has left `screens`, the new one is filed there, the other is byte for byte the same.
+3. Edit, remove one, **Save** → its file and row are gone; the text and the other screenshot stay.
+4. Phone (390 wide, touch): the editor's **Attach a screenshot** button ends the thumbnail row at a 44px target; attaching one and removing the old one, then Save, swaps them; no horizontal overflow (light and dark).
+
+| Step | Shot |
+| --- | --- |
+| 2 one removed, one pasted, before Save | [story-09-folders-22-desktop.png](../screenshots/story-09-folders-22-desktop.png) |
+| 2 the same editor, dark | [story-09-folders-23-desktop.png](../screenshots/story-09-folders-23-desktop.png) |
+| 2 saved | [story-09-folders-24-desktop.png](../screenshots/story-09-folders-24-desktop.png) |
+| 4 phone: the editor | [story-09-folders-25-phone.png](../screenshots/story-09-folders-25-phone.png) |
+| 4 phone: the editor, dark | [story-09-folders-26-phone.png](../screenshots/story-09-folders-26-phone.png) |
+
+**Result — 2026-12-12:** walked by the automated Chromium leg against a disposable instance, with the shots above read back. A second walk by hand-written script on another disposable instance used a real Ctrl+V from the browser's clipboard and real keys: Escape after a × cancels the edit and leaves the drawer open, a double Ctrl+Enter sends one PATCH, emptying a comment of text and screenshots is refused, a task with no folder refuses a paste into the editor, no page error. **Not verified:** a real phone's file picker (the walk drives the file input), the Mac Trash path.
