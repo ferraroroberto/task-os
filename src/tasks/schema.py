@@ -377,7 +377,7 @@ def _blocked_fields(blocked_by: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _summary_lookups(conn: sqlite3.Connection, ids: list[int]) -> dict[str, Any]:
-    """The five row-scoped lookups :func:`_summary` needs, fetched once for a
+    """The six row-scoped lookups :func:`_summary` needs, fetched once for a
     whole page of task ids — five queries for the page instead of five per row,
     the strategy :func:`_enrich_list` and :func:`tree` already use."""
     marks = ", ".join("?" * len(ids))
@@ -414,7 +414,15 @@ def _summary_lookups(conn: sqlite3.Connection, ids: list[int]) -> dict[str, Any]
         blockers.setdefault(r["blocked_id"], []).append(
             {"id": r["id"], "title": r["title"], "status": r["status"]}
         )
+    labels: dict[int, list[int]] = {}
+    for r in conn.execute(
+        "SELECT tl.task_id, tl.label_id FROM task_labels tl JOIN labels l ON l.id = tl.label_id"
+        f" WHERE tl.task_id IN ({marks}) ORDER BY tl.task_id, l.position, l.id",
+        ids,
+    ).fetchall():
+        labels.setdefault(r["task_id"], []).append(int(r["label_id"]))
     return {
+        "labels": labels,
         "children": children,
         "refs": refs,
         "folder_urls": folder_urls,
@@ -483,6 +491,9 @@ def _summary_from(
     out["ai_url"] = ai["url"] if ai else None
     out["ai_label"] = (ai["label"] if ai else None) or None
     out.update(_blocked_fields(pre["blockers"].get(row["id"], [])))
+    # Label ids in the owner's order; the client names and colours them from
+    # ``GET /api/labels``, so a rename never has to reach every cached row.
+    out["labels"] = pre["labels"].get(row["id"], [])
     return out
 
 

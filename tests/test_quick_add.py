@@ -38,6 +38,7 @@ def test_parse(text: str, title: str, due: str | None, phrase: str | None, paren
     assert got == {
         "title": title, "due": due, "due_phrase": phrase,
         "starts": None, "starts_phrase": None, "parent_ref": parent_ref,
+        "labels": [], "unknown_labels": [],
     }
 
 
@@ -64,6 +65,7 @@ def test_parse_starts(text: str, title: str, due: str | None, due_phrase: str | 
     assert got == {
         "title": title, "due": due, "due_phrase": due_phrase,
         "starts": starts, "starts_phrase": starts_phrase, "parent_ref": None,
+        "labels": [], "unknown_labels": [],
     }
 
 

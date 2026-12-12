@@ -48,6 +48,7 @@ export function openSettings(app) {
   app.settings.refreshSearchStatus();
   app.settings.refreshFeatures();
   app.settings.refreshDigestSections();
+  app.settings.refreshLabelsValue();
 }
 
 /** A `#settings` (or Settings card) / `#journal` hash with its pane not open
@@ -102,6 +103,7 @@ export function showSettingsSheet(app, key) {
   if (!app.settings.showSheet(key)) return;
   if (fresh && key === 'archive') app.archive.refresh();
   if (fresh && key === 'timecats') app.time.openSheet(key);
+  if (fresh && key === 'labels') app.settings.renderLabels();
 }
 
 /** The sheet's × / Done / Escape: back to the Settings list. */

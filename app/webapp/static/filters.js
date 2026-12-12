@@ -29,8 +29,10 @@ import { icon } from './_vendored/icons/icons.js';
 import { addDays, isBlocked, isDeferred, STATUSES, todayISO } from './format.js';
 import { modalCard, onceClosed } from './modal.js';
 import { CLOSED, SORTS, sortLabel } from './rows.js';
+import { updatedBefore, updatedSince } from './js/filters/windows.js';
+import { describeLabels, labelParams, labelSheetRows, labelsFromSearch, labelsToSearch, matchesLabels } from './js/filters/labels.js';
 
-export const DEFAULT_FILTERS = { status: [], everyStatus: false, project: '', person: [], due: '', updated: '', q: '', sort: 'due', scope: 'mine', whose: 'mine', owners: [] };
+export const DEFAULT_FILTERS = { status: [], everyStatus: false, project: '', person: [], labels: [], labelMatch: 'any', due: '', updated: '', q: '', sort: 'due', scope: 'mine', whose: 'mine', owners: [] };
 /**
  * The Search tab's second status state. Search shows the open statuses ticked
  * by default (`status` empty), and clearing every tick there means every
@@ -121,6 +123,7 @@ export function filtersFromSearch(search, stored) {
   const whose = p.get('whose');
   f.whose = WHOSE.some(function (w) { return w[0] === whose; }) ? whose : (stored === 'everyone' ? 'everyone' : 'mine');
   f.owners = csv(p.get('owner')).filter(function (s) { return /^[\w.-]+$/.test(s); });
+  Object.assign(f, labelsFromSearch(p));
   return f;
 }
 
@@ -130,6 +133,7 @@ export function filtersToSearch(f) {
   if (statusWords.length) p.set('status', statusWords.join(','));
   if (f.project) p.set('project', f.project);
   if (f.person.length) p.set('person', f.person.join(','));
+  labelsToSearch(f, p);
   if (f.due) p.set('due', f.due);
   if (f.updated) p.set('updated', f.updated);
   if (f.q) p.set('q', f.q);
@@ -149,21 +153,7 @@ export function matchesScope(t, scope) {
 }
 
 // ------------------------------------------------------- server params
-/** `updated` window → the ISO date the list API's `updated_since` takes. */
-export function updatedSince(window, now) {
-  if (!window || window.indexOf('stale') === 0) return '';
-  const days = window === 'today' ? 0 : (window === 'week' ? 7 : 30);
-  return addDays(now || todayISO(), -days);
-}
-
-/** `stale*` window → the ISO boundary `updated_before` takes: untouched > N
- * days = last touched strictly before today − N (a task touched exactly N
- * days ago is not YET stale).
- * @param {string} [now]  an ISO *date* (``YYYY-MM-DD``, not a datetime; tests) */
-export function updatedBefore(window, now) {
-  if (!window || window.indexOf('stale') !== 0) return '';
-  return addDays(now || todayISO(), -Number(window.slice(5)));
-}
+export { updatedBefore, updatedSince } from './js/filters/windows.js';
 
 export {
   bumpRecentOwner, MAX_OWNER_SEGMENTS, ownerOf, pickedOwners, pickOwner, RECENT_OWNERS_KEY,
@@ -182,6 +172,7 @@ export function listParams(f, owner) {
     person: f.person.length ? f.person : undefined,
     due: f.due || undefined,
     q: f.q || undefined,
+    ...labelParams(f),
     updated_since: updatedSince(f.updated) || undefined,
     updated_before: updatedBefore(f.updated) || undefined,
   };
@@ -280,6 +271,7 @@ export function matchesFilters(t, f, today) {
     const who = t.person_id != null ? t.person_id : (t.person ? t.person.id : null);
     if (f.person.indexOf(String(who)) < 0) return false;
   }
+  if (!matchesLabels(t, f)) return false;
   if (f.due) {
     const tIso = today || todayISO();
     if (!t.due) return false;
@@ -319,6 +311,8 @@ export function describeFilters(f, options) {
       return p ? p.name : 'person #' + id;
     }).join(', '));
   }
+  const labelWords = hidden.has('labels') ? null : describeLabels(f);
+  if (labelWords) bits.push(labelWords);
   if (f.due && !hidden.has('due')) bits.push((DUE_WINDOWS.find(function (w) { return w[0] === f.due; }) || [])[1].toLowerCase());
   if (f.updated && !hidden.has('updated')) bits.push((UPDATED_WINDOWS.find(function (w) { return w[0] === f.updated; }) || [])[1].toLowerCase());
   if (f.sort && f.sort !== 'due' && !hidden.has('sort')) bits.push('sorted by ' + sortLabel(f.sort));
@@ -335,6 +329,7 @@ export function activeFilterCount(f, hide, searchStatus) {
   if ((f.status.length || (searchStatus && f.everyStatus)) && !hidden.has('status')) n += 1;
   if (f.project && !hidden.has('project')) n += 1;
   if (f.person.length && !hidden.has('person')) n += 1;
+  if (f.labels && f.labels.length && !hidden.has('labels')) n += 1;
   if (f.due && !hidden.has('due')) n += 1;
   if (f.updated && !hidden.has('updated')) n += 1;
   if (f.sort && f.sort !== 'due' && !hidden.has('sort')) n += 1;
@@ -529,6 +524,8 @@ function sheetControls(body, f, options, hidden, set, afterSort, statusDefaults)
     r.classList.add('is-stacked');
     body.appendChild(r);
   }
+  // 3b. labels, and how several of them match
+  if (!hidden.has('labels')) labelSheetRows(f, set, segmentedEl).forEach(function (r) { body.appendChild(r); });
   // 4. due · modified
   if (!hidden.has('due')) body.appendChild(sheetRow('due', 'Due', selectEl('due', 'Due window', DUE_WINDOWS, f.due, set('due'))));
   if (!hidden.has('updated')) body.appendChild(sheetRow('updated', 'Modified', selectEl('updated', 'Modified window', UPDATED_WINDOWS, f.updated, set('updated'))));

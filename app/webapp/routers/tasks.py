@@ -117,6 +117,8 @@ class TaskCreate(BaseModel):
     person_id: int | None = None
     #: a member id; omitted → the viewer
     owner: str | None = None
+    #: label ids (quick-add's ``@name``); not applied to a capture replay
+    labels: list[int] | None = None
     actor: str | None = None
 
 
@@ -163,6 +165,9 @@ class BulkBody(BaseModel):
     starts: str | None = None
     priority: str | None = None
     owner: str | None = None
+    #: the exact label ids every task in ``ids`` ends up with — the row
+    #: actions' Labels… (and its Undo), which groups tasks by that set
+    labels: list[int] | None = None
     actor: str | None = None
 
 
@@ -279,6 +284,8 @@ def list_tasks(
     type: str | None = None,
     person: list[str] | None = Query(default=None),
     owner: list[str] | None = Query(default=None),
+    labels: list[str] | None = Query(default=None),
+    label_match: str | None = None,
     q: str | None = None,
     updated_since: str | None = None,
     updated_before: str | None = None,
@@ -304,6 +311,21 @@ def list_tasks(
                 except ValueError as exc:
                     raise repo.ValidationError(f"person must be an id, got {p!r}") from exc
     owners = [o.strip() for s in owner or [] for o in s.split(",") if o.strip()]
+    label_ids: list[int | str] = []
+    for s in labels or []:
+        for p in s.split(","):
+            p = p.strip()
+            if not p:
+                continue
+            if p == "none":
+                label_ids.append(p)
+                continue
+            try:
+                label_ids.append(int(p))
+            except ValueError as exc:
+                raise repo.ValidationError(f"labels must be ids or 'none', got {p!r}") from exc
+    if label_match not in (None, "any", "all"):
+        raise repo.ValidationError(f"label_match must be 'any' or 'all', got {label_match!r}")
     parent_id: int | str | None = None
     if parent is not None:
         try:
@@ -332,6 +354,8 @@ def list_tasks(
         deferred=deferred,
         blocked=blocked,
         descriptions=descriptions,
+        labels=label_ids or None,
+        label_match=label_match,
     )
     return {"items": items, "count": len(items)}
 
@@ -350,15 +374,25 @@ def create_task(
     nothing changes.
     """
     fields = _resolve_dates(
-        body.model_dump(exclude={"title", "actor", "external_id"}, exclude_none=True)
+        body.model_dump(exclude={"title", "actor", "external_id", "labels"}, exclude_none=True)
     )
     if "owner" not in fields:
         viewer = getattr(request.state, "viewer", None)
         if viewer is not None and viewer.id is not None:
             fields["owner"] = viewer.id
     actor = resolve_actor(request, body.actor)
+    if body.labels:
+        # Checked before the create, so a stale id never leaves a half-made task.
+        known = {lab["id"] for lab in repo.list_labels(db)}
+        missing = [i for i in body.labels if i not in known]
+        if missing:
+            raise repo.ValidationError(f"no such label: {', '.join(map(str, missing))}")
     if body.external_id is None:
-        return repo.create_task(db, body.title, actor=actor, **fields)
+        task = repo.create_task(db, body.title, actor=actor, **fields)
+        if body.labels:
+            repo.set_task_labels(db, task["id"], body.labels, actor=actor)
+            task = repo.get_task(db, task["id"])
+        return task
     task, outcome = repo.capture_task(
         db, external_id=body.external_id, title=body.title, actor=actor, **fields
     )
@@ -384,22 +418,36 @@ def bulk_tasks(
     data, not an error — they come back as ``ok: false`` rows on a 200 so the
     caller can say which ids failed and keep them selected for a retry.
     """
-    changes = body.model_dump(exclude={"ids", "actor", "status"}, exclude_unset=True)
+    changes = body.model_dump(exclude={"ids", "actor", "status", "labels"}, exclude_unset=True)
     complete = body.status == "complete"
-    if body.status is None and not changes:
+    labels = body.labels if "labels" in body.model_fields_set else None
+    if body.status is None and not changes and labels is None:
         raise repo.ValidationError(
-            "a bulk change needs a status, a due date, a start date, a priority or an owner"
+            "a bulk change needs a status, a due date, a start date, a priority, an owner or labels"
         )
     if complete and "due" in changes:
         raise repo.ValidationError("'complete' rolls the due date itself — don't set one too")
     if body.status is not None and not complete:
         changes["status"] = body.status
     _resolve_dates(changes)
-    results = repo.bulk_update(
-        db, body.ids, actor=resolve_actor(request, body.actor), complete=complete, **changes
-    )
+    actor = resolve_actor(request, body.actor)
+    if body.status is not None or changes:
+        results = repo.bulk_update(db, body.ids, actor=actor, complete=complete, **changes)
+    else:
+        results = [{"id": i, "ok": True} for i in body.ids]
+    if labels is not None:
+        results = [_apply_labels(db, r, labels or [], actor) if r["ok"] else r for r in results]
     updated = sum(1 for r in results if r["ok"])
     return {"results": results, "updated": updated, "failed": len(results) - updated}
+
+
+def _apply_labels(db: sqlite3.Connection, result: dict[str, Any], labels: list[int], actor: str) -> dict[str, Any]:
+    """One bulk row's label write, folded into the same per-id result shape."""
+    try:
+        repo.set_task_labels(db, result["id"], labels, actor=actor)
+        return {"id": result["id"], "ok": True, "task": repo.get_task(db, result["id"])}
+    except repo.RepoError as exc:
+        return {"id": result["id"], "ok": False, "error": {"code": exc.code, "message": str(exc)}}
 
 
 @router.post("/tasks/bulk/delete")
@@ -693,7 +741,7 @@ def digest_summary(
 @router.post("/parse")
 def parse_quick_add(body: ParseBody, db: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """Split a quick-add line: ``{title, due, due_phrase, starts, starts_phrase,
-    parent, parent_ref}``.
+    parent, parent_ref, labels, label_ids, unknown_labels}``.
 
     ``parent`` is the resolved ``{id, title}`` (or ``None`` when the reference
     names nothing — the UI shows that rather than guessing); ``today`` pins
@@ -705,8 +753,12 @@ def parse_quick_add(body: ParseBody, db: sqlite3.Connection = Depends(get_db)) -
             today = date.fromisoformat(body.today)
         except ValueError as exc:
             raise repo.ValidationError(f"today must be YYYY-MM-DD (got {body.today!r})") from exc
-    parsed = quick_add.parse(body.text, today)
+    names = [lab["name"] for lab in repo.list_labels(db)]
+    parsed = quick_add.parse(body.text, today, label_names=names)
     parsed["parent"] = quick_add.resolve_parent(db, parsed["parent_ref"])
+    # Names, not ids, in the parse: the client turns them into chips and
+    # sends the ids it resolves from ``GET /api/labels`` with the create.
+    parsed["label_ids"] = repo.resolve_label_names(db, parsed["labels"])[0]
     return parsed
 
 

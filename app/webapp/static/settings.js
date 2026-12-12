@@ -55,6 +55,9 @@
  *   Shared folder  the opt-in team sync: js/settings/sharedfolder.js, a group of its
  *                  own that is there only while the block is on; a change from
  *                  another copy reloads the lists through `opts.onSynced`.
+ *   Labels         the owner's labels: order, colour, rename (a clash
+ *                  merges), clear and delete: js/settings/labels.js; a write
+ *                  re-reads the lists through `opts.onLabels`.
  *   Search         which of the four indexes this install can query (Step 10);
  *                  the Search tab's own idle view is refreshed through
  *                  `opts.onSearchStatus`.
@@ -85,6 +88,7 @@ import { mountDataStructure } from './js/settings/datastructure.js';
 import { wireFullscreen, wirePaletteOpen, wireTextSize } from './js/settings/device.js';
 import { mountDigestSections } from './js/settings/digest.js';
 import { lookupEls } from './js/settings/elements.js';
+import { mountLabelSettings } from './js/settings/labels.js';
 import { mountMembers } from './js/settings/members.js';
 import { mountFeatures } from './js/settings/features.js';
 import { renderIssues, wireIssueSyncNow } from './js/settings/issues.js';
@@ -105,12 +109,13 @@ import { headParts } from './js/settings/words.js';
  *          onCalendar: (group: object) => void, onHead: () => void,
  *          onOpenSheet: (key: string) => void, onCloseSheet: () => void,
  *          onFeatures: (key: string, on: boolean) => void, onSynced: () => void,
- *          onDigestSections: () => void,
+ *          onDigestSections: () => void, onLabels: () => Promise<void>,
  *          onMembers: () => Promise<void>}} opts
  * @returns {{refreshStatus: () => Promise<void>, refreshSearchStatus: () => Promise<void>,
  *            refreshDataStructure: () => Promise<void>,
  *            refreshDigestSections: () => Promise<void>,
  *            renderArchive: (st: object|null) => void,
+ *            renderLabels: () => void, refreshLabelsValue: () => void,
  *            renderIssues: (status: object|null) => void,
  *            showSheet: (key: string) => boolean, hideSheet: () => void,
  *            currentSheet: () => (string|null),
@@ -140,6 +145,7 @@ export function mountSettings(opts) {
   ctx.sharedFolder = mountSharedFolder(ctx);
   const features = mountFeatures(ctx);
   const digestSections = mountDigestSections(ctx);   // its group sits above Available features
+  const labels = mountLabelSettings(ctx);
   const sheets = createSheets(ctx);
   const refreshDataStructure = mountDataStructure();
 
@@ -149,6 +155,8 @@ export function mountSettings(opts) {
     refreshDataStructure: refreshDataStructure,
     refreshDigestSections: digestSections.refresh,
     renderArchive: function (st) { renderArchive(ctx, st); },
+    renderLabels: labels.render,
+    refreshLabelsValue: labels.refreshValue,
     refreshSearchStatus: function () { return refreshSearchStatus(ctx); },
     renderIssues: function (st) { renderIssues(ctx, st); },
     showSheet: sheets.showSheet,

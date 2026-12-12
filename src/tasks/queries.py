@@ -349,6 +349,7 @@ def list_tasks(
     deferred: str | None = None,
     blocked: str | None = None,
     descriptions: bool = True,
+    labels: list[int | str] | None = None, label_match: str | None = None,
 ) -> list[dict[str, Any]]:
     """Filtered flat list (summaries), ordered due → priority → id.
 
@@ -380,6 +381,7 @@ def list_tasks(
       status filter names them.
     - ``deferred`` / ``blocked``: the working views' deferral and blocker
       rules — see :func:`_starts_and_blocker_gate`, where they live.
+    - ``labels`` / ``label_match``: the label filter, see :func:`_label_clause`.
 
     Each item is a summary plus ``breadcrumb`` (root → parent), ``root`` (the
     top ancestor — the project the Board, Today and Search rows and the filter card name) and ``last_comment``.
@@ -408,6 +410,7 @@ def list_tasks(
     _due_and_who_clauses(due, due_from, due_to, type, person_id, owner, where, args)
 
     _stamp_window_clauses(done_on, done_from, done_to, updated_since, updated_before, where, args)
+    _label_clause(labels, label_match, where, args)
 
     if q:
         hit_ids = [h["id"] for h in search(conn, q, limit=500, exact_only=True)]
@@ -477,6 +480,42 @@ def _enrich_list(conn: sqlite3.Connection, items: list[dict[str, Any]]) -> None:
         it["comment_count"] = counts.get(it["id"], 0)
 
 
+def _labels_by_task(conn: sqlite3.Connection) -> dict[int, list[int]]:
+    """Every task's label ids in the owner's label order, in one query."""
+    out: dict[int, list[int]] = {}
+    for r in conn.execute(
+        "SELECT tl.task_id, tl.label_id FROM task_labels tl JOIN labels l ON l.id = tl.label_id"
+        " ORDER BY tl.task_id, l.position, l.id"
+    ).fetchall():
+        out.setdefault(r["task_id"], []).append(int(r["label_id"]))
+    return out
+
+
+def _label_clause(
+    labels: list[int | str] | None, label_match: str | None, where: list[str], args: list[Any]
+) -> None:
+    """The label filter: ``none`` means "carries no label"; ids match any
+    (default) or all of them. ``none`` with ids is "no label, or any of them"."""
+    if not labels:
+        return
+    ids = sorted({int(v) for v in labels if str(v) != "none"})
+    want_none = any(str(v) == "none" for v in labels)
+    parts: list[str] = []
+    if ids:
+        marks = ", ".join("?" * len(ids))
+        if label_match == "all" and len(ids) > 1:
+            parts.append(
+                f"(SELECT COUNT(*) FROM task_labels tl WHERE tl.task_id = t.id AND tl.label_id IN ({marks})) = ?"
+            )
+            args.extend([*ids, len(ids)])
+        else:
+            parts.append(f"EXISTS (SELECT 1 FROM task_labels tl WHERE tl.task_id = t.id AND tl.label_id IN ({marks}))")
+            args.extend(ids)
+    if want_none:
+        parts.append("NOT EXISTS (SELECT 1 FROM task_labels tl WHERE tl.task_id = t.id)")
+    where.append("(" + " OR ".join(parts) + ")")
+
+
 def tree(
     conn: sqlite3.Connection,
     root_id: int | None = None,
@@ -510,6 +549,7 @@ def tree(
         "SELECT blocker_id, blocked_id FROM task_blocks ORDER BY blocked_id, blocker_id"
     ).fetchall():
         blockers_by.setdefault(r["blocked_id"], []).append(r["blocker_id"])
+    labels_by = _labels_by_task(conn)
 
     def blocked_fields(task_id: int) -> dict[str, Any]:
         return _blocked_fields([
@@ -525,6 +565,7 @@ def tree(
             node["issue_ref"] = refs.get(row["id"])
             node["owner"] = _owner_of(row)
             node.update(blocked_fields(row["id"]))
+            node["labels"] = labels_by.get(row["id"], [])
             node["children"] = build(row["id"], depth + 1)
             node["child_count"] = len(by_parent.get(row["id"], []))
             node["is_project"] = node["child_count"] > 0
@@ -544,6 +585,7 @@ def tree(
     node["issue_ref"] = refs.get(root_id)
     node["owner"] = _owner_of(root)
     node.update(blocked_fields(root_id))
+    node["labels"] = labels_by.get(root_id, [])
     node["children"] = build(root_id, 1)
     node["child_count"] = len(by_parent.get(root_id, []))
     node["is_project"] = node["child_count"] > 0

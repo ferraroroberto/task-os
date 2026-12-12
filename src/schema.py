@@ -125,6 +125,10 @@ Version history:
     22 tasks / comments / links / people gain ``uid`` (TEXT, nullable) + the sync_*
        tables — team sync's id shared between copies and its own bookkeeping
        (``src/team_sync/``). All empty until the block is switched on.
+    23 labels(name unique ignoring case, colour, position) + task_labels join
+       — the owner's own tags, several per task and independent of dates and
+       status (``src/tasks/labels.py``). Both cascade on delete; per install,
+       not synced.
 
 Contract (plan §04): a task with children is a project; ``coding`` ⇔ an
 ``issue_refs`` row exists (enforced in ``src/tasks_repo.py``); every due /
@@ -787,11 +791,32 @@ CREATE TABLE sync_trash (uid TEXT PRIMARY KEY, body TEXT NOT NULL);
 CREATE TABLE sync_parked (id INTEGER PRIMARY KEY, uid TEXT NOT NULL, line TEXT NOT NULL);
 """
 
+# Labels: the owner's own tags, several per task, independent of dates and
+# status. ``position`` is the hand-set order every surface lists them in; the
+# name is unique ignoring case so a rename onto an existing name is a merge,
+# never a twin. A label lives on this install only: no ``uid``, no sync kind.
+_V23 = """
+CREATE TABLE labels (
+    id         INTEGER PRIMARY KEY,
+    name       TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (length(trim(name)) > 0),
+    colour     TEXT NOT NULL DEFAULT 'grey'
+               CHECK (colour IN ('blue', 'green', 'amber', 'red', 'purple', 'teal', 'pink', 'grey')),
+    position   INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE task_labels (
+    task_id  INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    label_id INTEGER NOT NULL REFERENCES labels(id) ON DELETE CASCADE,
+    PRIMARY KEY (task_id, label_id)
+);
+CREATE INDEX idx_task_labels_label ON task_labels(label_id);
+"""
+
 #: version → SQL script that upgrades from version - 1.
 MIGRATIONS: dict[int, str] = {
     1: _V1, 2: _V2, 3: _V3, 4: _V4, 5: _V5, 6: _V6, 7: _V7, 8: _V8, 9: _V9, 10: _V10, 11: _V11,
     12: _V12, 13: _V13, 14: _V14, 15: _V15, 16: _V16, 17: _V17, 18: _V18, 19: _V19,
-    20: _V20, 21: _V21, 22: _V22,
+    20: _V20, 21: _V21, 22: _V22, 23: _V23,
 }
 
 #: The version a freshly migrated database carries.

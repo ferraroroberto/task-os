@@ -32,7 +32,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="node is not on PATH — th
 
 DEFAULT_MENU = [
     "complete", "reopen", "change-date",
-    "status-inbox", "status-todo", "status-standby", "status-cancelled", "priority",
+    "status-inbox", "status-todo", "status-standby", "status-cancelled", "priority", "labels",
 ]
 
 

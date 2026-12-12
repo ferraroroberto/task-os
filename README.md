@@ -20,7 +20,7 @@ One line each; the full reference for a feature is the page it links to.
 | --- | --- |
 | [UX surface map](docs/ux-surface-map.md) | Every pane, menu, sheet, dialog, gesture and key in one checklist, with a diagram per area and why each is shaped as it is; generated from `docs/ux-surfaces.yaml` |
 | [Views](docs/views.md) | Today, Planner, Time, History, Search and Settings: the task row, filters, the drawer, quick-add; PC-first, with the phone as an adaptive second rendering |
-| [Task workflow](docs/task-workflow.md) | Start dates, blocked-by dependencies, the read-only calendar lane beside Today, keyboard triage |
+| [Task workflow](docs/task-workflow.md) | Start dates, blocked-by dependencies, labels (managed in Settings, filtered by, cleared after a review), the read-only calendar lane beside Today, keyboard triage |
 | [Inbox](docs/inbox.md) | New arrivals land in Inbox by themselves (flagged emails, marked messages); one-press AI triage through the local LLM hub |
 | [Archive the Inbox](docs/inbox-archive.md) | Settings → Email archiving files the whole Outlook Inbox through folder-explorer's archive verbs and reports each row for review |
 | [Voice quick-add](docs/voice.md) | Dictate a task from the add dialog; transcription goes browser → task-os → local LLM hub, nothing leaves the house |

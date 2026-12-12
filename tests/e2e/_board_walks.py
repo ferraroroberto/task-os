@@ -186,14 +186,14 @@ def _keys_set_search_and_help(page: Page, base: str, shots: Path, rid: int) -> N
     #     palette lists the same keys, which is where they are discovered.
     page.keyboard.press("?")
     expect(page.locator("#keysHelp")).to_be_visible()
-    # 8 keyed actions + the row menu's . + Z + ?, then the eight keys with a
-    # task open and the five "getting around" keys; the keyless actions
-    # (reopen, cancelled) live in the row menu (#311)
+    # 9 keyed actions (Labels… on G, #1020) + the row menu's . + Z + ?, then
+    # the nine keys with a task open and the five "getting around" keys; the
+    # keyless actions (reopen, cancelled) live in the row menu (#311)
     groups = page.locator("#keysHelp .keys-rows")
-    expect(groups.first.locator(".keys-row")).to_have_count(11)
+    expect(groups.first.locator(".keys-row")).to_have_count(12)
     expect(groups.first).to_contain_text("Complete task")
     expect(page.locator("#keysHelp")).to_contain_text("With a task open")
-    expect(groups.nth(1).locator(".keys-row")).to_have_count(8)
+    expect(groups.nth(1).locator(".keys-row")).to_have_count(9)
     expect(page.locator("#keysHelp")).to_contain_text("Getting around")
     scroll_to_top(page, BOARD_COLUMNS)
     shot(page, shots / "story-16-keyboard-triage-3-desktop.png")
@@ -657,10 +657,10 @@ def _phone_select_and_owner(page: Page, base: str, shots: Path) -> None:
     # second line, and the date was a phrase box, before the owner's call)
     boxes = bar.locator("select, button").evaluate_all(
         "els => els.map(e => e.getBoundingClientRect()).map(r => ({y: r.y, h: r.height, w: r.width}))")
-    assert len(boxes) == 5, boxes      # Move · status select · Set owner… (#476) · delete · ✕
+    assert len(boxes) == 6, boxes      # Move · Labels… (#1020) · status select · Set owner… (#476) · delete · ✕
     assert max(b["y"] for b in boxes) - min(b["y"] for b in boxes) < 2, boxes
     assert len({round(b["h"]) for b in boxes}) == 1, boxes
-    squares = boxes[:1] + boxes[2:]
+    squares = boxes[:2] + boxes[3:]
     assert all(round(s["w"]) == round(s["h"]) >= 44 for s in squares), squares
     assert bar_box["height"] < 2 * boxes[0]["h"], bar_box   # never wrapped
     assert_no_horizontal_overflow(page)

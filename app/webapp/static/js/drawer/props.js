@@ -4,7 +4,8 @@
  *
  * A row that picks one value from a short list (Owner, Person, Repeat,
  * Priority) is one button opening the vendored row menu: two taps, where a
- * native select takes three on the phone. Parent opens the parent picker. Due
+ * native select takes three on the phone. Parent opens the parent picker, Labels
+ * the label picker. Due
  * takes a typed date in place (`src/dates.py` reads it). The Links row shows
  * the folder and every link as pills that open on one click; its + unfolds the
  * folder and link editors under the group.
@@ -15,7 +16,13 @@
 import { icon } from '../../_vendored/icons/icons.js';
 import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
 import { PRIORITIES, fmtDay, issueChip, linksNotInComments, relDue } from '../../format.js';
+import { withLabels } from '../../actions.js';
+import { api } from '../../api.js';
+import { openLabelPicker } from '../../labelpick.js';
 import { openParentPicker } from '../../parentpick.js';
+import { toast } from '../../toast.js';
+import { labelChip } from '../labels/chip.js';
+import * as labelStore from '../labels/store.js';
 import { RECURRENCES, anchorOptions } from '../../recurrence.js';
 import { keyHint } from '../../snooze.js';
 import { anchorField, intervalField, memberName } from './fields.js';
@@ -187,12 +194,50 @@ function repeatDetail(ctx, t) {
   });
 }
 
+/** Labels: every label the task carries as a chip; the row opens the picker,
+ *  and the picked set is written as the task's labels. */
+function labelsRow(ctx, t) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'prop-row prop-pick';
+  row.dataset.field = 'labels';
+  row.dataset.track = 'drawer.prop-labels';
+  rowKey(row, 'tag', 'Labels', 'G');
+  const val = document.createElement('span');
+  val.className = 'prop-val label-vals';
+  const mine = labelStore.ofTask(t);
+  if (mine.length) mine.forEach(function (l) { val.appendChild(labelChip(l)); });
+  else val.textContent = 'None';
+  row.appendChild(val);
+  row.insertAdjacentHTML('beforeend', icon('chevron-down'));
+  row.setAttribute('aria-label', 'Labels: ' + (mine.length ? mine.map(function (l) { return l.name; }).join(', ') : 'none'));
+  row.addEventListener('click', function () { pickLabels(ctx, t); });
+  return row;
+}
+
+/** Ask for the task's labels and write the new set. */
+export function pickLabels(ctx, t) {
+  openLabelPicker({
+    title: t.title,
+    tasks: [t],
+    onDone: async function (change) {
+      try {
+        await api('/api/tasks/' + t.id + '/labels', { method: 'PUT', body: { ids: withLabels(t.labels, change) } });
+        await ctx.refresh();
+        ctx.opts.onChanged();
+      } catch (err) {
+        toast(err.message || 'Could not change the labels', 'error');
+      }
+    },
+  });
+}
+
 /** The keys that act on the open task, under the list on a fine pointer. */
 function keyLegend() {
   const p = document.createElement('p');
   p.className = 'drawer-key-legend';
   const parts = [[['2', '3', 'X'], 'status'], [['T', 'W', 'D'], 'due'], [['C'], 'comment'],
-    [['E'], 'folder'], [['L'], 'links'], [['Esc'], 'close']];
+    [['E'], 'folder'], [['L'], 'links'], [['G'], 'labels'], [['Esc'], 'close']];
   p.appendChild(document.createTextNode('Keys act on this task: '));
   parts.forEach(function (part, i) {
     if (i) p.appendChild(document.createTextNode(' · '));
@@ -246,6 +291,7 @@ export function propsSection(ctx, t) {
   parent.setAttribute('aria-label', 'Parent: ' + pv.textContent);
   parent.addEventListener('click', function () { pickParent(ctx, t); });
   list.appendChild(parent);
+  list.appendChild(labelsRow(ctx, t));
   list.appendChild(menuRow(ctx, 'recurrence', 'repeat', 'Repeat', RECURRENCES, t.recurrence || '',
     function (v) { return v || 'never'; },
     function (v) { ctx.patch({ recurrence: v || null }); },

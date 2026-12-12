@@ -14,6 +14,21 @@ from src.clock import now_iso, today, use_clock
 from src.tasks.digest import FiledSource, digest
 from src.tasks.digest import prompt as digest_prompt
 from src.tasks.history import history
+from src.tasks.labels import (
+    LABEL_COLOURS,
+    change_task_labels,
+    clear_label,
+    create_label,
+    delete_label,
+    get_label,
+    list_labels,
+    merge_labels,
+    reorder_labels,
+    resolve_label_names,
+    restore_label,
+    set_task_labels,
+    update_label,
+)
 from src.tasks.mutations import (
     add_blocker,
     bulk_delete,

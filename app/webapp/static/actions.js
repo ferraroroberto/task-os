@@ -27,6 +27,15 @@
 import { fmtDay, relDue } from './format.js';
 import { ACTION_TTL_MS, toast } from './toast.js';
 
+/** A task's label ids after a picker's {add, remove}, sorted so equal sets
+ *  group into one write. */
+export function withLabels(current, change) {
+  const set = new Set(current || []);
+  (change.add || []).forEach(function (id) { set.add(id); });
+  (change.remove || []).forEach(function (id) { set.delete(id); });
+  return Array.from(set).sort(function (a, b) { return a - b; });
+}
+
 /** Ascending, wrapping at the top — one press always moves, `none` included. */
 const PRIORITIES = ['none', 'low', 'medium', 'high'];
 export const STATUS_KEYS = [['1', 'inbox'], ['2', 'todo'], ['3', 'standby']];
@@ -148,6 +157,18 @@ export const ACTIONS = [
     message: function (tasks) {
       return tasks.length === 1 ? 'Priority ' + nextPriority(tasks[0].priority) : 'Priority cycled';
     },
+  },
+  {
+    id: 'labels', key: 'g', kbd: 'G', icon: 'tag', menu: 'labels',
+    label: 'Labels…', hint: 'add or remove labels',
+    // `change` is the label picker's {add, remove}: each task keeps its own
+    // other labels, so tasks are grouped by the set they end up with.
+    plan: function (tasks, change) {
+      return groupByCurrent(tasks, ['labels'], function (t) { return withLabels(t.labels, change); });
+    },
+    invert: function (tasks) { return groupByCurrent(tasks, ['labels']); },
+    applies: function () { return true; },
+    message: function () { return 'Labels changed'; },
   },
 ];
 

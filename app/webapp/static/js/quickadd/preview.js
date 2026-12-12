@@ -1,4 +1,4 @@
-/* task-os — quick-add: the parse preview. The parent chip and the two date
+/* task-os — quick-add: the parse preview. The parent and label chips and the two date
  * fields are written here and nowhere else, whether the line was typed or
  * spoken. */
 
@@ -7,14 +7,37 @@
 import { api } from '../../api.js';
 import { icon } from '../../_vendored/icons/icons.js';
 import { relDue } from '../../format.js';
+import { labelChip } from '../labels/chip.js';
+import * as labelStore from '../labels/store.js';
 
-/** The parse preview: the parent only — the due is in the Due field, where
- *  it can be corrected, so a chip repeating it would be a second truth. */
+/** The `@label` chips: each known label as the row draws it, each unknown
+ *  name in the danger tone — the task is not added while one is unknown, as
+ *  with a parent that matches nothing. */
+function labelChips(parsed, chips) {
+  (parsed.label_ids || []).map(labelStore.get).filter(Boolean).forEach(function (l) {
+    chips.appendChild(labelChip(l));
+  });
+  (parsed.unknown_labels || []).forEach(function (name) {
+    const c = document.createElement('span');
+    c.className = 'chip chip-missing';
+    c.innerHTML = icon('tag');
+    const t = document.createElement('span');
+    t.className = 'chip-label';
+    t.textContent = 'no such label: ' + name;
+    c.appendChild(t);
+    chips.appendChild(c);
+  });
+}
+
+/** The parse preview: the parent and the labels — the due is in the Due
+ *  field, where it can be corrected, so a chip repeating it would be a second truth. */
 export function renderChips(ctx) {
   const parsed = ctx.st.parsed;
   const chips = ctx.els.chips;
   chips.innerHTML = '';
-  if (!parsed || !parsed.parent_ref) return;
+  if (!parsed) return;
+  labelChips(parsed, chips);
+  if (!parsed.parent_ref) return;
   const c = document.createElement('span');
   c.className = 'chip chip-parent' + (parsed.parent ? '' : ' chip-missing');
   c.innerHTML = icon('corner-down-right');
@@ -28,7 +51,7 @@ export function renderChips(ctx) {
     t.textContent = 'no such parent: ' + ref;
   }
   c.appendChild(t);
-  chips.appendChild(c);
+  chips.prepend(c);
 }
 
 /** The phrase the parser understood, next to the date it produced. Both date

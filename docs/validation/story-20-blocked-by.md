@@ -36,3 +36,5 @@ verified (e2e walk on the seeded instance, screenshots read back, both themes re
 **2026-10-05 (#350):** the Table view (grid and Tree) was removed. Step 2 finds the locked task through Search; the Planner under the `blocked` pill (step 4) is unchanged.
 
 **2026-10-10 (#394):** Blocked by moved under the drawer's More fields. Step 3 asserts the closed disclosure already names *1 blocker* in its summary, then opens it; the cycle walk opens it after each full load. Result: **verified** (e2e desktop).
+
+**2026-12-11 (#1020):** the drawer gained a Labels row, so shots 3 and 5 were re-baselined; nothing else in them moved. The test now carries the labels leg too (shots 6 to 10), recorded as [story 38](story-38-labels.md).

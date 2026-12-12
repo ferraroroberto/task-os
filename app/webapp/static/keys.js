@@ -27,7 +27,8 @@
 import { ACTIONS } from './actions.js';
 import { modalCard } from './modal.js';
 import * as selection from './selection.js';
-import { closeDatePicker, isDatePickerOpen, openDatePicker } from './snooze.js';
+import { closeDatePicker, isDatePickerOpen } from './snooze.js';
+import { askActionArg } from './js/actions/ask.js';
 import { toast } from './toast.js';
 
 /** A task row in a view whose rows are action targets. */
@@ -40,7 +41,7 @@ const OWNS_ITS_KEYS = '.snooze-pop, .row-menu, .folder-picker, .toast, .bulk-bar
  *  the drawer's own calendar, so complete and change-date stay row-only. */
 const OPEN_TASK_ACTIONS = {
   'status-inbox': 1, 'status-todo': 1, 'status-standby': 1,
-  'due-tomorrow': 1, 'due-next-week': 1, priority: 1,
+  'due-tomorrow': 1, 'due-next-week': 1, priority: 1, labels: 1,
 };
 
 
@@ -63,6 +64,7 @@ const OPEN_TASK_KEYS = [
   ['T W', 'Due tomorrow, due next week', null],
   ['D', 'Pick a due date', null],
   ['P', 'Cycle priority', null],
+  ['G', 'Labels', 'add or remove labels'],
   ['C', 'Write a comment', null],
   ['E', 'Open the folder', 'on a focused row E completes it instead'],
   ['L', 'Edit the folder and links', null],
@@ -277,6 +279,10 @@ async function openTaskKey(ev, handlers) {
     toast('That task is no longer on the list', 'error');
     return;
   }
+  if (action.menu) {
+    askActionArg(action, [task], document.activeElement, function (arg) { handlers.actions.run(action, [task], arg); });
+    return;
+  }
   await handlers.actions.run(action, [task]);
 }
 
@@ -310,8 +316,8 @@ export function mountKeys(helpDialog, handlers) {
   /** The date picker beside whatever is focused (snooze.js) — the tabs whose
    *  rows carry no date control get the same options. */
   function askDate(action, tasks, rec, anchor) {
-    openDatePicker(tasks[0], anchor, function (phrase) {
-      actions.run(action, tasks, phrase, refocus(rec));
+    askActionArg(action, tasks, anchor, function (arg) {
+      actions.run(action, tasks, arg, refocus(rec));
     });
   }
 

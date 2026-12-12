@@ -53,6 +53,25 @@ tasks unblock 12 7         # 7 is no longer a blocker of 12
 
 The markdown mirror carries it as `blocked_by: [7, 9]` in the frontmatter — an inline list of task ids, diffed against the stored edges on import and applied add/remove through the same cycle-guard rejection path `parent` gets (a rejected edit becomes a `mirror_events` row, never a comment).
 
+## Labels
+
+A **label** is the owner's own tag for grouping tasks however they like: *weekly review*, *new project*, *waiting on others*. A task can carry several. Labels are independent of dates and status, which is the point: a due date stays a real follow-up date instead of doubling as "bring this up at the next review". A label never sets or clears a due date, and closing a task keeps its labels.
+
+**Managing them** is Settings → **Labels** (`#settings/labels`): every label in the owner's order, with its colour dot and its open and closed task counts. Drag a label by its grip to reorder it (or use *Move up* / *Move down* in its ⋮); that order is the one every chip, the picker and the filter use. The ⋮ also holds:
+
+- **Rename.** Renaming onto another label's name (ignoring case) asks to **merge** the two: the renamed label goes and its tasks get the other one.
+- **Colour…** One of eight hues (blue, green, amber, red, purple, teal, pink, grey), drawn as a small dot before the name on a neutral chip. Each hue is a non-text mark held to at least 3:1 against the chip in its theme, and the dark theme has lighter twins. A new label takes the next hue in turn.
+- **Clear from tasks…** Takes the label off its tasks and **keeps the label**, ready for the next round. This is the reset after a recurring review. The confirm names the count; when the label is on both open and closed tasks it offers **All · N** (the default) or **Closed only · N**, so the open ones can stay queued for next time.
+- **Delete…** Removes the label from every task (the tasks stay as they are) and from the list.
+
+Clear and Delete each end in a toast with **Undo**, which puts the label back on exactly the tasks it left (a deleted label is recreated with its name, colour and place).
+
+**On a task**, the labels close the row's meta line as neutral chips, in label order, flush with the project pill: two then *+N* on a desktop row, one then *+N* on the phone. The drawer's **Labels** row lists them all and opens the **label picker**: a checklist with a filter field, each label's open-task count, and **Create “…”** for a typed name that matches none. It saves when it closes. The same picker is the row menu's **Labels…**, the key **`g`** (on a focused row, a selection or the open task) and the bulk bar's **Labels…**; over several tasks, a label only some of them carry starts *mixed* and is left alone unless pressed. Those three go through the row actions, so the change toasts with Undo. In quick-add, **`@name`** tags the new task (the longest label name after the `@` wins, ignoring case; `@weekly-review` works too). An `@` word that names no label shows as a red chip and nothing is created, the same as a parent that matches nothing.
+
+**Filtering:** the Filters & sort sheet has a **Labels** row (once the install has a label): a tick per label and **No label**. With two or more labels ticked, **Match labels** chooses *Any of them* (the default) or *All of them*. Nothing ticked means no label filter. The filter combines with every other one, counts on the filter button and rides the URL (`?labels=3,5&labelmatch=all`), so a labelled view is shareable.
+
+Labels live on this install: they are not part of the [shared folder](team-sync.md)'s sync.
+
 ## Calendar beside Today
 
 On the desktop, once `calendar.ics_url` is set, Today carries a slim **Calendar** lane beside the task list — today's events from your real calendar, read-only, so the day is read against the free time that actually exists. All-day events sit on a strip at the top; timed ones are listed with their local times, a meeting that runs past midnight says *ends tomorrow*. Nothing is ever written to the calendar. The phone skips the lane for now. Because Today is split in half on the desktop, the lane sits above the task stack instead of beside it. With no calendar configured there is no lane at all: the task column takes the full width and the setup hint lives in **Settings → Calendar**; a configured calendar that fails keeps the lane and says why.

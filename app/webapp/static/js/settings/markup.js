@@ -29,6 +29,9 @@ const CARD_HTML = `
         <ul class="row-actions-list" id="rowMenuList" aria-label="Actions in the row menu"></ul>
         <button data-track="row-actions.reset" type="button" class="button-ghost row-actions-reset" id="rowActionsReset">Reset to the defaults</button>
       </section>
+      <section class="settings-sheet-section" id="labelsCard" data-sheet="labels" data-surface="settings.labels" hidden>
+        <div id="labelsHost" class="label-admin"></div>
+      </section>
       <section class="settings-sheet-section" id="timeCatsCard" data-sheet="timecats" data-surface="settings.time-categories" hidden>
         <div id="timeCatsHost" class="time-admin"></div>
       </section>
@@ -200,6 +203,7 @@ const CARD_HTML = `
       </section>
     </div>
     <div class="detail-actions">
+      <div id="settingsSheetToast" class="sheet-toast" role="status" aria-live="polite" hidden></div>
       <button data-track="settings-sheet.done" type="button" class="button-primary detail-save-btn settings-sheet-done">Done</button>
     </div>
   </div>`;
