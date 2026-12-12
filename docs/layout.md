@@ -89,7 +89,7 @@ One stylesheet per view or shared surface under `app/webapp/static/styles/`, non
 
 ## Structure ratchet
 
-The tree above is held to the fleet's `webapp-tray` shape by the structure ratchet (`scripts/structure_ratchet.py`, vendored byte-for-byte from the scaffold, never edited here; the gate runs it through `scripts/structure_ratchet_gate.py`, which fails exit 3 as NOT CONFIRMED). It checks five things:
+The tree above is held to the fleet's `webapp-tray` shape by the structure ratchet (`scripts/structure_ratchet.py`, vendored byte-for-byte from the scaffold, never edited here; the gate runs it through `scripts/run_ratchets.py`, which fails exit 3 as NOT CONFIRMED). It checks five things:
 
 - **File size**: a file over 1,000 lines does not grow; code, stylesheets, markup and tests alike.
 - **Function length**: a Python or JS function over 100 lines does not grow. A nested function counts inside its outer one, so a view's `mount<View>()` closure is held as a whole.
@@ -97,7 +97,7 @@ The tree above is held to the fleet's `webapp-tray` shape by the structure ratch
 - **Layer contract**: `src/` never imports `app/`; a helper both need lives in `src/`.
 - **Root layout**: the tracked root folders match the shape plus the declared extras below. This one is not baselined.
 
-Every offender that existed on adoption is recorded in `.structure-ratchet-baseline.json` at its size that day, with nothing excluded. A baselined entry may shrink but never grow, and a new offender fails by name. After splitting or shortening one, lower the baseline with `scripts/structure_ratchet.py --update-baseline`; only `--allow-additions` raises it, and that shows in review.
+Every offender that existed on adoption is recorded in `.ratchets/structure.json` at its size that day, with nothing excluded. A baselined entry may shrink but never grow, and a new offender fails by name. After splitting or shortening one, lower the baseline with `scripts/structure_ratchet.py --update-baseline`; only `--allow-additions` raises it, and that shows in review.
 
 ### Root folders
 
@@ -113,7 +113,7 @@ Every offender that existed on adoption is recorded in `.structure-ratchet-basel
 - A new endpoint: `app/webapp/routers/<concern>.py`, parsing the request and returning the response; the rule lives in `src/` (domain rules in `src/tasks/` — a read in `queries.py`, a task write in `mutations.py`, a comment / link / issue-ref / person write in `related.py`, a comment's pasted screenshots in `attachments.py`; callers import through the `src/tasks_repo.py` shim — time-tracker rules in `src/time_repo.py`).
 - A new view: its own stylesheet under `app/webapp/static/styles/` linked from both `index.html` and `login.html`, and its own script beside the other views' scripts. Never a new block in `base.css` or another view's sheet.
 - A new logic module: `src/` sits near its flat-directory cap (38 of 40), so a new module goes in a domain subpackage (`src/<domain>/`, as `src/search/`, `src/ai/` and `src/issues/` already are), not beside the flat ones.
-- A new test: `tests/` sits one module under its cap (39 of 40), so a new file goes in a subfolder named for its subject (`tests/gates/` for the gate wrappers' tests, `tests/e2e/` for stories), with an `__init__.py`.
+- A new test: `tests/` sits one module under its cap (39 of 40), so a new file goes in a subfolder named for its subject (`tests/gates/` for the gate's own tests, `tests/e2e/` for stories), with an `__init__.py`.
 - A new ops script: `scripts/`; a helper the app imports belongs in `src/`.
 
 ### Baselined offenders and their way out
