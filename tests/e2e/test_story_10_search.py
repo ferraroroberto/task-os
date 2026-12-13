@@ -534,12 +534,14 @@ def _pill_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
 
 def _all_statuses(base: str, browser: Browser, shots: Path) -> None:
     """Step 13 (#1045): the Status filter's All row, on the phone in both themes."""
-    for scheme in ("light", "dark"):
-        context = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme=scheme)
-        try:
-            _all_statuses_walk(base, shots, context.new_page(), scheme)
-        finally:
-            context.close()
+    light = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")
+    dark = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark")
+    try:
+        _all_statuses_walk(base, shots, light.new_page(), "light")
+        _all_statuses_walk(base, shots, dark.new_page(), "dark")
+    finally:
+        light.close()
+        dark.close()
 
 
 def _all_statuses_walk(base: str, shots: Path, p: Page, scheme: str) -> None:

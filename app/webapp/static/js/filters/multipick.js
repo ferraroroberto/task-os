@@ -79,6 +79,23 @@ export function inListOrder(options, values) {
     .concat(values.filter(function (v) { return known.indexOf(v) < 0; }));
 }
 
+/** Do `values` hold every option? */
+function holdsAll(options, values) {
+  return options.every(function (x) { return values.indexOf(x.value) >= 0; });
+}
+
+/** The open list's rows: one tick per option shown, the All row ahead of them. */
+function listRows(o, shown, isTicked, tick, tickAll) {
+  const rows = shown.map(function (x) { return tickRow(o.name, x, isTicked(x.value), tick); });
+  if (o.all) rows.unshift(tickRow(o.name + '-all', { value: ALL, label: o.all.label }, isTicked(ALL), tickAll));
+  return rows;
+}
+
+/** One row moved others: set the ticks in place, so the focus stays put. */
+function syncTicks(list, isTicked) {
+  list.querySelectorAll('input').forEach(function (cb) { cb.checked = isTicked(cb.value); });
+}
+
 /** The closed control and the hidden list: the nodes `multiPick` wires up. */
 function skeleton(o) {
   const root = document.createElement('div');
@@ -190,9 +207,7 @@ export function multiPick(o) {
       || { value: value, label: o.unknown ? o.unknown(value) : value };
   }
 
-  function isAll() {
-    return !!o.all && o.options.every(function (x) { return picked.indexOf(x.value) >= 0; });
-  }
+  function isAll() { return !!o.all && holdsAll(o.options, picked); }
 
   function isTicked(value) { return value === ALL ? isAll() : picked.indexOf(value) >= 0; }
 
@@ -212,9 +227,7 @@ export function multiPick(o) {
   function drawList() {
     const query = ui.search ? ui.search.value.trim() : '';
     const shown = o.search ? o.search.match(query, picked) : o.options;
-    const rows = shown.map(function (x) { return tickRow(o.name, x, isTicked(x.value), tick); });
-    if (o.all) rows.unshift(tickRow(o.name + '-all', { value: ALL, label: o.all.label }, isAll(), tickAll));
-    ui.list.replaceChildren.apply(ui.list, rows);
+    ui.list.replaceChildren.apply(ui.list, listRows(o, shown, isTicked, tick, tickAll));
     let note = '';
     if (o.search && !shown.length) note = o.search.empty(query);
     else if (o.search && !query) note = o.search.recentLabel || '';
@@ -230,14 +243,9 @@ export function multiPick(o) {
     o.onChange(picked.slice(), added);
   }
 
-  /** One row moved others: set the ticks in place, so the focus stays put. */
-  function syncTicks() {
-    ui.list.querySelectorAll('input').forEach(function (cb) { cb.checked = isTicked(cb.value); });
-  }
-
   function tickAll(_, on) {
     apply(on ? o.options.map(function (x) { return x.value; }) : o.all.reset, null);
-    syncTicks();
+    syncTicks(ui.list, isTicked);
   }
 
   function replace(next) {
@@ -249,7 +257,7 @@ export function multiPick(o) {
   function tick(value, on) {
     const leaving = !on && isAll() ? o.all.narrowing.concat([value]) : [value];
     apply(on ? picked.concat([value]) : picked.filter(function (v) { return leaving.indexOf(v) < 0; }), on ? value : null);
-    if (o.all) syncTicks();
+    if (o.all) syncTicks(ui.list, isTicked);
     // a list that leaves the picked out redraws; the tapped tick is gone with it
     if (o.search && o.search.excludesPicked) {
       drawList();
