@@ -87,6 +87,13 @@ export const DEFERRED = 'deferred';
  * applies the same rule to rows that never went through /api/tasks.
  */
 export const BLOCKED = 'blocked';
+/** Every row of the Status list: the five statuses, then the two pseudo-values. */
+const STATUS_CHOICES = STATUSES.concat([DEFERRED, BLOCKED]);
+/** **All**: every row ticked. Nothing narrows then — `deferred` and `blocked`,
+ *  which on their own keep only the sleeping or locked tasks, stop doing so. */
+function isAllStatuses(ticks) {
+  return STATUS_CHOICES.every(function (s) { return ticks.indexOf(s) >= 0; });
+}
 export const DUE_WINDOWS = [['', 'Any due date'], ['today', 'Due today'], ['week', 'Due this week'], ['overdue', 'Overdue']];
 // The `stale*` windows are the inverse: untouched for MORE than N days.
 // The boundary date is computed client-side — the API only ever sees a plain
@@ -169,11 +176,14 @@ export {
 /** The /api/tasks query for a filter state (undefined = not sent; arrays join with commas).
  *  `owner` is `ownerOf`'s answer — the whose switch's narrowing, sent to the server. */
 export function listParams(f, owner) {
+  const all = isAllStatuses(f.status);
+  let status = f.status.length && !all ? f.status : undefined;
+  // a typed query at the resting scope reads the to-do tasks only
+  if (queryIsTodoOnly(f)) status = f.status.concat(TODO_ONLY);
   return {
     owner: owner || undefined,
-    // a typed query at the resting scope reads the to-do tasks only
-    status: queryIsTodoOnly(f) ? f.status.concat(TODO_ONLY) : (f.status.length ? f.status : undefined),
-    include_closed: queryCoversEveryStatus(f) || undefined,
+    status: status,
+    include_closed: all || queryCoversEveryStatus(f) || undefined,
     project: f.project || undefined,
     person: f.person.length ? f.person : undefined,
     due: f.due || undefined,
@@ -260,11 +270,12 @@ export function matchesFilters(t, f, today) {
   // asymmetry with the server's default: ticking `deferred` narrows to
   // the sleeping tasks here too, but NOT ticking it hides nothing — the only
   // caller is the Search tab, and a deferred task is meant to stay findable.
-  if (f.status.indexOf(DEFERRED) >= 0 && !isDeferred(t, today)) return false;
+  const all = isAllStatuses(f.status);
+  if (!all && f.status.indexOf(DEFERRED) >= 0 && !isDeferred(t, today)) return false;
   // Same shape as deferred: ticking `blocked` narrows to tasks with an
   // open blocker; not ticking it hides nothing (a blocked task stays findable
   // wherever this predicate runs — the Search tab).
-  if (f.status.indexOf(BLOCKED) >= 0 && !isBlocked(t)) return false;
+  if (!all && f.status.indexOf(BLOCKED) >= 0 && !isBlocked(t)) return false;
   const statuses = realStatuses(f.status);
   if (statuses.length) { if (statuses.indexOf(t.status) < 0) return false; }
   else if (!f.everyStatus && CLOSED[t.status]) return false;
@@ -305,7 +316,7 @@ export function describeFilters(f, options) {
   const o = options || {};
   const hidden = new Set(o.hide || []);
   const bits = [];
-  if (f.status.length && !hidden.has('status')) bits.push(f.status.join(', '));
+  if (f.status.length && !hidden.has('status')) bits.push(isAllStatuses(f.status) ? 'every status' : f.status.join(', '));
   if (o.searchStatus && f.everyStatus && !hidden.has('status')) bits.push('every status');
   if (f.project && !hidden.has('project')) {
     const p = (o.projects || []).find(function (x) { return String(x.id) === String(f.project); });
@@ -441,7 +452,7 @@ function segmentedEl(name, label, values, current, onChange) {
   return group;
 }
 
-/** Status as a multi-pick. `deferred` and `blocked` ride the end of the list:
+/** Status as a multi-pick, **All** at its head. `deferred` and `blocked` ride the end of the list:
  *  the one visible way to see the sleeping and the locked tasks the working
  *  views leave out. With the tick model (Search and the working views) the
  *  resting statuses are its chips; none picked is the open tasks, or every
@@ -452,7 +463,8 @@ function statusPick(f, statusDefaults, set) {
     name: 'status',
     label: 'Status',
     resting: every ? 'Every status' : 'Open tasks',
-    options: STATUSES.concat([DEFERRED, BLOCKED]).map(function (s) { return { value: s, label: cap(s) }; }),
+    options: STATUS_CHOICES.map(function (s) { return { value: s, label: cap(s) }; }),
+    all: { label: 'All', reset: statusDefaults || [], narrowing: [DEFERRED, BLOCKED] },
     selected: statusDefaults ? searchStatusTicks(f, statusDefaults) : f.status,
     onChange: statusDefaults ? function (ticks) { set('status')(ticks, true); } : set('status'),
   });
@@ -678,13 +690,16 @@ function mountStrip(opts, read, onOpen, statusDefaults, onClear) {
    *  so removing one is un-ticking it there — one state, never two. */
   function renderPills(filters) {
     const ticks = searchStatusTicks(filters, statusDefaults);
+    const all = isAllStatuses(ticks);
     const key = ticks.join(',');
     if (key === pillsKey) return;
     pillsKey = key;
     pillsEl.hidden = !ticks.length;
-    pillsEl.replaceChildren.apply(pillsEl, ticks.map(function (status) {
+    // All is one pill, and removing it goes back to the resting statuses
+    pillsEl.replaceChildren.apply(pillsEl, (all ? ['all'] : ticks).map(function (status) {
       return statusPill(status, function (gone) {
-        const left = searchStatusTicks(read().current, statusDefaults).filter(function (t) { return t !== gone; });
+        const left = all ? statusDefaults
+          : searchStatusTicks(read().current, statusDefaults).filter(function (t) { return t !== gone; });
         opts.onChange(Object.assign({}, read().current, searchStatusPatch(left, statusDefaults)));
       });
     }));

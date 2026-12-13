@@ -13,7 +13,8 @@
     same box and the palette as a full-width sheet → a typo or a half-remembered query still finds the
     task, under a *Similar matches* / *Partial matches* sub-heading, as a folder does; a word that
     matches nothing is labelled *Closest matches* on the tab and in the palette → with Issue sync
-    switched off, nothing offers or names issues and a saved scope hides nothing (#1044).
+    switched off, nothing offers or names issues and a saved scope hides nothing (#1044) → the Status
+    filter's All row lists every task, deferred and blocked ones too (#1045).
 
 Walks the story against a **disposable seeded instance** whose four indexes
 are all fixtures: ``{onedrive}`` → a temp tree, ``search.folder_explorer_url`` →
@@ -32,6 +33,8 @@ validation record links to:
     docs/screenshots/story-10-search-10-phone.png    phone: Today's search field with its Todo pill (light)
     docs/screenshots/story-10-search-11-phone.png    phone: the same, widened to every status (dark)
     docs/screenshots/story-10-search-12-phone.png    phone: tasks and folders under "Partial matches"
+    docs/screenshots/story-10-search-16-phone.png    phone: the Status list with All ticked and its one chip (light)
+    docs/screenshots/story-10-search-17-phone.png    phone: Today under the All pill (dark)
     docs/screenshots/story-10-search-13-phone.png    phone: Issue sync off, results with no scope switch (light)
     docs/screenshots/story-10-search-14-phone.png    phone: Issue sync off, the sheet with no Kind of task row (dark)
     docs/screenshots/story-10-search-15-phone.png    phone: Issue sync off, the idle Search view (dark)
@@ -529,6 +532,86 @@ def _pill_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     close_filter_sheet(p)
 
 
+def _all_statuses(base: str, browser: Browser, shots: Path) -> None:
+    """Step 13 (#1045): the Status filter's All row, on the phone in both themes."""
+    light = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")
+    dark = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark")
+    try:
+        _all_statuses_walk(base, shots, light.new_page(), "light")
+        _all_statuses_walk(base, shots, dark.new_page(), "dark")
+    finally:
+        light.close()
+        dark.close()
+
+
+def _all_statuses_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
+    """Tick All → every task is listed; every state by hand is All; un-ticking goes back."""
+    # one seeded task in each state the resting view leaves out: done, cancelled, deferred, blocked
+    hidden = ("Buy a birthday gift", "Sell the old bikes", "Book boiler service", "Release v0.2")
+
+    def row(title: str):
+        return p.locator("#paneToday .trow", has=p.locator(".trow-title", has_text=title))
+
+    p.goto(base + "/")
+    assert p.evaluate("document.documentElement.dataset.theme") == scheme
+    pill = p.locator("#todayFilterText .filter-pill")
+    expect(p.locator("#paneToday .trow[data-id]").first).to_be_visible()
+    for title in hidden:
+        expect(row(title)).to_have_count(0)
+    sheet = open_filter_sheet(p, "paneToday")
+    status = open_pick(sheet, "status")
+    everything = status.locator("input[name='status-all']")
+    each = status.locator("input[name='status']")
+    expect(everything).not_to_be_checked()
+    everything.check()
+    expect(status.locator("input[name='status']:checked")).to_have_count(7)
+    expect(picked_chips(sheet, "status")).to_have_text(["All"])
+    if scheme == "light":
+        shot(p, shots / "story-10-search-16-phone.png")
+        surface(p, "strip.filter-picker-all")
+    close_filter_sheet(p)
+    expect(pill).to_have_text(["All"])
+    for title in hidden:
+        expect(row(title)).to_have_count(1)
+    _on_one_line(p, "paneToday")
+    if scheme == "dark":
+        shot(p, shots / "story-10-search-17-phone.png")
+    # Search covers them too: a deferred and a cancelled task are found
+    p.click("nav.tabs .tab[data-tab='search']")
+    p.locator("#searchInput").fill("boiler")
+    expect(_task_hit(p, "Book boiler service")).to_be_visible()
+    p.locator("#searchInput").fill("bikes")
+    expect(_task_hit(p, "Sell the old bikes")).to_have_attribute("data-status", "cancelled")
+    p.click("nav.tabs .tab[data-tab='today']")
+    # × on the All pill: the default again
+    pill.click()
+    expect(pill).to_have_text(["Todo"])
+    expect(row("Sell the old bikes")).to_have_count(0)
+    # every state by hand is All; un-ticking one leaves the other states, not only the blocked tasks
+    sheet = open_filter_sheet(p, "paneToday")
+    status = open_pick(sheet, "status")
+    for value in ("inbox", "standby", "done", "cancelled", "deferred"):
+        status.locator(f"input[value='{value}']").check()
+        expect(everything).not_to_be_checked()
+    status.locator("input[value='blocked']").check()
+    expect(everything).to_be_checked()
+    expect(picked_chips(sheet, "status")).to_have_text(["All"])
+    status.locator("input[value='done']").uncheck()
+    expect(everything).not_to_be_checked()
+    expect(picked_chips(sheet, "status")).to_have_text(["Inbox", "Todo", "Standby", "Cancelled"])
+    expect(each.and_(status.locator(":checked"))).to_have_count(4)
+    # All again, then off: the resting pick, and Clear is gone with it
+    everything.check()
+    everything.uncheck()
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
+    expect(sheet.locator(".filter-clear")).to_be_hidden()
+    everything.check()
+    sheet.get_by_role("button", name="Clear").click()
+    expect(picked_chips(sheet, "status")).to_have_text(["Todo"])
+    close_filter_sheet(p)
+    expect(pill).to_have_text(["Todo"])
+
+
 def _issue_sync_off(base: str, browser: Browser, shots: Path) -> None:
     """Step 12 (#1044): with Issue sync switched off nothing offers or names issues, and a saved scope hides nothing."""
     switch = f"{base}/api/features/issues"
@@ -608,4 +691,5 @@ def test_find_anything(search_webapp: SearchInstance, browser: Browser, shots: P
     p, phone = _palette_and_commands(page, ctx, browser, base, shots, drawer, g)
     _long_hits_and_everyone(base, inst, p, phone, shots)
     _status_pills_in_the_search_field(base, browser, shots)
+    _all_statuses(base, browser, shots)
     _issue_sync_off(base, browser, shots)

@@ -14,6 +14,8 @@ from tests.fixtures.node_js import CALL_RUNNER, call_js, requires_node
 
 MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "filters.js"
 OPEN = ["inbox", "todo", "standby"]
+STATES = OPEN + ["done", "cancelled"]
+EVERY_ROW = STATES + ["deferred", "blocked"]
 
 pytestmark = requires_node
 
@@ -147,6 +149,18 @@ def test_removing_pills_widens_one_status_at_a_time() -> None:
         {"status": ["done"], "everyStatus": False},
         {"status": ["blocked"], "everyStatus": True},
     ]
+
+
+def test_all_narrows_nothing_not_even_by_its_deferred_and_blocked_ticks() -> None:
+    """#1045: every row ticked is every task; on their own those two keep only the sleeping or locked ones."""
+    ticked = "?status=" + ",".join(EVERY_ROW)
+    assert _js([["kept", ticked], ["coverage", ticked], ["words", ticked, True], ["ticks", ticked],
+                ["kept", "?status=" + ",".join(STATES + ["deferred"])], ["patch", EVERY_ROW]]) == [
+        STATES, "every status", ["every status"], ["deferred", "blocked", *STATES], [], {"status": EVERY_ROW, "everyStatus": False}]
+    out = _today_board([["listParams", [_f("", EVERY_ROW), None]], ["listParams", [_f("bikes", EVERY_ROW), None]],
+                        ["listParams", [_f("", STATES), None]], ["showsClosed", [_f("", EVERY_ROW)]]])
+    assert [(o.get("status"), o.get("include_closed")) for o in out[:3]] == [(None, True), (None, True), (STATES, None)]
+    assert out[3] is True
 
 
 def test_the_dropdown_reports_picks_in_the_list_order_the_url_has_always_had() -> None:
