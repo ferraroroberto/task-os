@@ -14,6 +14,9 @@ import { labelDot } from '../labels/chip.js';
 /** A list longer than this gets a search box. */
 export const LONG_LIST = 8;
 
+/** The All row's value and chip id; no option carries it. */
+const ALL = 'all';
+
 function finePointer() { return window.matchMedia('(pointer: fine)').matches; }
 
 /** One picked value: the fleet chip with its × on a button that removes it. */
@@ -165,6 +168,10 @@ function wireOpening(ui, onOpen) {
  * @param {Array<{value: string, label: string, dot?: object}>} o.options  the
  *        whole list, in the order picked values are reported
  * @param {string[]} o.selected
+ * @param {{label: string, reset: string[], narrowing: string[]}} [o.all]  a
+ *        first row that ticks every option, drawn as one chip while they all
+ *        are; un-ticking it picks `reset`, and un-ticking any one option then
+ *        drops `narrowing` with it (those would narrow what is left)
  * @param {(value: string) => string} [o.unknown]  the chip's words for a
  *        picked value the list does not hold
  * @param {{noun: string, match: (query: string, picked: string[]) => Array,
@@ -183,9 +190,20 @@ export function multiPick(o) {
       || { value: value, label: o.unknown ? o.unknown(value) : value };
   }
 
+  function isAll() {
+    return !!o.all && o.options.every(function (x) { return picked.indexOf(x.value) >= 0; });
+  }
+
+  function isTicked(value) { return value === ALL ? isAll() : picked.indexOf(value) >= 0; }
+
+  function chips() {
+    if (!isAll()) return picked.map(function (v) { return chipButton(v, optionOf(v), remove); });
+    return [chipButton(ALL, o.all, function () { replace(o.all.reset); })];
+  }
+
   function drawField() {
-    ui.chips.replaceChildren.apply(ui.chips, picked.map(function (v) { return chipButton(v, optionOf(v), remove); }));
-    const words = picked.map(function (v) { return optionOf(v).label; });
+    ui.chips.replaceChildren.apply(ui.chips, chips());
+    const words = isAll() ? [o.all.label] : picked.map(function (v) { return optionOf(v).label; });
     // only the button's words change: it is never rebuilt, so it keeps the focus
     ui.toggle.textContent = picked.length ? '' : o.resting;
     ui.toggle.setAttribute('aria-label', o.label + ': ' + (words.length ? words.join(', ') : o.resting));
@@ -194,9 +212,9 @@ export function multiPick(o) {
   function drawList() {
     const query = ui.search ? ui.search.value.trim() : '';
     const shown = o.search ? o.search.match(query, picked) : o.options;
-    ui.list.replaceChildren.apply(ui.list, shown.map(function (x) {
-      return tickRow(o.name, x, picked.indexOf(x.value) >= 0, tick);
-    }));
+    const rows = shown.map(function (x) { return tickRow(o.name, x, isTicked(x.value), tick); });
+    if (o.all) rows.unshift(tickRow(o.name + '-all', { value: ALL, label: o.all.label }, isAll(), tickAll));
+    ui.list.replaceChildren.apply(ui.list, rows);
     let note = '';
     if (o.search && !shown.length) note = o.search.empty(query);
     else if (o.search && !query) note = o.search.recentLabel || '';
@@ -212,8 +230,26 @@ export function multiPick(o) {
     o.onChange(picked.slice(), added);
   }
 
+  /** One row moved others: set the ticks in place, so the focus stays put. */
+  function syncTicks() {
+    ui.list.querySelectorAll('input').forEach(function (cb) { cb.checked = isTicked(cb.value); });
+  }
+
+  function tickAll(_, on) {
+    apply(on ? o.options.map(function (x) { return x.value; }) : o.all.reset, null);
+    syncTicks();
+  }
+
+  function replace(next) {
+    apply(next, null);
+    if (!ui.panel.hidden) drawList();
+    ui.toggle.focus();
+  }
+
   function tick(value, on) {
-    apply(on ? picked.concat([value]) : picked.filter(function (v) { return v !== value; }), on ? value : null);
+    const leaving = !on && isAll() ? o.all.narrowing.concat([value]) : [value];
+    apply(on ? picked.concat([value]) : picked.filter(function (v) { return leaving.indexOf(v) < 0; }), on ? value : null);
+    if (o.all) syncTicks();
     // a list that leaves the picked out redraws; the tapped tick is gone with it
     if (o.search && o.search.excludesPicked) {
       drawList();
@@ -222,9 +258,7 @@ export function multiPick(o) {
   }
 
   function remove(value) {
-    apply(picked.filter(function (v) { return v !== value; }), null);
-    if (!ui.panel.hidden) drawList();
-    ui.toggle.focus();
+    replace(picked.filter(function (v) { return v !== value; }));
   }
 
   drawField();

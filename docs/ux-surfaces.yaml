@@ -464,7 +464,9 @@ surfaces:
         (only while something is on), **Done**. On Search the status chips rest on the open
         statuses, and removing them all means every status; on Today and Planner they rest on
         Todo and are the strip's status pills (one state): none picked means the open tasks, and
-        every status for a typed query, named at the end of the header line.
+        every status for a typed query, named at the end of the header line. With **All** ticked the
+        status control and the strip each hold one *All* chip; removing it goes back to the resting
+        statuses.
     does:
       - >-
         applies live; the state is the URL. The filter button's count adds the kind of task and
@@ -485,7 +487,7 @@ surfaces:
       - the closed **status**, **person** or **labels** control on **strip.filter-sheet**.
     holds:
       - >-
-        a list of ticks over the rows below (status: every status plus *Deferred* and *Blocked*;
+        a list of ticks over the rows below (status: **All** first, then every status plus *Deferred* and *Blocked*;
         labels: each with its dot, plus *No label*). Past 8 entries the person and label lists get
         a search box; the long person list shows only the recently picked until something is typed,
         and leaves the picked out (they are the chips).
@@ -493,6 +495,8 @@ surfaces:
       - >-
         a tick or a chip's × applies at once and the list stays open; a click elsewhere, Tab past
         it, Escape (the sheet stays) or the control again closes it. One list is open at a time.
+        Status **All** ticks every row, so nothing narrows the list; un-ticking it picks the resting
+        statuses, and un-ticking one status while it is on drops *Deferred* and *Blocked* with it.
     states:
       - "*Type a name to find people* · *No one matches* · *Everyone who matches is picked* · *No label matches*."
   - id: strip.scope
