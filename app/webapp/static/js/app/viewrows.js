@@ -169,7 +169,9 @@ export function createViewRows(app) {
       const scopeHost = document.createElement('div');
       scope = mountScope(scopeHost, onScopeChange);
       scope.render(state.filters.scope);
-      body.appendChild(stackedRow('kind', 'Kind of task', scopeHost));
+      const kind = stackedRow('kind', 'Kind of task', scopeHost);
+      kind.dataset.feature = 'issues';
+      body.appendChild(kind);
       people = null;
       if (state.members.length >= 2) {
         const peopleHost = document.createElement('div');
