@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from playwright.sync_api import Browser, Locator, Page, expect
 
-from tests.e2e._geometry import assert_no_horizontal_overflow
+from tests.e2e._geometry import assert_clearances, assert_no_horizontal_overflow
 from tests.e2e._ui import (
     close_filter_sheet,
     leave_settings,
@@ -29,11 +29,30 @@ def _row(page: Page, title: str, scope: str) -> Locator:
     return page.locator(f"{scope} .trow", has=page.locator(".trow-title", has_text=re.compile(rf"^{re.escape(title)}$"))).first
 
 
+def _sheet_clears(page: Page) -> None:
+    """The open sheet's body clears its title and Done's divider at phone width, light and dark."""
+    viewport, theme = page.viewport_size, page.evaluate("() => document.documentElement.dataset.theme")
+    page.set_viewport_size(PHONE)
+    try:
+        for leg in ("light", "dark"):
+            page.evaluate("t => { document.documentElement.dataset.theme = t; }", leg)
+            assert_clearances(
+                page.locator("#settingsSheet .settings-sheet-body"),
+                header=page.locator("#settingsSheet .detail-header"),
+                footer=page.locator("#settingsSheet .detail-actions"),
+            )
+    finally:
+        page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
+        if viewport:
+            page.set_viewport_size(viewport)
+
+
 def new_labels(page: Page, base: str, shots: Path, names: list[str]) -> Locator:
     """Settings → Labels: an empty list, then each name added through New label."""
     page.goto(f"{base}/")
     sheet = open_settings_sheet(page, "labels")
     expect(sheet.locator(".label-empty")).to_be_visible()
+    _sheet_clears(page)
     for name in names:
         sheet.locator(".label-new").click()
         dialog = page.locator("#timeDialog")
@@ -43,6 +62,7 @@ def new_labels(page: Page, base: str, shots: Path, names: list[str]) -> Locator:
         expect(sheet.locator(".label-rows .action-row-title", has_text=name)).to_be_visible()
     dismiss_toasts(page)
     assert [lab["name"] for lab in _get(base, "/api/labels")["items"]] == names
+    _sheet_clears(page)
     # helper line, card and + New label stack one `--gap` apart (#1033)
     gaps = sheet.locator("#labelsHost").evaluate(
         "h => [...h.children].slice(1).map(c => "
