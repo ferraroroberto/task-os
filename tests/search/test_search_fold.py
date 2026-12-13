@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from src.no_window import NO_WINDOW
+from tests.fixtures.node_js import call_js
 
 MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "search.js"
 NODE = shutil.which("node")
@@ -62,3 +63,20 @@ def test_hidden_task_hits_and_unset_kinds_ride_the_same_line() -> None:
         "No matches in issues", "3 task hits hidden by the filters or the scope", "Not set up: emails",
     ]]
     assert _fold({"hidden": 1}) == [["1 task hit hidden by the filters or the scope"]]
+
+
+def test_the_hint_names_the_kinds_it_is_given() -> None:
+    runner = """
+const mod = await import(process.argv[1]);
+const without = (block) => mod.hintText(mod.KINDS.filter((k) => k.block !== block));
+process.stdout.write(JSON.stringify([mod.hintText(mod.KINDS), without('issues'), without('email')]));
+"""
+    assert call_js(MODULE.parent / "js" / "search" / "text.js", runner, []) == [
+        "Searches your tasks, folders, emails and issues as you type.",
+        "Searches your tasks, folders and emails as you type.",
+        "Searches your tasks and issues as you type.",
+    ]
+
+
+def test_without_a_scope_switch_the_hidden_line_names_the_filters_only() -> None:
+    assert _fold({"hidden": 2, "unscoped": True}) == [["2 task hits hidden by the filters"]]

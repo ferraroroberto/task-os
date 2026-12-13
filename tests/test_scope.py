@@ -315,3 +315,17 @@ def test_the_view_toggles_are_named_in_words() -> None:
     assert _view_words("scope=issues&whose=everyone", _TWO) == ["issues", "everyone"]
     assert _view_words("scope=all&owner=p2", _TWO) == ["all", "Sam"]
     assert _view_words("", _TWO) == []
+
+
+def test_with_issue_sync_off_the_scope_is_ignored_everywhere() -> None:
+    # #1044: every task is a task, so a saved ?scope= pick hides nothing and is not counted or named
+    off = "globalThis.document = { documentElement: { dataset: { featuresOff: 'issues' } } };\n" + _RUNNER
+    mine = {"id": 1, "issue_ref": None}
+    issue = {"id": 2, "issue_ref": {"provider": "github", "repo": "example/garden-bot", "number": 12}}
+    got = call_js(MODULE, off, [["matchesScope", t, s] for s in ("mine", "issues", "all") for t in (mine, issue)])
+    assert got == [True] * 6
+    assert call_js(MODULE, off, [
+        ["viewCount", {"search": "?scope=issues", "members": 1}],
+        ["viewWords", {"search": "?scope=issues", "members": []}],
+        ["roundTrip", "?scope=issues"],          # kept for when the block returns
+    ]) == [0, [], "?scope=issues"]

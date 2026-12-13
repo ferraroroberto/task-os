@@ -8,11 +8,16 @@
 
 'use strict';
 
-const root = document.documentElement;
+/** The page's root element; `null` outside a browser (the node tests of the pure
+ *  modules), where every block reads as on. */
+function root() {
+  return typeof document === 'undefined' ? null : document.documentElement;
+}
 
 /** The keys of the blocks that are off. */
 export function featuresOff() {
-  return (root.dataset.featuresOff || '').split(/\s+/).filter(Boolean);
+  const el = root();
+  return ((el && el.dataset.featuresOff) || '').split(/\s+/).filter(Boolean);
 }
 
 /** True while the block `key` is on — the default for every block. */
@@ -22,8 +27,8 @@ export function featureOn(key) {
 
 /** Replace the off set (after the server confirmed a switch). */
 export function setFeaturesOff(keys) {
-  if (keys.length) root.dataset.featuresOff = keys.join(' ');
-  else delete root.dataset.featuresOff;
+  if (keys.length) root().dataset.featuresOff = keys.join(' ');
+  else delete root().dataset.featuresOff;
 }
 
 //: The nav tab each block owns.

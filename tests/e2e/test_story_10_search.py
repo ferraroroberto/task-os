@@ -12,7 +12,8 @@
     `>` lists the commands, Today first as in the nav → "Go to Planner" switches the tab. On the phone the
     same box and the palette as a full-width sheet → a typo or a half-remembered query still finds the
     task, under a *Similar matches* / *Partial matches* sub-heading, as a folder does; a word that
-    matches nothing is labelled *Closest matches* on the tab and in the palette.
+    matches nothing is labelled *Closest matches* on the tab and in the palette → with Issue sync
+    switched off, nothing offers or names issues and a saved scope hides nothing (#1044).
 
 Walks the story against a **disposable seeded instance** whose four indexes
 are all fixtures: ``{onedrive}`` → a temp tree, ``search.folder_explorer_url`` →
@@ -31,6 +32,8 @@ validation record links to:
     docs/screenshots/story-10-search-10-phone.png    phone: Today's search field with its Todo pill (light)
     docs/screenshots/story-10-search-11-phone.png    phone: the same, widened to every status (dark)
     docs/screenshots/story-10-search-12-phone.png    phone: tasks and folders under "Partial matches"
+    docs/screenshots/story-10-search-13-phone.png    phone: Issue sync off, results with no scope switch (light)
+    docs/screenshots/story-10-search-14-phone.png    phone: Issue sync off, the sheet with no Kind of task row (dark)
 
 A shot number is the step it belongs to, so the set skips 3: that step used
 to be "New task on a folder hit", which #48 removed along with the per-hit
@@ -525,6 +528,61 @@ def _pill_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     close_filter_sheet(p)
 
 
+def _issue_sync_off(base: str, browser: Browser, shots: Path) -> None:
+    """Step 12 (#1044): with Issue sync switched off nothing offers or names issues, and a saved scope hides nothing."""
+    switch = f"{base}/api/features/issues"
+    light = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")
+    dark = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="dark")
+    try:
+        assert light.request.put(switch, data={"enabled": False}).status == 200
+        for scheme, context in (("light", light), ("dark", dark)):
+            _issues_off_walk(base, shots, context.new_page(), scheme)
+        # on again: the switch is back, on the pick the address still carries
+        assert light.request.put(switch, data={"enabled": True}).status == 200
+        p = light.pages[0]
+        p.goto(f"{base}/?q=kitchen&scope=issues#search")
+        p.reload()
+        expect(p.locator("#searchScope .segmented-item[aria-pressed='true']")).to_have_text("Issues")
+    finally:
+        light.request.put(switch, data={"enabled": True})
+        light.close()
+        dark.close()
+
+
+def _issues_off_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
+    """One theme's phone walk with Issue sync off, from a link that still says `scope=issues`."""
+    p.goto(f"{base}/?scope=issues#search")
+    assert p.evaluate("document.documentElement.dataset.theme") == scheme
+    expect(p.locator(".search-hint")).to_have_text("Searches your tasks, folders and emails as you type.")
+    expect(p.locator(".search-fold")).to_have_count(0)             # no "Not set up: issues"
+    expect(p.locator("#searchScope")).to_be_hidden()
+    box = p.locator("#searchInput")
+    box.fill("kitchen")
+    expect(p.locator(".search-group")).to_have_count(3)
+    expect(p.locator(".search-group[data-kind='issues']")).to_have_count(0)
+    expect(_task_hit(p, "Kitchen lights automation")).to_be_visible()     # the issue's task is a task
+    expect(p.locator(".search-group[data-kind='tasks'] .search-group-count")).to_have_text(re.compile(r"^\d+$"))
+    if scheme == "light":
+        shot(p, shots / "story-10-search-13-phone.png")
+        surface(p, "search.issues-off")
+    box.fill("bikes")                                              # a cancelled task: hidden by the filters alone
+    expect(p.locator(".search-fold")).to_contain_text("1 task hit hidden by the filters")
+    expect(p.locator(".search-fold")).not_to_contain_text("scope")
+    expect(p.locator(".search-fold")).not_to_contain_text("issues")
+    # Today under the same saved scope: rows are listed, nothing is counted, and the sheet has no kind row
+    p.click("nav.tabs .tab[data-tab='today']")
+    expect(p.locator("#paneToday .trow[data-id]").first).to_be_visible()
+    expect(p.locator("#paneToday .filter-open .filter-count")).to_be_hidden()
+    sheet = open_filter_sheet(p, "paneToday")
+    expect(sheet.locator(".filter-sheet-row[data-name='status']")).to_be_visible()
+    expect(sheet.locator(".filter-sheet-row[data-name='kind']")).to_be_hidden()
+    expect(sheet.locator(".scope-switch")).to_be_hidden()
+    if scheme == "dark":
+        shot(p, shots / "story-10-search-14-phone.png")
+        surface(p, "strip.filter-sheet-issues-off")
+    close_filter_sheet(p)
+
+
 def test_find_anything(search_webapp: SearchInstance, browser: Browser, shots: Path) -> None:
     inst = search_webapp
     base = inst.base
@@ -546,3 +604,4 @@ def test_find_anything(search_webapp: SearchInstance, browser: Browser, shots: P
     p, phone = _palette_and_commands(page, ctx, browser, base, shots, drawer, g)
     _long_hits_and_everyone(base, inst, p, phone, shots)
     _status_pills_in_the_search_field(base, browser, shots)
+    _issue_sync_off(base, browser, shots)

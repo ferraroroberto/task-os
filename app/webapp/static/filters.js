@@ -30,6 +30,7 @@ import { addDays, isBlocked, isDeferred, STATUSES, todayISO } from './format.js'
 import { modalCard, onceClosed } from './modal.js';
 import { CLOSED, SORTS, sortLabel } from './rows.js';
 import { updatedBefore, updatedSince } from './js/filters/windows.js';
+import { featureOn } from './js/features.js';
 import { multiPick } from './js/filters/multipick.js';
 import { personPick } from './js/filters/people.js';
 import { describeLabels, labelParams, labelSheetRows, labelsFromSearch, labelsToSearch, matchesLabels } from './js/filters/labels.js';
@@ -147,8 +148,11 @@ export function filtersToSearch(f) {
   return s ? '?' + s : '';
 }
 
-/** Is `t` in `scope`? — the one rule every list that shows the switch reads. */
-export function matchesScope(t, scope) {
+/** Is `t` in `picked`? — the one rule every list that shows the switch reads.
+ *  With issue sync switched off every task is a task, so a saved or linked pick
+ *  is ignored (and kept, for when the block returns). */
+export function matchesScope(t, picked) {
+  const scope = featureOn('issues') ? picked : 'all';
   if (scope === 'issues') return !!(t && t.issue_ref);
   if (scope === 'all') return true;
   return !(t && t.issue_ref);
@@ -348,7 +352,7 @@ export function activeFilterCount(f, hide, searchStatus) {
  */
 export function activeViewCount(f, members) {
   let n = 0;
-  if (f.scope && f.scope !== 'mine') n += 1;
+  if (f.scope && f.scope !== 'mine' && featureOn('issues')) n += 1;
   if (members >= 2 && ((f.owners && f.owners.length) || f.whose === 'everyone')) n += 1;
   return n;
 }
@@ -357,7 +361,7 @@ export function activeViewCount(f, members) {
  *  @param {Array<{id: string, name: string}>} members */
 export function describeViews(f, members) {
   const bits = [];
-  if (f.scope && f.scope !== 'mine') {
+  if (f.scope && f.scope !== 'mine' && featureOn('issues')) {
     bits.push((SCOPES.find(function (s) { return s[0] === f.scope; }) || [])[1].toLowerCase());
   }
   if (members.length >= 2) {

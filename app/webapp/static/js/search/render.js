@@ -2,7 +2,8 @@
  *
  *   before a query   one hint line naming what the box searches, and the kinds
  *                    this install has not set up folded into one line with a
- *                    link to Settings — no group shells waiting empty
+ *                    link to Settings — no group shells waiting empty. A kind
+ *                    whose feature block is switched off is named nowhere
  *   with a query     one group per kind that has hits, Tasks · Folders · Emails
  *                    · Issues in that order, each a flat section headed by an
  *                    `overline` with its count, open; every kind without hits
@@ -19,9 +20,15 @@
 import { collapsibleCard } from '../../collapsible.js';
 import { matchesFilters, matchesScope, statusCoverage } from '../../filters.js';
 import { sortItems } from '../../rows.js';
+import { featureOn } from '../features.js';
 import { hitRow, taskHitRow } from './hits.js';
-import { HINT, KINDS, foldParts, hitWord } from './text.js';
+import { KINDS, foldParts, hintText, hitWord } from './text.js';
 import { tierHeading, tierOf } from './tiers.js';
+
+/** The kinds whose feature block is on — the only ones the tab names. */
+function kindsOn() {
+  return KINDS.filter(function (k) { return !k.block || featureOn(k.block); });
+}
 
 export function note(cls, text) {
   const p = document.createElement('p');
@@ -75,15 +82,15 @@ function group(k, countText, countLabel) {
 export function renderIdle(ctx) {
   ctx.meta.textContent = '';
   ctx.hitByIdx.clear();
+  const kinds = kindsOn();
   const off = (ctx.status || []).filter(function (a) { return !a.configured; }).map(function (a) {
-    const k = KINDS.find(function (x) { return x.kind === a.kind; });
-    return k ? k.label : a.kind;
-  });
+    return kinds.find(function (x) { return x.kind === a.kind; });
+  }).filter(Boolean).map(function (k) { return k.label; });
   const down = (ctx.status || []).filter(function (a) { return a.configured && a.state && a.state !== 'ok'; }).map(function (a) {
     const k = KINDS.find(function (x) { return x.kind === a.kind; });
     return note('search-err', (k ? k.label : a.kind) + ' unavailable (' + a.state + ')' + (a.reason ? ' — ' + a.reason : ''));
   });
-  const nodes = [note('search-hint muted', HINT)];
+  const nodes = [note('search-hint muted', hintText(kinds))];
   const fold = foldLine({ off: off });
   if (fold) nodes.push(fold);
   down.forEach(function (n) { nodes.push(n); });
@@ -115,10 +122,10 @@ export function render(ctx, res) {
   let idx = 0;
   const groups = [];
   const errors = [];
-  const fold = { none: [], hidden: 0, off: [] };
+  const fold = { none: [], hidden: 0, off: [], unscoped: !featureOn('issues') };
   const filters = ctx.opts.filters ? ctx.opts.filters() : null;
   const coverage = filters ? statusCoverage(filters) : '';
-  KINDS.forEach(function (k) {
+  kindsOn().forEach(function (k) {
     const g = res.groups.find(function (x) { return x.kind === k.kind; }) || { kind: k.kind, configured: false, reason: 'no answer', hits: [] };
     if (!g.configured) { fold.off.push(k.label); return; }
     // folder-explorer down, still on its first index or unable to read it: its own line, never "No matches".
