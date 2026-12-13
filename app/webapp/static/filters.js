@@ -88,10 +88,10 @@ export const DEFERRED = 'deferred';
  */
 export const BLOCKED = 'blocked';
 /** Every row of the Status list: the five statuses, then the two pseudo-values. */
-export const STATUS_CHOICES = STATUSES.concat([DEFERRED, BLOCKED]);
+const STATUS_CHOICES = STATUSES.concat([DEFERRED, BLOCKED]);
 /** **All**: every row ticked. Nothing narrows then — `deferred` and `blocked`,
  *  which on their own keep only the sleeping or locked tasks, stop doing so. */
-export function isAllStatuses(ticks) {
+function isAllStatuses(ticks) {
   return STATUS_CHOICES.every(function (s) { return ticks.indexOf(s) >= 0; });
 }
 export const DUE_WINDOWS = [['', 'Any due date'], ['today', 'Due today'], ['week', 'Due this week'], ['overdue', 'Overdue']];
