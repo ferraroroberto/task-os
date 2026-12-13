@@ -155,3 +155,17 @@
 **Test:** `tests/e2e/test_story_05_board.py` — `_walk_many_members` (`_search_pick_and_remove`, `_phone_dark_people_sheet`; folded into the existing test, no new test function); `tests/test_scope.py` for the matching rules.
 
 **Result:** the unit and e2e legs pass; light phone and dark desktop were also walked headless with 60 synthetic members and a very long name, and looked at. **Not verified:** a headed walk by hand, and a real phone with its on-screen keyboard up. Date: 2026-12-12.
+
+## The filter sheet reads whole (#1050)
+
+**Story:** the owner opens Filters & sort and reads every name on the person row, and the last row is whole above Clear and Done.
+
+**Steps:** an install with eight members → Today → Filters & sort at 1440×900 → the same on a 390×844 phone in dark.
+
+**Expected:** no person label is cut short; *Modified any time* is fully in view without scrolling; at the end of a scroll the last row clears the footer's divider by the 16px step. A row that cannot hold its names on one line wraps; rows that overflow a short window are cut at the divider.
+
+**Screenshots:** [desktop](../screenshots/story-05-board-20-desktop.png) · [phone, dark](../screenshots/story-05-board-19-phone-dark.png)
+
+**Test:** `tests/e2e/test_story_05_board.py` — `_assert_filter_sheet_reads_whole` inside `_walk_many_members` and `_phone_dark_people_sheet`; no new test function. Both checks fail without the CSS change.
+
+**Result:** measured headless on a disposable synthetic instance. Before: four of five person labels cut at 390px, and the *Modified* select 7px under the footer at 1280×900. After: none cut and nothing hidden at 390×844, 1280×900 and 1440×900; 375px and 320px wrap the row with every name whole. Looked at phone and desktop, light and dark. **Not verified:** a headed walk by hand, a real phone. Date: 2026-12-13.
