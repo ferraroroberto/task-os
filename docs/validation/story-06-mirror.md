@@ -52,3 +52,9 @@ backup dir: [('tasks-20260817.db', 135168)]
 - [x] On screen: the updated step 4 of `test_edit_in_a_text_editor` walked a real (headless) Chromium session against a disposable instance — conflicting edit → `GET /api/mirror/events` shows exactly one `{field: due, file_value: 2026-10-10, kept_value: 2026-11-11}` row, the task's comment thread is unchanged (still just the step-3 `md` comment), the Settings mirror card reads *"1 since the last review — due: file said 2026-10-10, kept 2026-11-11"* in both themes, and **Clear import conflicts** empties it (`0`, toast confirms). Screenshots 1–5 regenerated (`story-06-mirror-4-desktop.png` re-shot to show the Settings card instead of the old conflict comment) and inspected in-session.
 - [x] Live app: not restarted from this worktree by design — the orchestrator restarts after the squash-merge; `/api/version` will report `schema_version: 6` on the new build.
 - Not re-verified in this pass (unchanged from 2026-08-17, still open): typing inside a real editor window, the mirror against a real OneDrive-synced folder, the 03:00 scheduler tick, a second site's teammate editing over SharePoint.
+
+**Result — 2026-12-13: shot 5 re-baselined; its capture no longer depends on timing.**
+
+- [x] Cause reproduced: the *Clear import conflicts* toast of step 4 expires on a wall-clock timer. Shot 5 taken 6 s late differed from the committed one by 23,017 px (LCD instead of greyscale text antialiasing).
+- [x] Fix: the test hides the toast before shot 5. Taken promptly and 6 s late, the shot is byte-identical.
+- [x] Ten full-tier e2e runs on four workers: shot 5 byte-identical in all ten. Nine runs green; one failed story 22 on a host networking error (`ERR_NO_BUFFER_SPACE`), untouched by this change.
