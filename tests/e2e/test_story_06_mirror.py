@@ -35,7 +35,7 @@ from playwright.sync_api import Browser, expect
 
 from tests.e2e._port_pool import send_json
 from tests.e2e._ui import close_settings_sheet, open_activity, open_settings_sheet
-from tests.e2e.conftest import _get, shot
+from tests.e2e.conftest import _get, dismiss_toasts, shot
 
 DESKTOP = {"width": 1440, "height": 900}
 
@@ -183,6 +183,9 @@ def _backup_copy_and_events(page, base: str, shots: Path, card, inst) -> None:
     expect(card.locator("#statusMirror .status-warn")).to_have_text("enabled · 1 file(s) skipped")
     expect(card.locator("#statusMirror")).to_contain_text(broken.name)
     expect(card.locator("#statusBackup")).to_contain_text(backup.name)
+    # Step 4's "Clear import conflicts" toast sits out of sight behind the sheet, yet
+    # while alive it changes the frame's layers, and with them the text antialiasing.
+    dismiss_toasts(page)
     shot(page, shots / "story-06-mirror-5-desktop.png")
 
 
