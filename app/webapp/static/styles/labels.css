@@ -67,13 +67,16 @@
 .filter-check .label-dot { margin-inline-end: 6px; }
 
 /* ---- Settings → Labels (js/settings/labels.js) */
-.label-rows .action-row-main { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; text-align: start; }
-.label-rows .action-row-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.label-grip { flex: none; width: 18px; height: 18px; color: var(--muted); cursor: grab; touch-action: none; }
+/* One stack, one gap: the helper line, the card and + New label sit `--gap` apart. */
+.label-admin { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+.label-admin > .card { margin: 0; }
+/* The grip and the dot lead the row from outside `.action-row-main`, so that
+   keeps the shared action-row geometry untouched. */
+.label-grip { flex: none; width: 18px; height: 18px; margin-inline: var(--space-sm); color: var(--muted); cursor: grab; touch-action: none; }
 .label-rows li.is-dragging { opacity: 0.5; }
 .label-rows li.is-drop-before { box-shadow: inset 0 2px 0 var(--accent); }
 .label-rows li.is-drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
-.label-new { margin-top: var(--space-md); }
+.label-new { justify-self: start; }
 .label-swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: var(--space-sm) 0; }
 .label-swatch { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 .label-swatch.label-dot { width: 32px; height: 32px; }

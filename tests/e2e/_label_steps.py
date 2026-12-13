@@ -43,6 +43,11 @@ def new_labels(page: Page, base: str, shots: Path, names: list[str]) -> Locator:
         expect(sheet.locator(".label-rows .action-row-title", has_text=name)).to_be_visible()
     dismiss_toasts(page)
     assert [lab["name"] for lab in _get(base, "/api/labels")["items"]] == names
+    # helper line, card and + New label stack one `--gap` apart (#1033)
+    gaps = sheet.locator("#labelsHost").evaluate(
+        "h => [...h.children].slice(1).map(c => "
+        "Math.round(c.getBoundingClientRect().top - c.previousElementSibling.getBoundingClientRect().bottom))")
+    assert gaps == [12, 12], gaps
     shot(page, shots / "story-20-blocked-by-6-desktop.png")
     return sheet
 

@@ -191,14 +191,24 @@
 
 /* ------------------------------------------------- the property list
    One inset group (the card-2 lift, as the fleet's inset lists): a 44px row
-   per property, its glyph and name in a fixed column, the value, then the
-   chevron of a row that opens a choice. Priority closes it, lower and quieter. */
+   per property, its glyph and name, the value, then the chevron of a row that
+   opens a choice. The list is one grid and each row its subgrid, so the name
+   column is as wide as the longest name and every value starts on one line.
+   Priority closes it, lower and quieter. */
 .drawer-props { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
-.prop-list { padding: 0 var(--space-md); border-radius: var(--radius); background: var(--card-2); }
+.prop-list {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  column-gap: var(--space-sm);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius);
+  background: var(--card-2);
+}
 .prop-row {
-  display: flex;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-sm);
   width: 100%;
   min-height: var(--row-sm);
   padding: 0;
@@ -211,22 +221,24 @@
   text-align: left;
 }
 .prop-row:first-child { border-top: 0; }
-.prop-row > .icon { flex: none; color: var(--muted); }
+.prop-row > .icon { color: var(--muted); }
+.prop-row > .icon:last-child { justify-self: end; }
 button.prop-row { cursor: pointer; }
 button.prop-row:hover .prop-val { color: var(--accent-text); }
-.prop-key { flex: none; display: inline-flex; align-items: center; gap: var(--space-xs); width: 5.5rem; color: var(--muted); font-size: var(--font-label); font-weight: 600; }
+.prop-key { display: inline-flex; align-items: center; gap: var(--space-xs); padding-right: var(--space-sm); color: var(--muted); font-size: var(--font-label); font-weight: 600; }
 /* Dark: fg-muted on the card-2 lift falls under AA, so the name steps toward
    fg, as a hovered row's meta does. */
 [data-theme="dark"] .prop-key { color: color-mix(in srgb, var(--fg) 12%, #7d8590); }
-.prop-val { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prop-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prop-low { min-height: var(--row-sm); }
 .prop-low .prop-val { font-size: var(--font-body-sm); }
 .prop-none { color: var(--muted); }
 /* Due typed in place: a field like any other, with its boundary at rest
    (COLOR-03), in a row that keeps a hairline of air around it. */
 .prop-row.field-due { padding: var(--space-xs) 0; }
-.prop-input.input-native { flex: 1 1 auto; min-width: 0; font-size: var(--font-body); }
-.prop-clear { flex: none; }
+.prop-input.input-native { width: 100%; min-width: 0; font-size: var(--font-body); }
+/* With nothing to clear the field runs to the row's end. */
+.prop-input.input-native:last-child { grid-column: 3 / -1; }
 /* Links: the pills wrap under each other, never sideways out of the row. */
 .prop-links { padding: var(--space-xs) 0; }
 .prop-links > .prop-val { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); white-space: normal; overflow: visible; }
@@ -237,11 +249,10 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .prop-links .folder-chips .chip { min-height: 34px; margin: 6px 0; }
 .prop-links .folder-chips .chip::before { inset: -6px -2px; }
 .prop-links .chip + .key-hint { margin-left: calc(-1 * var(--space-xs) / 2); }
-.prop-links > .icon-button { flex: none; }
 /* Repeat's every-N and fixed day: a row each, the label in the name column. */
-.prop-sub .field { flex: 1 1 auto; flex-direction: row; align-items: center; gap: var(--space-sm); }
-.prop-sub .field-label { flex: none; width: 5.5rem; padding-left: calc(var(--icon-inline) + var(--space-sm)); box-sizing: content-box; }
-.prop-sub .field-control { flex: 1 1 auto; }
+.prop-sub .field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: var(--space-sm); align-items: center; }
+.prop-sub .field-label { grid-column: 2; }
+.prop-sub .field-control, .prop-sub .field-interval-row { grid-column: 3 / -1; }
 .drawer-links-editor { display: flex; flex-direction: column; }
 /* The keys that act on the open task, under the list — only where a
    keyboard is likely. */
