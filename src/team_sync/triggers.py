@@ -92,4 +92,5 @@ def install(conn: sqlite3.Connection) -> None:
 def remove(conn: sqlite3.Connection) -> None:
     """Take every trigger out."""
     for name in installed(conn):
+        # security-exempt: identifiers cannot be bound; names come from this database's sqlite_master, held to the sync prefix
         conn.execute(f"DROP TRIGGER {name}")

@@ -159,10 +159,9 @@ def _within(a: str, b: str, cap: int) -> int | None:
     return prev[-1] if prev[-1] <= cap else None
 
 
-def _vocab(conn: sqlite3.Connection) -> str:
-    """The name of this connection's view over the words ``tasks_fts`` holds (term, doc count)."""
+def _ensure_vocab(conn: sqlite3.Connection) -> None:
+    """Make ``temp.tasks_fts_vocab``, this connection's view over the words ``tasks_fts`` holds (term, doc count)."""
     conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS temp.tasks_fts_vocab USING fts5vocab(main, tasks_fts, 'row')")
-    return "temp.tasks_fts_vocab"
 
 
 def _near_words(conn: sqlite3.Connection, term: str) -> list[str]:
@@ -175,8 +174,9 @@ def _near_words(conn: sqlite3.Connection, term: str) -> list[str]:
     word = _fold(term)
     cap = 2 if len(word) >= FUZZY_TWO_EDITS_LEN else 1
     anchor = cap + 1
+    _ensure_vocab(conn)
     rows = conn.execute(
-        f"SELECT term, doc FROM {_vocab(conn)} WHERE length(term) BETWEEN ? AND ? "
+        "SELECT term, doc FROM temp.tasks_fts_vocab WHERE length(term) BETWEEN ? AND ? "
         "AND (substr(term, 1, ?) = ? OR substr(term, -?) = ?)",
         (len(word) - cap, len(word) + cap, anchor, word[:anchor], anchor, word[-anchor:]),
     ).fetchall()
@@ -236,7 +236,8 @@ def _closest(conn: sqlite3.Connection, terms: list[str]) -> tuple[dict[int, floa
     about its length; no task text is scanned.
     """
     by_length: dict[int, list[str]] = {}
-    for r in conn.execute(f"SELECT term FROM {_vocab(conn)}"):
+    _ensure_vocab(conn)
+    for r in conn.execute("SELECT term FROM temp.tasks_fts_vocab"):
         by_length.setdefault(len(r[0]), []).append(r[0])
     per_term: list[dict[int, float]] = []
     used: set[str] = set()
@@ -272,6 +273,11 @@ def _pick_closest(conn: sqlite3.Connection, alike: list[int]) -> list[int]:
 
 
 _TOKENIZER = "tokenize='unicode61 remove_diacritics 2'"
+#: The throwaway tables a snippet is cut from, tokenized like the live index.
+_HIT_TABLES = (
+    f"CREATE VIRTUAL TABLE IF NOT EXISTS temp.hit_fts USING fts5(title, description, {_TOKENIZER})",
+    f"CREATE VIRTUAL TABLE IF NOT EXISTS temp.hit_comments_fts USING fts5(body, {_TOKENIZER})",
+)
 
 
 def _details(conn: sqlite3.Connection, ids: list[int], expr: str) -> dict[int, dict[str, Any]]:
@@ -289,8 +295,8 @@ def _details(conn: sqlite3.Connection, ids: list[int], expr: str) -> dict[int, d
     display ``[`` ``]`` are swapped in afterwards.
     """
     marks = ", ".join("?" * len(ids))
-    conn.execute(f"CREATE VIRTUAL TABLE IF NOT EXISTS temp.hit_fts USING fts5(title, description, {_TOKENIZER})")
-    conn.execute(f"CREATE VIRTUAL TABLE IF NOT EXISTS temp.hit_comments_fts USING fts5(body, {_TOKENIZER})")
+    for create in _HIT_TABLES:
+        conn.execute(create)
     conn.execute("DELETE FROM temp.hit_fts")
     conn.execute("DELETE FROM temp.hit_comments_fts")
     conn.execute(

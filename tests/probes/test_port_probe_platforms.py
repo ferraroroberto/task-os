@@ -66,6 +66,19 @@ def test_only_an_accepted_connect_counts_as_a_port_in_use(
     assert status.ownership == (mgr.OWNERSHIP_EXTERNAL if in_use else mgr.OWNERSHIP_NONE)
 
 
+@pytest.mark.parametrize(("host", "expected"), [("", "127.0.0.1"), ("192.0.2.1", "192.0.2.1")])
+def test_only_a_wildcard_bind_address_is_swapped_for_loopback(
+    monkeypatch: pytest.MonkeyPatch, host: str, expected: str
+) -> None:
+    dialled: list[tuple[tuple[str, int], float]] = []
+    monkeypatch.setattr(mgr, "socket", _manager_socket(0, dialled))
+    manager = mgr.WebappManager(mgr.WebappManagerConfig(host=host, port=18448))
+
+    assert manager.is_port_in_use() is True
+    assert dialled == [((expected, 18448), 0.2)]
+    assert manager.base_url.endswith(f"://{expected}:18448")
+
+
 def _hub_socket(error: OSError | None, dialled: list[tuple[tuple[str, int], float]]) -> SimpleNamespace:
     """Stands in for `socket` in the hub probe: `create_connection` raises `error`, or accepts."""
 

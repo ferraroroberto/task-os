@@ -136,6 +136,7 @@ def insert_item(conn: sqlite3.Connection, run_id: int, **fields: Any) -> int:
 
 def update_item(conn: sqlite3.Connection, item_id: int, **fields: Any) -> dict[str, Any]:
     assignments = ", ".join(f"{k} = ?" for k in fields)
+    # security-exempt: column names are keyword names written by the callers, never request data; values are bound
     conn.execute(
         f"UPDATE archive_items SET {assignments} WHERE id = ?", (*fields.values(), item_id)
     )

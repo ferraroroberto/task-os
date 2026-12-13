@@ -58,6 +58,7 @@ OWNERSHIP_EXTERNAL = "external"
 
 @dataclass(frozen=True)
 class WebappManagerConfig:
+    # security-exempt: LAN and tailnet bind; src/auth.py admits a non-loopback client only with a credential
     host: str = "0.0.0.0"
     port: int = 8448
     startup_timeout_seconds: float = 20.0
@@ -78,6 +79,7 @@ class WebappStatus:
 
 
 def _loopback_host(host: str) -> str:
+    # security-exempt: no bind here; maps the wildcard address to loopback for the client side
     return "127.0.0.1" if host in ("0.0.0.0", "") else host
 
 

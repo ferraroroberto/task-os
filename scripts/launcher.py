@@ -47,6 +47,7 @@ def main(argv: list[str]) -> int:
         ensure_cert_fresh()  # renew a Tailscale leaf expiring soon, before the bind
         ssl = uvicorn_ssl_kwargs()  # {} + a loud log line when no cert pair
         run(
+            # security-exempt: LAN and tailnet bind; src/auth.py admits a non-loopback client only with a credential
             "0.0.0.0",
             config.port,
             certfile=ssl.get("ssl_certfile"),
