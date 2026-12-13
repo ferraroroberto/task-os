@@ -35,6 +35,7 @@ import {
 import { recurrenceLabel } from './recurrence.js';
 import { labelChip } from './js/labels/chip.js';
 import { ofTask as labelsOf } from './js/labels/store.js';
+import { opensTask } from './js/tasks/openrow.js';
 
 export const SORTS = [
   ['due', 'due date'], ['priority', 'priority'], ['updated', 'last modified'], ['created', 'created'], ['title', 'title'],
@@ -371,6 +372,7 @@ export function taskRow(t, handlers, opts) {
   li.className = 'trow action-row' + (CLOSED[t.status] ? ' is-closed' : '')
     + (o.selectable ? ' has-select' : '') + (o.selected ? ' is-selected' : '');
   li.dataset.id = String(t.id);
+  opensTask(li, t.id);
   li.dataset.surface = 'row.item';
   li.dataset.status = t.status;
   if (o.depth != null) li.style.setProperty('--depth', String(o.depth));

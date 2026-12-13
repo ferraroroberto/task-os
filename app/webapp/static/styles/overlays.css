@@ -84,10 +84,11 @@
    cursor — this block is later in the file, so it has to say so. */
 .trow.is-selected:focus-within { background: var(--accent-soft); }
 /* Dark only: fg-muted holds 4.64:1 on the card but 4.08 on the card-2 lift a
-   hovered, focused or s-targeted row wears, so the row's secondary text takes
+   hovered, focused, open or s-targeted row wears, so the row's secondary text takes
    a step toward fg there (12%: 4.8:1) — same hierarchy, readable.
    Light keeps 4.93:1 on its lift and needs nothing. */
-[data-theme="dark"] .trow:is(:hover, :focus-within, .is-key-target):not(.is-selected) {
+[data-theme="dark"] .trow:is(:hover, :focus-within, .is-key-target, .is-open):not(.is-selected),
+[data-theme="dark"] .history-row.is-open {
   --muted: color-mix(in srgb, var(--fg) 12%, #7d8590);
 }
 

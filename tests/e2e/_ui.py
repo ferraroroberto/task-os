@@ -404,3 +404,22 @@ class BootSettledPage:
         self._page.wait_for_load_state(state, **kwargs)
         if state == "load":
             wait_for_boot(self._page)
+
+
+#: What `var(--card-2)`, the row's hover surface, computes to under the page's theme.
+_HOVER_SURFACE_JS = """() => { const p = document.createElement('i'); p.style.background = 'var(--card-2)';
+  document.body.append(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; }"""
+
+
+def assert_open_row(page: Page, row: Locator) -> None:
+    """``row`` is the open task's (#1051): with the pointer over the drawer it
+    still wears the hover surface, it says ``aria-current``, and every marked
+    row on the page is a row of that one task."""
+    page.locator("#taskDrawer").hover()
+    expect(row).to_have_class(re.compile(r"\bis-open\b"))
+    expect(row).to_have_attribute("aria-current", "true")
+    want = page.evaluate(_HOVER_SURFACE_JS)
+    expect(row).to_have_css("background-color", want)
+    assert want != "rgba(0, 0, 0, 0)", want
+    marked = page.locator(".is-open").evaluate_all("els => [...new Set(els.map(e => e.dataset.opens))]")
+    assert marked == [row.get_attribute("data-opens")], marked

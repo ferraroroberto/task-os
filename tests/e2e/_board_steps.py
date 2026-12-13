@@ -17,6 +17,7 @@ from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow
 from tests.e2e._ui import (
     assert_action_row_budget,
     assert_date_sheet,
+    assert_open_row,
     board_mode,
     close_filter_sheet,
     filter_button,
@@ -498,10 +499,49 @@ def _drag_row_and_open_drawer(page: Page, base: str, shots: Path, api: dict) -> 
     drawer_box = drawer.bounding_box()
     first_col = _col(page, "inbox").bounding_box()
     assert drawer_box and first_col and first_col["x"] + first_col["width"] < drawer_box["x"]
+    assert_open_row(page, moved)
     shot(page, shots / "story-05-board-4-desktop.png")
+    _walk_open_row(page, moved, qid)
+
+
+
+def _walk_open_row(page: Page, moved, qid: int) -> None:
+    """The open task's row stays marked (#1051): through a list rebuild, in the
+    dark theme, across a switch to another task, in Today, History and Search,
+    until the drawer closes. Starts and ends on the Planner, drawer closed at
+    the end; writes nothing."""
+    drawer = page.locator("#taskDrawer")
+    q = page.locator("#boardFilterText .filter-q")
+    # filtering the rows away and back rebuilds them: the new one is born marked
+    q.fill("no task is called this")
+    expect(moved).to_have_count(0)
+    q.fill("")
+    assert_open_row(page, moved)
+    theme = page.evaluate("document.documentElement.dataset.theme")
+    page.evaluate("document.documentElement.dataset.theme = 'dark'")
+    assert_open_row(page, moved)
+    page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
+    # another task takes the mark with it
+    other = page.locator(f"#paneBoard .board-status .trow:not([data-id='{qid}'])").first
+    other.locator(".trow-main").click()
+    expect(moved).not_to_have_class(re.compile(r"\bis-open\b"))
+    assert_open_row(page, other)
+    # History's rows and Search's hits are the same mark
+    moved.locator(".trow-main").click()
+    page.click("nav.tabs .tab[data-tab='history']")
+    assert_open_row(page, page.locator(f"#historyHost .history-row[data-id='{qid}']").first)
+    page.click("nav.tabs .tab[data-tab='search']")
+    page.locator("#searchInput").fill("three quotes")
+    assert_open_row(page, page.locator(f"#paneSearch .trow[data-id='{qid}']"))
+    page.locator("#searchInput").fill("")
+    page.click("nav.tabs .tab[data-tab='today']")
+    first = page.locator("#paneToday section.today .trow[data-id]").first
+    first.locator(".trow-main").click()
+    assert_open_row(page, first)
     drawer.locator(".drawer-close").click()
     expect(drawer).to_be_hidden()
-
+    expect(page.locator(".is-open, .trow[aria-current], .history-row[aria-current]")).to_have_count(0)
+    page.click("nav.tabs .tab[data-tab='board']")
 
 
 def _today_due_list(page: Page, base: str, shots: Path) -> tuple:

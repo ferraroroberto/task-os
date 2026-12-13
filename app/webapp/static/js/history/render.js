@@ -7,6 +7,7 @@ import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
 import { icon } from '../../_vendored/icons/icons.js';
 import { fmtDay, todayISO } from '../../format.js';
 import { dayLabel } from '../../journal.js';
+import { opensTask } from '../tasks/openrow.js';
 import { KINDS, changeText, timeOf } from './text.js';
 
 // The server's window cap (src/tasks/history.py MAX_WINDOW_DAYS).
@@ -66,6 +67,7 @@ function groupRows(ctx, day, g, at) {
   const key = day + ':' + at + ':' + g.task_id;
   const li = el('li', 'action-row history-row');
   li.dataset.id = String(g.task_id);
+  opensTask(li, g.task_id);
   const main = el('button', 'action-row-main');
   main.type = 'button';
   main.dataset.track = 'history.open';

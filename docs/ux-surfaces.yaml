@@ -610,6 +610,11 @@ surfaces:
         colour dot, in label order, flush with the project pill: two then *+N* on a desktop row, one
         then *+N* on the phone. Tapping anywhere opens the drawer; in Select mode, or on a
         Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
+    states:
+      - >-
+        the task open in the drawer keeps its row on the hover surface wherever the pointer is, in
+        every list that shows it (History's rows and Search's listed issues included), until the drawer
+        switches task or closes.
     why: nothing on the meta line is a target; 60px a row.
     links:
       - to: row.menu

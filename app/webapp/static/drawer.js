@@ -37,6 +37,7 @@
 
 import { api } from './api.js';
 import { toast } from './toast.js';
+import { setOpenTask } from './js/tasks/openrow.js';
 import { handleKey, setStatus, toggleLinks } from './js/drawer/flow.js';
 import { SHEET_QUERY, renderDrawer } from './js/drawer/render.js';
 
@@ -147,6 +148,7 @@ export function createDrawer(el, opts) {
         ctx.render();
         el.hidden = false;
         document.body.dataset.drawer = 'open';
+        setOpenTask(id);
         el.scrollTop = 0;
       } catch (err) {
         if (seq !== loads) return;
@@ -164,6 +166,7 @@ export function createDrawer(el, opts) {
       el.hidden = true;
       el.innerHTML = '';
       delete document.body.dataset.drawer;
+      setOpenTask(null);
     },
     refresh: refresh,
     currentId() { return ctx.current ? ctx.current.id : null; },
