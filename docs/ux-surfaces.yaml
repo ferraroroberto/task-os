@@ -474,7 +474,8 @@ surfaces:
         nothing, so it is neither counted nor cleared. On Search and the journal the sheet has no
         view toggles and Clear leaves the scope and person row alone.
     phone: >-
-      a full-screen sheet; the dropdowns take 65% of the row. In the journal, status, due, modified
+      a full-screen sheet; the dropdowns take 65% of the row, and the person row wraps to a
+      second line before it cuts a name short. In the journal, status, due, modified
       and sort are hidden.
     links:
       - to: strip.filter-picker

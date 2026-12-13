@@ -27,6 +27,7 @@ from tests.e2e._board_steps import (
     _walk_drawer_owner,
 )
 from tests.e2e._geometry import (
+    assert_clearances,
     assert_min_target,
     assert_no_horizontal_overflow,
     assert_no_overlap,
@@ -767,6 +768,7 @@ def _walk_many_members(engine: BrowserType, shots: Path) -> None:
             open_filter_sheet(page, "paneToday")
             expect(people.locator(".segmented-item")).to_have_text(
                 ["Mine", "Person 2", "Person 3", "+5 more", "Everyone"])
+            _assert_filter_sheet_reads_whole(page)
             people.locator(".segmented-item[data-kind='more']").click()
             sheet = page.locator("#ownerDialog")
             expect(sheet).to_be_visible()
@@ -823,6 +825,18 @@ def _search_pick_and_remove(page: Page, sheet) -> None:
     expect(options).to_have_text(["Zoé Example"])
 
 
+def _assert_filter_sheet_reads_whole(page: Page) -> None:
+    """The just-opened sheet with a five-segment person row (#1050): no label is
+    cut short, the last row is whole above the footer without scrolling, and at
+    the end of the scroll it still clears the footer's divider."""
+    sheet = page.locator("#filterSheet")
+    cut = sheet.locator(".owner-switch .segmented-label").evaluate_all(
+        "els => els.filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)")
+    assert not cut, f"person labels cut short: {cut}"
+    expect(sheet.locator("select[name='updated']")).to_be_in_viewport(ratio=1)
+    assert_clearances(sheet.locator(".filter-body"), header=None, footer=sheet.locator(".filter-actions"))
+
+
 def _phone_dark_people_sheet(browser: Browser, base: str, shots: Path) -> None:
     """The same sheet by touch at 390px in dark: matches and chips are real
     targets and nothing scrolls sideways."""
@@ -833,6 +847,7 @@ def _phone_dark_people_sheet(browser: Browser, base: str, shots: Path) -> None:
         page = context.new_page()
         page.goto(f"{base}/")
         open_filter_sheet(page, "paneToday")
+        _assert_filter_sheet_reads_whole(page)
         page.locator("#filterSheet .segmented-item[data-kind='more']").tap()
         sheet = page.locator("#ownerDialog")
         sheet.locator(".owner-filter").fill("person")

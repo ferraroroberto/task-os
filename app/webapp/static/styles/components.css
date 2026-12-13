@@ -279,9 +279,15 @@ a.chip:hover { text-decoration: underline; }
 [data-theme="dark"] .owner-switch { --card: var(--line); }
 
 /* The person row is the same vendored segmented control as the scope switch
-   (`.owner-switch` shares `.scope-switch`'s width and dark lift above). A
-   member's name can be longer than its equal column, so its label (a span, so the segment's own 44px band is not clipped) clips with an
-   ellipsis instead of running into the next segment; its `title` holds the whole name. */
+   (`.owner-switch` shares `.scope-switch`'s width and dark lift above), with one
+   difference: its labels are names, so a segment is never narrower than its
+   label. Segments share the row equally, a longer name takes the width it needs,
+   and a row that still cannot hold them all wraps, the line gap keeping the two
+   44px bands apart. Only a name wider than the whole row clips, its label (a
+   span, so the segment's own band is not clipped) ending in an ellipsis and its
+   `title` holding the whole name. */
+.owner-switch { display: flex; flex-wrap: wrap; row-gap: calc(var(--row-sm) - var(--segmented-h)); }
+.owner-switch .segmented-item { flex: 1 1 0; min-width: auto; max-width: 100%; }
 .owner-switch .segmented-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* ------------------------------------------- the pane's top strip */

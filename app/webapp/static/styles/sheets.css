@@ -234,9 +234,10 @@
 
 .detail-dialog.filter-dialog {
   width: min(520px, 94vw);
-  margin-top: 8vh;
-  max-height: calc(100vh - 8vh - var(--space-lg));
-  max-height: calc(100dvh - 8vh - var(--space-lg));
+  /* Centred (the modal's own rule) and allowed nearly the whole window, so the
+     rows fit a 900px one without scrolling. */
+  max-height: calc(100vh - 2 * var(--space-lg));
+  max-height: calc(100dvh - 2 * var(--space-lg));
 }
 /* Any width: the title stays put, the rows scroll in `.filter-body`, and the footer
    (Clear / Done) stays on screen below them. The view toggles Today and the Board
@@ -244,7 +245,10 @@
 .detail-dialog.filter-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
 .filter-card { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .filter-card .detail-header { flex: none; }
-.filter-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* The bottom padding is the last row's clearance from the footer. It is inside
+   the scroller, so rows that overflow are cut at the footer's divider and not
+   in mid-air above it. */
+.filter-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--space-md); }
 .filter-actions { flex: none; }
 .filter-card .row .select-native,
 .filter-card .row .filter-pick { width: 55%; }
@@ -372,7 +376,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
@@ -398,11 +401,14 @@
   .quickadd-card .detail-actions { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
 /* Phone: the dropdowns take more of the row, so chips sit side by side; and
-   room under the footer for the home indicator. */
+   room under the footer for the home indicator. The sheet takes all but a step
+   of the width (the browser's own cap on a dialog is narrower), which is what
+   keeps the five-segment person row on one line at 390px. */
 @media (max-width: 520px) {
+  .detail-dialog.filter-dialog { width: calc(100% - var(--space-md)); max-width: calc(100% - var(--space-md)); }
   .filter-card .row .select-native,
   .filter-card .row .filter-pick { width: 65%; min-width: 65%; }
-  .filter-actions { margin-top: var(--space-sm); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .filter-actions { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 
 /* -------------------------------------------------- the date menu
