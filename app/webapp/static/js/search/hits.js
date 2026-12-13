@@ -7,6 +7,7 @@
 
 import { escapeHtml, folderChip } from '../../format.js';
 import { taskRow } from '../../rows.js';
+import { opensTask } from '../tasks/openrow.js';
 import { markHtml } from './text.js';
 
 function snippetLine(h, title) {
@@ -95,6 +96,7 @@ export function hitRow(ctx, h, idx) {
   li.dataset.kind = h.kind;
   li.dataset.idx = String(idx);
   ctx.hitByIdx.set(idx, h);
+  if (h.kind === 'issues' && h.task_id != null) opensTask(li, h.task_id);
   const main = document.createElement('div');
   main.dataset.track = 'search.hit';
   main.className = 'trow-main';

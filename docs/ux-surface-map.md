@@ -458,6 +458,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Holds:** leading **project pill** (Today and Planner) · one-line title · one meta line (context name and the task's **labels**, then due, exception chips, counts). Labels are neutral chips with a colour dot, in label order, flush with the project pill: two then *+N* on a desktop row, one then *+N* on the phone. Tapping anywhere opens the drawer; in Select mode, or on a Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
+- **States:** the task open in the drawer keeps its row on the hover surface wherever the pointer is, in every list that shows it (History's rows and Search's listed issues included), until the drawer switches task or closes.
 - **Why:** nothing on the meta line is a target; 60px a row.
 - **Leads to:**
   - [Row menu (⋯)](#rowmenu-row-menu-)

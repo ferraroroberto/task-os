@@ -26,6 +26,9 @@
 .trow:has(.trow-meta) { min-height: var(--row-lg); }
 .trows > .trow:first-child { border-top: 0; }
 .trow:hover { background: var(--card-2); }
+/* the task the drawer shows (js/tasks/openrow.js): the hover surface, held while
+   the pointer is elsewhere; a History row has no hover of its own */
+.trow.is-open, .history-row.is-open { background: var(--card-2); }
 .trow.is-dragging { opacity: 0.5; }
 .trow.is-new, .trow.is-linked { background: var(--accent-soft); }
 /* after :hover so a ticked row stays visibly ticked under the cursor */
