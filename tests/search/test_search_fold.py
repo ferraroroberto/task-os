@@ -78,5 +78,16 @@ process.stdout.write(JSON.stringify([mod.hintText(mod.KINDS), without('issues'),
     ]
 
 
+def test_the_placeholder_names_the_kinds_it_is_given() -> None:
+    runner = """
+const mod = await import(process.argv[1]);
+const without = (block) => mod.placeholderText(mod.KINDS.filter((k) => k.block !== block));
+process.stdout.write(JSON.stringify([mod.placeholderText(mod.KINDS), without('issues')]));
+"""
+    assert call_js(MODULE.parent / "js" / "search" / "text.js", runner, []) == [
+        "Search tasks, folders, emails, issues…", "Search tasks, folders, emails…",
+    ]
+
+
 def test_without_a_scope_switch_the_hidden_line_names_the_filters_only() -> None:
     assert _fold({"hidden": 2, "unscoped": True}) == [["2 task hits hidden by the filters"]]

@@ -20,6 +20,11 @@ export function hintText(kinds) {
   return 'Searches your ' + listWords(kinds.map(function (k) { return k.label; })) + ' as you type.';
 }
 
+/** The empty box's own words, naming the same kinds. */
+export function placeholderText(kinds) {
+  return 'Search ' + kinds.map(function (k) { return k.label.toLowerCase(); }).join(', ') + '…';
+}
+
 /** `[match]` marks → <mark>, everything else escaped. */
 export function markHtml(text) {
   return escapeHtml(text).replace(/\[([^\[\]]+)\]/g, '<mark>$1</mark>');

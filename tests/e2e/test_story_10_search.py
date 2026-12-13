@@ -34,6 +34,7 @@ validation record links to:
     docs/screenshots/story-10-search-12-phone.png    phone: tasks and folders under "Partial matches"
     docs/screenshots/story-10-search-13-phone.png    phone: Issue sync off, results with no scope switch (light)
     docs/screenshots/story-10-search-14-phone.png    phone: Issue sync off, the sheet with no Kind of task row (dark)
+    docs/screenshots/story-10-search-15-phone.png    phone: Issue sync off, the idle Search view (dark)
 
 A shot number is the step it belongs to, so the set skips 3: that step used
 to be "New task on a folder hit", which #48 removed along with the per-hit
@@ -557,6 +558,9 @@ def _issues_off_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     expect(p.locator(".search-fold")).to_have_count(0)             # no "Not set up: issues"
     expect(p.locator("#searchScope")).to_be_hidden()
     box = p.locator("#searchInput")
+    expect(box).to_have_attribute("placeholder", "Search tasks, folders, emails…")
+    if scheme == "dark":
+        shot(p, shots / "story-10-search-15-phone.png")            # the idle view: box, hint, nothing about issues
     box.fill("kitchen")
     expect(p.locator(".search-group")).to_have_count(3)
     expect(p.locator(".search-group[data-kind='issues']")).to_have_count(0)

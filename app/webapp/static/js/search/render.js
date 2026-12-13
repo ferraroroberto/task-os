@@ -22,7 +22,7 @@ import { matchesFilters, matchesScope, statusCoverage } from '../../filters.js';
 import { sortItems } from '../../rows.js';
 import { featureOn } from '../features.js';
 import { hitRow, taskHitRow } from './hits.js';
-import { KINDS, foldParts, hintText, hitWord } from './text.js';
+import { KINDS, foldParts, hintText, hitWord, placeholderText } from './text.js';
 import { tierHeading, tierOf } from './tiers.js';
 
 /** The kinds whose feature block is on — the only ones the tab names. */
@@ -83,6 +83,7 @@ export function renderIdle(ctx) {
   ctx.meta.textContent = '';
   ctx.hitByIdx.clear();
   const kinds = kindsOn();
+  ctx.input.placeholder = placeholderText(kinds);
   const off = (ctx.status || []).filter(function (a) { return !a.configured; }).map(function (a) {
     return kinds.find(function (x) { return x.kind === a.kind; });
   }).filter(Boolean).map(function (k) { return k.label; });
