@@ -29,6 +29,11 @@ _COLUMNS: dict[str, frozenset[str]] = {
     "comment": frozenset({"uid", "task_id", "author", "ts", "body", "origin"}),
     "link": frozenset({"uid", "task_id", "url", "label", "kind"}),
 }
+#: Both directions of a restored task's blocks: the key holding the other ends, and its insert.
+_RESTORE_BLOCKS: tuple[tuple[str, str], ...] = (
+    ("blocker_id", "INSERT OR IGNORE INTO task_blocks(blocked_id, blocker_id) SELECT ?, id FROM tasks WHERE uid = ?"),
+    ("blocked_id", "INSERT OR IGNORE INTO task_blocks(blocker_id, blocked_id) SELECT ?, id FROM tasks WHERE uid = ?"),
+)
 
 
 def _checked(kind: str, values: dict[str, Any]) -> list[str]:
@@ -98,12 +103,9 @@ def put_back(conn: sqlite3.Connection, task_id: int, kept: dict[str, Any]) -> No
         )
     if kept.get("external_id"):
         conn.execute("UPDATE OR IGNORE tasks SET external_id = ? WHERE id = ?", (kept["external_id"], task_id))
-    for column, other in (("blocked_id", "blocker_id"), ("blocker_id", "blocked_id")):
+    for other, insert in _RESTORE_BLOCKS:
         for uid in kept.get(other) or []:
-            conn.execute(
-                f"INSERT OR IGNORE INTO task_blocks({column}, {other}) SELECT ?, id FROM tasks WHERE uid = ?",
-                (task_id, uid),
-            )
+            conn.execute(insert, (task_id, uid))
 
 
 def notify(task_ids: Iterable[int]) -> None:

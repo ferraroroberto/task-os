@@ -254,6 +254,7 @@ def update_task(
             sets["done_at"] = None
     sets["updated_at"] = ts
     assignments = ", ".join(f"{k} = :{k}" for k in sets)
+    # security-exempt: column names are limited to _TASK_FIELDS and the module's own stamps; values are bound
     conn.execute(f"UPDATE tasks SET {assignments} WHERE id = :id", {**sets, "id": task_id})
     for field, value in sets.items():
         if field in ("updated_at", "done_at"):

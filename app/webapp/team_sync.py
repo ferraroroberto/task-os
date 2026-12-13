@@ -58,6 +58,7 @@ def _drop_triggers() -> None:
             ).fetchall()
         ]
         for name in names:
+            # security-exempt: identifiers cannot be bound; names come from this database's sqlite_master, held to the sync prefix
             conn.execute(f"DROP TRIGGER {name}")
         conn.commit()
         if names:

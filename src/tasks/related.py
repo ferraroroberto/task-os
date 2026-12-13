@@ -494,6 +494,7 @@ def update_person(conn: sqlite3.Connection, person_id: int, **changes: Any) -> d
             raise ValidationError("name cannot be empty")
     if changes:
         assignments = ", ".join(f"{k} = :{k}" for k in changes)
+        # security-exempt: column names are limited to `allowed` above; values are bound
         conn.execute(f"UPDATE people SET {assignments} WHERE id = :id", {**changes, "id": person_id})
         conn.commit()
         if "name" in changes:

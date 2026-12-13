@@ -63,8 +63,10 @@ def snapshot(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
     ).fetchall()
     for name, sql in tables:
         quoted = '"' + name.replace('"', '""') + '"'
+        # security-exempt: identifiers cannot be bound; read from the schema of the copy and quoted
         rows = int(conn.execute(f"SELECT COUNT(*) FROM {quoted}").fetchone()[0])
         virtual = (sql or "").upper().startswith("CREATE VIRTUAL TABLE")
+        # security-exempt: identifiers cannot be bound; read from the schema of the copy and quoted
         columns = [] if virtual else [r[1] for r in conn.execute(f"PRAGMA table_info({quoted})").fetchall()]
         out[name] = {"rows": rows, "columns": columns, "virtual": virtual}
     return out
@@ -77,8 +79,10 @@ def digest(conn: sqlite3.Connection, table: str, columns: list[str]) -> str:
     cols = ", ".join('"' + c.replace('"', '""') + '"' for c in columns)
     where = f" WHERE {OWN_WRITES[table]}" if table in OWN_WRITES else ""
     try:
+        # security-exempt: identifiers are quoted; the filter is a constant from OWN_WRITES
         cursor = conn.execute(f"SELECT {cols} FROM {quoted}{where} ORDER BY rowid")
     except sqlite3.OperationalError:  # WITHOUT ROWID
+        # security-exempt: identifiers are quoted; the filter is a constant from OWN_WRITES
         cursor = conn.execute(f"SELECT {cols} FROM {quoted}{where} ORDER BY 1")
     for row in cursor:
         h.update(repr(tuple(row)).encode("utf-8"))

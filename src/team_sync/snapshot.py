@@ -89,6 +89,7 @@ def build(conn: sqlite3.Connection, me: str, target: Path) -> dict[str, list[int
         if waiting:
             return None
         found = {
+            # security-exempt: table and column names are the _COLUMNS constants
             table: [tuple(r) for r in conn.execute(f"SELECT {columns} FROM {source}").fetchall()]
             for table, (source, columns) in _COLUMNS.items()
         }

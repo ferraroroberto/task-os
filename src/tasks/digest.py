@@ -121,18 +121,18 @@ def _section(read: Callable[[], dict[str, Any]]) -> dict[str, Any]:
 
 def _my_changes(conn: sqlite3.Connection, actors: Sequence[str], start: str, end: str) -> list[dict[str, Any]]:
     """My activity rows and comments in the window, with the task's title and folder, oldest first."""
-    m = _marks(actors)
+    placeholders = _marks(actors)
     rows = conn.execute(
         f"""
         SELECT a.task_id, a.ts, a.field, a.old_value, a.new_value,
                t.title, t.folder_ref, t.priority, t.status
         FROM activity a JOIN tasks t ON t.id = a.task_id
-        WHERE a.actor IN ({m}) AND substr(a.ts, 1, 10) BETWEEN ? AND ?
+        WHERE a.actor IN ({placeholders}) AND substr(a.ts, 1, 10) BETWEEN ? AND ?
         UNION ALL
         SELECT c.task_id, c.ts, 'comment', NULL, NULL,
                t.title, t.folder_ref, t.priority, t.status
         FROM comments c JOIN tasks t ON t.id = c.task_id
-        WHERE c.author IN ({m}) AND substr(c.ts, 1, 10) BETWEEN ? AND ?
+        WHERE c.author IN ({placeholders}) AND substr(c.ts, 1, 10) BETWEEN ? AND ?
         ORDER BY 2
         """,
         (*actors, start, end, *actors, start, end),

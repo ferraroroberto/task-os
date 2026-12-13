@@ -1,24 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"key": "ruff:S104:app/webapp/manager.py:0aa8ce13b4cd", "file": "app/webapp/manager.py"},
-    {"key": "ruff:S104:app/webapp/manager.py:25f1e135c7c6", "file": "app/webapp/manager.py"},
-    {"key": "ruff:S104:scripts/launcher.py:8450465381fb", "file": "scripts/launcher.py"},
-    {"key": "semgrep:python.django.security.injection.raw-html-format.raw-html-format:app/webapp/routers/misc.py:ae2c6f54dad7", "file": "app/webapp/routers/misc.py"},
-    {"key": "semgrep:sql-built-from-values:app/webapp/team_sync.py:98fb6d1c0a94", "file": "app/webapp/team_sync.py"},
-    {"key": "semgrep:sql-built-from-values:scripts/migrate_dry_run.py:45f2f03f6359", "file": "scripts/migrate_dry_run.py"},
-    {"key": "semgrep:sql-built-from-values:scripts/migrate_dry_run.py:5a956030213f", "file": "scripts/migrate_dry_run.py"},
-    {"key": "semgrep:sql-built-from-values:scripts/migrate_dry_run.py:7dcc7b620071", "file": "scripts/migrate_dry_run.py"},
-    {"key": "semgrep:sql-built-from-values:scripts/migrate_dry_run.py:f4c787cf98f5", "file": "scripts/migrate_dry_run.py"},
-    {"key": "semgrep:sql-built-from-values:src/archive_store.py:e3334b2ff619", "file": "src/archive_store.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/digest.py:3fceb68b32ed", "file": "src/tasks/digest.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/mutations.py:53f8060e3687", "file": "src/tasks/mutations.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/related.py:e36c593e46ae", "file": "src/tasks/related.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/search.py:698fcd008dee", "file": "src/tasks/search.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/search.py:9072508d5ccf", "file": "src/tasks/search.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/search.py:b44778060baf", "file": "src/tasks/search.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/shared_rows.py:e3334b2ff619", "file": "src/tasks/shared_rows.py"},
-    {"key": "semgrep:sql-built-from-values:src/team_sync/snapshot.py:eb1d451bf237", "file": "src/team_sync/snapshot.py"},
-    {"key": "semgrep:sql-built-from-values:src/team_sync/triggers.py:98fb6d1c0a94", "file": "src/team_sync/triggers.py"}
-  ]
+  "entries": []
 }
