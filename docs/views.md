@@ -1,6 +1,6 @@
 # Views
 
-The exhaustive index of every surface — each pane, menu, sheet, dialog, gesture and key, how it is reached and why it is shaped as it is — is the [UX surface map](ux-surface-map.md); this page holds the behaviour behind the main views.
+The exhaustive index of every surface — each pane, menu, sheet, dialog, gesture and key, how it is reached and why it is shaped as it is — is the [UX surface map](ux-surfaces.yaml) (`python scripts/ux_surface_map.py` writes it as a readable page, `docs/ux-surface-map.md`, which is not committed); this page holds the behaviour behind the main views.
 
 PC-first: Planner and Today are two-dimensional (lanes, a calendar lane) and span the window, declared in `.fleet.toml` (`[design] wide_views`), while Time, History, Search and Settings are one-dimensional and keep the centred 772px measure (design.md Layout) — the Settings page holds it on its own, and the Email archiving report, a nine-column table, opens in a sheet that spans the window; the phone gets the same views as an adaptive second rendering (bottom pill, the archiving report as cards, the task drawer full-screen). The nav holds five destinations (Today · Planner · Time · History · Search), the pill's ceiling; Settings is the gear in the header, one tap from every tab, and the batch-archiving report is its *Email archiving* row. The Table view — a grid and a Tree outliner — is gone; a stored `table` / `tree` tab or an old `#table` link lands on Today.
 

@@ -1,20 +1,21 @@
-# UX surface map: the single source for docs/ux-surface-map.md.
+# UX surface map: the single source, and the only map file committed.
 #
 # Every screen, drill-in, menu, sheet, dialog, popover, Settings row, state, gesture and key a person can
 # reach in task-os, one entry per surface. The convention is project-scaffolding's docs/ux-surface-map.md.
-# Edit this file, never the generated page; then run `python scripts/ux_surface_map.py`.
+# `python scripts/ux_surface_map.py` writes the readable page, docs/ux-surface-map.md, a git-ignored
+# build output: edit this file, never the page.
 #
 # A change that adds, removes, renames or reshapes a user-visible surface updates its entry here in the same
-# change, adds or removes the matching `data-surface` attribute in the code, and regenerates the page.
+# change, and adds or removes the matching `data-surface` attribute in the code.
 
 app: task-os
 
 notes: |
   The checklist of everything a person can see and do in task-os: every pane, drill-in, menu, sheet, dialog, gesture and key, with how it is reached, what is on it, what each control does and the decision behind it where one exists. [Views](views.md) tells the story of the main views in prose; this page is the exhaustive index, so a layout change can check every surface and not only the ones a reviewer happens to open. Behaviour that a surface only links to lives in its own doc (linked per entry).
 
-  **Keeping it true.** A change that adds, removes, renames or reshapes a user-visible surface (a pane, tab, sheet, dialog, popover, menu, menu item, Settings row, gesture or key) updates its entry in `docs/ux-surfaces.yaml` in the same change, with the entry's *why* when the choice was deliberate, and regenerates this page with `python scripts/ux_surface_map.py`; this page is never edited by hand. The rule is in `CLAUDE.md`.
+  **Keeping it true.** A change that adds, removes, renames or reshapes a user-visible surface (a pane, tab, sheet, dialog, popover, menu, menu item, Settings row, gesture or key) updates its entry in `docs/ux-surfaces.yaml` in the same change, with the entry's *why* when the choice was deliberate. This page is generated from that file with `python scripts/ux_surface_map.py`: it is never edited by hand and never committed. The rule is in `CLAUDE.md`.
 
-  **Ids.** `<area>.<surface>`, lowercase words joined by `.` or `-`, the same form the e2e `surface(page, "<id>")` hook takes. An id never changes when a title is reworded or entries are reordered, and one id names one surface even when it is drawn two ways (the date popover and the phone's date sheet are both `row.date`). The surface's root element carries the same id as `data-surface`; the vendored row menu builds its own element, so its call sites stamp the id on what `attach` returns. `scripts/ux_surface_ratchet.py` fails a surface root without an id, an id without an entry, an entry no element carries, an id on two roots, a link to an id with no entry and a page that is not what the map generates. It reads markup and JS, so the entries marked `none` and every screen or state with no root of its own are held by this map and the e2e walk alone.
+  **Ids.** `<area>.<surface>`, lowercase words joined by `.` or `-`, the same form the e2e `surface(page, "<id>")` hook takes. An id never changes when a title is reworded or entries are reordered, and one id names one surface even when it is drawn two ways (the date popover and the phone's date sheet are both `row.date`). The surface's root element carries the same id as `data-surface`; the vendored row menu builds its own element, so its call sites stamp the id on what `attach` returns. `scripts/ux_surface_ratchet.py` fails a surface root without an id, an id without an entry, an entry no element carries, an id on two roots, a link to an id with no entry, a map the page cannot be generated from and a committed page. It reads markup and JS, so the entries marked `none` and every screen or state with no root of its own are held by this map and the e2e walk alone.
 
   ## Ground rules
 
