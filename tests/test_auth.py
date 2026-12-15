@@ -447,6 +447,33 @@ def _two_members(make_app, p2_hash: str = "", **kwargs):
     return make_app(auth_people={"p2": {"token": P2_TOKEN, "password_hash": p2_hash}}, **kwargs)
 
 
+def test_a_team_sign_in_never_has_the_owners_rights_whichever_name_it_picks(make_app, tmp_path: Path) -> None:
+    """The picked name is a label: picking the owner's acts as them, but every
+    owner-only change answers 403 exactly as it does under the teammate's own name."""
+    people = [{"id": "p1", "name": "Person 1"}, {"id": "p2", "name": "Person 2"}]
+    app = make_app(team=_team(people=[p["name"] for p in people]), people=people)
+    config_file = tmp_path / "config.json"
+    before = config_file.read_text(encoding="utf-8")
+    with TestClient(app, client=PHONE) as c:
+        c.post("/api/login", json={"secret": TEAM_PASSWORD})
+        for name in ("Person 2", "Person 1"):
+            assert c.post("/api/team/name", json={"name": name}).status_code == 200
+            me = c.get("/api/me").json()
+            assert (me["name"], me["via"], me["sets_password"]) == (name, "team", False)
+            refused = [
+                c.post("/api/members", json={"name": "Mallory"}),
+                c.patch("/api/members/p2", json={"name": "Mallory"}),
+                c.delete("/api/members/p2"),
+                c.post("/api/members/names/reassign", json={"source": "x", "target": "p2", "confirm": "Person 2"}),
+            ]
+            assert [(r.status_code, r.json()["error"]["code"]) for r in refused] == [(403, "owner_only")] * 4, name
+            assert c.post("/api/security/password", json={"password": "longenough"}).status_code == 403
+    assert config_file.read_text(encoding="utf-8") == before
+    with TestClient(app, client=LOOPBACK) as c:                        # the owner keeps every right
+        assert c.get("/api/me").json()["sets_password"] is True
+        assert c.post("/api/members", json={"name": "Ada Example"}).status_code == 201
+
+
 def test_members_fall_back_from_people_to_time_people_to_the_implicit_owner(tmp_path: Path) -> None:
     sample = cfgmod.load_config(cfgmod.CONFIG_SAMPLE_PATH)
     assert [p.id for p in sample.people] == ["p1", "p2"] and sample.owner.id == "p1"

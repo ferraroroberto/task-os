@@ -66,11 +66,10 @@ def sets_owner_password(request: Request) -> bool:
     """Whether this request may read or set the install owner's password.
 
     The owner's own credential or this PC. A team sign-in never may, whichever
-    name it picked: the picked name is a label, and the password signs in as the
-    owner.
+    name it picked: ``src.auth.resolve_viewer`` gives it no owner's rights.
     """
     viewer = getattr(request.state, "viewer", None)
-    return viewer is not None and viewer.owner and viewer.via != "team"
+    return viewer is not None and viewer.owner
 
 
 def require_owner_password(request: Request) -> None:
