@@ -107,6 +107,13 @@ def test_story_01_open(
         page.goto(webapp)
         _assert_shell(page, sha)
         surface(page, "today.list")
+        # A fresh install has no password, and Settings says so beside the sheet that sets one.
+        page.locator("#settingsBtn").click()
+        expect(page.locator("#securityPasswordRow [data-security-password-state]")).to_have_text("Not set")
+        surface(page, "settings.pane")
+        page.locator("#securityPasswordRow").click()
+        expect(page.locator("dialog.security-password")).to_be_visible()
+        surface(page, "shared.set-password")
     finally:
         context.close()
     _desktop_leg(webapp, browser, shots, sha)

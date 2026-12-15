@@ -717,9 +717,10 @@ def save_auth(
     Only the fields passed (non-``None``) change; everything else in the file
     is preserved. A missing ``config/config.json`` is created from the
     committed sample first — the sample itself is never written (it is the
-    public twin and must keep every secret empty). Used by ``scripts/gen_token.py``
-    and ``scripts/set_password.py``; the running app re-reads config on
-    restart only (``tray.bat --restart``).
+    public twin and must keep every secret empty). Used by ``scripts/gen_token.py``,
+    ``scripts/set_password.py`` and the Settings password route (which updates
+    the running app itself); a script's change is read on restart only
+    (``tray.bat --restart``).
     """
     target, raw = _read_for_secret_write(path)
     auth = _as_dict(raw.get("auth"))

@@ -48,6 +48,8 @@ Route families (each in ``app/webapp/routers/``):
     auth    GET /login · POST /api/login|logout — the token / password →
             cookie swap (Step 7); GET /api/team · POST /api/team/name ·
             GET /api/team/avatars/{i} — team mode's pick-your-name (Step 12)
+    security /api/security/password → Settings → Security → Password: the
+            owner's alone (vendored src/security_routes.py)
 
 Access (``src.auth.AuthMiddleware``): loopback is the owner; any other client
 needs the bearer token (header or the ``taskos_token`` cookie ``/login``
@@ -125,6 +127,7 @@ from app.webapp.routers import (
     misc,
     people,
     search,
+    security,
     tasks,
     time_tracker,
     views,
@@ -394,6 +397,7 @@ def create_app() -> FastAPI:
     app.include_router(archive.router)
     app.include_router(time_tracker.router)
     app.include_router(data_structure.router)
+    app.include_router(security.password_router(app))
     # The local usage log: /api/usage/*, so AuthMiddleware gates it like
     # every other /api/ route — no per-route dependency.
     app.include_router(usage_router(usage_db_path()))

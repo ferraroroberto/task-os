@@ -1236,12 +1236,13 @@ surfaces:
         centred 772px column on desktop, its title and **×** in a sticky header; **×** or Escape
         returns to the tab, which stays as it was under it. Under the header a line names what needs
         attention (*3 mails need you*, *Issue sync failing*, else *6 of 9 services on*), then eight
-        inset groups (nine while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current
+        inset groups (ten while Shared folder is on) with sentence-case labels; each row shows its lead glyph, label, its current
         value (in the attention or danger tone when it is an exception) and a chevron. A row opens
         its **sheet**, a modal over the page on every width (the Email archiving report's sheet
         spans the window). `#settings/<row>` keeps a sheet across reload; Back closes it.
     links:
       - to: settings.sheet
+      - to: shared.security
   - id: settings.sheet
     area: settings
     title: Settings sheet
@@ -1295,7 +1296,37 @@ surfaces:
     title: Phone access sheet
     root: data-surface
     reach:
-      - "Settings → Phone access · `#settings/access`."
+      - "Settings → Security → Phone access · `#settings/access`."
+  - id: shared.security
+    area: settings
+    title: Security group
+    root: data-surface
+    reach:
+      - "Settings → Security."
+    holds:
+      - >-
+        **Password**, reading *Set* or *Not set* (in the attention tone), shown to the install owner
+        only (their own credential, or this PC; never a team sign-in) · **Phone access**, for everyone.
+    links:
+      - to: shared.set-password
+      - to: settings.access
+  - id: shared.set-password
+    area: settings
+    title: Set password sheet
+    root: data-surface
+    reach:
+      - "Settings → Security → Password."
+    holds:
+      - >-
+        *New password* and *Confirm*, **Save** (disabled until both have text); after a save,
+        *Password saved* with what now applies and **Done**.
+    does:
+      - >-
+        **Save** stores the owner's password, which the sign-in card accepts at once, and makes
+        the access token when there is none. **×**, Escape and **Done** close it.
+    why: >-
+      The fleet's one Security section (vendored security-settings): the password is set in the app,
+      with `python -m src.password set` as the fallback.
   - id: settings.issues
     area: settings
     title: Issues as tasks sheet

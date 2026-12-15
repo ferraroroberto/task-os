@@ -62,6 +62,24 @@ def require_signed_in(request: Request) -> None:
         raise HTTPException(status_code=401, detail="authentication required")
 
 
+def sets_owner_password(request: Request) -> bool:
+    """Whether this request may read or set the install owner's password.
+
+    The owner's own credential or this PC. A team sign-in never may, whichever
+    name it picked: the picked name is a label, and the password signs in as the
+    owner.
+    """
+    viewer = getattr(request.state, "viewer", None)
+    return viewer is not None and viewer.owner and viewer.via != "team"
+
+
+def require_owner_password(request: Request) -> None:
+    """Route dependency of the Settings password route (:func:`sets_owner_password`)."""
+    require_signed_in(request)
+    if not sets_owner_password(request):
+        raise HTTPException(status_code=403, detail="only the install owner sets this password")
+
+
 def require_feature(key: str) -> Callable[[Request], None]:
     """A route dependency that answers 409 ``feature_off`` while this machine has
     switched the block ``key`` off (``src/features.py``). Read per request from

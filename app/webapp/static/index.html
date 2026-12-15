@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="/static/_vendored/select-native/select-native.css">
   <link rel="stylesheet" href="/static/_vendored/switch/switch.css">
   <link rel="stylesheet" href="/static/_vendored/settings-group/settings-group.css">
+  <link rel="stylesheet" href="/static/_vendored/security-settings/security-settings.css">
   <link rel="stylesheet" href="/static/_vendored/text-size/text-size.css">
   <link rel="stylesheet" href="/static/_vendored/fullscreen/fullscreen.css">
   <link rel="stylesheet" href="/static/_vendored/page-foot/page-foot.css">
@@ -695,7 +696,6 @@
         </label>
         <button data-track="settings-link.rows" type="button" class="settings-row" data-settings-sheet="rows" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-ellipsis-vertical"></use></svg><span class="settings-row-label">Row actions</span><span class="settings-row-value" id="rowActionsMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.palette" type="button" class="settings-row" data-settings-sheet="palette" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-keyboard"></use></svg><span class="settings-row-label">Command palette</span><span class="settings-row-value">Ctrl+K</span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
-        <button data-track="settings-link.access" type="button" class="settings-row" data-settings-sheet="access" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-smartphone"></use></svg><span class="settings-row-label">Phone access</span><span class="settings-row-value" id="accessClient"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
       </section>
       <p class="settings-footnote settings-text-size-hint">Text size is on this device. Rows, buttons and icons keep their size.</p>
       <h3 class="settings-group-label" id="settingsGroupSync">Sync</h3>
@@ -716,6 +716,18 @@
         <button data-track="settings-link.opener" type="button" class="settings-row" data-settings-sheet="opener" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg><span class="settings-row-label">Folder opener</span><span class="settings-row-value" id="folderCardMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.voice" type="button" class="settings-row" data-settings-sheet="voice" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg><span class="settings-row-label">Voice quick-add</span><span class="settings-row-value" id="voiceCardMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
         <button data-track="settings-link.ai" type="button" class="settings-row" data-settings-sheet="ai" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-bot"></use></svg><span class="settings-row-label">AI Inbox triage</span><span class="settings-row-value" id="aiCardMeta"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
+      </section>
+      <h3 class="settings-group-label" id="settingsGroupSecurity">Security</h3>
+      <section class="card settings-group" aria-labelledby="settingsGroupSecurity" data-surface="shared.security">
+        <!-- Vendored security-settings: it fills the value and builds the Set password sheet. Hidden for anyone
+             but the install owner (js/settings/access.js). -->
+        <button type="button" class="settings-row" id="securityPasswordRow" aria-haspopup="dialog" data-track="security.password">
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <span class="settings-row-label">Password</span>
+          <span class="settings-row-value" data-security-password-state></span>
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </button>
+        <button data-track="settings-link.access" type="button" class="settings-row" data-settings-sheet="access" aria-haspopup="dialog"><svg class="icon settings-row-icon" aria-hidden="true" focusable="false"><use href="#i-smartphone"></use></svg><span class="settings-row-label">Phone access</span><span class="settings-row-value" id="accessClient"></span><svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
       </section>
       <h3 class="settings-group-label" id="settingsGroupInstall">This install</h3>
       <section class="card settings-group" aria-labelledby="settingsGroupInstall">

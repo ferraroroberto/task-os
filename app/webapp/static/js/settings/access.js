@@ -1,5 +1,6 @@
 /* task-os — the Phone access sheet: https + auth (Step 7), who this browser
- * is, and "Sign out on this device". */
+ * is, and "Sign out on this device"; and whether this browser sees the Security
+ * group's Password row (the vendored security-settings runs the row itself). */
 
 'use strict';
 
@@ -43,12 +44,12 @@ export function renderAccessCard(ctx, st, team, me) {
   ctx.els.accessRows.replaceChildren(
     ...meRow(me),
     ...accessRow('HTTPS', st.https, st.https ? 'on — Tailscale certificate' : 'off — plain HTTP (run scripts/gen_tailscale_cert.py)'),
-    ...accessRow('Access token', st.auth.enabled, st.auth.enabled ? 'configured — other devices sign in at /login' : 'not set — only this PC can use the app (scripts/gen_token.py)'),
-    // This is the owner's password: scripts/set_password.py only sets a member's.
-    ...accessRow('Password', null, st.auth.password ? 'set — accepted at /login' : 'not set (optional; python -m src.password set — it only unlocks the token from scripts/gen_token.py)'),
+    ...accessRow('Access token', st.auth.enabled, st.auth.enabled ? 'configured — other devices sign in at /login' : 'not set — only this PC can use the app (setting a password creates it)'),
     ...teamRow(team),
   );
   ctx.els.signOutBtn.hidden = st.auth.client !== 'token' && st.auth.client !== 'team';
+  // Only a definite no hides it: an unread identity leaves the row, and the route still refuses.
+  ctx.els.passwordRow.hidden = !(me instanceof Error) && !!me && me.sets_password === false;
 }
 
 export function renderAccessUnknown(ctx, message) {

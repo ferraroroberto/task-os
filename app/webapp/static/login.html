@@ -219,8 +219,8 @@
 
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        var secret = input.value.trim();
-        if (!secret) { fail('Enter the token or the password.'); return; }
+        var secret = input.value;   // as typed: a password may start or end with a space
+        if (!secret.trim()) { fail('Enter the token or the password.'); return; }
         err.hidden = true;
         btn.disabled = true;
         fetch('/api/login', {

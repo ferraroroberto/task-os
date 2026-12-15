@@ -9,6 +9,7 @@ export function lookupEls() {
     sheet: document.getElementById('settingsSheet'),
     sheetTitle: document.getElementById('settingsSheetTitle'),
     accessClient: document.getElementById('accessClient'),
+    passwordRow: document.getElementById('securityPasswordRow'),
     accessRows: document.getElementById('accessRows'),
     signOutBtn: document.getElementById('signOutBtn'),
     mirrorCardMeta: document.getElementById('mirrorCardMeta'),

@@ -47,9 +47,10 @@ import { emptyStateEl } from './_vendored/empty-state/empty-state.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
 import { createActions } from './actions.js';
 import { api, postRestart, qs } from './api.js';
-import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
+import { initRestartSheet, openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
 import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
 import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
+import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
 import { mountArchive } from './archive.js';
 import { mountBoard } from './board.js';
 import { mountBulkBar } from './bulkbar.js';
@@ -901,6 +902,9 @@ function startUpdateWatch() {
   // Once per start: "Update available · Pull and restart" when the checkout is behind.
   initStartupUpdate({ fetchJson: api, postJson: postRestart });
   bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: api, postJson: postRestart });
+  bindSecuritySettings(document.getElementById('securityPasswordRow'), {
+    fetchJson: api, postJson: postRestart, restart: openRestartSheet,
+  });
   // "New version available · Reload" when a deploy lands under an open page.
   initBuildWatch();
 }
