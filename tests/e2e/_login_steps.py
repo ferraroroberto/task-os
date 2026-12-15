@@ -57,6 +57,60 @@ def _walk_set_password(page: Page, shots: Path) -> None:
     expect(state).to_have_text("Set")
 
 
+def _walk_next_destinations(base: str, browser: Browser) -> None:
+    """Every shape of ``?next=`` signs in onto this origin."""
+    # The destination carried in ?next= is caller-supplied, so signing in may
+    # only ever land on a path of *this* origin. The page settles that with the
+    # URL parser rather than a string pattern, because the parser is what the
+    # navigation itself uses — these are the shapes the two readings disagreed
+    # on, and each one must come out on `base`.
+    for payload in ("/\\host.invalid", "/\t/host.invalid", "/\n/host.invalid",
+                    "/\r/host.invalid", "//host.invalid", "https://host.invalid/x",
+                    "/..//host.invalid", "/%2e//host.invalid", "/./\\host.invalid"):
+        # browser-per-iteration-exempt: each payload signs in on its own, so it must start with no session cookie
+        context = browser.new_context(viewport=DESKTOP, color_scheme="light")
+        try:
+            page = context.new_page()
+            page.goto(f"{base}/login?next={quote(payload, safe='')}")
+            expect(page.locator("#loginForm.card")).to_be_visible()
+            page.fill("#loginSecret", E2E_TOKEN)
+            page.locator("#loginSubmit").click()
+            expect(page.locator("nav.tabs .tab.active")).to_be_visible()
+            assert page.url.startswith(f"{base}/"), (payload, page.url)
+        finally:
+            context.close()
+
+
+def _walk_desktop(base: str, browser: Browser, shots: Path) -> None:
+    """The desktop shots: the sign-in card, and the Set password sheet."""
+    # desktop shot of the same page
+    context = browser.new_context(viewport=DESKTOP, color_scheme="light")
+    try:
+        page = context.new_page()
+        page.goto(f"{base}/login")
+        expect(page.locator("#loginForm.card")).to_be_visible()
+        shot(page, shots / "story-07-phone-8-desktop.png")
+    finally:
+        context.close()
+
+    # the same sheet on the desktop, dark: this PC is the owner with no sign-in
+    context = browser.new_context(viewport=DESKTOP, color_scheme="dark")
+    try:
+        page = context.new_page()
+        page.goto(f"{base}/")
+        expect(page.locator("#buildReadout")).to_contain_text("Build:")
+        page.locator("#settingsBtn").click()
+        expect(page.locator(PASSWORD_STATE)).to_have_text("Set")
+        page.locator("#securityPasswordRow").click()
+        expect(page.locator("dialog.security-password")).to_be_visible()
+        shot(page, shots / "story-07-phone-25-desktop.png")
+        page.keyboard.press("Escape")
+        expect(page.locator("dialog.security-password")).to_be_hidden()
+        expect(page.locator("#paneSettings")).to_be_visible()
+    finally:
+        context.close()
+
+
 def walk_login(wk: Browser, new_context, base: str, browser: Browser, shots: Path) -> None:
     """The sign-in walk: the phone on ``wk``, a WebKit browser this walk closes,
     where ``new_context(browser)`` opens a phone context; the desktop legs on
@@ -119,50 +173,5 @@ def walk_login(wk: Browser, new_context, base: str, browser: Browser, shots: Pat
         context.close()
     finally:
         wk.close()
-    # The destination carried in ?next= is caller-supplied, so signing in may
-    # only ever land on a path of *this* origin. The page settles that with the
-    # URL parser rather than a string pattern, because the parser is what the
-    # navigation itself uses — these are the shapes the two readings disagreed
-    # on, and each one must come out on `base`.
-    for payload in ("/\\host.invalid", "/\t/host.invalid", "/\n/host.invalid",
-                    "/\r/host.invalid", "//host.invalid", "https://host.invalid/x",
-                    "/..//host.invalid", "/%2e//host.invalid", "/./\\host.invalid"):
-        # browser-per-iteration-exempt: each payload signs in on its own, so it must start with no session cookie
-        context = browser.new_context(viewport=DESKTOP, color_scheme="light")
-        try:
-            page = context.new_page()
-            page.goto(f"{base}/login?next={quote(payload, safe='')}")
-            expect(page.locator("#loginForm.card")).to_be_visible()
-            page.fill("#loginSecret", E2E_TOKEN)
-            page.locator("#loginSubmit").click()
-            expect(page.locator("nav.tabs .tab.active")).to_be_visible()
-            assert page.url.startswith(f"{base}/"), (payload, page.url)
-        finally:
-            context.close()
-
-    # desktop shot of the same page
-    context = browser.new_context(viewport=DESKTOP, color_scheme="light")
-    try:
-        page = context.new_page()
-        page.goto(f"{base}/login")
-        expect(page.locator("#loginForm.card")).to_be_visible()
-        shot(page, shots / "story-07-phone-8-desktop.png")
-    finally:
-        context.close()
-
-    # the same sheet on the desktop, dark: this PC is the owner with no sign-in
-    context = browser.new_context(viewport=DESKTOP, color_scheme="dark")
-    try:
-        page = context.new_page()
-        page.goto(f"{base}/")
-        expect(page.locator("#buildReadout")).to_contain_text("Build:")
-        page.locator("#settingsBtn").click()
-        expect(page.locator(PASSWORD_STATE)).to_have_text("Set")
-        page.locator("#securityPasswordRow").click()
-        expect(page.locator("dialog.security-password")).to_be_visible()
-        shot(page, shots / "story-07-phone-25-desktop.png")
-        page.keyboard.press("Escape")
-        expect(page.locator("dialog.security-password")).to_be_hidden()
-        expect(page.locator("#paneSettings")).to_be_visible()
-    finally:
-        context.close()
+    _walk_next_destinations(base, browser)
+    _walk_desktop(base, browser, shots)
