@@ -276,6 +276,8 @@ def _boot(work: Path, db_path: Path, config_path: Path | None = None,
         "PYTHONUTF8": "1",
         "TASKOS_DB_PATH": str(db_path),
         "TASKOS_CONFIG_PATH": str(config_path),
+        # A password a story saves stays with its own instance.
+        "APP_PASSWORD_FILE": str(work / f"app_password{worker_suffix()}.json"),
         "TASKOS_ISSUE_PROVIDER": "none",
         "TASKOS_JS_BUNDLE": "on",
         "TASKOS_STARTUP_UPDATE_CHECK": "off",

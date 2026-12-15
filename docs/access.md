@@ -21,6 +21,8 @@ tray.bat --restart
 tray.bat --restart                                               # config is read at startup
 ```
 
+The password is set in the app: Settings → **Security** → **Password** (**Set** or **Not set**) opens a sheet that asks for it twice. It applies to the next sign-in with no restart, and when there is no access token yet the save makes one. Only the install owner sees the row: their own credential, or this PC, never a team sign-in. `python -m src.password set` is the fallback when the page cannot be reached.
+
 `gen_token.py --force` rotates the token and signs every device out at once (the cookie *is* the token); `--clear` goes back to loopback-only. The password is the app password every fleet app shares (the vendored `src/password.py`): any non-empty password works and its hash lives in `config/app_password.json` (gitignored). Until it has been set, an older `auth.password_hash` in `config/config.json` still signs in; after, that value is ignored and can be deleted. Failed and successful sign-ins are logged with the client address (and the member's id) in `data/logs/task-os.log`.
 
 **One token per person.** Those two secrets are the **install owner's** — the first entry of `people` (or of `time.people` while there is no `people` block). Every other member gets their own, so the credential itself says who signed in and each one revokes on its own:
@@ -33,7 +35,7 @@ tray.bat --restart
 
 Both refuse an id that is not a member, and the owner's id (whose token is the plain `auth.token` and whose password is `python -m src.password set`). Only a newly generated token is ever printed. Removing someone from the members list makes their token fail the gate (`401`) at the next restart. Who a request is — that member on any client, the owner's own credential (their token, or this PC with none) = the member *You are* picks, else the owner, with the owner's rights either way — is `GET /api/me`, and comments and activity with no explicit author are signed with that member's name (the owner's credential signs as *You are*). A person binding never grants access by itself: it is read only from a credential the gate already accepted.
 
-**Setting up a second phone.** On the host: `gen_token.py --person <their id>` and `tray.bat --restart`. On their phone: if it was signed in with the owner's shared secret, Settings → **Phone access** → **Sign out on this device**; then at the sign-in card paste *their* token (or type their password). Settings → **Phone access** now reads **Signed in as <their name>**.
+**Setting up a second phone.** On the host: `gen_token.py --person <their id>` and `tray.bat --restart`. On their phone: if it was signed in with the owner's shared secret, Settings → **Security** → **Phone access** → **Sign out on this device**; then at the sign-in card paste *their* token (or type their password). Settings → **Phone access** now reads **Signed in as <their name>**.
 
 **Owners and the live migration.** Schema v20 adds `tasks.owner` when the tray restarts on that build. Rehearse it first — `scripts/migrate_dry_run.py --db <path to tasks.db>` opens the database read-only, copies it with the SQLite backup API, migrates only the copy and prints each table's row count before → after, whether the existing content is identical, whether the source's mtime moved, and how many tasks have no owner (counts only, never a title; exit 0 means restart away — it works for any later schema step too). Tasks that are really the other member's can be handed over in one pass by the contact they are about: `scripts/assign_owner.py --person-id <contact id> --to <member id>` prints how many it would change and writes nothing; `--apply` writes, through the repo layer, so each change is an activity row.
 
@@ -42,7 +44,7 @@ Both refuse an id that is not a member, and the owner's id (whose token is the p
 - **iOS (Safari):** Share → **Add to Home Screen** — the app launches full-screen (`display: standalone`), lands on **Today**, keeps the bottom pill above the home indicator.
 - **Android (Chrome):** page menu → **Install app**.
 
-Settings → **Phone access** shows what this connection is (`this PC` · `signed in`), **Signed in as <name>** once the install has two or more members, whether HTTPS and the token are on, and a **Sign out on this device** button when signed in with the cookie.
+Settings → **Security** → **Phone access** shows what this connection is (`this PC` · `signed in`), **Signed in as <name>** once the install has two or more members, whether HTTPS and the token are on, and a **Sign out on this device** button when signed in with the cookie.
 
 **What stays public** on any client: the static assets under `/static/` (the manifest and icons a phone needs before it can sign in), `/healthz`, `/api/version` (the build-identity contract), the `/login` page and `/api/login` itself. Everything else under `/api/` is gated; a page request from a signed-out phone redirects to `/login?next=…` and comes back where it started.
 

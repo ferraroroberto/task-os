@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import quote
 
-from playwright.sync_api import Browser, expect
+from playwright.sync_api import Browser, Page, expect
 
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow
 from tests.e2e._ui import open_settings_sheet
@@ -23,6 +23,38 @@ from tests.e2e.conftest import E2E_P2_TOKEN, E2E_TOKEN, shot
 
 DESKTOP = {"width": 1440, "height": 900}
 SIGNED_IN_AS = "#accessRows dt:text-is('Signed in as') + dd"
+PASSWORD_STATE = "#securityPasswordRow [data-security-password-state]"
+NEW_PASSWORD = "e2e-story-07-password"
+
+
+def _walk_set_password(page: Page, shots: Path) -> None:
+    """Settings → Security → Password on the phone: not set, two entries that differ
+    refused, then saved, and the row reads Set."""
+    state = page.locator(PASSWORD_STATE)
+    expect(state).to_have_text("Not set")
+    row = page.locator("#securityPasswordRow")
+    row.scroll_into_view_if_needed()
+    assert_min_target(row)
+    shot(page, shots / "story-07-phone-22-phone.png")
+    row.tap()
+    sheet = page.locator("dialog.security-password")
+    expect(sheet).to_be_visible()
+    save = sheet.locator(".security-password-save")
+    expect(save).to_be_disabled()
+    sheet.locator(".security-password-new").fill(NEW_PASSWORD)
+    sheet.locator(".security-password-confirm").fill("something else")
+    save.tap()
+    expect(sheet.locator(".security-password-error")).to_have_text("The two passwords differ")
+    assert_no_horizontal_overflow(page)
+    shot(page, shots / "story-07-phone-23-phone.png")
+    sheet.locator(".security-password-confirm").fill(NEW_PASSWORD)
+    save.tap()
+    expect(sheet.locator(".security-password-title")).to_have_text("Password saved")
+    expect(sheet.locator(".security-password-hint")).to_have_text("Sign-ins use the new password from now on.")
+    shot(page, shots / "story-07-phone-24-phone.png")
+    sheet.locator(".security-password-done").tap()
+    expect(sheet).to_be_hidden()
+    expect(state).to_have_text("Set")
 
 
 def walk_login(wk: Browser, new_context, base: str, browser: Browser, shots: Path) -> None:
@@ -56,13 +88,20 @@ def walk_login(wk: Browser, new_context, base: str, browser: Browser, shots: Pat
         open_settings_sheet(page, "access", tap=True)
         expect(page.locator("#accessClient")).to_have_text("this PC")
         expect(page.locator("#accessRows")).to_contain_text("configured")
-        # With no password stored, the row names the command that sets the
-        # owner's: scripts/set_password.py only takes a member (`--person`).
-        expect(page.locator("#accessRows dt:text-is('Password') + dd")).to_have_text(
-            "not set (optional; python -m src.password set — it only unlocks the token from scripts/gen_token.py)")
         expect(page.locator(SIGNED_IN_AS)).to_have_text("Person 1")   # the owner's token (#474)
         st = page.request.get(f"{base}/api/status").json()
         assert st["auth"]["enabled"] is True and st["https"] is False
+        page.locator("#settingsSheet .detail-close").tap()
+        _walk_set_password(page, shots)
+        context.close()
+        # The saved password signs a fresh phone in as the owner.
+        context = new_context(wk)
+        page = context.new_page()
+        page.goto(f"{base}/login")
+        page.fill("#loginSecret", NEW_PASSWORD)
+        page.locator("#loginSubmit").tap()
+        expect(page.locator("nav.tabs .tab.active")).to_be_visible()
+        assert page.request.get(f"{base}/api/me").json()["id"] == "p1"
         context.close()
         # A second member signs in with their own token (#474): the cookie
         # carries them, and Settings names them.
@@ -74,6 +113,8 @@ def walk_login(wk: Browser, new_context, base: str, browser: Browser, shots: Pat
         expect(page.locator("nav.tabs .tab.active")).to_be_visible()
         open_settings_sheet(page, "access", tap=True)
         expect(page.locator(SIGNED_IN_AS)).to_have_text("Person 2")
+        # Another member has no business with the owner's password: no row.
+        expect(page.locator("#securityPasswordRow")).to_be_hidden()
         assert page.request.get(f"{base}/api/me").json()["id"] == "p2"
         context.close()
     finally:
@@ -106,5 +147,22 @@ def walk_login(wk: Browser, new_context, base: str, browser: Browser, shots: Pat
         page.goto(f"{base}/login")
         expect(page.locator("#loginForm.card")).to_be_visible()
         shot(page, shots / "story-07-phone-8-desktop.png")
+    finally:
+        context.close()
+
+    # the same sheet on the desktop, dark: this PC is the owner with no sign-in
+    context = browser.new_context(viewport=DESKTOP, color_scheme="dark")
+    try:
+        page = context.new_page()
+        page.goto(f"{base}/")
+        expect(page.locator("#buildReadout")).to_contain_text("Build:")
+        page.locator("#settingsBtn").click()
+        expect(page.locator(PASSWORD_STATE)).to_have_text("Set")
+        page.locator("#securityPasswordRow").click()
+        expect(page.locator("dialog.security-password")).to_be_visible()
+        shot(page, shots / "story-07-phone-25-desktop.png")
+        page.keyboard.press("Escape")
+        expect(page.locator("dialog.security-password")).to_be_hidden()
+        expect(page.locator("#paneSettings")).to_be_visible()
     finally:
         context.close()

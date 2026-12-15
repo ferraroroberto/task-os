@@ -17,6 +17,7 @@ app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{j
                           · search (/api/search — federated, /api/search/status)
                           · digest_sections (GET /api/digest/sections, PUT /api/digest/sections/{key} — Settings → Period digest: the machine-local section switches, src/settings/digest.py)
                           · data_structure (GET /api/schema — Settings → Data structure; the reading is the vendored src/schema_routes.py)
+                          · security (/api/security/password — Settings → Security; the route is the vendored src/security_routes.py)
                           · features (GET /api/features, PUT /api/features/{key} — Settings → Available features: the machine-local switches, src/features.py, applied live by app/webapp/features.py)
                           · team_sync (/api/team-sync… — Settings → Shared folder; mounted by app/webapp/team_sync.py only while the opt-in block is on)
                           · usage (/api/usage/events|summary — the vendored src/usage_log.py, see Usage log)

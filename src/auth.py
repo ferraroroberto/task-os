@@ -154,15 +154,24 @@ class SignIn:
 def check_secret(secret: str, auth: AuthConfig, team: TeamConfig | None = None) -> SignIn | None:
     """What ``/login`` accepts: a member's token itself, a member's optional
     password (the owner's or their own), or — in team mode — the shared
-    team password. ``None`` when refused."""
-    person = token_person(secret, auth)
+    team password. ``None`` when refused.
+
+    A token is matched with the space around it dropped (a paste). A password is
+    matched as typed first, because Settings and ``python -m src.password set``
+    store it that way, and then with that space dropped."""
+    trimmed = secret.strip()
+    person = token_person(trimmed, auth)
     if person is not None:
-        return SignIn("token", secret)
+        return SignIn("token", trimmed)
+
+    def matches(stored: str) -> bool:
+        return verify_hash(secret, stored) or (secret != trimmed and verify_hash(trimmed, stored))
+
     for person, stored in auth.password_hashes():
         # A password only unlocks a token: a member with none has nothing to hand back.
-        if auth.token_of(person) and verify_hash(secret, stored):
+        if auth.token_of(person) and matches(stored):
             return SignIn("password", auth.token_of(person))
-    if team is not None and team_session(auth, team) and verify_hash(secret, team.password_hash):
+    if team is not None and team_session(auth, team) and matches(team.password_hash):
         return SignIn("team")
     return None
 
