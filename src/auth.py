@@ -237,9 +237,11 @@ def resolve_viewer(
     """The member behind a request the gate let through (``verdict`` is
     :func:`classify`'s), read only from a credential that passed it: a
     member's token on any client, loopback included → that member; a team
-    sign-in → the member its name step picked; plain loopback → the install
-    owner. The owner's credential acts as ``you`` when that is a member, else as
-    the first member. A denied or anonymous public request is nobody."""
+    sign-in → the member its name step picked, never with the owner's rights
+    (the name is the browser's own pick, so it is a label, not who signed in);
+    plain loopback → the install owner. The owner's credential acts as ``you``
+    when that is a member, else as the first member. A denied or anonymous
+    public request is nobody."""
     names = {p.id: p.name for p in people}
     first = people[0].id if people else None
     acting = you if you in names else first
@@ -252,7 +254,7 @@ def resolve_viewer(
     if verdict == "team":
         picked = member_from_cookie(_cookie_value(headers, NAME_COOKIE), team)
         member = next((p.id for p in people if p.name == picked), None) if picked else None
-        return Viewer(member, picked, "team", owner=member is not None and member == first)
+        return Viewer(member, picked, "team")
     if verdict == "loopback" and acting is not None:
         return Viewer(acting, names[acting], "loopback", owner=True)
     return None
