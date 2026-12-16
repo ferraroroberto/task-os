@@ -31,6 +31,23 @@ document.addEventListener('click', function (ev) {
 """
 
 
+def _assert_folder_key_beside_chip(page: Page, drawer) -> None:
+    """A folder name long enough to truncate, in a narrow window: the `E` hint
+    stays on the chip's line, right of it, and no pill is pushed off the edge."""
+    size = page.viewport_size
+    page.set_viewport_size({"width": 390, "height": _PHONE_H})
+    chip = drawer.locator(".prop-links a.drawer-folder-chip")
+    chip.locator(".chip-label").evaluate("el => { el.textContent = 'a-folder-name-long-enough-to-truncate-here'; }")
+    c = chip.bounding_box()
+    h = drawer.locator(".prop-links a.drawer-folder-chip + .key-hint").bounding_box()
+    assert c and h and h["x"] >= c["x"] + c["width"], (c, h)
+    assert abs((h["y"] + h["height"] / 2) - (c["y"] + c["height"] / 2)) <= 2, (c, h)
+    lefts = drawer.locator(".prop-links .prop-val .chip").evaluate_all(
+        "els => els.map(e => Math.round(e.getBoundingClientRect().left))")
+    assert len(set(lefts)) == 1, lefts
+    page.set_viewport_size(size)
+
+
 def walk_drawer_e_opens_folder(page: Page, base: str) -> None:
     """With a task open the keys act on it: `e` opens its folder (typed in a
     field it is a letter), `2` `3` set its status, `t` its due date, `p` its
@@ -41,6 +58,7 @@ def walk_drawer_e_opens_folder(page: Page, base: str) -> None:
     drawer = page.locator("#taskDrawer")
     expect(drawer.locator("#drawerTitle")).to_have_value("Kitchen")
     expect(drawer.locator(".prop-links a.drawer-folder-chip")).to_be_visible()
+    _assert_folder_key_beside_chip(page, drawer)
     page.evaluate(_RECORD_FOLDER_OPENS)
 
     # typing in a field types the letter and opens nothing

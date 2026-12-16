@@ -145,7 +145,10 @@ function linksRow(ctx, t) {
     const chip = folderChip(t);
     chip.classList.add('drawer-folder-chip');   // the one the `e` key follows
     chip.setAttribute('aria-keyshortcuts', 'E');
-    pills.append(chip, keyHint('E'));
+    const group = document.createElement('span');
+    group.className = 'drawer-folder-group';     // the hint never wraps away from its chip
+    group.append(chip, keyHint('E'));
+    pills.appendChild(group);
   }
   let issueHref = null;
   if (t.issue_ref) {

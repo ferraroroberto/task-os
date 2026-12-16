@@ -239,16 +239,18 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .prop-input.input-native { width: 100%; min-width: 0; font-size: var(--font-body); }
 /* With nothing to clear the field runs to the row's end. */
 .prop-input.input-native:last-child { grid-column: 3 / -1; }
-/* Links: the pills wrap under each other, never sideways out of the row. */
+/* Links: one pill per line, so every pill starts on one left edge. */
 .prop-links { padding: var(--space-xs) 0; }
-.prop-links > .prop-val { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); white-space: normal; overflow: visible; }
-/* Stacked lines of pills read as one group: the pill paints 34px here, so its
-   44px target needs only 6px above and below and lines sit 12px apart. The
-   margin equals the ::before reach and the column gap twice the sideways one,
-   so neighbouring targets never overlap. */
+.prop-links > .prop-val { display: flex; flex-direction: column; align-items: flex-start; white-space: normal; overflow: visible; }
+/* Stacked pills read as one group: the pill paints 34px here, so its 44px
+   target needs only 6px above and below and lines sit 12px apart. The margin
+   equals the ::before reach, so neighbouring targets never overlap. */
 .prop-links .folder-chips .chip { min-height: 34px; margin: 6px 0; }
 .prop-links .folder-chips .chip::before { inset: -6px -2px; }
-.prop-links .chip + .key-hint { margin-left: calc(-1 * var(--space-xs) / 2); }
+/* The folder pill and its key: one line, the pill giving way (truncating). */
+.drawer-folder-group { display: flex; align-items: center; gap: calc(var(--space-xs) / 2); max-width: 100%; }
+.prop-links .folder-chips .drawer-folder-group > .chip { min-width: 0; }
+.drawer-folder-group > .key-hint { flex: none; }
 /* Repeat's every-N and fixed day: a row each, the label in the name column. */
 .prop-sub .field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: var(--space-sm); align-items: center; }
 .prop-sub .field-label { grid-column: 2; }
