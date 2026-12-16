@@ -249,7 +249,7 @@ The pencil on a link row edits the URL (or folder ref) as well as the label, so 
 2. Edit, type over both, Escape → both are as they were and the drawer stays open.
 3. Empty the URL and press Enter → the toast *link url is required* (the add route's own message); URL and label are unchanged.
 4. Paste an AI conversation URL and tap outside the two fields → saved, and the chip turns into the bot chip.
-5. Phone (390 wide, touch): the two fields share one line; tapping from one to the other keeps the editor open, Enter saves; no horizontal overflow.
+5. Phone (390 wide, touch): the label sits under the URL, so neither is cut to fit the other (desktop keeps them on one line); tapping from one to the other keeps the editor open, Enter saves; no horizontal overflow.
 
 | Step | Shot |
 | --- | --- |

@@ -683,6 +683,9 @@ def _edit_a_link(browser: Browser, base: str, shots: Path) -> None:
     p = phone.new_page()
     editor, url, label = open_editor(p, "light")
     assert_no_horizontal_overflow(p)
+    # too narrow for both on one line: the label sits under the URL, read whole
+    assert label.bounding_box()["y"] > url.bounding_box()["y"] + url.bounding_box()["height"] - 1
+    assert label.evaluate("el => el.scrollWidth <= el.clientWidth")
     shot(p, shots / "story-09-folders-29-phone.png")
     url.fill("https://example.com/boiler/phone-quote")
     label.tap()

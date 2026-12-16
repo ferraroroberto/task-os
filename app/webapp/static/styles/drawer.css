@@ -343,12 +343,15 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .drawer-links { display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--space-sm); }
 .link-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: calc(var(--row-sm) - 10px); }
 .link-actions { display: flex; align-items: center; gap: var(--icon-btn-gap); flex: none; }
-/* Add-link (url · label · Add) and a link's editor (url · label): ONE line
-   on every width. */
-.link-form, .link-edit, .child-add { display: flex; gap: 6px; flex-wrap: nowrap; }
-.link-edit { flex: 1 1 auto; min-width: 0; }
+/* Add-link: ONE line — url · label · Add — on every width. */
+.link-form, .child-add { display: flex; gap: 6px; flex-wrap: nowrap; }
 .link-url-input, .child-add .input-native { flex: 1 1 auto; min-width: 0; }
 .link-label-input { flex: 0 1 30%; min-width: 0; }
+/* A link's editor holds text to be read back: where url and label cannot both
+   fit, each takes its own line rather than cutting the other off. */
+.link-edit { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.link-edit .link-url-input { flex: 3 1 16rem; }
+.link-edit .link-label-input { flex: 1 1 10rem; }
 .link-form .button-surface, .child-add .button-surface { white-space: nowrap; flex: none; }
 /* Blocked by — same row/form shape as Links: a flat list of removable
    rows, then a Move-to-style picker to add one, down to the same --row-sm-less-
