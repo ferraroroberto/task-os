@@ -72,7 +72,7 @@ comment_ratchet = { src = "scripts/ratchets/comment_ratchet.py", sha = "9a69719c
 no_window      = { src = "src/no_window.py",                         sha = "fe8cc1bdbd038ed65947186248df13072eceb25a", dest = "src/no_window.py" }
 pooled_http    = { src = "src/pooled_http.py",                        sha = "fe8cc1bdbd038ed65947186248df13072eceb25a", dest = "src/pooled_http.py" }
 runtime_data   = { src = "src/runtime_data.py",                        sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/runtime_data.py" }
-usage_log      = { src = "src/usage_log.py",                           sha = "78635aa74a92b9622326cb53992e0634fbaf6246", dest = "src/usage_log.py" }
+usage_log      = { src = "src/usage_log.py",                           sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/usage_log.py" }
 usage_track_ratchet = { src = "scripts/ratchets/usage_track_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/usage_track_ratchet.py" }
 usage_track_scan = { src = "scripts/usage_track_scan.py", sha = "c4a7afcb413fe88de11e66f24269c8729ecd85d9", dest = "scripts/usage_track_scan.py" }
 ux_surface_ratchet = { src = "scripts/ratchets/ux_surface_ratchet.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_ratchet.py" }
@@ -114,7 +114,8 @@ data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2
 # the gate's venv; a detector that cannot run exits 3, which fails the gate. Vendored
 # copies are duplicates by design, so they are excluded. Procedure + limits:
 # project-scaffolding docs/static-ratchet.md.
-self_restart = { src = "src/self_restart.py", sha = "dcfcefa36c39a0359e33561f8cd55c18f2dfa734", dest = "src/self_restart.py" }
+self_restart = { src = "src/self_restart.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/self_restart.py" }
+self_update = { src = "src/self_update.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/self_update.py" }
 auto-update = { src = "app/webapp/static/_vendored/auto-update", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/auto-update" }
 build_info = { src = "src/build_info.py", sha = "1c1007fcd0b65b54342779250cb66975d57482e8", dest = "src/build_info.py" }
 health_routes = { src = "src/health_routes.py", sha = "732c304a4735d4e654f5acb3b6f53b7db67d47ef", dest = "src/health_routes.py" }
