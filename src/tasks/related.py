@@ -249,6 +249,14 @@ def infer_link_kind(url: str) -> str:
     return "web"
 
 
+def _link_url(url: str | None) -> str:
+    """A link's target as stored; adding and editing refuse the same input."""
+    url = (url or "").strip()
+    if not url:
+        raise ValidationError("link url is required")
+    return url
+
+
 def add_link(
     conn: sqlite3.Connection,
     task_id: int,
@@ -259,9 +267,7 @@ def add_link(
 ) -> dict[str, Any]:
     """Attach a link; ``kind=None`` → :func:`infer_link_kind`."""
     _require_task(conn, task_id)
-    url = (url or "").strip()
-    if not url:
-        raise ValidationError("link url is required")
+    url = _link_url(url)
     kind = kind or infer_link_kind(url)
     if kind not in LINK_KINDS:
         raise ValidationError(f"kind must be one of {', '.join(LINK_KINDS)} (got {kind!r})")
@@ -367,14 +373,30 @@ def rename_external_id(
     return len(rows)
 
 
-def rename_link(conn: sqlite3.Connection, task_id: int, link_id: int, label: str | None) -> dict[str, Any]:
-    label = (label or "").strip() or None
-    cur = conn.execute(
-        "UPDATE links SET label = ? WHERE id = ? AND task_id = ?", (label, link_id, task_id)
-    )
-    conn.commit()
-    if cur.rowcount == 0:
+def update_link(conn: sqlite3.Connection, task_id: int, link_id: int, **changes: Any) -> dict[str, Any]:
+    """Edit a link's ``url`` and/or ``label`` in place, so it keeps its position;
+    a field not passed is kept.
+
+    A new URL is classified again by :func:`infer_link_kind`. The one exception
+    is an email link moved to another ``.msg`` ref: that ref alone reads as a
+    folder, and it is whoever added the link that knew it was mail.
+    """
+    unknown = set(changes) - {"url", "label"}
+    if unknown:
+        raise ValidationError(f"unknown link field(s): {', '.join(sorted(unknown))}")
+    row = _row(conn.execute("SELECT * FROM links WHERE id = ? AND task_id = ?", (link_id, task_id)).fetchone())
+    if row is None:
         raise NotFound(f"link {link_id} on task {task_id} not found")
+    url, label, kind = row["url"], row["label"], row["kind"]
+    if "label" in changes:
+        label = (changes["label"] or "").strip() or None
+    if "url" in changes:
+        new_url = _link_url(changes["url"])
+        if new_url != url:
+            mail_ref = kind == "email" and new_url.startswith("{") and new_url.lower().endswith(".msg")
+            url, kind = new_url, "email" if mail_ref else infer_link_kind(new_url)
+    conn.execute("UPDATE links SET url = ?, label = ?, kind = ? WHERE id = ?", (url, label, kind, link_id))
+    conn.commit()
     _touched(task_id)
     return _row(conn.execute("SELECT * FROM links WHERE id = ?", (link_id,)).fetchone())  # type: ignore[return-value]
 

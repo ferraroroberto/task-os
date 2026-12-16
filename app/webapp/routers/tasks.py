@@ -24,7 +24,7 @@
     DELETE /api/tasks/{id}/comments/{cid}
     GET    /api/tasks/{id}/links
     POST   /api/tasks/{id}/links         {url, label?, kind?} → 201
-    PATCH  /api/tasks/{id}/links/{lid}   {label} rename
+    PATCH  /api/tasks/{id}/links/{lid}   {url?, label?}
     DELETE /api/tasks/{id}/links/{lid}
     PUT    /api/tasks/{id}/issue         {provider, repo, number, url?, state?} → type=coding
     DELETE /api/tasks/{id}/issue         detach → type=task
@@ -218,7 +218,9 @@ class LinkBody(BaseModel):
     kind: str | None = None
 
 
-class LinkLabelBody(BaseModel):
+class LinkEditBody(BaseModel):
+    #: a field left out is kept
+    url: str | None = None
     label: str | None = None
 
 
@@ -604,8 +606,8 @@ def add_link(task_id: int, body: LinkBody, db: sqlite3.Connection = Depends(get_
 
 
 @router.patch("/tasks/{task_id}/links/{link_id}")
-def rename_link(task_id: int, link_id: int, body: LinkLabelBody, db: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    return repo.rename_link(db, task_id, link_id, body.label)
+def update_link(task_id: int, link_id: int, body: LinkEditBody, db: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    return repo.update_link(db, task_id, link_id, **body.model_dump(exclude_unset=True))
 
 
 @router.delete("/tasks/{task_id}/links/{link_id}")

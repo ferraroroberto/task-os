@@ -111,16 +111,35 @@ def test_links_add_list_remove(conn: sqlite3.Connection) -> None:
         repo.add_link(conn, t["id"], "x", kind="carrier-pigeon")
 
 
-def test_links_rename(conn: sqlite3.Connection) -> None:
+def test_links_edit_in_place(conn: sqlite3.Connection) -> None:
     t = repo.create_task(conn, "Docs")
     lk = repo.add_link(conn, t["id"], "https://example.com", label="old label", kind="web")
-    renamed = repo.rename_link(conn, t["id"], lk["id"], "new label")
+    repo.add_link(conn, t["id"], "https://example.com/second")
+    renamed = repo.update_link(conn, t["id"], lk["id"], label="new label")
     assert renamed["label"] == "new label"
     assert renamed["url"] == "https://example.com" and renamed["kind"] == "web"
-    cleared = repo.rename_link(conn, t["id"], lk["id"], "  ")
-    assert cleared["label"] is None
+    assert repo.update_link(conn, t["id"], lk["id"], label="  ")["label"] is None
+    # a new URL is classified as the add rule would, a label left out is kept,
+    # and the row stays where it was
+    repo.update_link(conn, t["id"], lk["id"], label="kept")
+    moved = repo.update_link(conn, t["id"], lk["id"], url="  {onedrive}/house  ")
+    assert (moved["url"], moved["label"], moved["kind"]) == ("{onedrive}/house", "kept", "folder")
+    assert [x["id"] for x in repo.list_links(conn, t["id"])][0] == lk["id"]
+    with pytest.raises(repo.ValidationError, match="link url is required"):
+        repo.update_link(conn, t["id"], lk["id"], url="  ", label="not applied")
+    assert repo.list_links(conn, t["id"])[0] == moved
+    with pytest.raises(repo.ValidationError, match="unknown link field"):
+        repo.update_link(conn, t["id"], lk["id"], kind="ai")
     with pytest.raises(repo.NotFound):
-        repo.rename_link(conn, t["id"], lk["id"] + 999, "x")
+        repo.update_link(conn, t["id"], lk["id"] + 999, label="x")
+
+
+def test_links_edit_keeps_a_mail_ref_an_email_link(conn: sqlite3.Connection) -> None:
+    t = repo.create_task(conn, "Mail")
+    lk = repo.add_link(conn, t["id"], "{onedrive}/mail/0007 quote.msg", kind="email")
+    moved = repo.update_link(conn, t["id"], lk["id"], url="{onedrive}/mail/0012 quote.MSG")
+    assert moved["kind"] == "email"
+    assert repo.update_link(conn, t["id"], lk["id"], url="https://example.com")["kind"] == "web"
 
 
 # ------------------------------------------------------- coding / issue

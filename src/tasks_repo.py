@@ -87,12 +87,12 @@ from src.tasks.related import (
     remove_issue_ref,
     remove_link,
     rename_external_id,
-    rename_link,
     rename_link_url,
     resolve_mirror_field,
     set_issue_ref,
     touch_issue_ref,
     update_comment,
+    update_link,
     update_person,
 )
 from src.tasks.schema import (
