@@ -54,12 +54,12 @@ def test_a_saved_password_reads_set_and_signs_a_phone_in(make_app, tmp_path: Pat
     with TestClient(app, client=LOOPBACK) as pc, TestClient(app, client=PHONE) as phone:
         assert pc.get(ROUTE).json() == {"configured": False}
         assert phone.get(ROUTE).status_code == 401
-        assert phone.post(ROUTE, json={"password": "4321"}).status_code == 401
-        saved = pc.post(ROUTE, json={"password": "4321"})
+        assert phone.post(ROUTE, json={"password": "4321-4321"}).status_code == 401
+        saved = pc.post(ROUTE, json={"password": "4321-4321"})
         assert saved.json() == {"restart_needed": False, "access_token_created": False}
         assert pc.get(ROUTE).json() == {"configured": True}
-        assert "4321" not in (tmp_path / "app_password.json").read_text(encoding="utf-8")
-        assert phone.post("/api/login", json={"secret": "4321"}).json()["via"] == "password"
+        assert "4321-4321" not in (tmp_path / "app_password.json").read_text(encoding="utf-8")
+        assert phone.post("/api/login", json={"secret": "4321-4321"}).json()["via"] == "password"
         assert phone.get("/api/tasks").status_code == 200
     assert _stored_token(tmp_path) == TOKEN                              # never replaced
 
@@ -67,12 +67,12 @@ def test_a_saved_password_reads_set_and_signs_a_phone_in(make_app, tmp_path: Pat
 def test_saving_with_no_token_makes_one_the_running_app_takes(make_app, tmp_path: Path) -> None:
     app = make_app(token="")
     with TestClient(app, client=LOOPBACK) as pc, TestClient(app, client=PHONE) as phone:
-        assert pc.post(ROUTE, json={"password": "4321"}).json()["access_token_created"] is True
+        assert pc.post(ROUTE, json={"password": "4321-4321"}).json()["access_token_created"] is True
         created = _stored_token(tmp_path)
         assert created and app.state.config.auth.token == created
-        assert phone.post("/api/login", json={"secret": "4321"}).status_code == 200
+        assert phone.post("/api/login", json={"secret": "4321-4321"}).status_code == 200
         assert phone.get("/api/tasks").status_code == 200
-        assert pc.post(ROUTE, json={"password": "8765"}).json()["access_token_created"] is False
+        assert pc.post(ROUTE, json={"password": "8765-8765"}).json()["access_token_created"] is False
     assert _stored_token(tmp_path) == created
 
 
@@ -80,7 +80,7 @@ def test_a_token_written_since_startup_is_kept(make_app, tmp_path: Path) -> None
     app = make_app(token="")
     cfgmod.save_auth(token="written-by-gen-token", path=tmp_path / "config.json")
     with TestClient(app, client=LOOPBACK) as pc:
-        assert pc.post(ROUTE, json={"password": "4321"}).json()["access_token_created"] is False
+        assert pc.post(ROUTE, json={"password": "4321-4321"}).json()["access_token_created"] is False
     assert _stored_token(tmp_path) == "written-by-gen-token"
     assert app.state.config.auth.token == "written-by-gen-token"
 
@@ -92,7 +92,7 @@ def test_only_the_owner_sets_it(make_app) -> None:
         member = {"Authorization": f"Bearer {P2_TOKEN}"}
         assert c.get("/api/me", headers=member).json()["sets_password"] is False
         assert c.get(ROUTE, headers=member).status_code == 403
-        assert c.post(ROUTE, headers=member, json={"password": "4321"}).status_code == 403
+        assert c.post(ROUTE, headers=member, json={"password": "4321-4321"}).status_code == 403
         owner = {"Authorization": f"Bearer {TOKEN}"}
         assert c.get("/api/me", headers=owner).json()["sets_password"] is True
         assert c.get(ROUTE, headers=owner).status_code == 200
@@ -100,7 +100,7 @@ def test_only_the_owner_sets_it(make_app) -> None:
         c.cookies.set(TEAM_COOKIE, team_session(app.state.config.auth, app.state.config.team))
         c.cookies.set(NAME_COOKIE, "Alex%20Chen")
         assert c.get("/api/me").json()["sets_password"] is False
-        assert c.post(ROUTE, json={"password": "4321"}).status_code == 403
+        assert c.post(ROUTE, json={"password": "4321-4321"}).status_code == 403
     assert not app_password.stored_hash()
 
 
@@ -115,7 +115,7 @@ def test_a_password_is_matched_as_typed(make_app) -> None:
     with TestClient(app, client=LOOPBACK) as pc, TestClient(app, client=PHONE) as phone:
         pc.post(ROUTE, json={"password": " spaced out "})
         assert phone.post("/api/login", json={"secret": " spaced out "}).status_code == 200
-        pc.post(ROUTE, json={"password": "plain"})
+        pc.post(ROUTE, json={"password": "plain-pass"})
         # A pasted secret with stray space around it still signs in.
-        assert check_secret("plain\n", app.state.config.auth).via == "password"
+        assert check_secret("plain-pass\n", app.state.config.auth).via == "password"
         assert check_secret(f" {TOKEN} ", app.state.config.auth).token == TOKEN
