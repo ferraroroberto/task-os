@@ -344,6 +344,16 @@ def test_links_issue_and_people(seeded: TestClient) -> None:
     assert ren.status_code == 200 and ren.json()["label"] == "renamed"
     assert ren.json()["url"] == "https://example.com"
     assert seeded.patch(f"/api/tasks/{t}/links/{lid + 999}", json={"label": "x"}).status_code == 404
+    # a new URL re-detects the kind and leaves the label it was not sent
+    moved = seeded.patch(f"/api/tasks/{t}/links/{lid}", json={"url": "https://claude.ai/code/session_01TestOnly"})
+    assert moved.status_code == 200, moved.text
+    assert (moved.json()["id"], moved.json()["kind"], moved.json()["label"]) == (lid, "ai", "renamed")
+    both = seeded.patch(f"/api/tasks/{t}/links/{lid}", json={"url": "https://example.com", "label": None})
+    assert (both.json()["kind"], both.json()["label"]) == ("web", None)
+    for bad in ("", None):
+        refused = seeded.patch(f"/api/tasks/{t}/links/{lid}", json={"url": bad, "label": "not applied"})
+        assert refused.status_code == 422 and refused.json()["error"]["message"] == "link url is required"
+    assert seeded.get(f"/api/tasks/{t}/links").json()["items"] == [both.json()]
     assert seeded.delete(f"/api/tasks/{t}/links/{lk.json()['id']}").json()["deleted"] == 1
     assert seeded.delete(f"/api/tasks/{t}/links/{lk.json()['id']}").status_code == 404
 

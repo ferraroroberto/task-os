@@ -234,3 +234,32 @@ In the drawer's **Links** row the pill paints 34px tall instead of 24px, so wrap
 1. Phone (390 wide, touch): open a task whose two link pills wrap onto two lines. The visible gap is at most 13px, both targets are at least 44px and they do not overlap (asserted in the leg above that leaves comment links out).
 
 **Result — 2026-12-12:** the automated Chromium leg passed, and the same assertion failed on the previous stylesheet (26px gap). A walk by hand-written script with five pills on a disposable instance measured a 12px gap on phone and desktop, with shots read back in light and dark. The gallery shots that show the Links row are re-baselined. **Not verified:** a real phone.
+
+---
+
+## Amendment — 2026-12-16: a link's URL is edited in place (#1066)
+
+The pencil on a link row edits the URL (or folder ref) as well as the label, so a wrong address no longer costs the link its place.
+
+**Test:** `tests/e2e/test_story_09_folders.py::_edit_a_link` (the same Chromium walk, a leg at its end; no new e2e test). Unit coverage: `tests/tasks/test_repo_records.py` (the edit rule), `tests/test_api.py::test_links_issue_and_people` (the PATCH route and the kind re-detection).
+
+**Steps → expected**
+
+1. **+** on the Links row, then a link's pencil → its URL and label, both pre-filled. Change the URL, Tab to the label, change it, Enter → the pill shows the new address and name without a reload; the link keeps its place.
+2. Edit, type over both, Escape → both are as they were and the drawer stays open.
+3. Empty the URL and press Enter → the toast *link url is required* (the add route's own message); URL and label are unchanged.
+4. Paste an AI conversation URL and tap outside the two fields → saved, and the chip turns into the bot chip.
+5. Phone (390 wide, touch): the label sits under the URL, so neither is cut to fit the other (desktop keeps them on one line); tapping from one to the other keeps the editor open, Enter saves; no horizontal overflow.
+
+| Step | Shot |
+| --- | --- |
+| 1 the editor, both fields pre-filled | [story-09-folders-27-desktop.png](../screenshots/story-09-folders-27-desktop.png) |
+| 2 the editor, dark | [story-09-folders-28-desktop.png](../screenshots/story-09-folders-28-desktop.png) |
+| 5 phone (390×844) | [story-09-folders-29-phone.png](../screenshots/story-09-folders-29-phone.png) |
+| 5 phone, dark | [story-09-folders-30-phone.png](../screenshots/story-09-folders-30-phone.png) |
+
+**Result — 2026-12-16:** automated leg and a walk by hand-written script both pass.
+
+- [x] The leg above, which fails with the previous editor restored (no URL field to focus) and passes with this one.
+- [x] Walked by script in a headed Chromium on a disposable instance with real keys and the real clipboard: Enter on an untouched editor sends nothing; a paste then a double Enter sends one PATCH; Tab out of the second field saves; Escape sends nothing and the drawer stays; an email link moved to another `.msg` ref stays an email link; a folder ref replaced by a web address becomes a web link; no page error.
+- [ ] Not verified: a real phone with its on-screen keyboard.

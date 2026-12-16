@@ -102,7 +102,7 @@ def _set(conn: sqlite3.Connection, kind: str, local: sqlite3.Row, name: str, val
         elif kind == "comment":
             repo.update_comment(conn, int(local["task_id"]), row_id, str(value))
         elif name == "label":
-            repo.rename_link(conn, int(local["task_id"]), row_id, value)
+            repo.update_link(conn, int(local["task_id"]), row_id, label=value)
         else:
             shared_rows.update(conn, kind, row_id, {column: stored})
             conn.commit()

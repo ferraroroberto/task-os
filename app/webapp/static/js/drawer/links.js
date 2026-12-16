@@ -32,47 +32,69 @@ export function linkChip(l) {
     : chipFor(l.url, l.label || null, l.kind === 'email' ? { icon: 'mail' } : undefined);
 }
 
-/** The inline label editor of one link row. */
-function linkLabelEditor(ctx, t, l) {
-  const editInput = document.createElement('input');
-  editInput.type = 'text';
-  editInput.className = 'input-native link-label-edit';
-  editInput.value = l.label || '';
-  editInput.placeholder = 'label';
-  editInput.setAttribute('aria-label', 'Edit label for ' + (l.label || l.url));
-  const commit = async function () {
-    const v = editInput.value.trim();
+/** The two fields a link has, for the add form and a row's editor alike. */
+function linkInputs() {
+  const url = document.createElement('input');
+  url.type = 'text';
+  url.className = 'input-native link-url-input';
+  url.placeholder = 'https://…  or  {onedrive}/folder';
+  url.setAttribute('aria-label', 'Link URL or folder');
+  const label = document.createElement('input');
+  label.type = 'text';
+  label.className = 'input-native link-label-input';
+  label.placeholder = 'label (optional)';
+  label.setAttribute('aria-label', 'Link label');
+  return { url: url, label: label };
+}
+
+/** The inline editor of one link row, URL and label pre-filled. Enter, or
+ *  leaving both fields, saves what changed; Escape drops both. */
+function linkEditor(ctx, t, l) {
+  const box = document.createElement('div');
+  box.className = 'link-edit';
+  const { url, label } = linkInputs();
+  url.value = l.url;
+  label.value = l.label || '';
+  box.append(url, label);
+  let done = false;   // the re-render drops the focused field, which fires focusout again
+  const finish = async function (save) {
+    if (done) return;
+    done = true;
     ctx.editingLinkId = null;
-    if (v !== (l.label || '')) {
-      try {
-        await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'PATCH', body: { label: v || null } });
-        await ctx.refresh();
-      } catch (err) { toast(err.message, 'error'); ctx.render(); }
-    } else {
-      ctx.render();
-    }
+    const body = {};
+    if (save && url.value.trim() !== l.url) body.url = url.value.trim();
+    if (save && label.value.trim() !== (l.label || '')) body.label = label.value.trim() || null;
+    if (!Object.keys(body).length) { ctx.render(); return; }
+    try {
+      await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'PATCH', body: body });
+      await ctx.refresh();
+    } catch (err) { toast(err.message, 'error'); ctx.render(); }
   };
-  editInput.addEventListener('keydown', function (ev) {
-    // stopPropagation, not just preventDefault: commit() re-renders the drawer
-    // synchronously (even on a no-op Escape), which detaches this input before the
+  box.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== 'Escape') return;
+    // stopPropagation, not just preventDefault: finish() re-renders the drawer
+    // synchronously (even on a no-op Escape), which detaches the field before the
     // keydown finishes bubbling — app.js's document-level Escape handler would then
     // see a target it no longer recognizes as "a field owns this key" and close the
     // drawer on top of the cancelled edit.
-    if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); editInput.blur(); }
-    if (ev.key === 'Escape') { ev.stopPropagation(); editInput.value = l.label || ''; editInput.blur(); }
+    ev.preventDefault();
+    ev.stopPropagation();
+    finish(ev.key === 'Enter');
   });
-  editInput.addEventListener('blur', commit);
-  requestAnimationFrame(function () { editInput.focus(); editInput.select(); });
-  return editInput;
+  box.addEventListener('focusout', function (ev) {
+    if (!box.contains(ev.relatedTarget)) finish(true);
+  });
+  requestAnimationFrame(function () { url.focus(); url.select(); });
+  return box;
 }
 
-/** One link: its chip with the pencil and the trash, or — while its label is
- *  being edited — the label editor alone. */
+/** One link: its chip with the pencil and the trash, or — while it is being
+ *  edited — its editor alone. */
 function linkRow(ctx, t, l) {
   const row = document.createElement('div');
   row.className = 'link-row';
   if (ctx.editingLinkId === l.id) {
-    row.appendChild(linkLabelEditor(ctx, t, l));
+    row.appendChild(linkEditor(ctx, t, l));
     return row;
   }
   row.appendChild(linkChip(l));
@@ -82,7 +104,7 @@ function linkRow(ctx, t, l) {
   edit.dataset.track = 'drawer.link-edit';
   edit.type = 'button';
   edit.className = 'icon-button';   // the one icon button: unshaded, 44px via ::before
-  edit.setAttribute('aria-label', 'Edit label for ' + (l.label || l.url));
+  edit.setAttribute('aria-label', 'Edit link ' + (l.label || l.url));
   edit.innerHTML = icon('pencil');
   edit.addEventListener('click', function () { ctx.editingLinkId = l.id; ctx.render(); });
   actions.appendChild(edit);
@@ -106,16 +128,7 @@ function linkRow(ctx, t, l) {
 function linkAddForm(ctx, t) {
   const linkForm = document.createElement('form');
   linkForm.className = 'link-form';
-  const url = document.createElement('input');
-  url.type = 'text';
-  url.className = 'input-native';
-  url.placeholder = 'https://…  or  {onedrive}/folder';
-  url.setAttribute('aria-label', 'Link URL or folder');
-  const label = document.createElement('input');
-  label.type = 'text';
-  label.className = 'input-native';
-  label.placeholder = 'label (optional)';
-  label.setAttribute('aria-label', 'Link label');
+  const { url, label } = linkInputs();
   linkForm.append(url, label, formButton(linkForm, 'button-surface', 'Add link', { track: 'drawer.link-add' }));
   linkForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
@@ -130,7 +143,7 @@ function linkAddForm(ctx, t) {
   return linkForm;
 }
 
-/** The link editor the Links row's + unfolds: each link with its label edit
+/** The link editor the Links row's + unfolds: each link with its edit
  *  and remove, then the add form. The row's pills only open them. */
 export function linksSection(ctx, t) {
   const links = section('links', 'Edit links', 'link');

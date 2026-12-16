@@ -77,7 +77,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Browser, Page, expect
+from playwright.sync_api import Browser, Locator, Page, expect
 
 from tests.conftest import write_test_config
 from tests.e2e._geometry import (
@@ -612,6 +612,90 @@ def test_open_a_folder(folder_webapp: FolderInstance, browser: Browser, shots: P
     paste_a_screenshot(browser, base, inst.od, shots)
     phone_attach(browser, base, inst.od, shots)
     edit_screenshots(browser, base, inst.od, shots)
+    _edit_a_link(browser, base, shots)
+
+
+def _edit_a_link(browser: Browser, base: str, shots: Path) -> None:
+    """A link row's pencil edits its URL as well as its label, in place."""
+    tid = post_json(base, "/api/tasks", {"title": "Boiler replacement"})["id"]
+    old = "https://example.com/boiler/old-quote"
+    post_json(base, f"/api/tasks/{tid}/links", {"url": old, "label": "Installer quote"})
+    post_json(base, f"/api/tasks/{tid}/links", {"url": "https://example.com/boiler/brochure", "label": "Brochure"})
+
+    def stored() -> list[tuple[str, str | None, str]]:
+        return [(x["url"], x["label"], x["kind"]) for x in _get(base, f"/api/tasks/{tid}/links")["items"]]
+
+    def open_editor(page: Page, theme: str) -> tuple[Locator, Locator, Locator]:
+        page.goto(base + "/#task/" + str(tid))
+        page.evaluate(f"document.documentElement.dataset.theme = '{theme}'")
+        editor = open_links_editor(page.locator("#taskDrawer"))
+        editor.locator(".link-row").first.locator("[data-track='drawer.link-edit']").click()
+        url, label = editor.get_by_label("Link URL or folder").first, editor.locator(".link-edit .link-label-input")
+        expect(url).to_be_focused()
+        editor.locator("section.drawer-links").evaluate("el => el.scrollIntoView({block: 'center'})")
+        return editor, url, label
+
+    ctx = browser.new_context(viewport=DESKTOP, color_scheme="light")
+    page = ctx.new_page()
+    editor, url, label = open_editor(page, "light")
+    expect(url).to_have_value(old)
+    expect(label).to_have_value("Installer quote")
+    shot(page, shots / "story-09-folders-27-desktop.png")
+    # moving between the two fields is not leaving the editor
+    url.fill("https://example.com/boiler/new-quote")
+    url.press("Tab")
+    expect(label).to_be_focused()
+    label.fill("Revised quote")
+    assert stored()[0][0] == old
+    label.press("Enter")
+    pill = page.locator("#taskDrawer .prop-links .drawer-pill-row a.chip").first
+    expect(pill).to_have_attribute("href", "https://example.com/boiler/new-quote")   # no reload
+    expect(pill).to_have_text("Revised quote")
+    saved = [("https://example.com/boiler/new-quote", "Revised quote", "web"),
+             ("https://example.com/boiler/brochure", "Brochure", "web")]
+    assert stored() == saved                                    # both changed, same place
+    # Escape drops both and leaves the drawer open
+    editor, url, label = open_editor(page, "dark")
+    shot(page, shots / "story-09-folders-28-desktop.png")
+    url.fill("https://example.com/boiler/typo")
+    label.fill("Typo")
+    label.press("Escape")
+    expect(editor.locator(".link-edit")).to_have_count(0)
+    expect(page.locator("#taskDrawer")).to_be_visible()
+    assert stored() == saved
+    # an empty URL is refused with the add route's message, label and all
+    editor, url, label = open_editor(page, "light")
+    url.fill("")
+    label.fill("Not applied")
+    label.press("Enter")
+    expect(page.get_by_text("link url is required")).to_be_visible()
+    expect(editor.locator(".link-edit")).to_have_count(0)
+    assert stored() == saved
+    # a new URL is classified again, and leaving the editor saves it
+    editor, url, label = open_editor(page, "light")
+    url.fill("https://chatgpt.com/c/synthetic-e2e")
+    page.locator("#taskDrawer .drawer-links-editor h3").first.click()
+    expect(editor.locator(".link-row a.chip-ai")).to_have_count(1)
+    assert stored()[0] == ("https://chatgpt.com/c/synthetic-e2e", "Revised quote", "ai")
+    ctx.close()
+
+    phone = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")
+    p = phone.new_page()
+    editor, url, label = open_editor(p, "light")
+    assert_no_horizontal_overflow(p)
+    # too narrow for both on one line: the label sits under the URL, read whole
+    assert label.bounding_box()["y"] > url.bounding_box()["y"] + url.bounding_box()["height"] - 1
+    assert label.evaluate("el => el.scrollWidth <= el.clientWidth")
+    shot(p, shots / "story-09-folders-29-phone.png")
+    url.fill("https://example.com/boiler/phone-quote")
+    label.tap()
+    expect(label).to_be_focused()
+    label.press("Enter")
+    expect(editor.locator(".link-edit")).to_have_count(0)
+    assert stored()[0] == ("https://example.com/boiler/phone-quote", "Revised quote", "web")
+    editor, url, label = open_editor(p, "dark")
+    shot(p, shots / "story-09-folders-30-phone.png")
+    phone.close()
 
 
 def _assert_stacked_links(page: Page) -> None:
