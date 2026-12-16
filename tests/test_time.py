@@ -87,6 +87,14 @@ def test_one_timer_per_person_and_two_people_at_once(conn: sqlite3.Connection) -
     assert entries(conn) == []
 
 
+def test_reorder_refuses_a_table_or_scope_outside_its_set(conn: sqlite3.Connection) -> None:
+    # the names go into the SQL text, so only the two known pairs may reach it
+    with pytest.raises(ValueError):
+        repo._reorder(conn, "tasks", None, None)
+    with pytest.raises(ValueError):
+        repo._reorder(conn, "time_categories", "id", 1)
+
+
 def test_unknown_person_is_refused(conn: sqlite3.Connection) -> None:
     with pytest.raises(ValidationError):
         repo.start_timer(conn, "nobody", cat(conn, "cooking"), people=PEOPLE)

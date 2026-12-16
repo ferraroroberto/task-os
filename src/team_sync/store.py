@@ -140,6 +140,7 @@ def put_row(conn: sqlite3.Connection, row: Row) -> None:
 def forget_row_notes(conn: sqlite3.Connection, uid: str) -> None:
     """Drop what is held or listed about a row that is gone here."""
     for table in ("sync_held", "sync_conflicts"):
+        # security-exempt: the table names are the literal tuple above; the uid is bound
         conn.execute(f"DELETE FROM {table} WHERE uid = ?", (uid,))
 
 
@@ -283,6 +284,7 @@ _SHARE_KEYS = ("peer", "seq", "batch", "share_id", "folder", "last_push", "last_
 def forget_share(conn: sqlite3.Connection) -> None:
     """Drop everything learnt from a shared folder; the uids stay, so a new one recognises the rows."""
     for table in _SHARE_TABLES:
+        # security-exempt: the table names are this module's literal _SHARE_TABLES
         conn.execute(f"DELETE FROM {table}")
     for key in _SHARE_KEYS:
         conn.execute("DELETE FROM sync_meta WHERE key = ?", (key,))

@@ -1,27 +1,5 @@
 {
   "version": 1,
   "entries": [
-    {"key": "semgrep:sql-built-from-values:src/quick_add.py:3fceb68b32ed", "file": "src/quick_add.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/history.py:06fab680dbfe", "file": "src/tasks/history.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/history.py:73583d0a6d06", "file": "src/tasks/history.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/queries.py:03c1b64a8ea1", "file": "src/tasks/queries.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/queries.py:44579bcde102", "file": "src/tasks/queries.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/queries.py:70e1473a9345", "file": "src/tasks/queries.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/queries.py:743b655abe66", "file": "src/tasks/queries.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/search.py:dbc879a12cab", "file": "src/tasks/search.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/shared_rows.py:54cfd31e9bf5", "file": "src/tasks/shared_rows.py"},
-    {"key": "semgrep:sql-built-from-values:src/tasks/shared_rows.py:af954d633e1d", "file": "src/tasks/shared_rows.py"},
-    {"key": "semgrep:sql-built-from-values:src/team_sync/materialise.py:21726d58f3a9", "file": "src/team_sync/materialise.py"},
-    {"key": "semgrep:sql-built-from-values:src/team_sync/state.py:11ab944ece59", "file": "src/team_sync/state.py"},
-    {"key": "semgrep:sql-built-from-values:src/team_sync/state.py:f7ef193a523e", "file": "src/team_sync/state.py"},
-    {"key": "semgrep:sql-built-from-values:src/team_sync/store.py:31342d21e657", "file": "src/team_sync/store.py"},
-    {"key": "semgrep:sql-built-from-values:src/team_sync/store.py:68ca8d739561", "file": "src/team_sync/store.py"},
-    {"key": "semgrep:sql-built-from-values:src/time_repo.py:02295dd85b50", "file": "src/time_repo.py"},
-    {"key": "semgrep:sql-built-from-values:src/time_repo.py:0c06685dbb97", "file": "src/time_repo.py"},
-    {"key": "semgrep:sql-built-from-values:src/time_repo.py:1b3f10b348c1", "file": "src/time_repo.py"},
-    {"key": "semgrep:sql-built-from-values:src/time_repo.py:4f8f681520da", "file": "src/time_repo.py"},
-    {"key": "semgrep:sql-built-from-values:src/time_repo.py:6d25cf276d57", "file": "src/time_repo.py"},
-    {"key": "semgrep:sql-built-from-values:src/time_repo.py:8c4bf755b4ad", "file": "src/time_repo.py"},
-    {"key": "semgrep:sql-built-from-values:src/time_repo.py:8eb5a6d72008", "file": "src/time_repo.py"}
   ]
 }

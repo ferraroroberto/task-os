@@ -45,6 +45,7 @@ def _checked(kind: str, values: dict[str, Any]) -> list[str]:
 
 def find_by_uid(conn: sqlite3.Connection, kind: str, uid: str) -> dict[str, Any] | None:
     """The local row carrying ``uid``, or ``None``."""
+    # security-exempt: the table comes from the fixed TABLES map; values are bound
     row = conn.execute(f"SELECT * FROM {TABLES[kind]} WHERE uid = ?", (uid,)).fetchone()
     return dict(row) if row is not None else None
 
@@ -80,6 +81,7 @@ def mark(conn: sqlite3.Connection, kind: str, row_id: int, field: str) -> None:
 
 def delete(conn: sqlite3.Connection, kind: str, row_id: int) -> None:
     """Delete one row; what hangs on it goes with it."""
+    # security-exempt: the table comes from the fixed TABLES map; values are bound
     conn.execute(f"DELETE FROM {TABLES[kind]} WHERE id = ?", (row_id,))
 
 
