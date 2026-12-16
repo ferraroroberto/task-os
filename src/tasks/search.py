@@ -265,6 +265,7 @@ def _closest(conn: sqlite3.Connection, terms: list[str]) -> tuple[dict[int, floa
 def _pick_closest(conn: sqlite3.Connection, alike: list[int]) -> list[int]:
     """Of ``alike`` (most alike first), the ``CLOSEST_LIMIT`` to list: the best
     ``CLOSEST_OPEN`` open tasks, then the most alike of the rest, same order kept."""
+    # security-exempt: CLOSED_SQL is the module constant of closed-status literals; values are bound
     still_open = {int(r[0]) for r in conn.execute(f"SELECT id FROM tasks WHERE status NOT IN ({CLOSED_SQL})")}
     kept = set([tid for tid in alike if tid in still_open][:CLOSEST_OPEN])
     rest = [tid for tid in alike if tid not in kept][: CLOSEST_LIMIT - len(kept)]

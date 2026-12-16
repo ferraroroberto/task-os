@@ -208,6 +208,7 @@ def _used_category_ids(conn: sqlite3.Connection, category_id: int | None = None)
     """The categories an entry or a running timer points at (only ``category_id``'s
     row, when given) — the ones :func:`delete_category` refuses."""
     where, args = ("WHERE category_id = ?", (category_id, category_id)) if category_id is not None else ("", ())
+    # security-exempt: the where clause is one of two literals; the id is bound
     return {int(r[0]) for r in conn.execute(
         f"SELECT category_id FROM time_entries {where} UNION SELECT category_id FROM time_timers {where}", args)}
 
@@ -246,19 +247,28 @@ def _check_pickable(conn: sqlite3.Connection, category_id: int) -> None:
         raise ValidationError(f"category {row['name']!r} is archived")
 
 
+# The tables _reorder renumbers, each with the column its siblings share: identifiers
+# cannot be bound, so they are held to this set.
+_REORDER_SCOPES = frozenset({("time_areas", None), ("time_categories", "area_id")})
+
+
 def _reorder(conn: sqlite3.Connection, table: str, scope: str | None, scope_id: int | None,
              item_id: int | None = None, position: int | None = None) -> None:
     """Put ``item_id`` at ``position`` (clamped; ``None`` = last) among its
     siblings and renumber them 0..n-1, so positions never collide or gap.
     No ``item_id`` = just renumber (the gap a category moved away leaves)."""
+    if (table, scope) not in _REORDER_SCOPES:
+        raise ValueError(f"no ordering for {table!r} by {scope!r}")
     where, args = (f"WHERE {scope} = ?", [scope_id]) if scope else ("WHERE 1", [])
     if item_id is not None:
         where += " AND id <> ?"
         args.append(item_id)
+    # security-exempt: table and scope are held to _REORDER_SCOPES; values are bound
     siblings = [r[0] for r in conn.execute(f"SELECT id FROM {table} {where} ORDER BY position, id", args)]
     if item_id is not None:
         index = len(siblings) if position is None else max(0, min(position, len(siblings)))
         siblings.insert(index, item_id)
+    # security-exempt: the table is held to _REORDER_SCOPES; values are bound
     conn.executemany(f"UPDATE {table} SET position = ? WHERE id = ?", [(i, sid) for i, sid in enumerate(siblings)])
 
 
@@ -385,6 +395,7 @@ def _entry_dict(r: sqlite3.Row) -> dict[str, Any]:
 
 
 def get_entry(conn: sqlite3.Connection, entry_id: int) -> dict[str, Any]:
+    # security-exempt: _ENTRY_SELECT is a module constant; the id is bound
     row = conn.execute(_ENTRY_SELECT + " WHERE e.id = ?", (entry_id,)).fetchone()
     if row is None:
         raise NotFound(f"entry {entry_id} not found (deleted meanwhile?)")
@@ -544,6 +555,7 @@ def list_entries(conn: sqlite3.Connection, *, names: Mapping[str, str], q: str |
         where = (" WHERE (lower(c.name) LIKE ? OR lower(a.name) LIKE ? OR lower(e.note) LIKE ? OR e.day LIKE ?"
                  + "".join(" OR e.person = ?" for _ in matching) + ")")
         args = [like, like, like, like, *matching]
+    # security-exempt: the where clause is literal text and ? placeholders; every value is bound
     total = conn.execute(
         "SELECT COUNT(*) FROM time_entries e JOIN time_categories c ON c.id = e.category_id "
         "JOIN time_areas a ON a.id = c.area_id" + where, args,
@@ -576,10 +588,12 @@ _TIMER_SELECT = (
 
 def list_timers(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Every running timer — at most one per person."""
+    # security-exempt: _TIMER_SELECT is a module constant
     return [dict(r) for r in conn.execute(_TIMER_SELECT + " ORDER BY t.started_at")]
 
 
 def _timer(conn: sqlite3.Connection, person: str) -> dict[str, Any] | None:
+    # security-exempt: _TIMER_SELECT is a module constant; the person is bound
     row = conn.execute(_TIMER_SELECT + " WHERE t.person = ?", (person,)).fetchone()
     return dict(row) if row else None
 

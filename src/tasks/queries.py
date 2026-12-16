@@ -75,6 +75,7 @@ def find_by_external_id(
     if table not in _EXTERNAL_ID_TABLES:
         raise ValueError(f"no external_id on {table!r}")
     return _row(
+        # security-exempt: the table is held to _EXTERNAL_ID_TABLES above; the value is bound
         conn.execute(f"SELECT * FROM {table} WHERE external_id = ?", (external_id,)).fetchone()
     )
 
@@ -669,11 +670,13 @@ def list_issue_refs(conn: sqlite3.Connection, provider: str | None = None) -> li
     if provider:
         sql += " WHERE r.provider = ?"
         params = (provider,)
+    # security-exempt: only literal clauses are appended; the provider is bound
     return _rows(conn.execute(sql + " ORDER BY r.repo, r.number", params).fetchall())
 
 
 def get_person(conn: sqlite3.Connection, person_id: int) -> dict[str, Any]:
     p = _require_person(conn, person_id)
+    # security-exempt: CLOSED_SQL is the module constant of closed-status literals; values are bound
     n = conn.execute(
         f"SELECT COUNT(*) FROM tasks WHERE person_id = ? AND status NOT IN ({CLOSED_SQL})",
         (person_id,),
@@ -803,6 +806,7 @@ def counts(conn: sqlite3.Connection) -> dict[str, int]:
     """Row counts per table — the health/summary readout."""
     out: dict[str, int] = {}
     for table in ("tasks", "people", "comments", "links", "activity", "issue_refs"):
+        # security-exempt: the table names are the literal tuple above
         out[table] = int(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
     return out
 

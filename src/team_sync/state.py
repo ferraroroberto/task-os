@@ -95,12 +95,14 @@ def nobodys(name: str, local: sqlite3.Row, shared: Any) -> bool:
 
 def load(conn: sqlite3.Connection, kind: str, uid: str) -> sqlite3.Row | None:
     """The local row with this uid, with what :func:`shared_fields` needs joined in."""
+    # security-exempt: _SQL holds this module's constant SELECTs; the uid is bound
     row: sqlite3.Row | None = conn.execute(f"{_SQL[kind]} WHERE c.uid = ?", (uid,)).fetchone()
     return row
 
 
 def load_all(conn: sqlite3.Connection, kind: str) -> list[sqlite3.Row]:
     """Every local row of a kind, oldest first."""
+    # security-exempt: _SQL holds this module's constant SELECTs
     return conn.execute(f"{_SQL[kind]} ORDER BY c.id").fetchall()
 
 

@@ -196,6 +196,7 @@ def resolve_parent(conn: sqlite3.Connection, ref: dict[str, Any] | None) -> dict
     needle = str(ref.get("title") or "").strip()
     if not needle:
         return None
+    # security-exempt: CLOSED_SQL is the module constant of closed-status literals; values are bound
     rows = conn.execute(
         f"""
         SELECT t.id, t.title,

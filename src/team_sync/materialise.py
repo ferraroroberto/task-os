@@ -70,6 +70,7 @@ class Materialiser:
         gone: list[tuple[str, str]] = []
         for kind in KINDS:
             table = shared_rows.TABLES[kind]
+            # security-exempt: the table comes from the fixed TABLES map; values are bound
             here = {r["uid"] for r in tx.execute(f"SELECT uid FROM {table} WHERE uid IS NOT NULL").fetchall()}
             for r in tx.execute("SELECT uid, task_uid FROM sync_rows WHERE kind = ?", (kind,)).fetchall():
                 alive = found.alive(kind, r["uid"], r["task_uid"])

@@ -78,6 +78,7 @@ def _changes(
 ) -> list[dict[str, Any]]:
     """Every activity row and comment by ``actors`` matching ``where`` (over ``day``), newest first."""
     marks = ",".join("?" for _ in actors)
+    # security-exempt: marks are ? placeholders and `where` is this module's own literal; values are bound
     activity = conn.execute(
         f"""
         SELECT a.id, a.task_id, a.ts, a.actor, a.field, a.old_value, a.new_value,
@@ -87,6 +88,7 @@ def _changes(
         """,
         (*actors, *args),
     ).fetchall()
+    # security-exempt: marks are ? placeholders and `where` is this module's own literal; values are bound
     comments = conn.execute(
         f"""
         SELECT c.id, c.task_id, c.ts, c.author AS actor, 'comment' AS field,
