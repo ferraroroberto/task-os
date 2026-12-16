@@ -31,6 +31,35 @@ document.addEventListener('click', function (ev) {
 """
 
 
+# Renames the folder pill and measures it in one script turn: the resize can
+# redraw the drawer, which would put the short name back between two calls.
+_MEASURE_LONG_FOLDER = """() => {
+  const row = document.querySelector('#taskDrawer .prop-links');
+  const chip = row.querySelector('a.drawer-folder-chip');
+  const label = chip.querySelector('.chip-label');
+  label.textContent = 'a-folder-name-long-enough-to-truncate-in-a-narrow-window';
+  const c = chip.getBoundingClientRect();
+  const h = chip.nextElementSibling.getBoundingClientRect();
+  return {
+    truncated: label.scrollWidth > label.clientWidth, hintWidth: h.width,
+    gap: h.left - c.right, centreOff: (h.top + h.height / 2) - (c.top + c.height / 2),
+    lefts: Array.from(row.querySelectorAll('.prop-val .chip'), (e) => Math.round(e.getBoundingClientRect().left)),
+  };
+}"""
+
+
+def _assert_folder_key_beside_chip(page: Page) -> None:
+    """A folder name long enough to truncate, in a narrow window: the `E` hint
+    stays on the pill's line, right of it, and the pills share one left edge."""
+    size = page.viewport_size
+    page.set_viewport_size({"width": 390, "height": _PHONE_H})
+    m = page.evaluate(_MEASURE_LONG_FOLDER)
+    assert m["truncated"] and m["hintWidth"] > 0, m
+    assert m["gap"] >= 0 and abs(m["centreOff"]) <= 2, m
+    assert len(set(m["lefts"])) == 1, m
+    page.set_viewport_size(size)
+
+
 def walk_drawer_e_opens_folder(page: Page, base: str) -> None:
     """With a task open the keys act on it: `e` opens its folder (typed in a
     field it is a letter), `2` `3` set its status, `t` its due date, `p` its
@@ -41,6 +70,7 @@ def walk_drawer_e_opens_folder(page: Page, base: str) -> None:
     drawer = page.locator("#taskDrawer")
     expect(drawer.locator("#drawerTitle")).to_have_value("Kitchen")
     expect(drawer.locator(".prop-links a.drawer-folder-chip")).to_be_visible()
+    _assert_folder_key_beside_chip(page)
     page.evaluate(_RECORD_FOLDER_OPENS)
 
     # typing in a field types the letter and opens nothing

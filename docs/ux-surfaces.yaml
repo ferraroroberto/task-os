@@ -801,7 +801,7 @@ surfaces:
         URL sits in a comment is left out here, since the thread shows it; nothing stored changes, and
         the link editor below still lists them all), each opening on one click; an
         AI-conversation URL wears the bot chip; a folder chip is a `taskos://` link opened by the
-        per-PC opener (the phone shows the path to copy). Pills are taller here than elsewhere, so wrapped lines sit close together on 44px targets. **+** (or `l`) unfolds the **Folder**
+        per-PC opener (the phone shows the path to copy). Pills stack one per line from one left edge, taller here than elsewhere for 44px targets; with a mouse or trackpad the folder pill carries its `E` key hint on its right, and a long folder name truncates. **+** (or `l`) unfolds the **Folder**
         editor (typed ref, **Find in folder index**, or on the PC itself **From Explorer window**)
         and the link editor (label edit, remove, **Add link**) under the group.
     links:

@@ -104,7 +104,7 @@ function dueRow(ctx, t) {
   input.dataset.field = 'due';
   input.dataset.date = t.due || '';
   input.value = shown;
-  input.placeholder = 'No date · type tomorrow, fri, 2026-09-01';
+  input.placeholder = 'No date · type fri, tomorrow';
   input.setAttribute('aria-label', 'Due date');
   input.addEventListener('focus', function () { input.select(); });
   input.addEventListener('keydown', function (ev) {
@@ -145,7 +145,10 @@ function linksRow(ctx, t) {
     const chip = folderChip(t);
     chip.classList.add('drawer-folder-chip');   // the one the `e` key follows
     chip.setAttribute('aria-keyshortcuts', 'E');
-    pills.append(chip, keyHint('E'));
+    const group = document.createElement('span');
+    group.className = 'drawer-folder-group';     // the hint never wraps away from its chip
+    group.append(chip, keyHint('E'));
+    pills.appendChild(group);
   }
   let issueHref = null;
   if (t.issue_ref) {
