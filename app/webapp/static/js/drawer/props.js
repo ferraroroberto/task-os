@@ -104,7 +104,7 @@ function dueRow(ctx, t) {
   input.dataset.field = 'due';
   input.dataset.date = t.due || '';
   input.value = shown;
-  input.placeholder = 'No date · type tomorrow, fri, 2026-09-01';
+  input.placeholder = 'No date · type fri, tomorrow';
   input.setAttribute('aria-label', 'Due date');
   input.addEventListener('focus', function () { input.select(); });
   input.addEventListener('keydown', function (ev) {
