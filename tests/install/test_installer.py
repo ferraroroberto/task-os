@@ -377,7 +377,7 @@ def test_only_a_token_counts_as_signed_in_because_a_password_just_unlocks_one(
     config = root / "config" / "config.json"
     _write(config, {"auth": {"token": ""}})
     assert checklist.check_signin(root).state == "missing"  # neither
-    password.set_password("4321")
+    password.set_password("43214321")
     alone = checklist.check_signin(root)
     assert alone.state == "missing" and "gen_token.py" in alone.detail  # a password with no token
     _write(config, {"auth": {"token": "a-token"}})
