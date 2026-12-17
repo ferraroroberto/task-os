@@ -25,6 +25,7 @@ from typing import Any
 from src import password
 from src.features import features_block, off_keys, on_keys
 from src.members.people import IMPLICIT_PERSON, Person, resolve_you
+from src.remote_bind import remote_access_enabled
 from src.runtime import files as runtime_files
 from src.runtime.checkout import is_linked_worktree
 from src.settings.digest import (
@@ -243,6 +244,8 @@ class AppConfig:
     port: int = DEFAULT_PORT
     # hypercorn serves HTTP/2 over the certificate; uvicorn is the HTTP/1.1 fallback.
     server: str = "hypercorn"
+    # On unless the config turns it off: src/remote_bind.py decides what that means for the bind.
+    remote_access: bool = True
     issues: IssuesConfig = field(default_factory=IssuesConfig)
     placeholders: dict[str, str] = field(default_factory=dict)
     web_roots: dict[str, str] = field(default_factory=dict)
@@ -611,6 +614,7 @@ def load_config(path: Path | None = None) -> AppConfig:
         site=str(raw.get("site", "home")),
         port=_port(raw.get("port", DEFAULT_PORT)),
         server=_server(raw.get("server")),
+        remote_access=remote_access_enabled(raw),
         issues=IssuesConfig(
             provider=str(issues.get("provider", "github")),
             owner=str(issues.get("owner", "")),

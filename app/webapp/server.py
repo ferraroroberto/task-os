@@ -143,7 +143,7 @@ from src.archive_batch import ArchiveBatchService, ArchiveError
 from src.auth import AuthMiddleware
 from src.backup import BackupScheduler
 from src.calendar_lane import CalendarService
-from src.certs import cert_paths
+from src.certs import running_bind_state
 from src.compression import StreamSafeGZipMiddleware
 from src.config import AppConfig, load_config
 from src.db import db_path, init_db, usage_db_path
@@ -278,8 +278,8 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
             logger.warning("⚠️ team mode: on, but teammates cannot sign in — it needs both a token and a team password (scripts/set_team_password.py)")
         else:
             logger.info("👥 team mode: on — %d people to pick from at /login", len(team.people))
-    if cert_paths() is None:
-        logger.warning("⚠️ https: no webapp/certificates/{cert,key}.pem — the launcher serves plain HTTP; run scripts/gen_tailscale_cert.py")
+    if running_bind_state() is None:
+        logger.info("ℹ️ remote access: bind state not reported — this process was not started by the launcher")
     # Background thread: a cold build downloads esbuild, so start-up never waits on it.
     if app.state.js_bundle is not None:
         app.state.js_bundle.start()

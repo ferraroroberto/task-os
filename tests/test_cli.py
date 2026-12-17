@@ -333,7 +333,7 @@ def test_seeded_show_and_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, c
 
 
 #: The one shape ``tasks mirror status --json`` emits, whatever the transport.
-STATUS_KEYS = {"https", "auth", "mirror", "backup", "folders", "capture", "voice",
+STATUS_KEYS = {"https", "remote", "auth", "mirror", "backup", "folders", "capture", "voice",
                "enrich", "ai", "archive", "calendar", "opener", "placeholders", "author"}
 
 
@@ -362,6 +362,8 @@ def test_local_status_reports_request_only_facts_as_unknown(
     assert set(st) == STATUS_KEYS
     assert st["https"] == cli.UNKNOWN and st["https"] is not False
     assert st["auth"]["client"] == cli.UNKNOWN
+    # the bind belongs to a running process; offline there is none to ask, and "no restart needed" is not known either
+    assert st["remote"] == {"state": cli.UNKNOWN, "hint": "", "restart_needed": None}
     # everything else is a property of the install, so it is answered for real
     assert st["auth"]["enabled"] is False and st["auth"]["password"] is False
     assert isinstance(st["placeholders"], dict)

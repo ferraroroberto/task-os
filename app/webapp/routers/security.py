@@ -8,8 +8,9 @@ to this app.
 
 Both are the install owner's alone (``require_owner_password``). A save with no
 ``auth.token`` yet makes one, into the config file the app loaded, and the
-running app takes it at once. Sign-ins read the hash on every attempt, so no
-restart is ever needed.
+running app takes it at once. Sign-ins read the hash on every attempt, so a
+restart is needed only for an app that started on loopback for want of a
+password (``src/remote_bind.py``): the save then answers ``restart_needed``.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from dataclasses import replace
 from fastapi import APIRouter, FastAPI
 
 from app.webapp.routers._helpers import require_owner_password
+from app.webapp.routers.auth import remote_status
 from src.config import CONFIG_SAMPLE_PATH, load_config, save_auth
 from src.security_routes import security_router
 
@@ -50,7 +52,8 @@ def password_router(app: FastAPI) -> APIRouter:
 
     return security_router(
         guard=require_owner_password,
-        restart_needed=lambda: False,
+        # A password set after the app started on loopback for want of one needs a restart to open it to the phone.
+        restart_needed=lambda: remote_status(app.state.config)["restart_needed"],
         # The owner's older hash in the config file still signs in until a new one is stored.
         legacy=lambda: app.state.config.auth.password_hash,
         read_access_token=read_access_token,

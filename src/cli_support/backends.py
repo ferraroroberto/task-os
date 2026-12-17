@@ -410,10 +410,11 @@ class LocalBackend:
     def status(self) -> dict[str, Any]:
         """The full ``GET /api/status`` key set, assembled offline.
 
-        Two of those keys describe the **request** rather than the install:
-        ``https`` is the scheme the caller's connection arrived on, and
-        ``auth.client`` is how ``AuthMiddleware`` classified that connection.
-        With the app down there is no connection, so both are reported as
+        Three of those keys describe the **running process** or the **request**
+        rather than the install: ``https`` is the scheme the caller's connection
+        arrived on, ``auth.client`` is how ``AuthMiddleware`` classified that
+        connection, and ``remote`` is the bind the running webapp started on.
+        With the app down there is no connection and no process, so all three are reported as
         :data:`UNKNOWN` — never omitted (a missing key reads to a consumer as
         "plain HTTP", which is an answer this process did not establish) and
         never inferred from the config (``src/certs.py`` knows what the *next*
@@ -440,6 +441,7 @@ class LocalBackend:
         placeholders = dict(config.placeholders)
         return {
             "https": UNKNOWN,
+            "remote": {"state": UNKNOWN, "hint": "", "restart_needed": None},
             "auth": {
                 "enabled": config.auth.enabled,
                 "password": bool(config.auth.owner_password_hash),

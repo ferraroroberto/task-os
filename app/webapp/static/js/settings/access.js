@@ -38,12 +38,26 @@ function meRow(me) {
   return accessRow('Signed in as', null, me.name);
 }
 
+// What the app is listening on, as the launcher chose it (src/remote_bind.py): the server's own
+// sentence for the state. A process no launcher started reports none — its own "unknown", never a guess.
+function remoteRow(remote) {
+  if (!remote || remote.state === 'unknown') return accessRow('Remote access', null, 'unknown — this process did not report how it was started');
+  return accessRow('Remote access', ['tailnet', 'self-signed'].includes(remote.state), remote.hint);
+}
+
+function httpsText(st) {
+  if (!st.https) return 'off — plain HTTP, this PC only';
+  const cert = { tailnet: 'on — Tailscale certificate', 'self-signed': 'on — self-signed certificate (tap Proceed once in the browser)' }[st.remote && st.remote.state];
+  return cert || 'on';
+}
+
 export function renderAccessCard(ctx, st, team, me) {
   const client = { loopback: 'this PC', token: 'signed in', team: 'team member', public: 'public', denied: 'denied' }[st.auth.client] || st.auth.client;
   ctx.els.accessClient.textContent = client;
   ctx.els.accessRows.replaceChildren(
     ...meRow(me),
-    ...accessRow('HTTPS', st.https, st.https ? 'on — Tailscale certificate' : 'off — plain HTTP (run scripts/gen_tailscale_cert.py)'),
+    ...remoteRow(st.remote),
+    ...accessRow('HTTPS', st.https, httpsText(st)),
     ...accessRow('Access token', st.auth.enabled, st.auth.enabled ? 'configured — other devices sign in at /login' : 'not set — only this PC can use the app (setting a password creates it)'),
     ...teamRow(team),
   );

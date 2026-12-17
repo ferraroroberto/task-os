@@ -2,18 +2,28 @@
 
 ## Phone access & auth
 
-The phone reaches the same app over **Tailscale**, as an installed PWA. Three pieces, all optional for a PC-only install:
+The phone reaches the same app by this PC's address, as an installed PWA when the certificate is trusted. Remote access is on unless `config/config.json` sets `"remote_access": false`, and the one rule that follows from it is the fleet's, the vendored `src/remote_bind.py`, which both spawn points (the tray's `manager.py` and `scripts/launcher.py webapp`; `scripts/webapp.bat` is a wrapper over the latter) ask through `src/certs.py::resolve_app_bind`:
 
-**1. HTTPS — a real certificate for the tailnet name.** Once per tailnet, enable *HTTPS Certificates* in the Tailscale admin console (DNS page). Then, on the host:
+| State | When | Listens | Settings says |
+| --- | --- | --- | --- |
+| `no-password` | remote access on, no owner password (or no access token) yet | `127.0.0.1`, plain HTTP | *Set a password to open this from your phone.* |
+| `tailnet` | a password and token set, and a certificate in `webapp/certificates/` that the rule did not make | every interface, HTTPS, that certificate | *Reachable from your phone over HTTPS; other devices sign in.* |
+| `self-signed` | a password and token set, and no certificate | every interface, HTTPS, a self-signed leaf the rule makes once in that folder | *Reachable from your phone by this PC's address over HTTPS; the browser warns once about the certificate, tap Proceed. Other devices sign in.* |
+| `no-cert` | a password and token set, but the pair is unreadable, half there, or could not be made | `127.0.0.1`, plain HTTP | the certificate could not be created; see the app log |
+| `off` | `"remote_access": false` | `127.0.0.1`, plain HTTP | *Remote access is off: this app opens on this PC only.* |
+
+The app is never reachable from another device without sign-in: until the password is set it stays on loopback. Setting it in Settings → **Security** → **Password** (below) tells the sheet that a restart opens the app to the phone (`tray.bat --restart`); the state is fixed when the app starts, and Settings → **Phone access** → **Remote access** reports the one the running process started on (*unknown* when no launcher reported one). `GET /api/status` carries it as `remote: {state, hint, restart_needed}`.
+
+**1. HTTPS — a certificate for the PC's address.** With no certificate the rule makes a self-signed leaf (`webapp/certificates/{cert,key}.pem`, gitignored, valid about a year, naming this PC's host name, its IPv4 addresses and loopback), reuses it, and replaces it only inside its last 30 days. A phone opens `https://<the PC's address>:8448`, the browser warns once, and **Proceed** continues. An untrusted certificate blocks installing the PWA and its service worker, so where there is a tailnet the tailnet certificate stays preferred: once per tailnet, enable *HTTPS Certificates* in the Tailscale admin console (DNS page), then on the host
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py     # tailscale cert → webapp/certificates/{cert,key}.pem
 tray.bat --restart
 ```
 
-`gen_tailscale_cert.py` (copied from `project-scaffolding` and adapted here — copy-to-adapt, not vendor-verbatim) detects this machine's MagicDNS name and asks `tailscale cert` for a Let's Encrypt leaf — trusted by every device on the tailnet, **zero per-device trust steps**. With the pair present the launcher (the tray's `manager.py` and `scripts/launcher.py webapp` — the two spawn points; `scripts/webapp.bat` is a wrapper over the latter) serves **`https://<your-host>.ts.net:8448`**; without it the app serves plain HTTP and says so loudly in the log and in `GET /api/status` (`https: false`). The leaf lives ~90 days: every launcher runs `gen_tailscale_cert.py --check` **before uvicorn binds**, which renews a `.ts.net` cert expiring within ~30 days and never blocks a start. `localhost` is not in the cert — the tray's **Open task-os** / **Copy URL** use the `.ts.net` name (it resolves on the host too), the restart probe uses loopback and skips verification.
+`gen_tailscale_cert.py` (copied from `project-scaffolding` and adapted here — copy-to-adapt, not vendor-verbatim) detects this machine's MagicDNS name and asks `tailscale cert` for a Let's Encrypt leaf — trusted by every device on the tailnet, **zero per-device trust steps** — and the app then serves **`https://<your-host>.ts.net:8448`**. A pair in that folder that the rule did not make is never touched. The leaf lives ~90 days: every launcher runs `gen_tailscale_cert.py --check` **before the bind**, which renews a `.ts.net` cert expiring within ~30 days, leaves a self-signed one alone and never blocks a start. `localhost` is not in a tailnet certificate — the tray's **Open task-os** / **Copy URL** use the `.ts.net` name when it is served (it resolves on the host too), the restart probe uses loopback and skips verification.
 
-**2. Who may call the API.** Loopback (this PC — the browser on it, the tray, the `tasks` CLI, the restart probe) is the owner and needs nothing. **Any other client must present the bearer token**, either as `Authorization: Bearer <token>` (scripts, an LLM on another machine) or as the `taskos_token` cookie the sign-in page sets. With no token configured — the committed sample — the gate is **closed**: non-loopback gets `401` on `/api/*` and is sent to `/login`, which explains what to run.
+**2. Who may call the API.** Loopback (this PC — the browser on it, the tray, the `tasks` CLI, the restart probe) is the owner and needs nothing. **Any other client — a phone by the PC's own LAN address included — must present the bearer token**, either as `Authorization: Bearer <token>` (scripts, an LLM on another machine) or as the `taskos_token` cookie the sign-in page sets. With no token configured — the committed sample — the gate is **closed**: non-loopback gets `401` on `/api/*` and is sent to `/login`, which explains what to run.
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts\gen_token.py                # writes auth.token into config/config.json (created from the sample if missing)
@@ -39,12 +49,12 @@ Both refuse an id that is not a member, and the owner's id (whose token is the p
 
 **Owners and the live migration.** Schema v20 adds `tasks.owner` when the tray restarts on that build. Rehearse it first — `scripts/migrate_dry_run.py --db <path to tasks.db>` opens the database read-only, copies it with the SQLite backup API, migrates only the copy and prints each table's row count before → after, whether the existing content is identical, whether the source's mtime moved, and how many tasks have no owner (counts only, never a title; exit 0 means restart away — it works for any later schema step too). Tasks that are really the other member's can be handed over in one pass by the contact they are about: `scripts/assign_owner.py --person-id <contact id> --to <member id>` prints how many it would change and writes nothing; `--apply` writes, through the repo layer, so each change is an activity row.
 
-**3. Sign in and install.** On the phone (Tailscale connected) open `https://<your-host>.ts.net:8448` → the sign-in card → paste the token or type the password → this device stays signed in for **90 days** (HttpOnly cookie, `Secure` over HTTPS). Then:
+**3. Sign in and install.** On the phone open `https://<your-host>.ts.net:8448` (or the PC's address, after Proceed) → the sign-in card → paste the token or type the password → this device stays signed in for **90 days** (HttpOnly cookie, `Secure` over HTTPS). Then:
 
 - **iOS (Safari):** Share → **Add to Home Screen** — the app launches full-screen (`display: standalone`), lands on **Today**, keeps the bottom pill above the home indicator.
 - **Android (Chrome):** page menu → **Install app**.
 
-Settings → **Security** → **Phone access** shows what this connection is (`this PC` · `signed in`), **Signed in as <name>** once the install has two or more members, whether HTTPS and the token are on, and a **Sign out on this device** button when signed in with the cookie.
+Settings → **Security** → **Phone access** shows what this connection is (`this PC` · `signed in`), **Signed in as <name>** once the install has two or more members, the **Remote access** state above, whether HTTPS (and which certificate) and the token are on, and a **Sign out on this device** button when signed in with the cookie.
 
 **What stays public** on any client: the static assets under `/static/` (the manifest and icons a phone needs before it can sign in), `/healthz`, `/api/version` (the build-identity contract), the `/login` page and `/api/login` itself. Everything else under `/api/` is gated; a page request from a signed-out phone redirects to `/login?next=…` and comes back where it started.
 
