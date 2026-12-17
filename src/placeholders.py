@@ -19,6 +19,14 @@ token — ``E:/onedrive/house`` → ``{onedrive}/house``. Paths are compared and
 returned with forward slashes (the folder index and the config use them; the
 opener flips them for Explorer).
 
+A path no configured value prefixes may still come from **another PC**: one
+under a Windows user profile (``C:/Users/<anyone>/…``) folds to
+``C:/Users/{user}/…`` — ``{user}`` is the user *name*, which each opener
+expands from ``%USERNAME%`` — and one whose first folder under the profile is a
+SharePoint sync root folds to ``{sharepoint:<name>}/…`` (see
+:func:`_profile_ref`). The shared profiles (``Public``, ``Default``) stay as
+they are: they name the same folder on every PC.
+
 Unknown tokens are left verbatim and reported in ``unresolved`` — an
 unestablished fact is its own visible state, never a silently wrong path.
 
@@ -40,6 +48,11 @@ OPENER_SCHEME = "taskos"
 _TOKEN_START = "{"
 _PLACEHOLDER_RE = re.compile(r"\{([A-Za-z0-9_:.-]+)\}")
 _LEADING_TOKEN_RE = re.compile(r"^\{([A-Za-z0-9_:.-]+)\}(?:/(.*))?$")
+_PROFILE_RE = re.compile(r"^([A-Za-z]:)/Users/([^/]+)(?:/(.*))?$", re.IGNORECASE)
+_SHARED_PROFILES = frozenset({"public", "default", "default user", "all users"})
+_SHAREPOINT_PREFIX = "sharepoint:"
+#: OneDrive names a library's sync root ``<Tenant> - <Library>``.
+_SYNC_ROOT_SEP = " - "
 
 
 def resolve_placeholders(value: str, placeholders: Mapping[str, str]) -> str:
@@ -180,6 +193,61 @@ def to_ref(path: str, placeholders: Mapping[str, str]) -> str:
             best_len = candidate_len
             best_name = name
     if not best_name:
-        return p
+        return _profile_ref(p, placeholders) or p
     rest = p[best_len:].lstrip("/")
     return _TOKEN_START + best_name + "}" + ("/" + rest if rest else "")
+
+
+def _sync_root_tails(placeholders: Mapping[str, str]) -> list[tuple[list[str], str]]:
+    """Each ``sharepoint:<name>`` value as the folder segments it starts with
+    under any profile, longest first.
+
+    A value under a profile contributes its path below the profile; any other
+    contributes its last two segments (``<Tenant>/<Library>``) and, when it reads
+    ``<Tenant> - <Library>``, its last one. A bare last segment such as
+    ``Documents`` would also name the profile's own folder, so it never counts.
+    """
+    tails: list[tuple[list[str], str]] = []
+    for name, value in placeholders.items():
+        if not name.startswith(_SHAREPOINT_PREFIX):
+            continue
+        v = normalize_path(str(value or ""))
+        m = _PROFILE_RE.match(v)
+        segs = [x for x in (m.group(3) if m else v).split("/") if x]
+        if m:
+            candidates = [segs]
+        else:
+            candidates = [segs[-2:]] if len(segs) > 2 else []
+            if segs and _SYNC_ROOT_SEP in segs[-1]:
+                candidates.append(segs[-1:])
+        tails.extend((c, name) for c in candidates if c)
+    return sorted(tails, key=lambda t: len(t[0]), reverse=True)
+
+
+def _profile_ref(path: str, placeholders: Mapping[str, str]) -> str | None:
+    """A path under any PC's user profile → its portable ref, or ``None``.
+
+    The first folders below the profile that match a configured SharePoint sync
+    root (:func:`_sync_root_tails`, or a ``<Tenant> - <name>`` folder for a
+    ``sharepoint:<name>`` placeholder) become that token; anything else keeps
+    the drive and ``Users`` and swaps the user name for ``{user}``.
+    """
+    m = _PROFILE_RE.match(path)
+    if not m or m.group(2).casefold() in _SHARED_PROFILES:
+        return None
+    segs = [x for x in (m.group(3) or "").split("/") if x]
+    low = [x.casefold() for x in segs]
+    for tail, name in _sync_root_tails(placeholders):
+        if low[: len(tail)] == [x.casefold() for x in tail]:
+            return _token_ref(name, segs[len(tail):])
+    if low:
+        for name in placeholders:
+            library = name[len(_SHAREPOINT_PREFIX):] if name.startswith(_SHAREPOINT_PREFIX) else ""
+            if library and low[0].endswith((_SYNC_ROOT_SEP + library).casefold()):
+                return _token_ref(name, segs[1:])
+    return _token_ref("user", segs, base=m.group(1) + "/Users/")
+
+
+def _token_ref(name: str, rest: list[str], *, base: str = "") -> str:
+    """``base`` + ``{name}`` + the remaining segments, slash-joined."""
+    return base + _TOKEN_START + name + "}" + "".join("/" + seg for seg in rest)

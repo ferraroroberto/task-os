@@ -18,6 +18,9 @@
  *                             attaching, `opts.onClose()` lets the caller keep
  *                             its own open/closed flag in step.
  *
+ *   foldNote(typed, stored)   tells the person what a pasted path was stored
+ *                             as, and when it still opens on one PC only.
+ *
  *   takeExplorerFolder(input, button, note?)   the front File Explorer
  *                             window's folder into a folder field (the PC only).
  *
@@ -45,11 +48,25 @@ export async function resolveFolderRef(value) {
   if (/^\{/.test(value)) return value;
   try {
     const r = await api('/api/resolve', { method: 'POST', body: { ref: value } });
-    if (r.ref !== value) toast('Stored as ' + r.ref, 'info');
+    foldNote(value, r.ref);
     return r.ref;
   } catch (err) {
     toast(err.message || 'Could not resolve the path', 'error');
     return undefined;
+  }
+}
+
+/** After the server folded a pasted path: say what was stored, and when no
+ *  placeholder covers it, that it opens only where that exact path exists —
+ *  never a silent one-PC ref.
+ *  @param {string} typed   what the person entered
+ *  @param {string} stored  the ref the server keeps */
+export function foldNote(typed, stored) {
+  if (/^[A-Za-z]:[\\/]/.test(stored) && !/\{/.test(stored)) {
+    toast('Stored as ' + stored + ' — it opens only on a PC where that exact path exists. '
+      + 'A placeholder for it in config.placeholders and the opener.env line of the same name make it open on every PC.', 'info');
+  } else if (stored !== typed) {
+    toast('Stored as ' + stored, 'info');
   }
 }
 

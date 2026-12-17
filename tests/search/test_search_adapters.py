@@ -22,6 +22,7 @@ from src.config import load_config
 from src.issue_sync import IssueSyncService
 from src.issues.base import IssueInfo
 from src.issues.fake import FakeProvider
+from src.placeholders import to_ref
 from src.search import KINDS, FederatedSearch, Hit, build_federated, parse_kinds
 from src.search.base import mark_terms
 from src.search.emails_adapter import EmailsAdapter
@@ -169,9 +170,9 @@ def test_emails_adapter_hits_refs_and_marks(client_fe: FolderExplorerClient, od:
     assert "[kitchen]" in hits[1].to_dict()["snippet"]
     assert [h.title for h in a.search("fence tuesday", 10)] == ["Fence repair — availability next week"]
     assert a.search("fence passport", 10) == []
-    # a path outside every placeholder stays absolute
+    # a path outside every placeholder stays absolute, but for a user profile's name (#1074)
     bare = EmailsAdapter(client_fe, {})
-    assert bare.search("water", 10)[0].ref == od.as_posix() + "/mail/admin/2026-08-05 Water bill.msg"
+    assert bare.search("water", 10)[0].ref == to_ref(od.as_posix() + "/mail/admin/2026-08-05 Water bill.msg", {})
     assert len(a.search("mail", 2)) <= 2
     assert a.availability() == ("ok", None, "6 mail(s)")
 

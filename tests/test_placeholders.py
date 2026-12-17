@@ -50,6 +50,54 @@ def test_to_ref_longest_prefix_wins_and_segment_boundary() -> None:
     assert to_ref("", PH) == ""
 
 
+def test_to_ref_folds_a_path_from_another_pcs_profile() -> None:
+    """#1074: a path pasted on another PC sits under that PC's user name, which
+    no value of this server prefixes. ``{user}`` is the name each opener
+    expands, so the profile folds to ``<drive>:/Users/{user}``."""
+    assert to_ref(r"C:\Users\someone\Projects\garden", PH) == "C:/Users/{user}/Projects/garden"
+    assert to_ref("c:/users/someone", PH) == "c:/Users/{user}"
+    # the shared profiles name the same folder on every PC
+    assert to_ref("C:/Users/Public/Documents/x", PH) == "C:/Users/Public/Documents/x"
+    # not a profile: no fold, and the segment rule holds for "Users" too
+    assert to_ref("C:/Users2/someone/x", PH) == "C:/Users2/someone/x"
+    # a configured value still wins over the profile fold
+    assert to_ref("C:/Users/sam/x", {"home": "C:/Users/sam"}) == "{home}/x"
+
+
+def test_to_ref_folds_a_sharepoint_sync_root_under_any_profile() -> None:
+    """#1074: OneDrive syncs a library to ``<profile>/<Tenant> - <Library>`` or
+    ``<profile>/<Tenant>/<Library>``; under any user name that folds to the
+    ``{sharepoint:<name>}`` this server configures for it."""
+    ph = {"user": "sam",
+          "sharepoint:docs": "C:/Users/sam/Contoso - Docs",
+          "sharepoint:docs-team": "C:/Users/sam/Contoso - Docs/Team",
+          "sharepoint:plans": "E:/sync/Contoso/Plans",
+          "sharepoint:wiki": "E:/sync/Contoso - Wiki"}
+    assert to_ref(r"C:\Users\someone\Contoso - Docs\Board\2026", ph) == "{sharepoint:docs}/Board/2026"
+    # longest sync root wins
+    assert to_ref("C:/Users/someone/contoso - docs/team/x", ph) == "{sharepoint:docs-team}/x"
+    # a value off the profile matches on its <Tenant>/<Library> tail …
+    assert to_ref("C:/Users/someone/Contoso/Plans/q1", ph) == "{sharepoint:plans}/q1"
+    # … and on a <Tenant> - <Library> folder alone
+    assert to_ref("C:/Users/someone/Contoso - Wiki", ph) == "{sharepoint:wiki}"
+    # segment boundary: a longer folder name is not the sync root
+    assert to_ref("C:/Users/someone/Contoso - Docs2/x", ph) == "C:/Users/{user}/Contoso - Docs2/x"
+    # a library configured by name only: <Tenant> - <name>
+    assert to_ref("C:/Users/someone/Fabrikam - Notes/a", {"sharepoint:notes": "X:/elsewhere"}) == "{sharepoint:notes}/a"
+    # a bare last segment such as "Documents" never names a sync root
+    assert to_ref("C:/Users/someone/Documents/a", {"sharepoint:d": "E:/sync/Documents"}) == "C:/Users/{user}/Documents/a"
+
+
+def test_existing_refs_and_configured_paths_fold_as_before() -> None:
+    assert to_ref("{sharepoint:docs}/plans", PH) == "{sharepoint:docs}/plans"
+    assert to_ref("C:/Users/{user}/x", PH) == "C:/Users/{user}/x"
+    assert to_ref(r"E:\onedrive\Tenant\docs - Documents\plans", PH) == "{sharepoint:docs}/plans"
+
+
+def test_a_folded_profile_ref_resolves_on_this_server() -> None:
+    assert resolve("C:/Users/{user}/Projects", PH).path == "C:/Users/sam/Projects"
+
+
 def test_normalize_and_is_ref_and_url() -> None:
     assert normalize_path("E:\\\\x\\\\y\\") == "E:/x/y"
     assert normalize_path("E:") == "E:/" and normalize_path("E:/") == "E:/"
@@ -126,6 +174,9 @@ def test_api_resolve_ref_and_path(client: TestClient) -> None:
     # an absolute path folds back onto the placeholder — the portable form the drawer stores
     r = client.post("/api/resolve", json={"ref": "E:\\onedrive\\house\\kitchen"}).json()
     assert r["ref"] == "{onedrive}/house/kitchen" and r["path"] == "E:/onedrive/house/kitchen"
+    # one under another PC's profile folds onto {user}, which that PC's opener expands
+    r = client.post("/api/resolve", json={"ref": r"C:\Users\someone\Projects"}).json()
+    assert r["ref"] == "C:/Users/{user}/Projects" and r["path"] == "C:/Users/sam/Projects"
     r = client.post("/api/resolve", json={"ref": "{sharepoint:nope}/x"}).json()
     assert r["resolved"] is False and r["unresolved"] == ["sharepoint:nope"]
     assert client.post("/api/resolve", json={}).status_code == 422

@@ -112,4 +112,5 @@ from src.tasks.schema import (
     set_folder_resolver,
     set_folder_web_resolver,
     set_members,
+    set_path_fold,
 )

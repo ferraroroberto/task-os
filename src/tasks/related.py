@@ -28,6 +28,7 @@ from src.tasks.schema import (
     _require_task,
     _row,
     _touched,
+    fold_path,
 )
 
 logger = logging.getLogger(__name__)
@@ -230,15 +231,17 @@ _AI_URL_RE = re.compile(
 
 
 _ISSUE_URL_RE = re.compile(r"github\.com/[^/]+/[^/]+/issues/\d+")
+#: A drive-letter path; the opener refuses a ref that names another computer, so a share stays a web link.
+_LOCAL_PATH_RE = re.compile(r"^[A-Za-z]:[\\/]")
 
 
 def infer_link_kind(url: str) -> str:
     """The ``kind`` a link is stored under when the caller names none — the
     one rule for the drawer, quick-add, the CLI and any script: a
-    ``{placeholder}`` ref is a folder, ``mailto:`` an email, a known AI chat
+    ``{placeholder}`` ref or a drive-letter path is a folder, ``mailto:`` an email, a known AI chat
     host an AI conversation, a GitHub issue URL an issue, else web."""
     url = (url or "").strip()
-    if url.startswith("{"):
+    if url.startswith("{") or _LOCAL_PATH_RE.match(url):
         return "folder"
     if re.match(r"^mail(?:to:|://)", url, re.IGNORECASE):
         return "email"
@@ -250,11 +253,15 @@ def infer_link_kind(url: str) -> str:
 
 
 def _link_url(url: str | None) -> str:
-    """A link's target as stored; adding and editing refuse the same input."""
+    """A link's target as stored; adding and editing refuse the same input.
+
+    A pasted absolute path is folded onto the placeholders (:func:`fold_path`),
+    so the link opens through the per-PC opener on any PC, not only this one.
+    """
     url = (url or "").strip()
     if not url:
         raise ValidationError("link url is required")
-    return url
+    return fold_path(url) if _LOCAL_PATH_RE.match(url) else url
 
 
 def add_link(
@@ -393,7 +400,7 @@ def update_link(conn: sqlite3.Connection, task_id: int, link_id: int, **changes:
     if "url" in changes:
         new_url = _link_url(changes["url"])
         if new_url != url:
-            mail_ref = kind == "email" and new_url.startswith("{") and new_url.lower().endswith(".msg")
+            mail_ref = kind == "email" and infer_link_kind(new_url) == "folder" and new_url.lower().endswith(".msg")
             url, kind = new_url, "email" if mail_ref else infer_link_kind(new_url)
     conn.execute("UPDATE links SET url = ?, label = ?, kind = ? WHERE id = ?", (url, label, kind, link_id))
     conn.commit()

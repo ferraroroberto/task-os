@@ -805,7 +805,9 @@ surfaces:
         editor (typed ref, **Find in folder index**, or on the PC itself **From Explorer window**)
         and the link editor (edit, remove, **Add link**) under the group. The pencil swaps a link's
         row for its URL and label, both pre-filled: Enter or leaving the two fields saves, Escape
-        restores both.
+        restores both. A file or folder path added or edited as a link is stored as a folder ref (the
+        same fold as the Folder field) and shows a folder chip; a note says what it was stored as, and
+        when no placeholder covers it, that it opens only where that exact path exists.
     links:
       - to: chip.folder-popover
         via: a folder or conversation chip

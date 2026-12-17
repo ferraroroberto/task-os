@@ -540,7 +540,8 @@ export function chipFor(target, label, opts) {
   }
   if (/^mailto:/i.test(t)) return chipEl('email', label || t.slice(7), t);
   if (/^mail:\/\//i.test(t)) return chipEl('email', label || t.slice(7), null);
-  if (/^\{/.test(t)) return folderChip(t, Object.assign({ label: label || null }, opts || {}));
+  // a drive-letter path is a ref too: the server folds a profile path to C:/Users/{user}/…
+  if (/^\{|^[A-Za-z]:[\\/]/.test(t)) return folderChip(t, Object.assign({ label: label || null }, opts || {}));
   const m = /^([\w.-]+\/[\w.-]+)#(\d+)$/.exec(t);
   if (m) return chipEl('issue', label || t, 'https://github.com/' + m[1] + '/issues/' + m[2]);
   return chipEl('web', label || t, null);

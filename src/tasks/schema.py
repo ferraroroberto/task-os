@@ -17,6 +17,7 @@ from typing import Any
 
 from src.clock import now_iso
 from src.dates import AnchorError, IntervalError, normalise_anchor, normalise_interval
+from src.placeholders import to_ref
 from src.schema import (
     CLOSED_SQL,
     CLOSED_STATUSES,
@@ -164,6 +165,27 @@ def set_folder_web_resolver(fn: FolderResolver | None) -> None:
     (``src.placeholders.web_url``); with none installed, no derivation."""
     global _folder_web_resolver
     _folder_web_resolver = fn
+
+
+PathFold = Callable[[str], str]
+
+
+_path_fold: PathFold | None = None
+
+
+def set_path_fold(fn: PathFold | None) -> None:
+    """Install (or clear) the ``absolute path → portable ref`` hook a pasted
+    path link goes through. The app sets it from its config
+    (``src.placeholders.to_ref`` over ``config.placeholders``); with none
+    installed the fold uses no configured placeholder, so a path under a user
+    profile still becomes ``C:/Users/{user}/…``."""
+    global _path_fold
+    _path_fold = fn
+
+
+def fold_path(path: str) -> str:
+    """``path`` as the ref a link stores, through the installed fold."""
+    return _path_fold(path) if _path_fold is not None else to_ref(path, {})
 
 
 WriteListener = Callable[[list[int]], None]

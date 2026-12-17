@@ -11,6 +11,7 @@ import pytest
 
 from src import db as dbmod
 from src import tasks_repo as repo
+from src.placeholders import to_ref
 from tests.tasks._support import (
     ANCHOR,
     _at,
@@ -476,6 +477,9 @@ def test_list_tasks_costs_the_same_queries_whatever_the_row_count(tmp_path: Path
 
 @pytest.mark.parametrize(("url", "kind"), [
     ("{onedrive}/areas/x", "folder"),
+    (r"C:\Users\someone\Projects\x", "folder"),
+    ("D:/notes/plan.txt", "folder"),
+    (r"\\server\share\x", "web"),
     ("mailto:someone@example.com", "email"),
     ("https://claude.ai/code/session_01abc", "ai"),
     ("https://chatgpt.com/c/1", "ai"),
@@ -488,6 +492,22 @@ def test_list_tasks_costs_the_same_queries_whatever_the_row_count(tmp_path: Path
 def test_infer_link_kind(url: str, kind: str) -> None:
     """#257: the one server-side rule every link without a kind goes through."""
     assert repo.infer_link_kind(url) == kind
+
+
+def test_a_pasted_path_link_is_stored_as_a_portable_folder_ref(conn: sqlite3.Connection) -> None:
+    """#1074: a path pasted as a link, from this PC or another, is folded like
+    the Folder field and stored as a folder link the opener opens."""
+    t = repo.create_task(conn, "Plan")
+    link = repo.add_link(conn, t["id"], r"C:\Users\someone\Projects\garden\notes.txt")
+    assert (link["url"], link["kind"]) == ("C:/Users/{user}/Projects/garden/notes.txt", "folder")
+    repo.set_path_fold(lambda p: to_ref(p, {"sharepoint:docs": "C:/Users/sam/Contoso - Docs"}))
+    try:
+        moved = repo.update_link(conn, t["id"], link["id"], url=r"C:\Users\other\Contoso - Docs\Team")
+    finally:
+        repo.set_path_fold(None)
+    assert (moved["url"], moved["kind"]) == ("{sharepoint:docs}/Team", "folder")
+    assert repo.add_link(conn, t["id"], r"D:\notes")["url"] == "D:/notes"
+    assert repo.add_link(conn, t["id"], "https://example.com/a")["url"] == "https://example.com/a"
 
 
 def test_add_link_without_kind_infers_it(conn: sqlite3.Connection) -> None:

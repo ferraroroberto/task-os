@@ -6,6 +6,7 @@
 import { api } from '../../api.js';
 import { icon } from '../../_vendored/icons/icons.js';
 import { aiChip, chipFor } from '../../format.js';
+import { foldNote } from '../../folderpick.js';
 import { toast } from '../../toast.js';
 import { formButton, section } from './dom.js';
 
@@ -66,7 +67,8 @@ function linkEditor(ctx, t, l) {
     if (save && label.value.trim() !== (l.label || '')) body.label = label.value.trim() || null;
     if (!Object.keys(body).length) { ctx.render(); return; }
     try {
-      await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'PATCH', body: body });
+      const saved = await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'PATCH', body: body });
+      if (body.url && saved.kind === 'folder') foldNote(body.url, saved.url);
       await ctx.refresh();
     } catch (err) { toast(err.message, 'error'); ctx.render(); }
   };
@@ -136,7 +138,8 @@ function linkAddForm(ctx, t) {
     if (!u) return;
     try {
       // no kind: the server classifies the URL (one rule)
-      await api('/api/tasks/' + t.id + '/links', { method: 'POST', body: { url: u, label: label.value.trim() || null } });
+      const saved = await api('/api/tasks/' + t.id + '/links', { method: 'POST', body: { url: u, label: label.value.trim() || null } });
+      if (saved.kind === 'folder') foldNote(u, saved.url);
       await ctx.refresh();
     } catch (err) { toast(err.message, 'error'); }
   });

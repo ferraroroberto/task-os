@@ -310,6 +310,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.warning("⚠️ search: folders and emails off — search.folder_explorer_url not configured")
     repo.set_folder_resolver(_folder_resolver_for(config.placeholders))
     repo.set_folder_web_resolver(lambda ref: placeholders.web_url(ref, config.web_roots))
+    repo.set_path_fold(lambda path: placeholders.to_ref(path, config.placeholders))
     repo.set_members([p.id for p in config.people], you=config.acting.id)
     # Starts the pollers of every block that is on; a switched-off block's stay down.
     apply_features(app)
@@ -327,6 +328,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.archive.stop()
         repo.set_folder_resolver(None)
         repo.set_folder_web_resolver(None)
+        repo.set_path_fold(None)
         repo.set_members(None)
 
 
