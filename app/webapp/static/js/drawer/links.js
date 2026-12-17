@@ -6,6 +6,7 @@
 import { api } from '../../api.js';
 import { icon } from '../../_vendored/icons/icons.js';
 import { aiChip, chipFor } from '../../format.js';
+import { foldNote } from '../../folderpick.js';
 import { toast } from '../../toast.js';
 import { formButton, section } from './dom.js';
 
@@ -24,12 +25,17 @@ export function folderChip(t) {
   return chip;
 }
 
+/** A folder link whose last name carries an extension names a file the opener
+ *  opens or shows selected, so its chip wears a file glyph, not a folder's. */
+const FILE_NAME_RE = /\.[A-Za-z0-9]{1,8}$/;
+
 export function linkChip(l) {
   // an email link is a .msg ref the opener opens as a file — same chip, mail glyph;
   // an ai link keeps the bot chip + open/resume popover regardless of URL shape
-  return l.kind === 'ai'
-    ? aiChip(l.url, l.label || null)
-    : chipFor(l.url, l.label || null, l.kind === 'email' ? { icon: 'mail' } : undefined);
+  if (l.kind === 'ai') return aiChip(l.url, l.label || null);
+  if (l.kind === 'email') return chipFor(l.url, l.label || null, { icon: 'mail' });
+  const isFile = l.kind === 'folder' && FILE_NAME_RE.test(String(l.url).split('/').pop());
+  return chipFor(l.url, l.label || null, isFile ? { icon: 'file-text' } : undefined);
 }
 
 /** The two fields a link has, for the add form and a row's editor alike. */
@@ -66,7 +72,8 @@ function linkEditor(ctx, t, l) {
     if (save && label.value.trim() !== (l.label || '')) body.label = label.value.trim() || null;
     if (!Object.keys(body).length) { ctx.render(); return; }
     try {
-      await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'PATCH', body: body });
+      const saved = await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'PATCH', body: body });
+      if (body.url && saved.kind === 'folder') foldNote(body.url, saved.url);
       await ctx.refresh();
     } catch (err) { toast(err.message, 'error'); ctx.render(); }
   };
@@ -136,7 +143,8 @@ function linkAddForm(ctx, t) {
     if (!u) return;
     try {
       // no kind: the server classifies the URL (one rule)
-      await api('/api/tasks/' + t.id + '/links', { method: 'POST', body: { url: u, label: label.value.trim() || null } });
+      const saved = await api('/api/tasks/' + t.id + '/links', { method: 'POST', body: { url: u, label: label.value.trim() || null } });
+      if (saved.kind === 'folder') foldNote(u, saved.url);
       await ctx.refresh();
     } catch (err) { toast(err.message, 'error'); }
   });

@@ -64,4 +64,6 @@ presentation hooks, :func:`set_folder_resolver` and
 in so every summary carries ``folder_resolved`` (this server's absolute path,
 for display) and ``folder_url`` (the web link from a ``links(kind=folder)``
 row when one exists, else the cloud twin derived from ``config.web_roots``) — the UI never resolves a ref client-side (Step 9).
+A third, :func:`set_path_fold`, folds an absolute path pasted as a link onto the
+same placeholders, so the link is stored as a folder ref the opener can open.
 """
