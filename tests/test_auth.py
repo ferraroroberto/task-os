@@ -176,9 +176,9 @@ def test_the_vendored_hash_is_the_owners_password_once_set(make_app, tmp_path: P
     app = make_app(password_hash=hash_password("legacy horse"))
     with TestClient(app, client=PHONE) as c:
         assert c.post("/api/login", json={"secret": "legacy horse"}).status_code == 200  # until the setter runs
-    app_password.set_password("4321")
+    app_password.set_password("43214321")
     with TestClient(app, client=PHONE) as c:
-        assert c.post("/api/login", json={"secret": "4321"}).status_code == 200
+        assert c.post("/api/login", json={"secret": "43214321"}).status_code == 200
         assert c.post("/api/login", json={"secret": "legacy horse"}).status_code == 401
 
 
