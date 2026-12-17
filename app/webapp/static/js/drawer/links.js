@@ -25,12 +25,17 @@ export function folderChip(t) {
   return chip;
 }
 
+/** A folder link whose last name carries an extension names a file the opener
+ *  opens or shows selected, so its chip wears a file glyph, not a folder's. */
+const FILE_NAME_RE = /\.[A-Za-z0-9]{1,8}$/;
+
 export function linkChip(l) {
   // an email link is a .msg ref the opener opens as a file — same chip, mail glyph;
   // an ai link keeps the bot chip + open/resume popover regardless of URL shape
-  return l.kind === 'ai'
-    ? aiChip(l.url, l.label || null)
-    : chipFor(l.url, l.label || null, l.kind === 'email' ? { icon: 'mail' } : undefined);
+  if (l.kind === 'ai') return aiChip(l.url, l.label || null);
+  if (l.kind === 'email') return chipFor(l.url, l.label || null, { icon: 'mail' });
+  const isFile = l.kind === 'folder' && FILE_NAME_RE.test(String(l.url).split('/').pop());
+  return chipFor(l.url, l.label || null, isFile ? { icon: 'file-text' } : undefined);
 }
 
 /** The two fields a link has, for the add form and a row's editor alike. */
