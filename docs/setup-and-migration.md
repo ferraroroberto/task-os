@@ -86,7 +86,7 @@ Stop the app on the old machine first (tray menu → Quit), so the database is c
 | Dated database copies | the folder `mirror.backup_dir` names | Optional. Already on a synced folder, they are not copied; the new machine points at the same folder. |
 | The markdown mirror | the folder `mirror.dir` names | Do not copy. It is rebuilt from the database on the first start, and a folder another install wrote into is treated as foreign edits. Point the new machine's `mirror.dir` at the same synced folder, or at an empty one. |
 | Team avatars | `data/avatars/` | Optional, team mode only. |
-| HTTPS certificate | `webapp/certificates/{cert,key}.pem` | Do not copy. It is issued for one machine's tailnet name; run `scripts\gen_tailscale_cert.py` on the new one. |
+| HTTPS certificate | `webapp/certificates/{cert,key}.pem` | Do not copy. A tailnet certificate is issued for one machine's name, and the self-signed one names one PC's addresses; the new machine makes its own self-signed pair at its first start with a password set, or run `scripts\gen_tailscale_cert.py` there for a tailnet one. |
 | Folder opener | `%LOCALAPPDATA%` task-os folder and a per-user registry entry | Do not copy. `setup.bat` registers it on the new machine; it is per machine. |
 | Notion import token | `.env` keys `NOTION_API_TOKEN` and `NOTION_TASKS_DB_ID` | Only if you re-run the one-shot Notion import. Create `.env` by hand on the new machine; its values never travel through the repository. |
 | SharePoint column map | `config/sharepoint-mapping.json` | Only if you re-run the one-shot SharePoint import. |

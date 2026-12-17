@@ -56,6 +56,7 @@ from app.webapp.routers._helpers import (
     resolve_actor,
     sets_owner_password,
 )
+from src import remote_bind
 from src.auth import (
     COOKIE_MAX_AGE,
     COOKIE_NAME,
@@ -65,7 +66,8 @@ from src.auth import (
     team_session,
     token_person,
 )
-from src.config import AuthConfig, TeamConfig
+from src.certs import password_set, running_bind_state
+from src.config import AppConfig, AuthConfig, TeamConfig
 from src.login_lockout import retry_after_header
 from src.team import NAME_COOKIE, avatar_file, encode_name, member_from_cookie
 from src.this_pc import is_this_pc
@@ -219,11 +221,29 @@ async def team_avatar(index: int, request: Request) -> FileResponse:
     return FileResponse(path, headers={"Cache-Control": "no-cache"})
 
 
+REMOTE_UNKNOWN = "unknown"
+RESTART_HINT = "A password is set: restart the app to open it from your phone."
+
+
+def remote_status(config: AppConfig) -> dict[str, Any]:
+    """The bind this process runs on, for Settings: ``state`` (``src/remote_bind.py``'s, or
+    ``unknown`` when no launcher reported one), its one-line ``hint`` and whether a restart is
+    what is missing (a password was set after the app started on loopback for want of one;
+    ``None`` when the state is unknown, which is not a no)."""
+    state = running_bind_state()
+    if state is None:
+        return {"state": REMOTE_UNKNOWN, "hint": "", "restart_needed": None}
+    restart_needed = state == remote_bind.STATE_NO_PASSWORD and password_set(config)
+    hint = RESTART_HINT if restart_needed else remote_bind.hint(state)
+    return {"state": state, "hint": hint, "restart_needed": restart_needed}
+
+
 def access_status(request: Request) -> dict[str, Any]:
     """The transport + access facts for ``GET /api/status``."""
     auth = _auth(request)
     return {
         "https": request.url.scheme == "https",
+        "remote": remote_status(request.app.state.config),
         "auth": {
             "enabled": auth.enabled,
             "password": bool(auth.owner_password_hash),

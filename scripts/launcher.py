@@ -41,17 +41,19 @@ def main(argv: list[str]) -> int:
         return run_tray(config)
 
     if command == "webapp":
-        from app.webapp.serve import run
-        from src.certs import ensure_cert_fresh, uvicorn_ssl_kwargs
+        import os
 
-        ensure_cert_fresh()  # renew a Tailscale leaf expiring soon, before the bind
-        ssl = uvicorn_ssl_kwargs()  # {} + a loud log line when no cert pair
+        from app.webapp.serve import run
+        from src.certs import BIND_STATE_ENV, resolve_app_bind
+
+        # The fleet bind rule (src/remote_bind.py) — the same call the tray's manager makes.
+        bind = resolve_app_bind(config)
+        os.environ[BIND_STATE_ENV] = bind.state
         run(
-            # security-exempt: LAN and tailnet bind; src/auth.py admits a non-loopback client only with a credential
-            "0.0.0.0",
-            config.port,
-            certfile=ssl.get("ssl_certfile"),
-            keyfile=ssl.get("ssl_keyfile"),
+            bind.host,
+            bind.port,
+            certfile=str(bind.cert) if bind.cert else None,
+            keyfile=str(bind.key) if bind.key else None,
             log_level="info",
             server=config.server,
         )

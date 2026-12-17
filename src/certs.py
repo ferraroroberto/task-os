@@ -1,37 +1,47 @@
-"""The HTTPS certificate pair the webapp serves — where it lives, whether it
-exists, and the auto-renew hook every launcher runs before uvicorn binds.
+"""Where the webapp listens and which certificate it serves — this app's inputs to the fleet rule.
 
-``webapp/certificates/{cert,key}.pem`` (gitignored via ``/webapp/``) is
-written by ``scripts/gen_tailscale_cert.py`` (vendored verbatim from
-project-scaffolding): a real Let's Encrypt leaf for this machine's tailnet
-MagicDNS name, trusted by every device on the tailnet with zero per-device
-steps. The leaf is ~90 days, so ``ensure_cert_fresh()`` runs the generator's
-``--check`` leg (renew only a ``.ts.net`` cert expiring within ~30 days, never
-block startup on an error) from every spawn point — ``WebappManager`` under
-the tray, ``scripts/launcher.py webapp`` and ``scripts/webapp.bat``.
+The rule itself is the vendored ``src/remote_bind.py``: ``remote_access`` (on
+unless ``config.json`` turns it off) with an owner password and token set binds
+every interface over HTTPS, with the tailnet certificate when one is in
+``webapp/certificates/{cert,key}.pem`` (``scripts/gen_tailscale_cert.py``, a real
+Let's Encrypt leaf trusted by every device on the tailnet) and a self-signed
+leaf it makes there otherwise (a phone opens it by the PC's IP after the
+browser's Proceed). With no password it stays on loopback over plain HTTP. What
+stays here is what only this app knows: the port, the password and token, the
+tailnet leaf's renewal (``ensure_cert_fresh``, the generator's ``--check`` leg,
+which no-ops a self-signed pair) and the name a window on this PC opens the page
+by (``cert_hostname``).
 
-Pair present → the launcher passes ``--ssl-keyfile/--ssl-certfile`` and the
-app serves ``https://<host>.ts.net:8448``; absent → plain HTTP with a loud
-log line (never silent) and ``/api/status`` reports ``https: false``.
+``resolve_app_bind`` is the one decision both spawn points take — ``WebappManager``
+under the tray and ``scripts/launcher.py webapp`` — and ``BIND_STATE_ENV``
+carries the answer into the webapp process so Settings reports the bind it is
+actually running on.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import sys
 from pathlib import Path
 
+from src import remote_bind
+from src.config import AppConfig
 from src.no_window import NO_WINDOW
+from src.remote_bind import Bind
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CERT_DIR = PROJECT_ROOT / "webapp" / "certificates"
-CERT_FILE = CERT_DIR / "cert.pem"
-KEY_FILE = CERT_DIR / "key.pem"
+PROJECT_ROOT = remote_bind.PROJECT_ROOT
+CERT_DIR = remote_bind.CERT_DIR
+CERT_FILE = CERT_DIR / remote_bind.CERT_NAME
+KEY_FILE = CERT_DIR / remote_bind.KEY_NAME
 GEN_SCRIPT = PROJECT_ROOT / "scripts" / "gen_tailscale_cert.py"
 CHECK_TIMEOUT_S = 90.0  # a renewal round-trips to Let's Encrypt via tailscale
+# The launcher hands the bind state it chose to the webapp it starts, which cannot re-resolve it:
+# a resolve may make a certificate, and the answer must be the one the process is running on.
+BIND_STATE_ENV = "TASKOS_BIND_STATE"
 
 
 def cert_paths(project_root: Path | None = None) -> tuple[Path, Path] | None:
@@ -101,24 +111,25 @@ def ensure_cert_fresh(python: str | None = None) -> bool:
     return True
 
 
-def uvicorn_ssl_kwargs() -> dict[str, str]:
-    """``uvicorn.run`` keyword arguments for the pair, ``{}`` when serving
-    plain HTTP (logged loudly) — ``scripts/launcher.py webapp``'s in-process spawn."""
-    pair = cert_paths()
-    if pair is None:
-        logger.warning(
-            "⚠️ https: no %s — serving PLAIN HTTP; run scripts/gen_tailscale_cert.py for the tailnet cert",
-            CERT_DIR,
-        )
-        return {}
-    cert, key = pair
-    return {"ssl_certfile": str(cert), "ssl_keyfile": str(key)}
+def password_set(config: AppConfig) -> bool:
+    """True when a sign-in can succeed from another device: the owner's password and the token it signs in with."""
+    return bool(config.auth.owner_password_hash and config.auth.token)
 
 
-def uvicorn_ssl_args() -> list[str]:
-    """The same decision as :func:`uvicorn_ssl_kwargs`, as uvicorn CLI flags —
-    ``WebappManager``'s subprocess spawn under the tray."""
-    ssl = uvicorn_ssl_kwargs()
-    if not ssl:
-        return []
-    return ["--ssl-keyfile", ssl["ssl_keyfile"], "--ssl-certfile", ssl["ssl_certfile"]]
+def resolve_app_bind(config: AppConfig, python: str | None = None) -> Bind:
+    """Where the app listens now: renews a tailnet leaf that is close to expiry, then asks the fleet rule."""
+    if config.remote_access:
+        ensure_cert_fresh(python)
+    bind = remote_bind.resolve_bind(
+        config.port, remote_access=config.remote_access, password_set=password_set(config)
+    )
+    logger.info("ℹ️ remote access: %s on %s:%d (%s)", bind.state, bind.host, bind.port, remote_bind.hint(bind.state))
+    if config.remote_access and bind.state in (remote_bind.STATE_NO_PASSWORD, remote_bind.STATE_NO_CERT):
+        logger.warning("⚠️ remote access is on but the app serves this PC only (%s): %s", bind.state, remote_bind.hint(bind.state))
+    return bind
+
+
+def running_bind_state() -> str | None:
+    """The bind state this process was started on, ``None`` when it was not started by a launcher
+    (a test, ``python -m app.webapp.serve`` by hand): unknown, never assumed."""
+    return os.environ.get(BIND_STATE_ENV) or None

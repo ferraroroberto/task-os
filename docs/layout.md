@@ -4,7 +4,7 @@
 tray.bat                  tray lifecycle (from the fleet template)
 tasks.bat                 the `tasks` CLI (→ python -m src.cli)
 app/webapp/               FastAPI app: server.py (create_app, CachingStaticFiles, AuthMiddleware, JSON error envelope),
-                          manager.py (adopt-or-spawn the serve.py launch; cert --check → --ssl-* when a cert exists)
+                          manager.py (adopt-or-spawn the serve.py launch with the host and --ssl-* the bind rule chose)
 app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{js,ps1,cmd}) · auth (/login, /api/login|logout, /api/team…) · tasks
                           (/api/tasks…, /api/activity) · labels (/api/labels… — Settings → Labels, and a task's own labels) · people · members (/api/members…, /api/you) · views (/api/board, /api/today)
                           · mirror (/api/status — install status incl. https + auth + folders + opener, /api/mirror/export|import,
@@ -40,7 +40,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           clock.py (the one process clock, pinned by TASKOS_CLOCK) · runtime_data.py (resolves where the SQLite
                           file lives) · installer.py + installer_migrate.py · installer_declaration.py · installer_inplace.py · ports_scan.py (vendored: what setup.bat runs to install, and to move an existing install onto a fresh clone) · no_window.py (the one CREATE_NO_WINDOW flag for subprocess spawns) · compression.py (the vendored stream-safe gzip middleware, registered last so it is the outermost layer) · schema_routes.py (vendored: the read-only structure of a SQLite file, behind Settings → Data structure)
                           mirror.py (markdown mirror: export / watcher import) · watch/ (dir_change.py, the OS folder-change signal the mirror watcher waits on) · mirror_format.py (the file format: render / parse, pure text) · backup.py (dated .db copies, daily job)
-                          auth.py (loopback owner · bearer / cookie gate · team sign-in) · team.py (team mode's picked name + avatars) · certs.py (cert pair, auto-renew hook)
+                          auth.py (loopback owner · bearer / cookie gate · team sign-in) · team.py (team mode's picked name + avatars) · certs.py (this app's inputs to the bind rule: the tailnet leaf's renewal and `resolve_app_bind`) · remote_bind.py (vendored: where the app listens, which certificate, who signs in)
                           issues/ (IssueProvider contract + the one CLI runner · github.py via gh · gitlab.py via glab api · fake.py for tests) · issue_sync.py (sync pass + scheduler) · poller.py (the one background-poller base both schedulers share) · hub_endpoint.py (vendored: where the local model hub is on this PC)
                           features.py (the coarse feature blocks and the config key a machine switches them off with) · placeholders.py (folder ref ↔ path) · opener.py
                           (install command / env template for Settings)

@@ -15,7 +15,7 @@ flowchart LR
     opener["per-PC opener · assets/opener/opener.js (stand-ins: opener.ps1 → opener.cmd)<br/>HKCU taskos:// scheme, launcher shape (install.txt · install_opener.py)<br/>{onedrive} %OneDrive% · {user} · opener.env → Explorer<br/>resume?session=… → ~/.claude/projects → claude --resume (#77)"]
   end
 
-  subgraph webapp["FastAPI webapp · :8448 (HTTPS when webapp/certificates/ exists)<br/>app/webapp/server.py"]
+  subgraph webapp["FastAPI webapp · :8448 (HTTPS on every interface once a password is set)<br/>app/webapp/server.py"]
     authmw["src/auth.py · AuthMiddleware<br/>loopback = owner · else bearer / cookie<br/>team mode: + taskos_team cookie, name step before any page<br/>public: /static /healthz /api/version /login"]
     misc["routers/misc<br/>/ (the shell: modulepreload links, entry on the bundle once built) · /healthz · /api/version<br/>/static/js-bundle/{name} (src/js_bundle.py: esbuild bundle of app.js, built in the background)<br/>/opener/opener.{js,ps1,cmd} (public)"]
     authr["routers/auth<br/>/login · /api/login · /api/logout<br/>/api/team · /api/team/name · /api/team/avatars (Step 12)<br/>access_status() → /api/status"]
@@ -75,7 +75,7 @@ ${LINE}
     schema["schema.py<br/>MIGRATIONS v1→v23 · migrate()"]
     db["db.py<br/>connect · init_db · get_db"]
     config["config.py<br/>config/config.json · auth {token, password_hash} · team {enabled, people, password_hash} · time {people [{id, name}], compare_area, long_timer_minutes} (#457)<br/>save_auth() ← scripts/gen_token.py · set_password.py<br/>save_team_password_hash() ← scripts/set_team_password.py"]
-    certs["certs.py<br/>webapp/certificates/{cert,key}.pem<br/>ensure_cert_fresh() → scripts/gen_tailscale_cert.py --check"]
+    certs["certs.py → remote_bind.py (vendored)<br/>webapp/certificates/{cert,key}.pem<br/>resolve_app_bind(): tailnet leaf renewed, else self-signed"]
   end
 
   subgraph storage["SQLite (WAL) · data/tasks.db"]
@@ -115,7 +115,7 @@ ${LINE}
   end
 
   subgraph ops["Process / proof"]
-    tray["app/tray · tray.bat --restart (reclaims the port scripts/launcher.py port reads from config)<br/>manager.py: cert --check → uvicorn --ssl-*"]
+    tray["app/tray · tray.bat --restart (reclaims the port scripts/launcher.py port reads from config)<br/>manager.py: resolve_app_bind → serve --host --ssl-*"]
     gate["scripts/verify-before-ship.ps1<br/>under AllSigned: python -m src.ps_script (loads it as text)"]
     install["setup.bat → src/installer.py (vendored) → src/install/<br/>.venv · requirements · configs from samples (only missing keys that change nothing, backup first)<br/>opener when unregistered · opt-in sign-in start · checklist ok / missing / unknown · -WhatIf<br/>-Replace / -InPlace / -MigrateFrom → src/installer_inplace.py · installer_migrate.py · installer_declaration.py (vendored)<br/>.fleet.toml [install.migrate] files copied · start · verify /api/version serves the clone's HEAD"]
     renmap["scripts/apply_renumber_map.py (#176)<br/>a saved renumber map → the same heal, --dry-run first"]

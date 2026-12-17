@@ -14,6 +14,8 @@ import pytest
 
 from scripts import launcher
 from src import logger as logmod
+from src.certs import BIND_STATE_ENV
+from src.remote_bind import Bind
 
 
 @pytest.fixture
@@ -35,7 +37,7 @@ def test_the_tray_logs_to_its_own_file(monkeypatch: pytest.MonkeyPatch, logged: 
 
 def test_the_webapp_keeps_the_default_file(monkeypatch: pytest.MonkeyPatch, logged: list[object]) -> None:
     monkeypatch.setattr("app.webapp.serve.run", lambda *args, **kwargs: None)
-    monkeypatch.setattr("src.certs.ensure_cert_fresh", lambda: None)
-    monkeypatch.setattr("src.certs.uvicorn_ssl_kwargs", lambda: {})
+    monkeypatch.setattr("src.certs.resolve_app_bind", lambda _config, _python=None: Bind("127.0.0.1", 18448, "off"))
+    monkeypatch.setenv(BIND_STATE_ENV, "unset")   # the launcher stamps the bind state into the environment; teardown restores it
     assert launcher.main(["launcher.py", "webapp"]) == 0
     assert logged == [None]   # → LOG_FILE, the file docs/access.md points a sign-in review at

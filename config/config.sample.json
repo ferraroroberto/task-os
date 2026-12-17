@@ -3,6 +3,7 @@
   "port": 8448,
   "your_name": "",
   "server": "hypercorn",
+  "remote_access": true,
   "issues":  { "provider": "github", "owner": "", "assignee": "@me", "sync_minutes": 10, "host": "" },
   "placeholders": { "onedrive": "E:/onedrive", "user": "sam", "sharepoint": {} },
   "web_roots": {},

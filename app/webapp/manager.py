@@ -6,10 +6,11 @@ Same shape as the sister trays (voice-transcriber / app-launcher):
 - ``start()``  — adopts an already-listening webapp (no second spawn) or
   spawns ``python -m app.webapp.serve`` from this venv, under the
   vendored ``cross_process_lock`` so two trays starting at once can't both
-  spawn. Before the spawn it runs the cert
-  auto-renew (``src.certs.ensure_cert_fresh``) and passes ``--ssl-*`` when
-  ``webapp/certificates/{cert,key}.pem`` exist — HTTPS on the tailnet name,
-  plain HTTP (logged loudly) otherwise.
+  spawn. Before the spawn it asks the fleet bind rule (``src.certs.resolve_app_bind``,
+  over the vendored ``src/remote_bind.py``) where to listen and passes its
+  host and ``--ssl-*`` flags: every interface over HTTPS once an app password
+  is set (the tailnet certificate, else a self-signed one), loopback over plain
+  HTTP until then.
 - ``stop()``   — terminates only a process *this* manager spawned; an
   externally started uvicorn is left alone (``tray.bat --restart`` reclaims
   those by port, scoped to this repo's ``.venv``).
@@ -34,14 +35,16 @@ import socket
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import IO, Any
 
 from app.tray.single_instance import cross_process_lock
-from src.certs import cert_hostname, cert_paths, ensure_cert_fresh, uvicorn_ssl_args
+from src.certs import BIND_STATE_ENV, cert_hostname, resolve_app_bind
+from src.config import load_config
 from src.no_window import NO_WINDOW
+from src.remote_bind import Bind
 from src.runtime import files as runtime_files
 
 logger = logging.getLogger(__name__)
@@ -58,14 +61,16 @@ OWNERSHIP_EXTERNAL = "external"
 
 @dataclass(frozen=True)
 class WebappManagerConfig:
-    # security-exempt: LAN and tailnet bind; src/auth.py admits a non-loopback client only with a credential
-    host: str = "0.0.0.0"
+    # Where the health probes dial; the address the webapp *listens* on is src/remote_bind.py's call.
+    host: str = "127.0.0.1"
     port: int = 8448
     startup_timeout_seconds: float = 20.0
     request_timeout_seconds: float = 1.5
     poll_interval_seconds: float = 0.4
     # hypercorn serves HTTP/2 over the certificate; uvicorn is the HTTP/1.1 fallback.
     server: str = "hypercorn"
+    # The config's ``remote_access``: on unless the config turns it off (src/remote_bind.py).
+    remote_access: bool = True
 
 
 @dataclass
@@ -132,19 +137,27 @@ class WebappManager:
         self.config = config or WebappManagerConfig()
         self.log_path = log_path or WEBAPP_LOG
         self._proc: subprocess.Popen | None = None
+        # What this manager started, and the scheme a webapp last answered on (an adopted one
+        # was started by someone else): the loopback URL names whichever is known.
+        self._bind: Bind | None = None
+        self._answered_scheme: str | None = None
+
+    def _scheme(self) -> str:
+        if self._bind is not None:
+            return self._bind.scheme
+        return self._answered_scheme or "http"
 
     @property
     def base_url(self) -> str:
         """Loopback URL — the health probe and the owner bypass."""
-        scheme = "https" if cert_paths() else "http"
-        return f"{scheme}://{_loopback_host(self.config.host)}:{self.config.port}"
+        return f"{self._scheme()}://{_loopback_host(self.config.host)}:{self.config.port}"
 
     @property
     def public_url(self) -> str:
         """The URL to open / share: ``https://<host>.ts.net:<port>`` when the
         served cert names the tailnet host (no browser warning, works from the
         phone too), else the loopback URL."""
-        host = cert_hostname()
+        host = cert_hostname() if self._scheme() == "https" else None
         if host:
             return f"https://{host}:{self.config.port}"
         return self.base_url
@@ -165,7 +178,8 @@ class WebappManager:
         """A real ``/healthz`` round-trip — a port check cannot see a wedge."""
         host = _loopback_host(self.config.host)
         timeout = self.config.request_timeout_seconds
-        for use_tls in (bool(cert_paths()), False):
+        order = ("https", "http") if self._answered_scheme != "http" else ("http", "https")
+        for use_tls in (scheme == "https" for scheme in order):
             try:
                 if use_tls:
                     import ssl
@@ -181,6 +195,7 @@ class WebappManager:
                 try:
                     conn.request("GET", "/healthz")
                     if conn.getresponse().status == 200:
+                        self._answered_scheme = "https" if use_tls else "http"
                         return True
                 finally:
                     conn.close()
@@ -218,12 +233,15 @@ class WebappManager:
                 logger.info("🔗 Adopting external webapp at %s", current.base_url)
                 return current
 
-            # Auto-renew a Tailscale leaf expiring within ~30 days BEFORE
-            # uvicorn binds (scaffold app-onboarding §2a) — never blocks.
-            ensure_cert_fresh(sys.executable)
-            cmd = self._build_command()
+            # The fleet bind rule, read fresh: a password set since the last start opens the app
+            # to the phone now. It also renews a tailnet leaf close to expiry before the bind.
+            app_config = replace(load_config(), port=self.config.port, remote_access=self.config.remote_access)
+            bind = resolve_app_bind(app_config, sys.executable)
+            self._bind = bind
+            cmd = self._build_command(bind)
             logger.info("🚀 Starting webapp: %s", " ".join(cmd))
             env = os.environ.copy()
+            env[BIND_STATE_ENV] = bind.state
             env["PYTHONIOENCODING"] = "utf-8"
             env["PYTHONUTF8"] = "1"
             child_log = _open_child_log(self.log_path)
@@ -272,16 +290,13 @@ class WebappManager:
             self._proc = None
         return WebappStatus(False, OWNERSHIP_NONE, None, self.config.port, self.base_url, "stopped")
 
-    def _build_command(self) -> list[str]:
-        cmd: list[str] = [
+    def _build_command(self, bind: Bind) -> list[str]:
+        return [
             sys.executable, "-m", "app.webapp.serve",
-            "--host", self.config.host,
-            "--port", str(self.config.port),
+            *bind.serve_args(),
             "--log-level", "warning",
             "--server", self.config.server,
         ]
-        cmd.extend(uvicorn_ssl_args())  # [] + a loud log line when no cert pair
-        return cmd
 
     def _wait_until_ready(self) -> None:
         deadline = time.time() + self.config.startup_timeout_seconds

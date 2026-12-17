@@ -67,6 +67,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from src.config import IMPLICIT_PERSON, AuthConfig, Person, TeamConfig
 from src.password import verify_hash
+from src.remote_bind import requires_sign_in
 from src.team import NAME_COOKIE, member_from_cookie
 
 logger = logging.getLogger(__name__)
@@ -75,7 +76,6 @@ COOKIE_NAME = "taskos_token"
 TEAM_COOKIE = "taskos_team"
 COOKIE_MAX_AGE = 90 * 24 * 3600  # 90 days — one login per phone per quarter
 _TEAM_SESSION_CONTEXT = b"task-os team session\x00"
-LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
 PUBLIC_PREFIXES = ("/static/",)
 # /opener/opener.{js,ps1,cmd}: the per-PC folder opener (Step 9) — a second PC's
@@ -94,7 +94,8 @@ def new_token() -> str:
 # ---------------------------------------------------------------- the check
 
 def is_loopback(host: str | None) -> bool:
-    return (host or "") in LOOPBACK_HOSTS
+    """This PC: the one caller that never signs in (the fleet rule, ``src/remote_bind.py``)."""
+    return not requires_sign_in(host)
 
 
 def is_public_path(path: str) -> bool:
