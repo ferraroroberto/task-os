@@ -20,7 +20,7 @@ returned with forward slashes (the folder index and the config use them; the
 opener flips them for Explorer).
 
 A path no configured value prefixes may still come from **another PC**: one
-under a Windows user profile (``C:/Users/<anyone>/…``) folds to
+under a Windows user profile (``C:/Users/<you>/…``) folds to
 ``C:/Users/{user}/…`` — ``{user}`` is the user *name*, which each opener
 expands from ``%USERNAME%`` — and one whose first folder under the profile is a
 SharePoint sync root folds to ``{sharepoint:<name>}/…`` (see

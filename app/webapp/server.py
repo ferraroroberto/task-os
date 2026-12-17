@@ -145,7 +145,7 @@ from src.backup import BackupScheduler
 from src.calendar_lane import CalendarService
 from src.certs import cert_paths
 from src.compression import StreamSafeGZipMiddleware
-from src.config import load_config
+from src.config import AppConfig, load_config
 from src.db import db_path, init_db, usage_db_path
 from src.email_capture import EmailCaptureService
 from src.enrich import EnrichClient
@@ -239,6 +239,19 @@ def _folder_resolver_for(ph: dict[str, str]):
     return _resolve
 
 
+def _set_folder_hooks(config: AppConfig | None) -> None:
+    """Install the repo's folder hooks from ``config`` (resolve, web twin,
+    path fold), or clear all three with ``None``."""
+    if config is None:
+        repo.set_folder_resolver(None)
+        repo.set_folder_web_resolver(None)
+        repo.set_path_fold(None)
+        return
+    repo.set_folder_resolver(_folder_resolver_for(config.placeholders))
+    repo.set_folder_web_resolver(lambda ref: placeholders.web_url(ref, config.web_roots))
+    repo.set_path_fold(lambda path: placeholders.to_ref(path, config.placeholders))
+
+
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     version = init_db()
@@ -308,9 +321,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     if not app.state.folder_explorer.configured:
         logger.warning("⚠️ search: folders and emails off — search.folder_explorer_url not configured")
-    repo.set_folder_resolver(_folder_resolver_for(config.placeholders))
-    repo.set_folder_web_resolver(lambda ref: placeholders.web_url(ref, config.web_roots))
-    repo.set_path_fold(lambda path: placeholders.to_ref(path, config.placeholders))
+    _set_folder_hooks(config)
     repo.set_members([p.id for p in config.people], you=config.acting.id)
     # Starts the pollers of every block that is on; a switched-off block's stay down.
     apply_features(app)
@@ -326,9 +337,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Not a poller to stop — this waits for an archiving run that is mid-
         # flight, so shutdown never lands between a mail's files and its move.
         app.state.archive.stop()
-        repo.set_folder_resolver(None)
-        repo.set_folder_web_resolver(None)
-        repo.set_path_fold(None)
+        _set_folder_hooks(None)
         repo.set_members(None)
 
 

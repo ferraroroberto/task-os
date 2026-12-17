@@ -477,7 +477,7 @@ def test_list_tasks_costs_the_same_queries_whatever_the_row_count(tmp_path: Path
 
 @pytest.mark.parametrize(("url", "kind"), [
     ("{onedrive}/areas/x", "folder"),
-    (r"C:\Users\someone\Projects\x", "folder"),
+    (r"C:\Users\you\Projects\x", "folder"),
     ("D:/notes/plan.txt", "folder"),
     (r"\\server\share\x", "web"),
     ("mailto:someone@example.com", "email"),
@@ -498,11 +498,11 @@ def test_a_pasted_path_link_is_stored_as_a_portable_folder_ref(conn: sqlite3.Con
     """#1074: a path pasted as a link, from this PC or another, is folded like
     the Folder field and stored as a folder link the opener opens."""
     t = repo.create_task(conn, "Plan")
-    link = repo.add_link(conn, t["id"], r"C:\Users\someone\Projects\garden\notes.txt")
+    link = repo.add_link(conn, t["id"], r"C:\Users\you\Projects\garden\notes.txt")
     assert (link["url"], link["kind"]) == ("C:/Users/{user}/Projects/garden/notes.txt", "folder")
-    repo.set_path_fold(lambda p: to_ref(p, {"sharepoint:docs": "C:/Users/sam/Contoso - Docs"}))
+    repo.set_path_fold(lambda p: to_ref(p, {"sharepoint:docs": "C:/Users/me/Contoso - Docs"}))
     try:
-        moved = repo.update_link(conn, t["id"], link["id"], url=r"C:\Users\other\Contoso - Docs\Team")
+        moved = repo.update_link(conn, t["id"], link["id"], url=r"C:\Users\you\Contoso - Docs\Team")
     finally:
         repo.set_path_fold(None)
     assert (moved["url"], moved["kind"]) == ("{sharepoint:docs}/Team", "folder")
