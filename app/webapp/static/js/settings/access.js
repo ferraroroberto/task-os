@@ -58,7 +58,7 @@ export function renderAccessCard(ctx, st, team, me) {
     ...meRow(me),
     ...remoteRow(st.remote),
     ...accessRow('HTTPS', st.https, httpsText(st)),
-    ...accessRow('Access token', st.auth.enabled, st.auth.enabled ? 'configured — other devices sign in at /login' : 'not set — only this PC can use the app (setting a password creates it)'),
+    ...accessRow('Access token', st.auth.enabled, st.auth.enabled ? 'configured — other devices sign in at /login' : 'not set — a password creates it'),
     ...teamRow(team),
   );
   ctx.els.signOutBtn.hidden = st.auth.client !== 'token' && st.auth.client !== 'team';
