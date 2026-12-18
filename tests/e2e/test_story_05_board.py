@@ -677,11 +677,7 @@ def _walk_today_horizons(page: Page, base: str, shots: Path) -> None:
         expect(listed).to_have_count(1)
         expect(nodate.locator(f".trow[data-id='{loose}']")).to_be_visible()
         expect(page).to_have_url(re.compile(r"[?&]q=attic"))
-        # under a text filter an empty section says nothing matches it, never
-        # "all clear": the day may be full, the filter just hides it (#339)
-        for empty in (pane.locator("section.today .empty-state"), pane.locator(".today-soon .empty-state")):
-            expect(empty).to_contain_text("matches “attic”")
-            expect(empty).not_to_contain_text("all clear")
+        _expect_filtered_empty_sections(pane)
         nodate.locator(f".trow[data-id='{loose}']").scroll_into_view_if_needed()
         shot(page, shots / "story-31-today-horizons-2-desktop.png")
         q.fill("")
@@ -689,6 +685,18 @@ def _walk_today_horizons(page: Page, base: str, shots: Path) -> None:
     finally:
         for tid in (far, loose):
             page.evaluate("id => fetch('/api/tasks/' + id, {method: 'DELETE'})", tid)
+
+
+def _expect_filtered_empty_sections(pane) -> None:
+    """Under a text filter the empty due section says nothing matches it, never
+    "all clear" (the day may be full, the filter just hides it); an empty
+    Soon keeps its ``Soon 0`` header and draws no filler block at all."""
+    due_empty = pane.locator("section.today .empty-state")
+    expect(due_empty).to_contain_text("matches “attic”")
+    expect(due_empty).not_to_contain_text("all clear")
+    expect(pane.locator(".today-soon .today-horizon-head")).to_be_visible()
+    expect(pane.locator(".today-soon .section-count")).to_have_text("0")
+    expect(pane.locator(".today-soon .empty-state")).to_have_count(0)
 
 
 def _walk_scope_switch(page: Page, base: str, shots: Path) -> None:
