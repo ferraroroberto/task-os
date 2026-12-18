@@ -19,6 +19,8 @@ from src.schema import (
 )
 from src.tasks.attachments import screens_by_comment
 from src.tasks.schema import (
+    AmbiguousMatch,
+    NotFound,
     ValidationError,
     _ancestors,
     _blocked_fields,
@@ -81,6 +83,67 @@ def find_by_external_id(
 
 
 _EXTERNAL_ID_TABLES = ("tasks", "comments", "people")
+
+
+#: How many candidates an ambiguous reference names: enough to pick from by ear.
+_AMBIGUOUS_NAMED = 5
+
+
+def find_by_title(conn: sqlite3.Connection, words: str, *, include_closed: bool = False) -> list[dict[str, Any]]:
+    """Tasks whose title holds every word of ``words``, case folded, open only by
+    default; a title equal to the whole phrase comes first, then id order."""
+    phrase = " ".join((words or "").split()).casefold()
+    terms = phrase.split()
+    if not terms:
+        return []
+    sql = "SELECT * FROM tasks"
+    if not include_closed:
+        sql += f" WHERE status NOT IN ({CLOSED_SQL})"
+    rows = [dict(r) for r in conn.execute(sql + " ORDER BY id").fetchall()]
+    hits = [r for r in rows if all(t in r["title"].casefold() for t in terms)]
+    hits.sort(key=lambda r: (" ".join(r["title"].split()).casefold() != phrase, r["id"]))
+    return _summaries(conn, hits)
+
+
+def resolve_task_ref(conn: sqlite3.Connection, ref: str | int, *, include_closed: bool = False) -> int:
+    """A task named by id (``12`` or ``#12``) or by title words → its id.
+
+    Title words must point at one task: an exact title wins over partial ones,
+    no match is :class:`NotFound` and several are :class:`AmbiguousMatch`
+    naming the first few, so the caller can ask which one was meant.
+    """
+    text = str(ref).strip()
+    if text.lstrip("#").isdigit():
+        return int(_require_task(conn, int(text.lstrip("#")))["id"])
+    hits = find_by_title(conn, text, include_closed=include_closed)
+    if not hits:
+        raise NotFound(f"no {'' if include_closed else 'open '}task title matches {text!r}")
+    phrase = " ".join(text.split()).casefold()
+    exact = [h for h in hits if " ".join(h["title"].split()).casefold() == phrase]
+    if len(exact) == 1 or len(hits) == 1:
+        return int((exact or hits)[0]["id"])
+    named = "; ".join(f"#{h['id']} {h['title']}" for h in hits[:_AMBIGUOUS_NAMED])
+    more = f" and {len(hits) - _AMBIGUOUS_NAMED} more" if len(hits) > _AMBIGUOUS_NAMED else ""
+    raise AmbiguousMatch(f"{len(hits)} tasks match {text!r}: {named}{more}")
+
+
+def resolve_person_ref(conn: sqlite3.Connection, ref: str) -> int:
+    """A person named by id or by name words → their id, by the same rules as
+    :func:`resolve_task_ref`: an exact name wins, several are ambiguous."""
+    text = str(ref).strip()
+    if text.lstrip("#").isdigit():
+        return int(_require_person(conn, int(text.lstrip("#")))["id"])
+    phrase = " ".join(text.split()).casefold()
+    terms = phrase.split()
+    rows = conn.execute("SELECT id, name FROM people ORDER BY id").fetchall()
+    hits = [r for r in rows if terms and all(t in r["name"].casefold() for t in terms)]
+    exact = [r for r in hits if " ".join(r["name"].split()).casefold() == phrase]
+    if len(exact) == 1 or len(hits) == 1:
+        return int((exact or hits)[0]["id"])
+    if not hits:
+        raise NotFound(f"no person matches {text!r}")
+    named = "; ".join(r["name"] for r in hits[:_AMBIGUOUS_NAMED])
+    raise AmbiguousMatch(f"{len(hits)} people match {text!r}: {named}")
 
 
 def captured_keys(conn: sqlite3.Connection, prefix: str) -> dict[str, bool]:

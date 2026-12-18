@@ -87,6 +87,13 @@ class CycleError(ValidationError):
     http_status = 409
 
 
+class AmbiguousMatch(RepoError):
+    """A spoken reference fits more than one task; the message names the candidates."""
+
+    code = "ambiguous"
+    http_status = 409
+
+
 class CaptureDismissed(RepoError):
     """A capture source replayed an id whose task was deleted."""
 
