@@ -106,6 +106,7 @@
      buttons, unshaded at rest like every other one: --close-bg is left
      unset, so the vendored default (transparent) applies. */
   --input-bg: var(--card-off);       /* select-native / modal controls */
+  --note-field-max: 11rem;           /* note-field.css: a note grows to this, then scrolls */
   --toggle-track: var(--line);       /* switch.css */
   --toggle-knob: #ffffff;
   --on: var(--success);

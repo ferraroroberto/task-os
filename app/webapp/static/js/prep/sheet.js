@@ -70,7 +70,7 @@ function taskRow(ctx, t, first, last) {
   const panel = el('div', 'prep-sheet-panel');
   panel.appendChild(noteBox(ctx, {
     value: t.note, placeholder: 'Prep note', label: 'Prep note for ' + t.title,
-    track: 'prep.task-note', key: 'task-note-' + t.id, rows: 2,
+    track: 'prep.task-note', key: 'task-note-' + t.id,
     path: ctx.base + '/tasks/' + t.id, body: function (text) { return { note: text }; },
   }));
   const tools = el('div', 'prep-sheet-tools');

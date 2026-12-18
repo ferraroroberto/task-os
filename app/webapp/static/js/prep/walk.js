@@ -65,7 +65,7 @@ function taskItem(ctx, t) {
   open.addEventListener('click', function () { ctx.opts.onOpenTask(t.id); });
   body.append(open, taskMeta(t), noteBox(ctx, {
     value: t.note, placeholder: 'Prep note', label: 'Prep note for ' + t.title,
-    track: 'prep.task-note', key: 'task-note-' + t.id, rows: 1,
+    track: 'prep.task-note', key: 'task-note-' + t.id,
     path: ctx.base + '/tasks/' + t.id, body: function (text) { return { note: text }; },
   }));
   li.append(tick, body);
@@ -130,7 +130,7 @@ export function renderWalk(ctx) {
   if (b.id != null) {
     sec.appendChild(noteBox(ctx, {
       value: b.note, placeholder: 'Notes for this bucket', label: 'Notes for ' + b.name,
-      track: 'prep.bucket-note', key: 'bucket-note-' + b.id, rows: 2,
+      track: 'prep.bucket-note', key: 'bucket-note-' + b.id,
       path: ctx.base + '/buckets/' + b.id, body: function (text) { return { note: text }; },
     }));
   }

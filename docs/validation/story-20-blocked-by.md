@@ -38,3 +38,5 @@ verified (e2e walk on the seeded instance, screenshots read back, both themes re
 **2026-10-10 (#394):** Blocked by moved under the drawer's More fields. Step 3 asserts the closed disclosure already names *1 blocker* in its summary, then opens it; the cycle walk opens it after each full load. Result: **verified** (e2e desktop).
 
 **2026-12-11 (#1020):** the drawer gained a Labels row, so shots 3 and 5 were re-baselined; nothing else in them moved. The test now carries the labels leg too (shots 6 to 10), recorded as [story 38](story-38-labels.md).
+
+**2026-12-18 (#1087):** the prep board's note fields (the session note, a bucket's notes and a task's prep note, on the board, the run sheet and the walk-through) now wear the vendored note field: one line at rest with the text centred, growing while typed. Shots 11, 12 and 13 were re-baselined. Walked on a disposable seeded instance at 1440 and 390 wide, light and dark: every field measured 44px at rest, grew when a long note was typed, and a saved value came back sized on reload. Result: **verified** (e2e desktop and phone leg); the real phone is not separately verified.
