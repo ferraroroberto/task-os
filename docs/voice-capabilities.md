@@ -19,7 +19,7 @@ The `.fleet.toml` `[capabilities]` table (`domain = "tasks"`, a one-line `summar
 | `comment` | write | Add a comment |
 | `link` | write | Attach a web address, with an optional label |
 
-A read is a `GET` with its arguments in the query and a write a `POST` with a JSON body, each on its own path under `/api/voice/tasks/`. Because those paths are fixed, a task travels in the arguments: `task` (and `parent`, `project`) is a task's number, with or without `#`, or words of its title. Title words find open tasks only. A title equal to the whole phrase wins over partial matches; otherwise the words must fit exactly one task. Several matches are a `409 ambiguous` that names the first five, so the assistant can ask which one was meant. A closed task is reached by its number.
+A read is a `GET` with its arguments in the query and a write a `POST` with a JSON body, each on its own path under `/api/voice/tasks/`; every manifest entry states its `method` beside its `kind` and `path`, and the connector drops an entry whose method is missing or does not match its kind. Because those paths are fixed, a task travels in the arguments: `task` (and `parent`, `project`) is a task's number, with or without `#`, or words of its title. Title words find open tasks only. A title equal to the whole phrase wins over partial matches; otherwise the words must fit exactly one task. Several matches are a `409 ambiguous` that names the first five, so the assistant can ask which one was meant. A closed task is reached by its number.
 
 Date arguments are phrases for `src/dates.py`, the parser the quick-add line and the CLI use: *tomorrow*, *friday*, *next week*, an ISO date, or *none* to clear. An unknown phrase is a `422`, never a silently unset date.
 
