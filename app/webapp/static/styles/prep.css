@@ -1,0 +1,121 @@
+/* A label's prep (js/prep/): the board, the phone's run sheet and the walk-through. Linked after the file before it in index.html: rule order is the cascade. */
+
+/* The walk-through is one list read top to bottom, so it keeps the measure the
+   one-dimensional views keep (base.css); the board spans the window. */
+.app:has(> #panePrep:not([hidden]) .prep-walk) > :is(.home-head, .pane, .page-foot) {
+  max-width: var(--layout-measure);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.prep-host { min-width: 0; }
+.prep-board, .prep-sheet, .prep-walk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+.prep-error { color: var(--danger-text); }
+
+/* ---- the head: session note, then the count and the two actions */
+.prep-head { display: grid; gap: var(--space-sm); }
+.prep-note { width: 100%; min-height: 0; padding: var(--space-sm) 12px; resize: vertical; line-height: 1.4; }
+.prep-head-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.prep-count { margin: 0 auto 0 0; color: var(--muted); font-size: var(--font-label); }
+.prep-head-bar .icon, .prep-walk-foot .icon, .prep-back .icon, .prep-place-here .icon { width: var(--icon-inline); height: var(--icon-inline); }
+.prep-head-bar button, .prep-walk-foot button, .prep-back { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---- the board: columns pack onto further rows, four to a row at most and
+   never under 240px, so every bucket is on one screen and nothing scrolls sideways */
+.prep-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 3 * var(--gap)) / 4)), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.prep-column { display: grid; gap: var(--space-sm); padding: 12px; min-width: 0; }
+.prep-column-head { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--row-sm); }
+.prep-column-title { display: flex; align-items: center; gap: var(--space-sm); flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--font-body); font-weight: 700; }
+.prep-column-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prep-column-count { flex: none; min-width: 1.5em; padding: 0 6px; border-radius: var(--radius-pill); background: var(--neutral-soft); color: var(--fg); font-size: var(--font-label); text-align: center; }
+.prep-column-list { display: grid; gap: 6px; min-height: var(--hit-min); padding: 2px; border-radius: var(--radius-md); }
+.prep-column-list.is-drop-end { box-shadow: inset 0 -2px 0 var(--accent); }
+.prep-column-empty { margin: 0; padding: var(--space-sm) 0; color: var(--muted); font-size: var(--font-label); list-style: none; }
+
+.prep-card {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-sm) 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: grab;
+}
+.prep-card:hover { border-color: var(--control-border); }
+.prep-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.prep-card.is-dragging { opacity: 0.5; }
+.prep-card.is-drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.prep-board.is-picking .prep-card:not([aria-pressed="true"]) { cursor: copy; }
+.prep-card-title { overflow-wrap: anywhere; line-height: 1.35; }
+.prep-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: var(--font-body-sm); }
+.prep-due[data-tone="overdue"] { color: var(--danger-text); }
+.prep-due[data-tone="today"] { color: var(--accent-text); }
+.prep-card-noted { display: inline-flex; }
+.prep-card-noted .icon { width: 16px; height: 16px; }
+.prep-place-here { justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---- the run sheet (phone): one list, section headers between the buckets */
+.prep-sheet-list { display: grid; margin: 0; padding: 0 var(--space-md); list-style: none; }
+.prep-sheet-section { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--hit-min); padding-top: var(--space-sm); border-bottom: 1px solid var(--line-muted); }
+.prep-sheet-section:not(:first-child) { margin-top: var(--space-sm); }
+.prep-sheet-task + .prep-sheet-task { border-top: 1px solid var(--line-muted); }
+.prep-sheet-task-head { display: grid; gap: 2px; width: 100%; min-height: var(--hit-min); padding: 10px 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+.prep-sheet-task-head[aria-expanded="true"] .prep-card-title { font-weight: 600; }
+.prep-sheet-panel { display: grid; gap: var(--space-sm); padding-bottom: 12px; }
+.prep-sheet-tools { display: flex; align-items: center; gap: var(--space-sm); }
+.prep-move-to { flex: 1 1 auto; min-width: 0; }
+
+/* ---- the walk-through: the bucket bar stays on screen above the bucket */
+.prep-back { justify-self: start; }
+.prep-rail {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--space-xs) 0;
+  background: var(--bg);
+}
+.prep-rail-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.prep-rail-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--hit-min);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--font-label);
+  cursor: pointer;
+}
+.prep-rail-step[aria-current="step"] { border-color: var(--accent-border-soft); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.prep-rail-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.prep-rail-step[aria-current="step"] .prep-rail-count { color: inherit; }
+.prep-rail-step[data-done="true"] .prep-rail-count { color: var(--success); }
+.prep-walk-card { display: grid; gap: var(--space-sm); }
+.prep-walk-heading { display: flex; align-items: center; gap: var(--space-sm); margin: 0; font-size: var(--font-heading-md); }
+.prep-walk-heading .label-dot { width: 10px; height: 10px; }
+.prep-walk-card > .card-meta { margin: 0; }
+.prep-walk-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.prep-walk-task { display: flex; align-items: flex-start; gap: var(--space-sm); padding: 10px 0; }
+.prep-walk-task + .prep-walk-task { border-top: 1px solid var(--line-muted); }
+.prep-walk-task[data-covered="true"] .prep-walk-title { color: var(--muted); text-decoration: line-through; }
+.prep-tick { flex: none; }
+.prep-tick[aria-pressed="true"] { color: var(--success); }
+.prep-walk-body { display: grid; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.prep-walk-title { position: relative; justify-self: start; padding: 2px 0; border: 0; background: none; color: var(--fg); font: inherit; font-weight: 600; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+/* the title reads as a line, its 44px target drawn around it (design.md Touch targets) */
+.prep-walk-title::before { content: ""; position: absolute; inset: -10px 0; }
+.prep-walk-title:hover { color: var(--accent-text); text-decoration: underline; }
+.prep-walk-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); }

@@ -80,6 +80,7 @@ import * as commands from './js/app/commands.js';
 import * as head from './js/app/head.js';
 import * as issues from './js/app/issues.js';
 import * as journal from './js/app/journal.js';
+import * as prepPane from './js/app/prep.js';
 import * as savedread from './js/app/savedread.js';
 import { createViewRows } from './js/app/viewrows.js';
 import { JOURNAL_HASH } from './js/app/journal.js';
@@ -117,9 +118,9 @@ const els = {
   todayFilterText: document.getElementById('todayFilterText'),
   todayHost: document.getElementById('todayHost'),
   searchScope: document.getElementById('searchScope'),
-  paneJournal: document.getElementById('paneJournal'),
+  paneJournal: document.getElementById('paneJournal'), panePrep: document.getElementById('panePrep'),
   journalFilterText: document.getElementById('journalFilterText'),
-  journalHost: document.getElementById('journalHost'),
+  journalHost: document.getElementById('journalHost'), prepHost: document.getElementById('prepHost'),
   drawer: document.getElementById('taskDrawer'),
   keysHelp: document.getElementById('keysHelp'),
 };
@@ -220,7 +221,7 @@ const app = {
   renderTodayPane: renderTodayPane,
 };
 const views = createViewRows(app);
-[commands, head, issues, journal, savedread, settingsPane, writes].forEach(function (part) {
+[commands, head, issues, journal, prepPane, savedread, settingsPane, writes].forEach(function (part) {
   Object.keys(part).forEach(function (name) {
     if (typeof part[name] === 'function') app[name] = part[name].bind(null, app);
   });
@@ -403,6 +404,7 @@ async function refreshAll() {
     // re-read the query so a completed / re-dated hit does not snap back.
     if (search) search.rerun();
     if (state.journal.open) app.refreshJournal();
+    app.refreshPrep();
     if (historyTab) historyTab.refresh();
   } catch (err) {
     state.headNote = 'Server unreachable';
@@ -591,7 +593,7 @@ function syncUrl() {
 }
 
 function hashTaskId() {
-  const m = /^#(?:journal\/)?task\/(\d+)$/.exec(location.hash || '');
+  const m = /^#(?:journal\/|prep\/\d+(?:\/walk)?\/)?task\/(\d+)$/.exec(location.hash || '');
   return m ? Number(m[1]) : null;
 }
 
@@ -599,9 +601,8 @@ function openTask(id) {
   // A task picked from over Settings (the palette): the page gives way to it.
   if (state.settingsOpen) app.hideSettings();
   if (hashTaskId() !== id) {
-    // inside the journal the hash keeps saying so, or a reload would land on a tab
-    const prefix = state.journal.open ? '#journal/task/' : '#task/';
-    history.pushState(null, '', location.pathname + location.search + prefix + id);
+    // inside the journal or a prep the hash keeps saying so, or a reload would land on a tab
+    history.pushState(null, '', location.pathname + location.search + app.taskHash(id));
   }
   preselectedId = null;   // the user picked: it stays open wherever they go
   drawer.open(id);
@@ -614,7 +615,7 @@ function openTask(id) {
  *  the first due task again and Back does not step through it. The phone's
  *  drawer is a full-screen sheet, so there it never opens by itself. */
 function preselectToday() {
-  if (!drawerBeside.matches || state.tab !== 'today' || state.settingsOpen || state.journal.open) return;
+  if (!drawerBeside.matches || state.tab !== 'today' || state.settingsOpen || state.journal.open || app.prepOpen()) return;
   if (drawer.currentId() != null || hashTaskId() != null) return;
   const first = els.todayHost.querySelector('section.today .trow[data-id]');
   if (!first) return;
@@ -633,7 +634,7 @@ function closeTask() {
   preselectedId = null;
   drawer.close();
   if (hashTaskId() != null) {
-    history.replaceState(null, '', location.pathname + location.search + (state.journal.open ? '#journal' : ''));
+    history.replaceState(null, '', location.pathname + location.search + app.paneHash());
   }
 }
 
@@ -655,6 +656,7 @@ function onHashChange() {
     history.replaceState(null, '', location.pathname + location.search);
     return;
   }
+  app.routePrep();   // #prep/<label>[/walk]: open it, or leave it once the hash moved off
   const id = hashTaskId();
   // #journal: open it, or — Back to a hashless URL — leave it and let
   // the nav re-show the last real tab (it holds none while the journal is up).
@@ -936,7 +938,7 @@ async function boot() {
       // dynamic-id-exempt: the id is the nav's own tab name, a fixed set
       usage.trackView(tab);
       app.setHeadTitleFromTab(tab);
-      app.hideJournal();   // a tab press is how the journal is left; the nav re-showed its pane
+      app.hideJournal(); app.hidePrep();   // a tab press is how the journal and the prep are left
       app.hideSettings();  // …and Settings, the same way
       // …even before they have opened: boot only opens them at its end,
       // so a tab pressed while it loads would otherwise be covered again by the

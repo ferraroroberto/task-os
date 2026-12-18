@@ -127,6 +127,7 @@ from app.webapp.routers import (
     mirror,
     misc,
     people,
+    prep,
     search,
     security,
     tasks,
@@ -393,6 +394,7 @@ def create_app() -> FastAPI:
         app.mount("/static", CachingStaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(auth.router)
     app.include_router(labels.router)
+    app.include_router(prep.router)
     app.include_router(tasks.router)
     app.include_router(people.router)
     app.include_router(members.router)

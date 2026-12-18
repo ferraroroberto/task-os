@@ -51,6 +51,16 @@ from tests.e2e._label_steps import (
     phone_rows,
     picked_labels_show,
 )
+from tests.e2e._prep_steps import (
+    bucket_menu,
+    clear_prep,
+    cleared,
+    label_four_tasks,
+    open_board,
+    phone_run_sheet,
+    place_and_pack,
+    walk_through,
+)
 from tests.e2e._surface import surface
 from tests.e2e._ui import close_filter_sheet, open_filter_sheet, open_more_fields, open_pick
 from tests.e2e.conftest import _get, shot
@@ -58,6 +68,8 @@ from tests.e2e.conftest import _get, shot
 DESKTOP = {"width": 1440, "height": 900}
 #: The seeded task the labels leg labels: overdue, so it leads Today.
 LABELLED = "Repair fence"
+#: The prep leg's agenda beside it: three more open seeded tasks the review label goes on.
+AGENDA = ["Fix leaking tap", "Call the plumber back", "Dentist check-up"]
 
 
 def _trow(page, title: str, scope: str = ""):
@@ -232,6 +244,22 @@ def test_blocked_by_dependencies(seeded_webapp: str, browser: Browser, shots: Pa
         clear_label(page, base, shots, "Weekly review")
         surface(page, "confirm.dialog")
         cleared_and_undone(page, base, "Weekly review")
+
+        # A label's prep (#1082): its view offers the board; tasks are placed
+        # by drag and by tap, five columns pack onto two rows, the walk-through
+        # opens a task in the drawer beside the bucket bar, and Clear leaves
+        # the tasks and their label as they were.
+        label_id = label_four_tasks(page, base, "Weekly review", AGENDA)
+        open_board(page, base, label_id, 1 + len(AGENDA))
+        place_and_pack(page, base, shots, label_id, browser, [LABELLED, AGENDA[0]])
+        surface(page, "prep.board")
+        bucket_menu(page)
+        surface(page, "prep.bucket-menu")
+        walk_through(page, base, shots, label_id, LABELLED)
+        surface(page, "prep.walk")
+        clear_prep(page, base, label_id)
+        cleared(page, base, label_id, 1 + len(AGENDA))
     finally:
         context.close()
     phone_rows(browser, base, shots, LABELLED)
+    phone_run_sheet(browser, base, shots, label_id)

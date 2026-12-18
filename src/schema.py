@@ -135,6 +135,9 @@ Version history:
        kept under the task's folder (``rel_path`` is relative to it), never the
        bytes. Cascades with the comment; per install, not synced
        (``src/tasks/attachments.py``).
+    25 label_preps · prep_buckets · prep_items — a label's prep for a review
+       (buckets, hand order, notes, covered ticks); one per label, cascading
+       with it, never writing a task; per install, not synced (``src/tasks/prep.py``).
 
 Contract (plan §04): a task with children is a project; ``coding`` ⇔ an
 ``issue_refs`` row exists (enforced in ``src/tasks_repo.py``); every due /
@@ -836,11 +839,43 @@ CREATE TABLE comment_attachments (
 CREATE INDEX idx_comment_attachments_comment ON comment_attachments(comment_id);
 """
 
+# A label's prep. Nothing points into ``tasks`` beyond the id, so clearing it
+# (deleting the ``label_preps`` row, which cascades) touches no task; a removed
+# bucket leaves its rows with a NULL bucket, back in *Not sorted*.
+_V25 = """
+CREATE TABLE label_preps (
+    label_id   INTEGER PRIMARY KEY REFERENCES labels(id) ON DELETE CASCADE,
+    note       TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE prep_buckets (
+    id       INTEGER PRIMARY KEY,
+    label_id INTEGER NOT NULL REFERENCES label_preps(label_id) ON DELETE CASCADE,
+    name     TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    colour   TEXT NOT NULL DEFAULT 'grey'
+             CHECK (colour IN ('blue', 'green', 'amber', 'red', 'purple', 'teal', 'pink', 'grey')),
+    note     TEXT NOT NULL DEFAULT '',
+    position INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_prep_buckets_label ON prep_buckets(label_id);
+CREATE TABLE prep_items (
+    label_id  INTEGER NOT NULL REFERENCES label_preps(label_id) ON DELETE CASCADE,
+    task_id   INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    bucket_id INTEGER REFERENCES prep_buckets(id) ON DELETE SET NULL,
+    position  INTEGER NOT NULL DEFAULT 0,
+    note      TEXT NOT NULL DEFAULT '',
+    covered   INTEGER NOT NULL DEFAULT 0 CHECK (covered IN (0, 1)),
+    PRIMARY KEY (label_id, task_id)
+);
+CREATE INDEX idx_prep_items_bucket ON prep_items(bucket_id);
+"""
+
 #: version → SQL script that upgrades from version - 1.
 MIGRATIONS: dict[int, str] = {
     1: _V1, 2: _V2, 3: _V3, 4: _V4, 5: _V5, 6: _V6, 7: _V7, 8: _V8, 9: _V9, 10: _V10, 11: _V11,
     12: _V12, 13: _V13, 14: _V14, 15: _V15, 16: _V16, 17: _V17, 18: _V18, 19: _V19,
-    20: _V20, 21: _V21, 22: _V22, 23: _V23, 24: _V24,
+    20: _V20, 21: _V21, 22: _V22, 23: _V23, 24: _V24, 25: _V25,
 }
 
 #: The version a freshly migrated database carries.

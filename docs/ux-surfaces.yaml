@@ -74,6 +74,7 @@ notes: |
   | `/` | the last tab, or Today on a fresh browser |
   | `#task/<id>` | the drawer on that task |
   | `#journal` · `#journal/task/<id>` | the Done journal, with the drawer |
+  | `#prep/<label id>` · `…/walk` · `…/task/<id>` | a label's prep board (run sheet on the phone), its walk-through, with the drawer |
   | `#search` · `?q=<text>` | the Search tab and its query |
   | `#settings` · `#settings/<row>` | Settings, a sheet open |
   | `?status=&project=&sort=&updated=&due=&scope=&whose=&owner=&person=&labels=&labelmatch=` | the same filtered view on every list tab |
@@ -135,6 +136,10 @@ areas:
     title: Search and command palette
   - id: journal
     title: Done journal
+  - id: prep
+    title: Label prep
+    notes: |
+      *Reach:* the **Prep** button on a list filtered to one label · Settings → Labels → ⋮ → *Prep board* · `#prep/<label id>`. *Why:* before a review of one label, its tasks are grouped, ordered and noted without changing a task; the prep is cleared when the review is over.
   - id: settings
     title: Settings
     notes: |
@@ -440,9 +445,11 @@ surfaces:
         **status pills**, a *Todo* pill by default, each a chip with a × that widens the search),
         the **filter button** (carries how many filters are on; its
         name spells them), a **Clear filters** × beside it that shows only while any filter is on and resets them all in one tap (the sheet's **Clear**, same rule), **+**, and on a wide screen **Select** (on a phone Select is a row of the filter sheet, and the strip shows it only while Select mode is on, as **Done**). Today, Planner and the Done journal carry it; Search carries its own box and the
-        filter button inside it.
+        filter button inside it. While the list is filtered to exactly one label (that label's view),
+        a **Prep** button after them opens the label's prep board.
     links:
       - to: strip.filter-sheet
+      - to: strip.prep
       - to: strip.quick-add
       - to: strip.bulk-bar
   - id: strip.filter-sheet
@@ -1229,6 +1236,104 @@ surfaces:
       - to: strip.top
       - to: row.item
 
+  - id: strip.prep
+    area: strip
+    title: Prep button
+    root: data-surface
+    reach:
+      - the top strip of Today, Planner or the journal while the filter holds exactly one label.
+    does:
+      - opens that label's prep (`#prep/<label id>`).
+    why: "a list filtered to one label is that label's view, so the prep starts from it."
+    links:
+      - to: prep.pane
+  - id: prep.pane
+    area: prep
+    title: Prep pane
+    root: data-surface
+    reach:
+      - >-
+        **Prep** on a one-label list · Settings → Labels → ⋮ → *Prep board* · `#prep/<label id>`,
+        `#prep/<label id>/walk`, either with `/task/<id>` for the drawer. Any tab press leaves.
+    holds:
+      - the board from 521px up, the run sheet on the phone, the walk-through on both.
+    links:
+      - to: prep.board
+      - to: prep.sheet
+      - to: prep.walk
+  - id: prep.board
+    area: prep
+    title: Prep board
+    root: data-surface
+    reach:
+      - "`#prep/<label id>` from 521px up."
+    holds:
+      - >-
+        the **session note**, *N of M placed*, **Add bucket** and **Walk through**; then **Not sorted**
+        (every open task carrying the label, deferred and blocked ones included, that is not placed)
+        and one column per bucket: its colour dot, name, count and ⋮, a **notes** box, its tasks as cards
+        (title, due, project, a note mark when the task has a prep note).
+    does:
+      - >-
+        a mouse drags a card to another place or column (a line marks where it lands); a tap or Enter
+        picks a card up, a tap on another card puts it before that one, **Place here** at a column's
+        foot puts it at the end, the card itself or Escape puts it down. Notes save when left.
+    states:
+      - "no open task carries the label: Not sorted says so; every task placed: it says that."
+    why: >-
+      the columns pack onto further rows, four to a row at most, so every bucket is on one screen and
+      nothing scrolls sideways.
+    links:
+      - to: prep.bucket-menu
+      - to: prep.walk
+  - id: prep.bucket-menu
+    area: prep
+    title: Bucket menu (⋮)
+    root: data-surface
+    reach:
+      - the ⋮ on a bucket's column (board) or section header (run sheet).
+    holds:
+      - >-
+        Rename, Colour… (the label palette's swatches), Move left / Move right on the board (Move up /
+        Move down on the run sheet) and Remove, which sends the bucket's tasks back to Not sorted.
+  - id: prep.sheet
+    area: prep
+    title: Run sheet
+    root: data-surface
+    reach:
+      - "`#prep/<label id>` on the phone (up to 520px)."
+    holds:
+      - >-
+        the session note, *N of M placed*, **Add section** and **Walk through**; then one list under
+        section headers (Not sorted while it holds a task, then each bucket with its ⋮).
+    does:
+      - >-
+        a tap opens a task in place: its prep note, **↑ / ↓** (past a header they change the task's
+        bucket) and **Move to…**, which puts it at the end of the section picked. No drag.
+    links:
+      - to: prep.bucket-menu
+      - to: prep.walk
+  - id: prep.walk
+    area: prep
+    title: Walk-through
+    root: data-surface
+    reach:
+      - "**Walk through** on the board or run sheet · `#prep/<label id>/walk`."
+    holds:
+      - >-
+        **Back to the board**, the bucket bar (every bucket with *covered / total*, then Not sorted
+        while it holds a task; a tap jumps to it), the current bucket's note and its tasks in order,
+        each with a **covered** tick, its title and its prep note; **Previous** and **Next**, and on
+        the last step **Clear this prep**.
+    does:
+      - >-
+        a task's title opens it in the task drawer, docked on the right on a wide screen with the
+        bucket bar still beside it. Clear confirms, then removes the buckets, order, notes and ticks;
+        the tasks and their label stay as they are.
+    links:
+      - to: drawer.panel
+      - to: confirm.dialog
+
   # --- Settings --------------------------------------------------
   - id: settings.pane
     area: settings
@@ -1606,7 +1711,7 @@ surfaces:
       - the ⋮ beside a label in the Labels sheet.
     holds:
       - >-
-        Rename (onto another label's name asks to merge the two), Colour… (the eight swatches), Move up,
+        Prep board (the label's prep, `#prep/<id>`), Rename (onto another label's name asks to merge the two), Colour… (the eight swatches), Move up,
         Move down, Clear from tasks… and Delete…. Clear confirms with a count and, when the label is on
         both open and closed tasks, an **All · N / Closed only · N** switch (All by default); Clear and
         Delete each raise the sheet's own toast with Undo.

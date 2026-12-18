@@ -72,6 +72,20 @@ Clear and Delete each end in a toast with **Undo**, which puts the label back on
 
 Labels live on this install: they are not part of the [shared folder](team-sync.md)'s sync.
 
+### Preparing a review
+
+Before a review of one label, its **prep** sorts the label's open tasks into a few temporary, named groups (**buckets**), orders them by hand and notes them, then walks through them one bucket at a time. The prep is notes *about* the tasks: it never changes a task, its label or its activity, and clearing it removes the prep only. A label has one prep; it lives on this install, like the label.
+
+**Getting there.** A list filtered to exactly one label is that label's view, and its top strip shows **Prep** beside the filter button. Settings → Labels → ⋮ → **Prep board** opens it too. The address is `#prep/<label id>`; any tab press leaves.
+
+**The board** (from 521px up) starts with a **session note** and *N of M placed*, then **Not sorted**: every open task carrying the label (deferred and blocked ones included) that is not placed yet. **Add bucket** adds a column with a name and the next colour in the label palette; each bucket has a **notes** box and a ⋮ with Rename, Colour…, Move left / Move right and Remove (its tasks go back to Not sorted). The columns pack onto further rows, four to a row at most, so every bucket is on one screen and nothing scrolls sideways. A mouse drags a card to its place; a tap (or Enter) picks a card up, and a tap on another card puts it before that one, or **Place here** at a column's foot puts it at the end.
+
+**The run sheet** is the phone's rendering of the same prep: one ordered list under section headers. Tapping a task opens its prep note, **↑ / ↓** arrows (moving past a header changes the task's bucket) and **Move to…**. **Add section** adds a bucket.
+
+**The walk-through** (**Walk through**, `#prep/<label id>/walk`) shows one bucket at a time: the bar of buckets with each one's covered count stays on screen, then the bucket's note and its tasks in order, each with a **covered** tick and its prep note. A task's title opens it in the task drawer, docked on the right on a wide screen. **Previous** and **Next** step through; the last step ends with **Clear this prep**, which confirms first.
+
+A task that closes or loses the label drops out of the prep; if it comes back it lands where it was. A newly labelled task shows in Not sorted.
+
 ## Calendar beside Today
 
 On the desktop, once `calendar.ics_url` is set, Today carries a slim **Calendar** lane beside the task list — today's events from your real calendar, read-only, so the day is read against the free time that actually exists. All-day events sit on a strip at the top; timed ones are listed with their local times, a meeting that runs past midnight says *ends tomorrow*. Nothing is ever written to the calendar. The phone skips the lane for now. Because Today is split in half on the desktop, the lane sits above the task stack instead of beside it. With no calendar configured there is no lane at all: the task column takes the full width and the setup hint lives in **Settings → Calendar**; a configured calendar that fails keeps the lane and says why.

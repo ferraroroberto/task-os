@@ -7,6 +7,7 @@
 
 import { featureOn } from '../features.js';
 import { JOURNAL_HASH } from './journal.js';
+import { PREP_HASH } from './prep.js';
 
 // Settings is no tab: the header gear opens it, `#settings` keeps it across a
 // reload, and `#settings/<sheet>` has one row's sheet open over it — a row
@@ -55,7 +56,7 @@ export function openSettings(app) {
  *  yet: boot opens it at its end, unless a tab press came first. */
 export function dropPendingPaneHash(app) {
   const h = location.hash;
-  if (isSettingsHash(h) || JOURNAL_HASH.test(h)) {
+  if (isSettingsHash(h) || JOURNAL_HASH.test(h) || PREP_HASH.test(h)) {
     history.replaceState(null, '', location.pathname + location.search);
   }
 }

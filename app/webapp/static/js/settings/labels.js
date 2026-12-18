@@ -32,7 +32,7 @@ import * as labelStore from '../labels/store.js';
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
 /** The palette as swatches in the label dialog shell; resolves to the hue picked, or null. */
-function pickColour(label) {
+export function pickColour(label) {
   const dialog = document.getElementById('labelDialog');
   if (!dialog) return Promise.resolve(null);
   return new Promise(function (resolve) {
@@ -186,6 +186,8 @@ async function remove(sheet, l) {
 
 function menuItems(sheet, l, i, count) {
   return [
+    // the label's prep board: Settings gives way to it (app.js routes #prep/<id>)
+    { label: 'Prep board', glyph: 'layout-grid', onTap: function () { location.hash = '#prep/' + l.id; } },
     { label: 'Rename', glyph: 'pencil', onTap: function () { rename(sheet, l); } },
     { label: 'Colour…', glyph: 'palette', onTap: function () { recolour(sheet, l); } },
     { label: 'Move up', glyph: 'arrow-up', hidden: i === 0, onTap: function () { move(sheet, l, -1); } },
