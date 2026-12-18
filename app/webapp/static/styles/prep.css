@@ -119,3 +119,12 @@
 .prep-walk-title::before { content: ""; position: absolute; inset: -10px 0; }
 .prep-walk-title:hover { color: var(--accent-text); text-decoration: underline; }
 .prep-walk-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); }
+
+/* ---- the strip's Prep button (js/filters/prep.js): on the phone the strip has
+   no room for its word beside the filter field, so it is the plain square there,
+   its name on the button for assistive tech */
+@media (max-width: 520px) {
+  .strip-square.has-label.filter-prep { width: auto; aspect-ratio: 1 / 1; padding: 0; }
+  .strip-square.has-label.filter-prep .icon { display: inline; }
+  .filter-prep .strip-label { display: none; }
+}
