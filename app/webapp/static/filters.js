@@ -32,6 +32,7 @@ import { CLOSED, SORTS, sortLabel } from './rows.js';
 import { updatedBefore, updatedSince } from './js/filters/windows.js';
 import { featureOn } from './js/features.js';
 import { multiPick } from './js/filters/multipick.js';
+import { paintPrepButton, prepButton } from './js/filters/prep.js';
 import { personPick } from './js/filters/people.js';
 import { describeLabels, labelParams, labelSheetRows, labelsFromSearch, labelsToSearch, matchesLabels } from './js/filters/labels.js';
 
@@ -685,6 +686,7 @@ function mountStrip(opts, read, onOpen, statusDefaults, onClear) {
   let button = null;
   let badge = null;
   let clearAll = null;
+  let prep = null;   // the label's prep board, while the view is one label's
 
   /** The status filter as pills inside the field: the same ticks the sheet draws,
    *  so removing one is un-ticking it there — one state, never two. */
@@ -738,8 +740,10 @@ function mountStrip(opts, read, onOpen, statusDefaults, onClear) {
       clearAll = clearAllButton();
       clearAll.addEventListener('click', onClear);
       host.append(button, clearAll);
+      if (opts.textHost) { prep = prepButton(); host.appendChild(prep); }   // a list tab, not Search
     }
     paintFilterButton(button, badge, filters, options, opts, clearAll);
+    if (prep) paintPrepButton(prep, filters);
   }
 
   return { render: function (filters) { const o = read().options; renderText(filters, o); renderButton(filters, o); } };

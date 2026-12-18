@@ -76,6 +76,7 @@
   <link rel="stylesheet" href="/static/styles/time.css">
   <link rel="stylesheet" href="/static/styles/history.css">
   <link rel="stylesheet" href="/static/styles/labels.css">
+  <link rel="stylesheet" href="/static/styles/prep.css">
   <link rel="stylesheet" href="/static/_vendored/toast/toast.css">
   <link rel="stylesheet" href="/static/_vendored/build-watch/build-watch.css">
   <title>task-os</title>
@@ -630,6 +631,15 @@
           <div class="filter-text" id="journalFilterText" hidden></div>
         </div>
         <div id="journalHost" data-empty="tasks"></div>
+      </div>
+    </section>
+    <!-- A label's prep: a pane without a tab, like the journal (#prep/<label id>,
+         #prep/<label id>/walk). Two-dimensional, so it spans the window: the
+         board's columns pack onto further rows; on the phone it is the run
+         sheet. Drawn by js/prep/view.js. -->
+    <section id="panePrep" data-surface="prep.pane" class="pane" role="region" aria-label="Prep board" hidden>
+      <div class="pane-body">
+        <div id="prepHost" class="prep-host"></div>
       </div>
     </section>
     <!-- Build identity: outside every card, last child of <main> (vendored

@@ -76,6 +76,7 @@ export function refreshJournal(app) {
  *  (the nav re-shows its pane on its own — see boot()). */
 export function openJournal(app) {
   app.hideSettings();
+  app.hidePrep();
   if (app.time) app.time.hide();
   if (!app.state.journal.open) {
     app.state.journal.open = true;

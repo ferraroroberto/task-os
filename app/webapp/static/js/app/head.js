@@ -44,7 +44,7 @@ export function renderHeadStatus(app) {
   const el = app.els.homeHeadStatus;
   let text = '';
   let parts = null;
-  const onPane = !app.state.journal.open;
+  const onPane = !app.state.journal.open && !app.prepOpen();   // a pane over the tabs has no tab line
   // An empty install's note speaks for the task views only: Time and
   // Search keep their own line (Settings names a failing service on its page).
   const queried = !!app.state.filters.q.trim();
