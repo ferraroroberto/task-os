@@ -41,14 +41,13 @@ export function dot(colour) {
   return d;
 }
 
-/** A task's quiet line: its due (in the overdue tone when late) and its project. */
+/** A task's quiet line: its due (in the row's due tones) and its project. */
 export function taskMeta(t) {
   const meta = el('span', 'prep-task-meta');
   if (t.due) {
     const due = relDue(t.due);
-    const d = el('span', 'prep-due', due.text);
-    if (due.tone) d.dataset.tone = due.tone;
-    meta.appendChild(d);
+    // the shared tone map (components.css): overdue in attention, today in the accent
+    meta.appendChild(el('span', 'prep-due' + (due.tone ? ' due-' + due.tone : ''), due.text));
   }
   if (t.root && t.root.title) meta.appendChild(el('span', 'prep-project', t.root.title));
   return meta;

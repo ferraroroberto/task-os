@@ -58,8 +58,6 @@
 .prep-board.is-picking .prep-card:not([aria-pressed="true"]) { cursor: copy; }
 .prep-card-title { overflow-wrap: anywhere; line-height: 1.35; }
 .prep-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: var(--font-body-sm); }
-.prep-due[data-tone="overdue"] { color: var(--danger-text); }
-.prep-due[data-tone="today"] { color: var(--accent-text); }
 .prep-card-noted { display: inline-flex; }
 .prep-card-noted .icon { width: 16px; height: 16px; }
 .prep-place-here { justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
