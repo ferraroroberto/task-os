@@ -31,6 +31,8 @@ flowchart LR
     issuesr["routers/issues<br/>/api/issues/status · /api/issues/sync<br/>GET/POST /api/tasks/{id}/issue"]
     foldersr["routers/folders<br/>POST /api/resolve · /api/folders/search"]
     capturer["routers/capture (#98)<br/>POST /api/capture/email/run"]
+    capabilitiesr["routers/capabilities (#1079)<br/>GET /api/capabilities (the voice manifest)<br/>GET|POST /api/voice/tasks/‹id› → resolve_task_ref · dates.py · a spoken summary"]
+    voice_connector["app-launcher voice connector<br/>tasks_list_actions · tasks_run_action<br/>(loopback, X-Automation-Source: voice)"]
     usager["src/usage_log.py (vendored, #412)<br/>POST /api/usage/events · GET /api/usage/summary<br/>kind · view id · control id · device class only<br/>→ usage.sqlite3 beside tasks.db (db.usage_db_path)"]
     archiver["routers/archive (#157)<br/>POST /api/archive/run {limit?} → 202<br/>GET /api/archive/runs · /runs/{id}<br/>POST /api/archive/items/{id}/revert|move|accept|retry<br/>move also files a needs_review mail (#159)<br/>retry re-sends a refused move, files on disk (#174)"]
     voicer["routers/voice (#92, #146)<br/>POST /api/transcribe → {text, parse}<br/>POST /api/transcribe?parse=0 → {text}<br/>(the rolling partial pass; raw audio body)"]
@@ -200,6 +202,8 @@ ${LINE}
   capture_source -->|"bearer token"| authmw
   pwa -->|fetch| capturer
   capturer --> capture
+  voice_connector -->|"loopback = owner"| capabilitiesr
+  capabilitiesr --> repo
   pwa -->|"static/voice.js: click-toggle mic → 16 kHz mono WAV → POST<br/>(re-posts the growing take every partial_interval_seconds)"| voicer
   voicer --> voice
   voicer --> enrich

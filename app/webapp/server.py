@@ -115,6 +115,7 @@ from app.webapp.routers import (
     ai,
     archive,
     auth,
+    capabilities,
     capture,
     data_structure,
     digest_sections,
@@ -401,6 +402,7 @@ def create_app() -> FastAPI:
     app.include_router(issues.router)
     app.include_router(folders.router)
     app.include_router(capture.router)
+    app.include_router(capabilities.router)
     app.include_router(features.router)
     app.include_router(digest_sections.router)
     app.include_router(voice.router)

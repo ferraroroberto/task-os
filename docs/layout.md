@@ -12,6 +12,7 @@ app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{j
                           · issues (/api/issues/status|sync, GET/POST /api/tasks/{id}/issue)
                           · capture (/api/capture/email/run — one flagged-email pass now; 409 + the reason when the poller is off)
                           · voice (/api/transcribe — audio → a quick-add line, /api/enrich — the transcript → title + description)
+                          · capabilities (GET /api/capabilities — the voice connector's manifest, and /api/voice/tasks/<id>, one thin route per capability over tasks_repo; docs/voice-capabilities.md)
                           · ai (/api/ai/triage, staged suggestion list + individual accept/reject)
                           · archive (/api/archive/run, /api/archive/runs[/{id}], per-item revert|move|accept|retry)
                           · search (/api/search — federated, /api/search/status)

@@ -1030,3 +1030,10 @@ enabled = true
 enabled  = true
 baseline = ".ratchets/security.json"
 tools    = ["ruff", "semgrep", "pip-audit"]
+
+# The voice connector's domain (the capability-manifest contract): app-launcher
+# discovers this table, reads GET /api/capabilities on `port` and exposes the
+# capabilities as tasks_list_actions / tasks_run_action (docs/voice-capabilities.md).
+[capabilities]
+domain  = "tasks"
+summary = "The to-do list: what is due today, list and read tasks; add, reschedule, edit, close, cancel, comment, link."
