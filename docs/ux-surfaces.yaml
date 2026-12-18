@@ -305,7 +305,8 @@ surfaces:
     does:
       - >-
         the horizons are **Due** (overdue first, then today; no heading, the header names it),
-        **Soon** (tomorrow to a week out), **Later** and **No date** (each shows only when it holds
+        **Soon** (tomorrow to a week out; its header stays as *Soon 0* when empty, with no
+        empty-state block), **Later** and **No date** (each shows only when it holds
         something). Soon, Later and No date sit under the Planner's group header (name and count,
         no rule, no chevron) and are always open: nothing folds. Inside a horizon rows run by due
         day, no project first, project A–Z, title.

@@ -139,13 +139,9 @@ export function renderToday(host, items, handlers, opts) {
   }
   main.appendChild(section);
 
-  // Soon always shows, with its way forward when it is empty; Later and No
-  // date only when they hold something — an empty far horizon says nothing.
-  main.appendChild(horizon('today-soon', 'Soon', data.week, counts.week, handlers, o,
-    q ? emptyStateEl('search', noMatch('due in the next seven days'))
-      : emptyStateEl('calendar-days', 'Nothing due in the next seven days', handlers.onAdd ? {
-        actionLabel: 'Add a task', onAction: function () { handlers.onAdd(); },
-      } : undefined)));
+  // Soon always shows its header, and a zero reads as zero: no filler block under
+  // it, with or without a filter. Later and No date show only when they hold something.
+  main.appendChild(horizon('today-soon', 'Soon', data.week, counts.week, handlers, o));
   if (counts.later) main.appendChild(horizon('today-far', 'Later', data.later, counts.later, handlers, o));
   if (counts.nodate) main.appendChild(horizon('today-nodate', 'No date', data.nodate, counts.nodate, handlers, o));
   if (scrolled) main.scrollTop = scrolled;
@@ -154,7 +150,7 @@ export function renderToday(host, items, handlers, opts) {
 
 /** One horizon after the due rows: a section under the Board's group header
  *  (an `overline` name and its count, no rule, no chevron), always open. */
-function horizon(cls, title, items, n, handlers, o, empty) {
+function horizon(cls, title, items, n, handlers, o) {
   const section = document.createElement('section');
   section.className = 'today-horizon ' + cls;
   section.setAttribute('aria-label', title);
@@ -169,7 +165,6 @@ function horizon(cls, title, items, n, handlers, o, empty) {
   count.setAttribute('aria-label', n + (n === 1 ? ' task' : ' tasks'));
   head.append(label, count);
   section.appendChild(head);
-  if (!items.length && empty) section.appendChild(empty);
   appendRows(section, items, handlers, o);
   return section;
 }
