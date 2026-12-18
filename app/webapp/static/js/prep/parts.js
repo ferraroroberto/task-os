@@ -6,6 +6,7 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
+import { noteFieldEl } from '../../_vendored/note-field/note-field.js';
 import { relDue } from '../../format.js';
 import { promptText } from '../../time-dialogs.js';
 import { pickColour } from '../settings/labels.js';
@@ -57,14 +58,9 @@ export function taskMeta(t) {
  *  `o.track` names the field). The save does
  *  not redraw: focus has already moved on, and the answer is kept quietly. */
 export function noteBox(ctx, o) {
-  const box = el('textarea', 'input-native prep-note');
-  box.rows = o.rows || 2;
-  box.value = o.value || '';
-  box.placeholder = o.placeholder;
-  box.setAttribute('aria-label', o.label);
+  const box = noteFieldEl({ label: o.label, placeholder: o.placeholder, value: o.value, maxLength: 4000 });
   box.dataset.track = o.track;
   box.dataset.focusKey = o.key;
-  box.maxLength = 4000;
   let saved = box.value;
   box.addEventListener('change', async function () {
     const text = box.value.trim();
@@ -80,7 +76,7 @@ export function prepHead(ctx, addLabel) {
   const head = el('div', 'prep-head');
   const note = noteBox(ctx, {
     value: d.note, placeholder: 'Session note: what this review is for, who joins',
-    label: 'Session note', track: 'prep.session-note', key: 'session-note', rows: 2,
+    label: 'Session note', track: 'prep.session-note', key: 'session-note',
     path: ctx.base, body: function (text) { return { note: text }; },
   });
   const bar = el('div', 'prep-head-bar');

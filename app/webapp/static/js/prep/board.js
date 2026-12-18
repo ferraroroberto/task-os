@@ -105,7 +105,7 @@ function column(ctx, board, b, i) {
   if (b) {
     col.appendChild(noteBox(ctx, {
       value: b.note, placeholder: 'Notes for this bucket', label: 'Notes for ' + b.name,
-      track: 'prep.bucket-note', key: 'bucket-note-' + b.id, rows: 2,
+      track: 'prep.bucket-note', key: 'bucket-note-' + b.id,
       path: ctx.base + '/buckets/' + b.id, body: function (text) { return { note: text }; },
     }));
   }
