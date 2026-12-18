@@ -54,8 +54,10 @@ def test_manifest_meets_the_fleet_contract(owner_client: TestClient) -> None:
         assert text and len(text) <= 200 and "\n" not in text, cap["id"]
         assert cap["kind"] in ("read", "write")
         assert cap["path"].startswith("/api/")
-        # served with the method its kind names: an argument error at worst, never 404 / 405
-        method = "GET" if cap["kind"] == "read" else "POST"
+        # the connector drops an entry with no method, or one that does not match its kind
+        assert cap.get("method") == ("GET" if cap["kind"] == "read" else "POST"), cap["id"]
+        # served with the method it declares: an argument error at worst, never 404 / 405
+        method = cap["method"]
         resp = owner_client.request(method, cap["path"], json=None if method == "GET" else {})
         assert resp.status_code not in (404, 405), f"{cap['id']}: {method} {cap['path']} is not served"
         args = cap["args"]

@@ -95,6 +95,7 @@ CAPABILITIES: list[dict[str, Any]] = [
                    ("task", "url"))},
 ]
 for _cap in CAPABILITIES:
+    _cap["method"] = "GET" if _cap["kind"] == "read" else "POST"  # the contract's pairing; the connector drops a mismatch
     _cap["path"] = f"{PREFIX}/{_cap['id']}"
 
 
