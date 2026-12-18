@@ -47,7 +47,7 @@ export function taskMeta(t) {
   if (t.due) {
     const due = relDue(t.due);
     // the shared tone map (components.css): overdue in attention, today in the accent
-    meta.appendChild(el('span', 'prep-due' + (due.tone ? ' due-' + due.tone : ''), due.text));
+    meta.appendChild(el('span', due.tone ? 'due-' + due.tone : '', due.text));
   }
   if (t.root && t.root.title) meta.appendChild(el('span', 'prep-project', t.root.title));
   return meta;
