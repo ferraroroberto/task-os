@@ -1241,7 +1241,7 @@ surfaces:
     title: Prep button
     root: data-surface
     reach:
-      - the top strip of Today, Planner or the journal while the filter holds exactly one label.
+      - the top strip of Today, Planner or the journal while the filter holds exactly one label, from 521px up (the phone's strip keeps its room for the filter field; there Settings → Labels → ⋮ → Prep board is the way in).
     does:
       - opens that label's prep (`#prep/<label id>`).
     why: "a list filtered to one label is that label's view, so the prep starts from it."

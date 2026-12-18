@@ -76,7 +76,7 @@ Labels live on this install: they are not part of the [shared folder](team-sync.
 
 Before a review of one label, its **prep** sorts the label's open tasks into a few temporary, named groups (**buckets**), orders them by hand and notes them, then walks through them one bucket at a time. The prep is notes *about* the tasks: it never changes a task, its label or its activity, and clearing it removes the prep only. A label has one prep; it lives on this install, like the label.
 
-**Getting there.** A list filtered to exactly one label is that label's view, and its top strip shows **Prep** beside the filter button. Settings → Labels → ⋮ → **Prep board** opens it too. The address is `#prep/<label id>`; any tab press leaves.
+**Getting there.** A list filtered to exactly one label is that label's view, and its top strip shows **Prep** beside the filter button (from 521px up; on the phone the strip keeps its room for the filter field). Settings → Labels → ⋮ → **Prep board** opens it too. The address is `#prep/<label id>`; any tab press leaves.
 
 **The board** (from 521px up) starts with a **session note** and *N of M placed*, then **Not sorted**: every open task carrying the label (deferred and blocked ones included) that is not placed yet. **Add bucket** adds a column with a name and the next colour in the label palette; each bucket has a **notes** box and a ⋮ with Rename, Colour…, Move left / Move right and Remove (its tasks go back to Not sorted). The columns pack onto further rows, four to a row at most, so every bucket is on one screen and nothing scrolls sideways. A mouse drags a card to its place; a tap (or Enter) picks a card up, and a tap on another card puts it before that one, or **Place here** at a column's foot puts it at the end.
 
