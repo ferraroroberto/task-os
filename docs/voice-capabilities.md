@@ -25,7 +25,7 @@ Date arguments are phrases for `src/dates.py`, the parser the quick-add line and
 
 ## Answers
 
-Every answer carries a `summary`, one sentence the connector reads back (*"Added #57 Buy chalk, due Tuesday 18 August."*), plus the task fields it describes. An error keeps the app's one envelope, `{"error": {"code", "message"}}`, and repeats the message as a top-level `detail`, the field the connector speaks.
+Every answer carries a `summary`, one sentence the connector reads back (*Added*, the task's number and title, and the day it is now due), plus the task fields it describes. An error keeps the app's one envelope, `{"error": {"code", "message"}}`, and repeats the message as a top-level `detail`, the field the connector speaks.
 
 ## What it never does
 

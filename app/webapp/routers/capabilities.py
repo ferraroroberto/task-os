@@ -30,7 +30,7 @@ from pydantic import BaseModel, ConfigDict
 from src import tasks_repo as repo
 from src.dates import DateParseError, parse_date
 from src.db import get_db
-from src.schema import TASK_PRIORITIES
+from src.schema import TASK_PRIORITIES, TaskStatus
 
 router = APIRouter(tags=["capabilities"])
 
@@ -39,7 +39,7 @@ DOMAIN = "tasks"
 ACTOR = "voice"
 PREFIX = "/api/voice/tasks"
 #: The statuses an edit may set; closing goes through ``done`` and ``cancel``.
-OPEN_STATUSES = ("inbox", "todo", "standby")
+OPEN_STATUSES = (TaskStatus.INBOX.value, TaskStatus.TODO.value, TaskStatus.STANDBY.value)
 DUE_WINDOWS = ("today", "week", "overdue")
 #: A spoken list stays short; the total says how many more there are.
 LIST_DEFAULT, LIST_MAX = 10, 25
@@ -304,7 +304,7 @@ def edit(body: EditBody, db: sqlite3.Connection = Depends(get_db)) -> Any:
 def done(body: TaskBody, db: sqlite3.Connection = Depends(get_db)) -> Any:
     def run() -> dict[str, Any]:
         t = repo.done(db, repo.resolve_task_ref(db, body.task), actor=ACTOR)
-        if t["status"] != "done":
+        if t["status"] != TaskStatus.DONE:
             return {"task": _brief(t), "summary": f"{_name(t)} repeats: next due {_say_date(t.get('due'))}."}
         return _written(t, "Done:")
 
@@ -314,7 +314,7 @@ def done(body: TaskBody, db: sqlite3.Connection = Depends(get_db)) -> Any:
 @router.post(f"{PREFIX}/cancel")
 def cancel(body: TaskBody, db: sqlite3.Connection = Depends(get_db)) -> Any:
     def run() -> dict[str, Any]:
-        t = repo.set_status(db, repo.resolve_task_ref(db, body.task), "cancelled", actor=ACTOR)
+        t = repo.set_status(db, repo.resolve_task_ref(db, body.task), TaskStatus.CANCELLED.value, actor=ACTOR)
         return _written(t, "Cancelled")
 
     return _answer(run)

@@ -106,7 +106,7 @@ def find_by_title(conn: sqlite3.Connection, words: str, *, include_closed: bool 
 
 
 def resolve_task_ref(conn: sqlite3.Connection, ref: str | int, *, include_closed: bool = False) -> int:
-    """A task named by id (``12`` or ``#12``) or by title words → its id.
+    """A task named by its id (a leading hash sign allowed) or by title words → its id.
 
     Title words must point at one task: an exact title wins over partial ones,
     no match is :class:`NotFound` and several are :class:`AmbiguousMatch`
