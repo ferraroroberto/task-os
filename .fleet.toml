@@ -46,7 +46,7 @@ page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "652795c20771
 icon-button    = { src = "app/webapp/static/_vendored/icon-button",   sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/icon-button" }
 rec-wave       = { src = "app/webapp/static/_vendored/rec-wave",      sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/rec-wave" }
 usage-log      = { src = "app/webapp/static/_vendored/usage-log",     sha = "6c8ae06472edc4c7448a767656060cd2b79cefe9", dest = "app/webapp/static/_vendored/usage-log" }
-settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "app/webapp/static/_vendored/settings-group" }
+settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "ea2111492c559e6800cc1c6c9f43e0dfa0f23cb4", dest = "app/webapp/static/_vendored/settings-group" }
 # The Security group's Password row and its Set password sheet; its server half is security_routes.
 security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "app/webapp/static/_vendored/security-settings" }
 # Where the app listens and who signs in: remote access on by default, loopback until a password is set.
