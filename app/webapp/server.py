@@ -166,6 +166,7 @@ from src.static_versioning import IMMUTABLE_CACHE_CONTROL, SHEET_BUNDLE_NAME
 from src.tasks_repo import RepoError
 from src.usage_log import usage_router
 from src.voice import VoiceClient, VoiceError
+from src.web.security_headers import SecurityHeadersMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -380,6 +381,8 @@ def create_app() -> FastAPI:
         get_people=lambda: app.state.config.people,
         get_you=lambda: app.state.config.you,
     )
+    # Outside the gate, so a refusal from it carries the frame / sniffing / referrer headers too.
+    app.add_middleware(SecurityHeadersMiddleware)
     # Outside the gate, so a request's Server-Timing and slow-request line include
     # the time the gate spent on it.
     app.add_middleware(RequestTimingMiddleware)

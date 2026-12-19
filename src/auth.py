@@ -126,7 +126,9 @@ def team_session(auth: AuthConfig, team: TeamConfig) -> str | None:
     Derived, never stored: HMAC-SHA256 of the team password hash keyed by the
     bearer token. Needs all three of team mode on, a team password and a token.
     """
-    if not (team.enabled and team.password_hash and auth.token):
+    if not (team.enabled and team.password_hash):
+        return None
+    if not auth.token:
         return None
     mac = hmac.new(auth.token.encode("utf-8"), _TEAM_SESSION_CONTEXT + team.password_hash.encode("utf-8"), hashlib.sha256)
     return base64.urlsafe_b64encode(mac.digest()).decode("ascii").rstrip("=")

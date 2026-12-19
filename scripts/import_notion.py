@@ -42,15 +42,14 @@ import os
 import sqlite3
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from src import safe_outbound
 from src import tasks_repo as repo
 from src.db import connect, db_path, init_db
 from src.imports.common import ensure_person, fmt_counts, plan_against
@@ -124,24 +123,30 @@ class NotionClient:
         """One call; 429 / 5xx retried with backoff (Retry-After honoured); else :class:`NotionError`."""
         data = json.dumps(body).encode("utf-8") if body is not None else None
         for attempt in range(1, RETRIES + 1):
-            req = urllib.request.Request(f"{API_ROOT}{path}", data=data, headers=self._headers, method=method)
             self.calls += 1
             try:
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    return json.loads(resp.read().decode("utf-8"))
-            except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", "replace")
-                if exc.code in (429, 500, 502, 503, 504) and attempt < RETRIES:
-                    wait = float(exc.headers.get("Retry-After") or 2 ** attempt)
-                    logger.warning("⚠️ notion %s %s → %d, retry %d in %.0fs", method, path, exc.code, attempt, wait)
-                    time.sleep(wait)
+                res = safe_outbound.fetch(
+                    f"{API_ROOT}{path}", method=method, headers=self._headers, body=data, timeout=60,
+                )
+            except safe_outbound.OutboundRefused as exc:
+                if exc.reason == "resolve_failed" and attempt < RETRIES:
+                    time.sleep(2 ** attempt)
                     continue
-                raise NotionError(f"{method} {path} → {exc.code}: {detail[:300]}") from None
-            except urllib.error.URLError as exc:
+                raise NotionError(f"{method} {path} → {exc}") from None
+            except OSError as exc:
                 if attempt < RETRIES:
                     time.sleep(2 ** attempt)
                     continue
-                raise NotionError(f"{method} {path} → {exc.reason}") from None
+                raise NotionError(f"{method} {path} → {exc}") from None
+            if 200 <= res.status < 300:
+                return json.loads(res.body.decode("utf-8"))
+            if res.status in (429, 500, 502, 503, 504) and attempt < RETRIES:
+                wait = float(res.headers.get("retry-after") or 2 ** attempt)
+                logger.warning("⚠️ notion %s %s → %d, retry %d in %.0fs", method, path, res.status, attempt, wait)
+                time.sleep(wait)
+                continue
+            detail = res.body.decode("utf-8", "replace")
+            raise NotionError(f"{method} {path} → {res.status}: {detail[:300]}")
         raise NotionError(f"{method} {path} → gave up after {RETRIES} attempts")  # pragma: no cover
 
     def query_database(self, database_id: str, limit: int | None = None) -> list[dict[str, Any]]:

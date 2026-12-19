@@ -564,7 +564,7 @@ export function issueChip(ref) {
   t.className = 'chip-label';
   t.textContent = label;
   el.appendChild(t);
-  if (state === 'closed') el.innerHTML += icon('circle-check', 'chip-state');
+  if (state === 'closed') el.insertAdjacentHTML('beforeend', icon('circle-check', 'chip-state'));
   el.title = ref.repo + '#' + ref.number + ' · ' + (ref.state || 'state unknown') + (ref.last_synced ? ' · synced ' + fmtTs(ref.last_synced) : '');
   el.dataset.state = state;
   return el;
