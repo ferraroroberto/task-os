@@ -89,6 +89,7 @@ def _urllib_transport(base: str, actor: str | None) -> Transport:
             req.add_header("X-Actor", actor)
         timeout = _LONG_TIMEOUT_SECONDS if path in _LONG_TIMEOUT_PATHS else _DEFAULT_TIMEOUT_SECONDS
         try:
+            # security-exempt: `base` is the operator's own --server / TASKOS_URL or this install's loopback port, typed on this PC; no request names it
             with urllib.request.urlopen(req, timeout=timeout, context=tls) as res:
                 raw = res.read().decode("utf-8")
                 return res.status, (json.loads(raw) if raw else None)

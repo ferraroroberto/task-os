@@ -101,6 +101,7 @@ __all__ = ["UNKNOWN", "CliError", "HttpBackend", "LocalBackend"]
 def server_answers(base: str, timeout: float = PROBE_TIMEOUT_S) -> bool:
     """One short ``/healthz`` probe — is the app up?"""
     try:
+        # security-exempt: `base` is the operator's own --server / TASKOS_URL or this install's loopback port, typed on this PC; no request names it
         with urllib.request.urlopen(f"{base}/healthz", timeout=timeout, context=_tls_context(base)) as res:
             return res.status == 200
     except (urllib.error.URLError, OSError):

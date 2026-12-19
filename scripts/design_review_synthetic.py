@@ -73,6 +73,7 @@ def _healthy(base: str, timeout: float, proc: subprocess.Popen) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline and proc.poll() is None:
         try:
+            # security-exempt: `base` is the 127.0.0.1 URL this script built for the free port it just picked
             with urllib.request.urlopen(f"{base}/healthz", timeout=2) as res:
                 if res.status == 200:
                     return True
@@ -90,6 +91,7 @@ def _add_members(base: str) -> None:
     for name in _EXTRA_MEMBERS:
         req = urllib.request.Request(f"{base}/api/members", data=json.dumps({"name": name}).encode("utf-8"),
                                      headers={"Content-Type": "application/json"}, method="POST")
+        # security-exempt: `req` targets the same 127.0.0.1 disposable instance this script started
         with urllib.request.urlopen(req, timeout=10) as res:
             res.read()
 
