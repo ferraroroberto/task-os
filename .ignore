@@ -17,8 +17,8 @@
 /app/webapp/static/_vendored/icons
 /app/webapp/static/_vendored/modal
 /app/webapp/static/_vendored/nav
-/app/webapp/static/_vendored/page-foot
 /app/webapp/static/_vendored/note-field
+/app/webapp/static/_vendored/page-foot
 /app/webapp/static/_vendored/poll
 /app/webapp/static/_vendored/rec-wave
 /app/webapp/static/_vendored/row-menu
@@ -112,11 +112,13 @@
 /src/request_timing.py
 /src/restart_check.py
 /src/runtime_data.py
+/src/safe_outbound.py
 /src/schema_routes.py
 /src/security_routes.py
 /src/self_restart.py
 /src/self_update.py
 /src/usage_log.py
+/src/webhook_replay.py
 /tests/e2e/_browser_sweep.py
 /tests/e2e/_e2e_live_guard.py
 /tests/e2e/_geometry.py
@@ -124,4 +126,6 @@
 /tests/e2e/_surface.py
 /tests/e2e/budget/_request_budget.py
 /tests/host/_synthetic_host.py
+/tests/security/_security_contract.py
+/tests/security/test_security_contract.py.template
 # END vendored-copies
