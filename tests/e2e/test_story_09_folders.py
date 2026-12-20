@@ -544,6 +544,14 @@ def _resume_in_app_launcher(page: Page, base: str, shots: Path, task_id: int) ->
         status = sheet.locator("#conversationsStatus")
         expect(status).to_have_text("Save to check App Launcher and use it.")
         expect(sheet.locator("#conversationsAddress")).to_have_attribute("placeholder", "https://127.0.0.1:8445")
+        chevron_of = "el => getComputedStyle(el).backgroundImage"
+        select = sheet.locator("#conversationsResumeIn")
+        chevron = select.evaluate(chevron_of)
+        assert chevron != "none", "the sheet select lost the vendored chevron to a background shorthand"
+        page.evaluate("document.documentElement.dataset.theme = 'dark'")
+        dark_chevron = select.evaluate(chevron_of)
+        page.evaluate("document.documentElement.dataset.theme = 'light'")
+        assert dark_chevron not in ("none", chevron), "the chevron follows the theme's ink in dark"
         shot(page, shots / "story-11-ai-links-5-desktop.png")   # before any port of this run is typed
         sheet.locator("#conversationsAddress").fill(str(dead_port))
         sheet.locator("#conversationsSave").click()

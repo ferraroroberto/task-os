@@ -209,7 +209,10 @@ h1.home-title { margin: 0; }
    row's status select wears the same recipe with a wider band (its own
    `--control-inset`, so it still paints the compact 30px it always did),
    and on touch every native control drops the band and is 44px painted, so
-   the strip and the filter sheet keep one height (the coarse block below). */
+   the strip and the filter sheet keep one height (the coarse block below).
+   The fill is `background-color` + `background-clip`, never the `background`
+   shorthand: that would reset the `background-image` chevron the vendored
+   select-native.css draws on a select. */
 input.input-native {
   font-size: var(--font-label);
   padding: 0 10px;
@@ -224,7 +227,8 @@ summary.select-native {
   border-color: transparent;
   border-width: var(--control-inset) 0;
   border-radius: var(--radius-md) / calc(var(--radius-md) + var(--control-inset));
-  background: var(--input-bg) padding-box;
+  background-color: var(--input-bg);
+  background-clip: padding-box;
   box-shadow: inset 0 0 0 1px var(--control-border);
 }
 /* WebKit paints no box-shadow on a native <select> (iOS Safari; Playwright's
