@@ -19,9 +19,12 @@ provider off (``TASKOS_ISSUE_PROVIDER=none``) so no test spawns ``gh``;
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
+import shutil
 import sqlite3
+import stat
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -38,7 +41,23 @@ SAMPLE_CONFIG = REPO_ROOT / "config" / "config.sample.json"
 # must never see the live config/app_password.json: point it at a file that
 # does not exist. Assigned, not defaulted, so no outer value reaches the live
 # file; servers the suite spawns inherit it.
-os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="task-os-password-")) / "app_password.json")
+_PASSWORD_DIR = Path(tempfile.mkdtemp(prefix="task-os-password-"))
+os.environ["APP_PASSWORD_FILE"] = str(_PASSWORD_DIR / "app_password.json")
+
+
+def _remove_password_dir() -> None:
+    """Delete this process's password dir; a read-only file in it must not leave the dir behind on Windows."""
+
+    def _writable_retry(func, path, _exc) -> None:  # noqa: ANN001 -- shutil's onexc callback
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+
+    shutil.rmtree(_PASSWORD_DIR, onexc=_writable_retry)
+
+
+# atexit, not a fixture: the directory exists from import, before any session starts, and
+# every pytest process (the controller and each xdist worker) imports this module once.
+atexit.register(_remove_password_dir)
 
 # A blank hub setting asks src/hub_endpoint.py, which would answer with this
 # machine's hub. Not a URL, so it answers *unknown*. Assigned, not defaulted, so
