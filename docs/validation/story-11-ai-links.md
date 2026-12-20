@@ -9,12 +9,14 @@ Not a numbered build step — a feature issue validated story-style. The automat
 | # | Step | Expected | Shot |
 | --- | --- | --- | --- |
 | 1 | Seeded Planner, `status:todo` — the garden-bot task carries an `ai` link | The row's meta line shows the **bot glyph**, and its ⋯ menu offers **Open AI conversation** and **Resume in CLI** | [1-desktop](../screenshots/story-11-ai-links-1-desktop.png) |
-| 2 | Click the chip (fine pointer) | No navigation, no drawer — the popover: **Open conversation** (new tab) + **Resume in CLI on this PC** (`taskos://resume?session=…`, shown because the URL is a `claude.ai/code/session_…`) | [2-desktop](../screenshots/story-11-ai-links-2-desktop.png) |
-| 3 | Click *Resume in CLI* | The `taskos://` URL is handed to the OS (intercepted in the test; live hand-off proven below); popover closes | — |
+| 2 | Click the chip (fine pointer) | No navigation, no drawer — the conversation menu (#1106): **Resume in CLI on this PC** first and bold (a fresh install's Settings → Conversations choice), then **Open conversation** and **Resume in App Launcher** | [2-desktop](../screenshots/story-11-ai-links-2-desktop.png) |
+| 3 | Click *Resume in CLI* | The `taskos://resume?session=…` URL is handed to the OS (intercepted in the test; live hand-off proven below); the menu closes | — |
+| 3a | Settings → Conversations: pick App Launcher, type a port where nothing answers, Save | *Save to check App Launcher and use it.*, then *nothing answers as a launcher on port N of this PC* in the danger tone; the saved choice is still the CLI | [5-desktop](../screenshots/story-11-ai-links-5-desktop.png) |
+| 3b | Save the address of a stand-in launcher | *App Launcher answers.*; the row reads App Launcher; the chip's menu now leads with **Resume in App Launcher**, which opens `<address>/#resume/<conversation id>` in the window named `task-os-launcher` | — |
 | 4 | Drawer → Links; paste `https://chatgpt.com/c/…` with no kind | The row wears the bot chip too; the API stored `kind: "ai"` (inferred); the delete button is borderless at the chip's height with the 44px hit rect on `::before` | [3-desktop](../screenshots/story-11-ai-links-3-desktop.png) |
 | 5 | Phone (390 touch), drawer → tap the bot chip | The conversation opens directly in a new tab (stubbed in the test) — no popover, no resume on a phone | [4-phone](../screenshots/story-11-ai-links-4-phone.png) |
 
-Unit legs: `tests/test_schema.py::test_v5_rebuild_keeps_links_and_accepts_ai_kind` (v4→v5 rebuild keeps rows + ids, accepts `ai`, rejects unknown), `tests/test_api.py::test_links_issue_and_people` (ai kind + `ai_url`/`ai_label` on list summaries), `tests/test_opener.py::test_resume_*` (the launcher maps a web session id → local transcript uuid + its repo, dry-run, real `powershell.exe`; unknown id → `resume-web:` fallback; the `.cmd` fallback registration refuses visibly).
+Unit legs: `tests/conversations/test_resume_conversation.py` (#1106: the session id → local conversation lookup, the owner beats a newer transcript that only mentions it; address normalising; the loopback launcher probe; the settings routes refuse a wrong address and save nothing), `tests/test_schema.py::test_v5_rebuild_keeps_links_and_accepts_ai_kind` (v4→v5 rebuild keeps rows + ids, accepts `ai`, rejects unknown), `tests/test_api.py::test_links_issue_and_people` (ai kind + `ai_url`/`ai_label` on list summaries), `tests/test_opener.py::test_resume_*` (the launcher maps a web session id → local transcript uuid + its repo, dry-run, real `powershell.exe`; unknown id → `resume-web:` fallback; the `.cmd` fallback registration refuses visibly).
 
 ## Real walk (this PC, 2026-08-26)
 
@@ -44,3 +46,20 @@ The probe terminal was closed afterwards. The worst case — no owner anywhere i
 Result: **verified** (one-tab spawn + repo cwd + both echoes + timing, all observed). Date: 2026-09-12.
 
 **2026-10-05 (#350):** the Table view (grid and Tree) was removed. Step 1 reads the Planner row and its ⋯ menu; the open / resume popover is opened from the drawer's link-row chip, the grid's chip cell having gone with the Table.
+
+## Resume in App Launcher (2026-12-20, #1106)
+
+Walked on this PC with this branch's build serving a **copy** of the live database (plain HTTP on loopback, its own config from the sample), against the live App Launcher on its fleet port, in Chrome:
+
+| # | Action | Observed |
+|---|---|---|
+| 1 | Settings → Conversations on a fresh config | *Resume in* reads CLI on this PC; the address field is hidden |
+| 2 | Pick App Launcher, type a port with no launcher, Enter | *nothing answers as a launcher on port N of this PC* in the danger tone; the picker is back on CLI and `GET /api/conversations/settings` still says `cli` |
+| 3 | Pick App Launcher, type the launcher's tailnet address, Save | *App Launcher answers. Conversations open at <that address>.*; the row reads App Launcher |
+| 4 | A task whose link is a `claude.ai/code/session_…` conversation: click its chip | the menu: **Resume in App Launcher** (bold), **Open conversation**, **Resume in CLI on this PC** |
+| 5 | Click Resume in App Launcher (the conversation not running) | one new tab at `<launcher>/#resume/<its local conversation id>`; the launcher logged `launched <id>: overlay open in 902 ms`, one session started on the project it ran in, and its session view opened |
+| 6 | Back on the task, the same click again | no new tab: the named window was reused; the launcher logged `live <id>: overlay open in 146 ms` and its resolver reported that one session as live. No second session |
+
+The id lookup on the real transcript store (about 28k transcripts) answered in 0.57 s cold and at once from the cache.
+
+Result: **verified** (e2e + unit + real walk against the live launcher). App Launcher Lite: the option and its port are in place, but its own `#resume/` link is still open upstream, so it is **not verified**. Date: 2026-12-20.

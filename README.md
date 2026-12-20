@@ -28,7 +28,7 @@ One line each; the full reference for a feature is the page it links to.
 | [Time tracking](docs/time-tracking.md) | The Time tab: a per-person timer and a household comparison of who spends time on what |
 | [Issues as tasks](docs/issues-as-tasks.md) | GitHub/GitLab issues assigned to you sync in as coding tasks; the sync is read-mostly |
 | [Folders](docs/folders.md) | Folder links stored as portable refs and opened on any PC by the `taskos://` opener; screenshots pasted into a comment are filed in the task's folder |
-| [AI conversation links](docs/ai-conversation-links.md) | A pasted AI-session URL becomes a bot chip on the row; an agent attaches one with `tasks link` |
+| [AI conversation links](docs/ai-conversation-links.md) | A pasted AI-session URL becomes a bot chip on the row; its menu opens it on the web, or resumes it in App Launcher or a terminal; an agent attaches one with `tasks link` |
 | [Search](docs/search.md) | One box over tasks, folders, emails and issues, grouped by kind |
 | [Markdown mirror and backups](docs/mirror-and-backups.md) | One `.md` file per task for editors and LLMs, a nightly database backup, the usage log |
 | [CLI](docs/cli.md) | `tasks.bat`: the whole app from a terminal, over HTTP when the app is up and directly on the database when it is not |

@@ -40,6 +40,8 @@
  *                  somewhere to be up.
  *   AI             whether the local hub used by staged Inbox triage is
  *                  enabled and reachable, plus the configured model.
+ *   Conversations  where a task's Claude Code conversation resumes first and
+ *                  the launcher's address: js/settings/conversations.js.
  *   Data structure one row per database of the app, opening its tables and
  *                  diagram: js/settings/datastructure.js over the vendored
  *                  data-structure; read when the page opens.
@@ -84,6 +86,7 @@ import { wireSignOut } from './js/settings/access.js';
 import { renderArchive } from './js/settings/archive.js';
 import { wireCalendarRefresh } from './js/settings/calendar.js';
 import { wireCaptureRunNow } from './js/settings/capture.js';
+import { mountConversations } from './js/settings/conversations.js';
 import { mountDataStructure } from './js/settings/datastructure.js';
 import { wireFullscreen, wirePaletteOpen, wireTextSize } from './js/settings/device.js';
 import { mountDigestSections } from './js/settings/digest.js';
@@ -141,6 +144,7 @@ export function mountSettings(opts) {
   wireRowActions(ctx);
   wireCaptureRunNow(ctx);
   wireCalendarRefresh(ctx);
+  mountConversations();   // also loads the choice the conversation menus read
   ctx.members = mountMembers(ctx);
   ctx.sharedFolder = mountSharedFolder(ctx);
   const features = mountFeatures(ctx);

@@ -28,6 +28,7 @@ from src.members.people import IMPLICIT_PERSON, Person, resolve_you
 from src.remote_bind import remote_access_enabled
 from src.runtime import files as runtime_files
 from src.runtime.checkout import is_linked_worktree
+from src.settings.conversations import ConversationsConfig, conversations_config
 from src.settings.digest import (
     CalendarDigest,
     calendar_digest,
@@ -270,6 +271,7 @@ class AppConfig:
     features_on: frozenset[str] = frozenset()
     digest_sections: frozenset[str] = field(default_factory=default_sections)
     digest_calendar: CalendarDigest = field(default_factory=CalendarDigest)
+    conversations: ConversationsConfig = field(default_factory=ConversationsConfig)
     network_sharing: NetworkSharingConfig = field(default_factory=NetworkSharingConfig)
     team_sync: TeamSyncConfig = field(default_factory=TeamSyncConfig)
     source_path: Path | None = None
@@ -668,6 +670,7 @@ def load_config(path: Path | None = None) -> AppConfig:
         features_on=on_keys(raw.get("features")),
         digest_sections=on_sections(_as_dict(raw.get("digest")).get("sections")),
         digest_calendar=calendar_digest(_as_dict(raw.get("digest")).get("calendar")),
+        conversations=conversations_config(raw.get("conversations")),
         network_sharing=NetworkSharingConfig.from_raw(raw.get("network_sharing")),
         team_sync=TeamSyncConfig.from_raw(raw.get("team_sync")),
         source_path=src,
@@ -804,6 +807,13 @@ def save_digest_sections(on: frozenset[str], *, path: Path | None = None) -> Pat
     raw.pop("digest", None)
     if digest:
         raw["digest"] = digest
+    return _write_secret_config(target, raw)
+
+
+def save_conversations(conversations: ConversationsConfig, *, path: Path | None = None) -> Path:
+    """Write the ``conversations`` block into the **real** config, as :func:`save_members` does."""
+    target, raw = _read_for_secret_write(path)
+    raw["conversations"] = conversations.to_raw()
     return _write_secret_config(target, raw)
 
 

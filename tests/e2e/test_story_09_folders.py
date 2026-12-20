@@ -56,14 +56,17 @@ attaches with a button:
 
 Issue #77 rides this walk (same surface: a chip that opens things through the
 per-PC opener, kept inside the <15-test budget): the AI-conversation chip —
-bot glyph on the row and its ⋯ menu's Open / Resume, the drawer chip's desktop
-popover with "Open conversation" +
-"Resume in CLI on this PC" (taskos://resume?session=…), kind inferred when an
+bot glyph on the row and its ⋯ menu's Open / Resume, the drawer chip's
+conversation menu (#1106) with "Resume in CLI on this PC" (taskos://resume?session=…),
+"Open conversation" and "Resume in App Launcher" — the Settings → Conversations
+choice first and bold, a wrong launcher port refused there, and the launcher open
+as `<launcher>/#resume/<id>` in one named window — kind inferred when an
 AI URL is pasted, the link row's unshaded icon buttons (#357), and the phone tap
 that opens the conversation directly:
 
     docs/screenshots/story-11-ai-links-1-desktop.png  Board: the bot glyph on the row, its ⋯ menu
-    docs/screenshots/story-11-ai-links-2-desktop.png  the open / resume popover
+    docs/screenshots/story-11-ai-links-2-desktop.png  the conversation menu: CLI first and bold
+    docs/screenshots/story-11-ai-links-5-desktop.png  Settings → Conversations: App Launcher picked, Save to check it
     docs/screenshots/story-11-ai-links-3-desktop.png  drawer: ai link rows + inferred kind
     docs/screenshots/story-11-ai-links-4-phone.png    phone drawer: the tap opens the web page
 
@@ -73,7 +76,9 @@ be routed by Playwright); the real hand-off to Explorer is the headed walk.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -478,20 +483,20 @@ def _ai_chip_from_the_board(page: Page, base: str, shots: Path, drawer, pop):
     assert ai_chip.get_attribute("href") == ai_url
     assert ai_chip.locator("svg use").first.get_attribute("href") == "#i-bot"
     clicks_before = len(page.evaluate("window.__taskosClicks || []"))
-    ai_chip.click()                                            # fine pointer → popover, no navigation
-    pop = page.locator("#folderPop")
-    expect(pop).to_be_visible()
-    expect(pop).to_have_attribute("data-mode", "ai")
-    web_btn = pop.locator("a.ai-pop-open")
-    assert web_btn.get_attribute("href") == ai_url
-    assert web_btn.get_attribute("target") == "_blank"
-    resume_btn = pop.locator("a.ai-pop-resume")
-    assert resume_btn.get_attribute("href") == "taskos://resume?session=session_01SeedExampleDriftFix000"
+    ai_chip.click()                                            # fine pointer → the conversation menu, no navigation
+    menu = page.locator(".row-menu.ai-menu")
+    expect(menu).to_be_visible()
+    # #1106: the three actions, Settings → Conversations' choice first and bold (CLI on a fresh install)
+    expect(menu.locator(".row-menu-item")).to_have_text(
+        ["Resume in CLI on this PC", "Open conversation", "Resume in App Launcher"])
+    expect(menu.locator(".row-menu-item").first).to_have_attribute("data-default", "true")
+    assert menu.locator(".row-menu-item").first.locator(".row-menu-label").evaluate("e => getComputedStyle(e).fontWeight") == "700"
     shot(page, shots / "story-11-ai-links-2-desktop.png")
-    resume_btn.click()                                         # handed to the opener (intercepted here)
+    menu.locator("[data-action='resume']").click()             # handed to the opener (intercepted here)
     assert page.evaluate("window.__taskosClicks")[-1] == "taskos://resume?session=session_01SeedExampleDriftFix000"
     assert len(page.evaluate("window.__taskosClicks")) == clicks_before + 1
-    expect(pop).to_be_hidden()
+    expect(menu).to_have_count(0)
+    _resume_in_app_launcher(page, base, shots, watering["id"])
     # the drawer: the ai link row wears the bot chip, and its edit and delete
     # are the one icon button the folder's trash is too (#357).
     page.goto(base + "/#task/" + str(watering["id"]))
@@ -505,6 +510,78 @@ def _ai_chip_from_the_board(page: Page, base: str, shots: Path, drawer, pop):
     trash_glyph = next(b["glyph"] for b in found if b["cls"].startswith("icon-button") and "Remove link" in b["name"])
     assert trash_glyph == 16, found                         # the Links row's glyph is the one size
     return ai_row, ai_url, drawer, pop, watering
+
+
+class _LauncherVersion(BaseHTTPRequestHandler):
+    """A stand-in launcher: only its `/api/version`, which Settings checks before it saves."""
+
+    def do_GET(self) -> None:  # noqa: N802 - http.server's name
+        self.send_response(200 if self.path == "/api/version" else 404)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b'{"git_sha": "e2e0001"}')
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+def _resume_in_app_launcher(page: Page, base: str, shots: Path, task_id: int) -> None:
+    """#1106: Settings → Conversations refuses a port with no launcher, saves one that
+    answers, and the conversation menu then leads with Resume in App Launcher, which
+    opens `<launcher>/#resume/<conversation id>` in the one named launcher window."""
+    launcher = ThreadingHTTPServer(("127.0.0.1", 0), _LauncherVersion)
+    threading.Thread(target=launcher.serve_forever, daemon=True).start()
+    dead = ThreadingHTTPServer(("127.0.0.1", 0), _LauncherVersion)
+    dead_port = dead.server_address[1]
+    dead.server_close()                                        # a port where nothing answers
+    try:
+        page.goto(base + "/#settings/conversations")
+        sheet = page.locator("#settingsSheet")
+        expect(sheet.locator("#conversationsCard")).to_be_visible()
+        expect(page.locator("#conversationsMeta")).to_have_text("CLI on this PC")
+        expect(sheet.locator("#conversationsAddressField")).to_be_hidden()
+        sheet.locator("#conversationsResumeIn").select_option("app-launcher")   # a launcher waits for Save
+        status = sheet.locator("#conversationsStatus")
+        expect(status).to_have_text("Save to check App Launcher and use it.")
+        expect(sheet.locator("#conversationsAddress")).to_have_attribute("placeholder", "https://127.0.0.1:8445")
+        shot(page, shots / "story-11-ai-links-5-desktop.png")   # before any port of this run is typed
+        sheet.locator("#conversationsAddress").fill(str(dead_port))
+        sheet.locator("#conversationsSave").click()
+        expect(status).to_contain_text(f"nothing answers as a launcher on port {dead_port}")
+        expect(status).to_have_attribute("data-tone", "danger")
+        assert _get(base, "/api/conversations/settings")["resume_in"] == "cli"   # nothing changed
+        port = launcher.server_address[1]
+        sheet.locator("#conversationsResumeIn").select_option("app-launcher")
+        sheet.locator("#conversationsAddress").fill(f"http://127.0.0.1:{port}")
+        sheet.locator("#conversationsSave").click()
+        expect(status).to_contain_text("App Launcher answers")
+        expect(status).not_to_have_attribute("data-tone", "danger")
+        expect(page.locator("#conversationsMeta")).to_have_text("App Launcher")
+        saved = _get(base, "/api/conversations/settings")
+        assert (saved["resume_in"], saved["launcher_url"]) == ("app-launcher", f"http://127.0.0.1:{port}")
+    finally:
+        launcher.shutdown()
+        launcher.server_close()
+    leave_settings(page)
+    page.goto(base + "/#task/" + str(task_id))
+    ai_chip = page.locator("#taskDrawer .drawer-pill-row a.chip-ai")
+    # the server maps the link to this PC's conversation (unit-tested); here it answers a fixed id
+    page.route("**/api/conversations/resolve?*", lambda route: route.fulfill(
+        json={"conversation_id": "0f3c1a2b-0000-4000-8000-00000000a001"}))
+    page.evaluate("() => { window.__opened = []; window.open = function (u, n) { window.__opened.push([u, n]); return {}; }; }")
+    ai_chip.click()
+    menu = page.locator(".row-menu.ai-menu")
+    expect(menu.locator(".row-menu-item")).to_have_text(
+        ["Resume in App Launcher", "Open conversation", "Resume in CLI on this PC"])
+    expect(menu.locator("[data-action='resume-launcher']")).to_have_attribute("data-default", "true")
+    menu.locator("[data-action='resume-launcher']").click()
+    page.wait_for_function("window.__opened.length === 1")
+    assert page.evaluate("window.__opened") == [
+        [f"http://127.0.0.1:{port}/#resume/0f3c1a2b-0000-4000-8000-00000000a001", "task-os-launcher"]]
+    page.unroute("**/api/conversations/resolve?*")
+    # back to the CLI, so the phone leg below still opens the web page on a tap
+    assert page.evaluate("""() => fetch('/api/conversations/settings', {method: 'PUT',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({resume_in: 'cli'})}).then(r => r.status)""") == 200
 
 
 def _ai_pill_dark_and_phone(page: Page, ctx, browser: Browser, base: str, shots: Path, ai_row, ai_url, drawer, folder_pill, inst, kitchen, pop, watering) -> None:

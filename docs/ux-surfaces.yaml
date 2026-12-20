@@ -661,8 +661,9 @@ surfaces:
       - >-
         the actions in the order set in Settings → Row actions: Complete or Reopen, **Move…**,
         Status (inbox, standby, cancelled, todo as it applies), **Cycle priority**, Due tomorrow,
-        Due next week, **Labels…** (the label picker); then, when the task has them, **Open folder**, **Open AI conversation** (and
-        **Resume in CLI** for a resumable session), **Open issue `repo#N`**; then **Copy link** (the clean `#task/<id>` link, toast *Link copied*); last
+        Due next week, **Labels…** (the label picker); then, when the task has them, **Open folder**, **Open AI conversation** (and, for
+        a Claude Code session, **Resume in App Launcher** (or Lite) and **Resume in CLI on this PC**, the
+        Settings → Conversations choice first and bold), **Open issue `repo#N`**; then **Copy link** (the clean `#task/<id>` link, toast *Link copied*); last
         **Open details**.
     why: >-
       one table of actions (`actions.js`) feeds the menu, the keys, the palette and the swipes.
@@ -818,7 +819,9 @@ surfaces:
         when no placeholder covers it, that it opens only where that exact path exists.
     links:
       - to: chip.folder-popover
-        via: a folder or conversation chip
+        via: a folder chip
+      - to: conversation.menu
+        via: a conversation chip
       - to: folder.picker
         via: Find in folder index
   - id: drawer.description
@@ -1380,6 +1383,7 @@ surfaces:
       - to: settings.palette
       - to: settings.access
       - to: settings.ai-triage
+      - to: settings.conversations
       - to: settings.database
       - to: settings.voice
       - to: settings.issues
@@ -1543,6 +1547,23 @@ surfaces:
     states:
       - gone when Local AI is off.
       - an unknown hub address reads *unknown*, with the reason.
+  - id: settings.conversations
+    area: settings
+    title: Conversations sheet
+    root: data-surface
+    reach:
+      - "Settings → Conversations · `#settings/conversations`."
+    holds:
+      - >-
+        **Resume in** (App Launcher, App Launcher Lite or CLI on this PC: the conversation menu's
+        first action) and, for a launcher, **Launcher address** (blank = the launcher's port on this
+        page's host; a port, or a whole address) with **Save**.
+    does:
+      - picking a target saves at once; the address saves on Save or Enter.
+      - the server asks the launcher's port on this PC for its build before it saves.
+    states:
+      - a port where nothing answers as a launcher, or an address that cannot be one, is refused with its reason and nothing changes.
+      - the address field is gone while CLI is picked.
   - id: settings.members
     area: settings
     title: Team members sheet
@@ -1792,18 +1813,40 @@ surfaces:
     does:
       - "the action runs the write; **Cancel**, Escape and the backdrop mean no."
     why: "one destructive-action dialog, built per ask."
-  - id: chip.folder-popover
+  - id: conversation.menu
     area: overlays
-    title: Folder and conversation popover
+    title: Conversation menu (⋯ style)
     root: data-surface
     reach:
       - >-
-        a folder chip, or an AI-conversation chip, on a fine pointer; on a phone a folder with no
-        web address shows the path to copy here.
+        an AI-conversation chip in the drawer; on a phone only for a Claude Code session while a
+        launcher is the Settings → Conversations choice (otherwise the tap opens the web page).
     holds:
       - >-
-        the resolved path with **Copy**, or **Open conversation** and, for a Claude Code session,
-        **Resume in CLI on this PC**.
+        **Open conversation**, and for a Claude Code session **Resume in App Launcher** (or **Lite**)
+        and, with a mouse or trackpad, **Resume in CLI on this PC**; the chosen default is first and
+        bold.
+    does:
+      - >-
+        Resume in App Launcher maps the link to this PC's conversation and opens
+        `<launcher>/#resume/<id>` in one named window, reused by the next one; a running session
+        gets focus, a past one is resumed.
+      - Resume in CLI hands `taskos://resume?session=…` to the opener.
+      - Escape or an outside click closes it.
+    states:
+      - a conversation with no transcript on this PC says so in a toast; the web page stays one item away.
+    links:
+      - to: settings.conversations
+  - id: chip.folder-popover
+    area: overlays
+    title: Folder popover
+    root: data-surface
+    reach:
+      - >-
+        a folder chip on a fine pointer; on a phone a folder with no web address shows the path to
+        copy here.
+    holds:
+      - the resolved path with **Copy**.
     does:
       - Escape or an outside click closes it without closing the drawer under it.
       - "**Copy path** copies the path, over plain HTTP too."

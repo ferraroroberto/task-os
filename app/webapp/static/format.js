@@ -10,7 +10,9 @@
 'use strict';
 
 import { icon } from './_vendored/icons/icons.js';
+import { createRowMenu } from './_vendored/row-menu/row-menu.js';
 import { api } from './api.js';
+import { claudeSession, conversationItems, conversationSettings, launcherFor, menuOnCoarse, resolveConversation } from './js/conversations/resume.js';
 
 // The status words live in one declared module; callers that already import them from here keep working.
 export { STATUSES } from './js/tasks/status.js';
@@ -424,7 +426,11 @@ export function followLink(href) {
   const a = document.createElement('a');
   a.href = href;
   a.rel = 'noopener';
+  a.hidden = true;
+  // In the document for the click, so a page-level click listener sees it as it sees any link.
+  document.body.appendChild(a);
   a.click();
+  a.remove();
 }
 
 /** What a tap on a folder does. `ev` is the chip's own click, whose default
@@ -463,68 +469,36 @@ export function openTaskFolder(t, anchor) {
 // --------------------------------------------------------- AI conversation chips
 // One kind for every provider — a Claude Code / claude.ai / ChatGPT /
 // Gemini / Copilot conversation URL gets the same bot chip, no per-provider
-// split. Coarse pointer: the tap opens the conversation (new tab) — on a phone
-// there is no CLI to resume into. Fine pointer: a popover offers "Open
-// conversation" (the usual choice) and, for a Claude Code session, "Resume in
-// CLI on this PC" through the same per-PC opener the folder chips use
-// (taskos://resume?session=…): the opener finds the local transcript and
-// reopens the session in a terminal, falling back to the web page when this PC
-// never saw that session.
+// split. A tap opens the conversation's menu (js/conversations/resume.js):
+// Open conversation, and for a Claude Code session Resume in App Launcher (or
+// Lite) and Resume in CLI on this PC, the Settings → Conversations choice
+// first and bold. On a phone, where there is no CLI, the tap opens the web
+// page unless a launcher is the default.
 export const AI_URL_RE = /^https?:\/\/(?:www\.)?(?:claude\.ai\/|chatgpt\.com\/|chat\.openai\.com\/|gemini\.google\.com\/|copilot\.microsoft\.com\/|github\.com\/copilot(?:\/|$))/i;
-const CLAUDE_SESSION_RE = /claude\.ai\/code\/(session_[A-Za-z0-9]+)/;
-export const RESUME_SCHEME = 'taskos://resume?session=';
 
 // The `kind` a pasted link is stored under is the server's call
 // (`tasks_repo.infer_link_kind`) — the drawer and quick-add POST no
 // kind, so the UI, the CLI and any script share one rule.
 
-function showAiPopover(anchor, url) {
-  const el = popEl();
-  el.innerHTML = '';
-  el.dataset.mode = 'ai';
-  const t = document.createElement('p');
-  t.className = 'folder-pop-title';
-  t.textContent = 'AI conversation';
-  el.appendChild(t);
-  const row = document.createElement('div');
-  row.className = 'folder-pop-actions';
-  const web = document.createElement('a');
-  web.className = 'button-surface ai-pop-open';
-  web.href = url;
-  web.target = '_blank';
-  web.rel = 'noopener';
-  web.innerHTML = icon('external-link') + ' Open conversation';
-  web.addEventListener('click', hideFolderPopover);
-  row.appendChild(web);
-  const session = CLAUDE_SESSION_RE.exec(url);
-  if (session) {
-    const cli = document.createElement('a');
-    cli.className = 'button-ghost ai-pop-resume';
-    cli.href = RESUME_SCHEME + encodeURIComponent(session[1]);
-    cli.innerHTML = icon('terminal') + ' Resume in CLI on this PC';
-    cli.title = 'Reopens the session in a terminal via the task-os opener; falls back to the web page if this PC never saw it';
-    cli.addEventListener('click', hideFolderPopover);
-    row.appendChild(cli);
-  }
-  placeFolderPopover(el, row, anchor);
-}
+const aiMenu = createRowMenu({ className: 'ai-menu' });
+let aiMenuSeq = 0;
 
-/** The `taskos://resume` link for a Claude Code conversation, else null. */
-export function aiResumeHref(url) {
-  const session = CLAUDE_SESSION_RE.exec(url || '');
-  return session ? RESUME_SCHEME + encodeURIComponent(session[1]) : null;
-}
-
-/** The AI-conversation chip: bot glyph, opens on tap (phone) or via the
- *  open/resume popover (desktop). */
+/** The AI-conversation chip: bot glyph; a tap opens its menu, or on a phone
+ *  the web page (see above). */
 export function aiChip(url, label) {
   const el = chipEl('ai', label || 'AI chat', url, 'bot');
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  if (coarse && !menuOnCoarse(url)) return el;   // plain link → new tab
+  const session = claudeSession(url);
   el.addEventListener('click', function (ev) {
     ev.stopPropagation();          // never also opens the row's drawer
-    if (window.matchMedia('(pointer: coarse)').matches) return;   // plain link → new tab
-    ev.preventDefault();
-    showAiPopover(el, url);
+    ev.preventDefault();           // the menu opens instead of the link
+    // Look the conversation up while the menu is read, so the launcher opens at once.
+    if (session && launcherFor(conversationSettings().resume_in)) resolveConversation(session).catch(function () { /* the item says why */ });
   });
+  // dynamic-id-exempt: a per-chip counter, the menu's identity only
+  const menu = aiMenu.attach('ai-' + (++aiMenuSeq), el, conversationItems(url, followLink), { header: 'AI conversation' });
+  menu.dataset.surface = 'conversation.menu';
   return el;
 }
 
