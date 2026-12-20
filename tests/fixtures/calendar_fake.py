@@ -37,6 +37,7 @@ class FakeCalendar:
         self.mode = mode
         self.feed = feed
         self.delay_s = delay_s
+        self.redirect_to = ""
         self.requests = 0
         self._live: set[socket.socket] = set()
         self._stopping = threading.Event()
@@ -62,6 +63,12 @@ class FakeCalendar:
                     return
                 if mode == "slow":
                     fake._stopping.wait(fake.delay_s)
+                if mode == "redirect":
+                    self.send_response(302)
+                    self.send_header("Location", fake.redirect_to)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
                 if mode in ("404", "500"):
                     self._send(int(mode), b"not here", "text/plain")
                 elif mode == "html":
