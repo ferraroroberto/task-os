@@ -289,6 +289,7 @@ class VoiceClient:
         for name, url in self.targets():
             started = time.monotonic()
             try:
+                # security-exempt: `url` is the hub or the whisper address in the owner's config file; no route writes it and no request names it
                 res = pooled_request(
                     "POST", url, timeout=TRANSCRIBE_TIMEOUT_S,
                     data=body, headers={"Content-Type": header, **client_id_headers("voice")},

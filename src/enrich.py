@@ -238,6 +238,7 @@ class EnrichClient:
         }).encode("utf-8")
         started = time.monotonic()
         try:
+            # security-exempt: `self.url` is `enrich.url` in the owner's config file, or the hub found for this PC; no route writes it and no request or page names it
             res = pooled_request(
                 "POST", self.url, timeout=self.timeout,
                 data=payload,

@@ -227,6 +227,44 @@ def test_a_slow_server_never_holds_a_request_past_the_timeout(fake: FakeCalendar
     assert [e["summary"] for e in g["events"]][:1] == ["Standup"]
 
 
+@pytest.mark.parametrize("target", [
+    "http://169.254.169.254/latest/meta-data/",   # the cloud metadata address
+    "http://192.168.1.10/calendar.ics",           # a LAN device
+    "http://[::ffff:10.0.0.5]/calendar.ics",      # the LAN again, wrapped in IPv6
+])
+def test_a_redirect_to_a_private_address_is_refused_and_never_followed(
+    fake: FakeCalendar, target: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake.mode, fake.redirect_to = "redirect", target
+    g = service(fake.url).today()
+    assert g["state"] == "bad_url" and g["events"] == []
+    assert "private" in g["error"] or "metadata" in g["error"]
+    assert fake.requests == 1, "the hop to the private address was not even attempted"
+    assert SECRET not in json.dumps(g) + caplog.text
+
+
+@pytest.mark.parametrize("url", [
+    "http://192.168.1.10/calendar.ics",
+    "http://10.0.0.5/calendar.ics",
+    "http://169.254.169.254/latest/meta-data/",
+    "ftp://calendar.example.com/x.ics",
+    "http://user:pass@calendar.example.com/x.ics",
+])
+def test_a_feed_address_that_names_the_network_behind_the_app_is_never_fetched(url: str) -> None:
+    with pytest.raises(CalendarFetchError) as refused:
+        calendar_lane.fetch_ics(url, 0.5)
+    assert refused.value.code == "bad_url"
+    assert "user:pass" not in refused.value.message
+
+
+def test_only_a_feed_that_names_this_pc_may_reach_this_pc() -> None:
+    assert calendar_lane._names_loopback("http://127.0.0.1:8123/x.ics")
+    assert calendar_lane._names_loopback("http://localhost/x.ics")
+    assert not calendar_lane._names_loopback("https://calendar.example.com/x.ics")
+    assert not calendar_lane._names_loopback("http://192.168.1.10/x.ics")
+    assert not calendar_lane._names_loopback("not a url")
+
+
 def test_a_failure_after_a_good_fetch_keeps_the_copy_and_says_since_when(fake: FakeCalendar) -> None:
     svc = service(fake.url)
     assert svc.today()["state"] == "ok"

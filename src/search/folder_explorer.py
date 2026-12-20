@@ -185,12 +185,14 @@ class FolderExplorerClient:
         plain = self._plain_url
         if plain:
             try:
+                # security-exempt: `plain` is the http twin of `search.folder_explorer_url`, an address the owner typed into the config file for their own sibling service
                 return pooled_request(method, plain + path, timeout=timeout, **kwargs)
             except requests.ConnectionError:
                 # Gone, or back on https: the next call starts from the configured address again.
                 self._plain_url = None
                 raise
         try:
+            # security-exempt: `base_url` is `search.folder_explorer_url`, an address the owner typed into the config file for their own sibling service; `path` is a constant of this module
             return pooled_request(method, self.base_url + path, timeout=timeout, verify=self._verify, **kwargs)
         except requests.exceptions.SSLError:
             plain = self._plain_http_address(timeout) if self._loopback_https else None
@@ -199,12 +201,14 @@ class FolderExplorerClient:
             self._plain_url = plain
             logger.warning("⚠️ %s", self.mismatch)
             # No handshake means nothing was delivered, so even a write is still sent once.
+            # security-exempt: `plain` is the http twin of `search.folder_explorer_url`, an address the owner typed into the config file for their own sibling service
             return pooled_request(method, plain + path, timeout=timeout, **kwargs)
 
     def _plain_http_address(self, timeout: float) -> str | None:
         """The ``http://`` twin of the configured address, only if a v1 envelope answers there."""
         plain = urlunsplit(urlsplit(self.base_url)._replace(scheme="http"))
         try:
+            # security-exempt: `plain` is the http twin of `search.folder_explorer_url`, an address the owner typed into the config file for their own sibling service
             body = pooled_request("GET", plain + _STATUS_PATH, timeout=timeout, allow_redirects=False).json()
         except (requests.RequestException, ValueError):
             return None

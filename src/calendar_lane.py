@@ -17,7 +17,7 @@ external read (:mod:`src.search.federated`):
 
 - ``state`` is one of :data:`STATES` and every failure is its own one:
   ``off`` (blank address — ``configured: false`` + ``reason``), ``bad_url``
-  (not an http(s) address, or the server refused it with a 4xx),
+  (not an http(s) address, an address that names this PC or the LAN, or the server refused it with a 4xx),
   ``unreachable`` (no connection, a dropped one, a 5xx), ``timeout`` (no
   complete answer within ``timeout_seconds``) and ``parse_error`` (an answer
   that is not a calendar). An empty ``events`` list means a free day **only**
@@ -39,6 +39,7 @@ expires — the Settings card's *Refresh now*.
 
 from __future__ import annotations
 
+import http.client
 import logging
 import threading
 import time
@@ -48,11 +49,8 @@ from datetime import date, tzinfo
 from typing import Any, NamedTuple
 from urllib.parse import urlsplit, urlunsplit
 
-import requests
-
-from src import clock, ics
+from src import clock, ics, safe_outbound
 from src.config import AppConfig
-from src.pooled_http import pooled_request
 
 logger = logging.getLogger(__name__)
 
@@ -124,53 +122,64 @@ def _normalise(url: str) -> tuple[str | None, str | None]:
     return urlunsplit(parts), None
 
 
-def _timed_out(exc: BaseException) -> bool:
-    """``requests`` reports a stalled body as ``ConnectionError(ReadTimeoutError)``."""
-    return isinstance(exc, requests.exceptions.Timeout) or "timed out" in repr(exc).lower()
+def _names_loopback(url: str) -> bool:
+    """True when the configured address itself is this PC: the owner pointed the lane at a sibling
+    service here, so the fetch may reach loopback. Any other feed may not, on any redirect hop."""
+    try:
+        host = (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return host == "localhost" or safe_outbound.address_refusal(host) == "loopback_address"
+
+
+#: What an unusable address looks like to the owner, by the refusal that named it. The address itself
+#: stays out of the text; refusals not listed here read as an unreachable server.
+_BAD_URL_REFUSALS = {
+    "bad_scheme": "calendar.ics_url must be an http(s) or webcal address",
+    "credentials_in_url": "calendar.ics_url carries a user name or password in the address",
+    "no_host": "calendar.ics_url has no host",
+    "bad_port": "calendar.ics_url has an invalid port",
+    "private_address": "{host} resolves to a private-network address, which the calendar lane never fetches",
+    "loopback_address": "{host} resolves to this PC, which the calendar lane never fetches",
+    "metadata_address": "{host} resolves to a cloud metadata address, which the calendar lane never fetches",
+}
 
 
 def fetch_ics(url: str, timeout_s: float) -> str:
-    """The feed's text, or :class:`CalendarFetchError` — bounded to ``timeout_s``
-    for the whole download, not per socket read."""
+    """The feed's text, or :class:`CalendarFetchError`.
+
+    The fetch goes through :func:`safe_outbound.fetch`: a feed host (or a redirect from it) that
+    names this PC, the LAN or a metadata address is refused, so a stored address cannot turn the lane
+    into a probe of the network behind it. ``timeout_s`` bounds each connect and read; the lane's own
+    wait (:data:`WAIT_GRACE_S`) bounds how long a request is held.
+    """
     host = source_host(url) or "the calendar server"
-    deadline = time.monotonic() + timeout_s
+    started = time.monotonic()
     try:
-        res = pooled_request(
-            "GET", url, timeout=timeout_s, stream=True,
+        res = safe_outbound.fetch(
+            url, timeout=timeout_s, max_body=MAX_BYTES, allow_loopback=_names_loopback(url),
             headers={"Accept": "text/calendar, text/plain;q=0.5, */*;q=0.1", "User-Agent": "task-os"},
         )
-    except (requests.exceptions.InvalidURL, requests.exceptions.MissingSchema,
-            requests.exceptions.InvalidSchema):
-        raise CalendarFetchError("bad_url", "calendar.ics_url is not a fetchable address") from None
-    except requests.exceptions.RequestException as exc:
-        if _timed_out(exc):
+    except safe_outbound.OutboundRefused as exc:
+        if exc.reason == "body_too_large":
+            raise CalendarFetchError("parse_error", f"the feed from {host} is larger than 20 MB") from None
+        said = _BAD_URL_REFUSALS.get(exc.reason)
+        if said:
+            raise CalendarFetchError("bad_url", said.format(host=host)) from None
+        logger.warning("⚠️ calendar: fetch from %s refused — %s", host, exc.reason)
+        raise CalendarFetchError("unreachable", f"could not reach {host} ({exc.reason})") from None
+    except (OSError, http.client.HTTPException) as exc:
+        if isinstance(exc, TimeoutError):
             raise CalendarFetchError("timeout", f"{host} did not answer within {timeout_s:g} s") from None
         raise CalendarFetchError("unreachable", f"could not reach {host} ({type(exc).__name__})") from None
-    with res:
-        if 400 <= res.status_code < 500:
-            raise CalendarFetchError(
-                "bad_url",
-                f"{host} answered HTTP {res.status_code} — the address is wrong or no longer shared",
-            )
-        if res.status_code != 200:
-            raise CalendarFetchError("unreachable", f"{host} answered HTTP {res.status_code}")
-        body, size = [], 0
-        try:
-            for chunk in res.iter_content(65536):
-                size += len(chunk)
-                if size > MAX_BYTES:
-                    raise CalendarFetchError("parse_error", f"the feed from {host} is larger than 20 MB")
-                body.append(chunk)
-                if time.monotonic() > deadline:
-                    raise CalendarFetchError(
-                        "timeout", f"{host} did not finish sending within {timeout_s:g} s")
-        except requests.exceptions.RequestException as exc:
-            if _timed_out(exc):
-                raise CalendarFetchError(
-                    "timeout", f"{host} did not finish sending within {timeout_s:g} s") from None
-            raise CalendarFetchError(
-                "unreachable", f"the connection to {host} dropped ({type(exc).__name__})") from None
-    return b"".join(body).decode("utf-8", errors="replace")
+    if 400 <= res.status < 500:
+        raise CalendarFetchError(
+            "bad_url", f"{host} answered HTTP {res.status} — the address is wrong or no longer shared")
+    if res.status != 200:
+        raise CalendarFetchError("unreachable", f"{host} answered HTTP {res.status}")
+    if time.monotonic() - started > timeout_s:
+        raise CalendarFetchError("timeout", f"{host} did not finish sending within {timeout_s:g} s")
+    return res.body.decode("utf-8", errors="replace")
 
 
 class CalendarService:
