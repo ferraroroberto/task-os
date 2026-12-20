@@ -1038,6 +1038,7 @@ enabled = true
 enabled  = true
 baseline = ".ratchets/security.json"
 tools    = ["ruff", "semgrep", "pip-audit"]
+require_contract = true
 
 # The voice connector's domain (the capability-manifest contract): app-launcher
 # discovers this table, reads GET /api/capabilities on `port` and exposes the
