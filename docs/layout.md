@@ -17,6 +17,7 @@ app/webapp/routers/       misc (shell, /healthz, /api/version, /opener/opener.{j
                           · archive (/api/archive/run, /api/archive/runs[/{id}], per-item revert|move|accept|retry)
                           · search (/api/search — federated, /api/search/status)
                           · digest_sections (GET /api/digest/sections, PUT /api/digest/sections/{key} — Settings → Period digest: the machine-local section switches, src/settings/digest.py)
+                          · conversations (GET/PUT /api/conversations/settings — Settings → Conversations, src/settings/conversations.py; GET /api/conversations/resolve — a claude.ai session id → this PC's conversation id, src/conversations/transcripts.py)
                           · data_structure (GET /api/schema — Settings → Data structure; the reading is the vendored src/schema_routes.py)
                           · security (/api/security/password — Settings → Security; the route is the vendored src/security_routes.py)
                           · features (GET /api/features, PUT /api/features/{key} — Settings → Available features: the machine-local switches, src/features.py, applied live by app/webapp/features.py)
@@ -58,7 +59,8 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           calendar_lane.py (the Today calendar lane: bounded ICS fetch, last good copy kept) · ics.py (just enough iCalendar
                           to say what is on today) · pooled_http.py (keep-alive outbound HTTP client, vendored verbatim)
                           imports/ (one-shot importers over an export file: sharepoint.py — `python -m src.imports.sharepoint`, `scripts\import_sharepoint.bat`)
-                          settings/ (config blocks parsed into classes: hub.py — voice, enrichment, AI triage and archiving, what reaches the local hub, and `hub_target`, the one place an empty address becomes the hub's · digest.py — the period digest's sections and their switches)
+                          settings/ (config blocks parsed into classes: hub.py — voice, enrichment, AI triage and archiving, what reaches the local hub, and `hub_target`, the one place an empty address becomes the hub's · digest.py — the period digest's sections and their switches · conversations.py — where a conversation link resumes and the launcher's loopback check)
+                          conversations/ (transcripts.py: which local Claude Code conversation a claude.ai session link is, for the launcher's #resume link)
                           sharing/ (the host address, published to a shared-folder file: address.py — the source address of the route to the share's server · publisher.py — write only on change, last outcome, off-thread)
                           team_sync/ (opt-in, imported only while on: other copies' changes through a shared folder — its `__init__` names each module; docs/team-sync.md) · tasks/shared_rows.py (the raw writes it makes)
                           install/ (the per-PC install: config_merge.py — configs from samples, missing keys only when harmless · machine.py — opener + opt-in sign-in start · requirements.py · checklist.py · __main__.py)

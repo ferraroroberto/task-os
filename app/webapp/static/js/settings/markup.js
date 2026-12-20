@@ -174,6 +174,22 @@ const CARD_HTML = `
           <div class="status-row"><dt>Wording</dt><dd id="statusEnrich" class="muted">Loading…</dd></div>
         </dl>
       </section>
+      <section class="settings-sheet-section" id="conversationsCard" data-sheet="conversations" data-surface="settings.conversations" hidden>
+        <p class="card-meta">Where a task's Claude Code conversation resumes when you pick it from the link's menu, listed first. App Launcher and App Launcher Lite open it in their session view: a running session as it is, a past one resumed. CLI reopens it in a terminal on this PC through the folder opener.</p>
+        <label class="row-actions-field">
+          <span class="row-actions-label">Resume in</span>
+          <select data-track="settings.resume-in" class="select-native" id="conversationsResumeIn"></select>
+        </label>
+        <label class="shared-folder-field" id="conversationsAddressField">
+          <span class="row-actions-label">Launcher address</span>
+          <input data-track="settings.launcher-address" id="conversationsAddress" class="input-native" type="text" autocomplete="off" spellcheck="false" inputmode="url">
+        </label>
+        <p class="card-meta" id="conversationsAddressHint"></p>
+        <div class="card-actions">
+          <button data-track="conversations.save" type="button" id="conversationsSave" class="button-surface">Save</button>
+        </div>
+        <p class="card-meta conversations-status" id="conversationsStatus" role="status"></p>
+      </section>
       <section class="settings-sheet-section" id="aiCard" data-sheet="ai" data-surface="settings.ai-triage" hidden>
         <p class="card-meta">Triage sends Inbox task text, the project tree and people to the local LLM hub in one bounded request. Suggestions stay staged until you accept or reject each one; nothing is auto-applied.</p>
         <dl class="status-rows" aria-live="polite">

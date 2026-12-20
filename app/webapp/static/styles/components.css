@@ -143,6 +143,8 @@ a.chip:hover { text-decoration: underline; }
   word-break: break-all;
   user-select: all;
 }
+/* A conversation menu's default action (Settings → Conversations) reads first and bold, a clear step over the items' 500. */
+.row-menu-item[data-default="true"] .row-menu-label { font-weight: 700; }
 .folder-pop-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 /* anchors styled as buttons: flex so the glyph + label centre vertically */
 .folder-pop-actions .button-ghost, .folder-pop-actions .button-surface {
