@@ -1,7 +1,7 @@
 """Remote-control security contract: this app's redirect, replay and ticket behaviour.
 
 Contract: docs/security-ratchet.md ("Safe remote control"); the checks live in
-tests/security/_security_contract.py.
+fleet_ratchets.security_contract.
 
 security-contract-exempt: replay: the app serves no webhook route; nothing accepts a signed, id-carrying delivery, so there is no delivery to replay
 security-contract-exempt: ticket: the app serves no WebSocket route; the browser talks plain HTTP and polls, so there is no socket ticket to mint or redeem
@@ -9,8 +9,9 @@ security-contract-exempt: ticket: the app serves no WebSocket route; the browser
 
 from __future__ import annotations
 
+from fleet_ratchets.security_contract import assert_redirect_to_metadata_refused
+
 from src.safe_outbound import OutboundRefused, fetch
-from tests.security._security_contract import assert_redirect_to_metadata_refused
 
 
 def test_a_redirect_to_the_metadata_address_is_refused() -> None:

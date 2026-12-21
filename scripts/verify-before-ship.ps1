@@ -7,7 +7,7 @@
     Stages, fail-fast:
       1. byte-compile      — every .py under app/ src/ scripts/ tests/ parses (scripts/launcher.py included)
       2. ruff              — lint the whole repo (pyproject.toml owns strictness)
-      3. ratchets          — scripts/run_ratchets.py runs every `[<name>_ratchet]`
+      3. ratchets          — fleet_ratchets.run_ratchets runs every `[<name>_ratchet]`
                              table of .fleet.toml with `enabled = true`, in its
                              own stage order, and prints one verdict per stage
                              (each rule: docs/<name>-ratchet.md). Whole tree, never
@@ -27,7 +27,7 @@
                              leaves rewritten PNGs behind. Re-baselining
                              is deliberate: run `pytest tests/e2e` yourself,
                              review what moved, `git add docs/screenshots`.
-      7. runtime write probe — scripts/runtime_write_ratchet.py --probe against the
+      7. runtime write probe — fleet_ratchets.runtime_write_ratchet --probe against the
                              stage-4 snapshot: fails on any untracked or ignored
                              file stages 4-6 left under a code folder.
 
@@ -104,11 +104,11 @@ Invoke-Stage "ruff"                    { & $py -m ruff check . }
 # Every enabled ratchet, static through glossary. The runner is called without --tests:
 # the test steps below are several, so this gate takes the runtime write snapshot and
 # probe around them itself (the runner's "[OFF] runtime write probe" line is about that).
-Invoke-Stage "ratchets"                { & $py "scripts/run_ratchets.py" }
+Invoke-Stage "ratchets"                { & $py -m fleet_ratchets.run_ratchets }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
-Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
+Invoke-Stage "runtime write probe (snapshot)" { & $py -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot }
 Invoke-Stage "pytest (unit, non-e2e)"  { & $py -m pytest --ignore=tests/e2e }
 
 # ---------------------------------------------------------------- e2e routing
@@ -233,7 +233,7 @@ if ($tier -eq "skip") {
 
 # Runtime write probe, second half: any file the unit and e2e runs left under a
 # code folder (the snapshot was taken before stage 4).
-Invoke-Stage "runtime write probe" { & $py "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot }
+Invoke-Stage "runtime write probe" { & $py -m fleet_ratchets.runtime_write_ratchet --probe $runtimeSnapshot }
 
 Write-Host ""
 Write-Host "[PASS] all checks green - safe to ship." -ForegroundColor Green

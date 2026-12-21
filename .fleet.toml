@@ -16,15 +16,9 @@ shape       = "webapp-tray"
 # apps for the modules the scaffold does not ship yet). sha = the source repo
 # commit the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
-security_ratchet = { src = "scripts/ratchets/security_ratchet.py", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "scripts/security_ratchet.py" }
-security_rules = { src = "scripts/ratchets/security_rules.yaml", sha = "2283942d72dab46a26c91cca72d50b053d4e1c19", dest = "scripts/security_rules.yaml" }
 webhook_replay = { src = "src/webhook_replay.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "src/webhook_replay.py" }
-security_contract_template = { src = "tests/security/test_security_contract.py.template", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "tests/security/test_security_contract.py.template" }
-security_contract = { src = "tests/security/_security_contract.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "tests/security/_security_contract.py" }
 safe_outbound = { src = "src/safe_outbound.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "src/safe_outbound.py" }
 security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "docs/security-ratchet.md" }
-run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "4039c61381137563a2b305b9efc0e2fec576f03f", dest = "scripts/run_ratchets.py" }
-design_lint_ratchet = { src = "scripts/ratchets/design_lint_ratchet.py", sha = "0dc5decb43d52217b60e229af04dba65bb521e6b", dest = "scripts/design_lint_ratchet.py" }
 design_lint_ratchet_doc = { src = "docs/design-lint-ratchet.md", sha = "0dc5decb43d52217b60e229af04dba65bb521e6b", dest = "docs/design-lint-ratchet.md" }
 nav            = { src = "app/webapp/static/_vendored/nav",           sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/nav" }
 color-scheme   = { src = "app/webapp/static/_vendored/color-scheme", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/color-scheme" }
@@ -58,32 +52,13 @@ geometry       = { src = "tests/e2e/_geometry.py",                    sha = "3af
 browser_sweep  = { src = "tests/e2e/_browser_sweep.py",               sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_browser_sweep.py" }
 surface_capture = { src = "tests/e2e/_surface.py",                   sha = "c52594aa8229d12e99c71e7553bb392eae65ec15", dest = "tests/e2e/_surface.py" }
 classify_e2e   = { src = "scripts/classify_e2e.py",                   sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "scripts/classify_e2e.py" }
-static_ratchet = { src = "scripts/ratchets/static_ratchet.py", sha = "6573b1b06ac219ba66ced2717c878cf1c342cbb3", dest = "scripts/static_ratchet.py" }
-docs_ratchet = { src = "scripts/ratchets/docs_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/docs_ratchet.py" }
-structure_ratchet = { src = "scripts/ratchets/structure_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/structure_ratchet.py" }
-structure_layout = { src = "scripts/ratchets/structure_layout.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "scripts/structure_layout.py" }
-structure_band = { src = "scripts/ratchets/structure_band.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/structure_band.py" }
 box_lock_gate = { src = "scripts/box_lock_gate.ps1", sha = "de5b351ecbc58f0908bc1cbdcdf76fd41f36005d", dest = "scripts/box_lock_gate.ps1" }
-instruction_ratchet = { src = "scripts/ratchets/instruction_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/instruction_ratchet.py" }
-doc_refs_ratchet = { src = "scripts/ratchets/doc_refs_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/doc_refs_ratchet.py" }
-doc_refs_trees = { src = "scripts/doc_refs/doc_refs_trees.py", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "scripts/doc_refs/doc_refs_trees.py" }
-dead_code_ratchet = { src = "scripts/ratchets/dead_code_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/dead_code_ratchet.py" }
-conventions_ratchet = { src = "scripts/ratchets/conventions_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/conventions_ratchet.py" }
-conventions_readers = { src = "scripts/conventions_readers.py", sha = "6484c6aeb78e44610636af1662d9ce78969ca8bd", dest = "scripts/conventions_readers.py" }
-conventions_state = { src = "scripts/conventions_state.py", sha = "4d0b0ff30e23eb95c73c4b0b1517ec6a43d3a836", dest = "scripts/conventions_state.py" }
 paced_browser = { src = "tests/e2e/_paced_browser.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_paced_browser.py" }
 synthetic_host = { src = "tests/host/_synthetic_host.py", sha = "160b54e2e0bcf76541d0a5f9bb4d6265dd493c31", dest = "tests/host/_synthetic_host.py" }
-runtime_write_ratchet = { src = "scripts/ratchets/runtime_write_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/runtime_write_ratchet.py" }
-runtime_write_resolve = { src = "scripts/runtime_write_resolve.py", sha = "ce64203b017ba636c82737ee7f768c9ef6f422cd", dest = "scripts/runtime_write_resolve.py" }
-comment_ratchet = { src = "scripts/ratchets/comment_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/comment_ratchet.py" }
 no_window      = { src = "src/no_window.py",                         sha = "fe8cc1bdbd038ed65947186248df13072eceb25a", dest = "src/no_window.py" }
 pooled_http    = { src = "src/pooled_http.py",                        sha = "2283942d72dab46a26c91cca72d50b053d4e1c19", dest = "src/pooled_http.py" }
 runtime_data   = { src = "src/runtime_data.py",                        sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/runtime_data.py" }
 usage_log      = { src = "src/usage_log.py",                           sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/usage_log.py" }
-usage_track_ratchet = { src = "scripts/ratchets/usage_track_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/usage_track_ratchet.py" }
-usage_track_scan = { src = "scripts/usage_track_scan.py", sha = "c4a7afcb413fe88de11e66f24269c8729ecd85d9", dest = "scripts/usage_track_scan.py" }
-ux_surface_ratchet = { src = "scripts/ratchets/ux_surface_ratchet.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_ratchet.py" }
-ux_surface_map = { src = "scripts/ratchets/ux_surface_map.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_map.py" }
 login_lockout = { src = "src/login_lockout.py", sha = "849acbe6f263a59799079863d6d5d6d1f4b78ba1", dest = "src/login_lockout.py" }
 login_alert = { src = "src/login_alert.py", sha = "ce64203b017ba636c82737ee7f768c9ef6f422cd", dest = "src/login_alert.py" }
 password = { src = "src/password.py", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "src/password.py" }
@@ -94,14 +69,9 @@ compression    = { src = "src/compression.py", sha = "d930466848d17d47261261c490
 # gen_tailscale_cert.py is copy-to-adapt, not vendor-verbatim (project-scaffolding#232) —
 # it is not in the scaffold's [components] catalog, so no [vendored] entry here either.
 webapp_serve = { src = "app/webapp/serve.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/serve.py" }
-instruction_frontmatter = { src = "scripts/instruction_frontmatter.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_frontmatter.py" }
-instruction_repeats = { src = "scripts/ratchets/instruction_repeats.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/instruction_repeats.py" }
 toast = { src = "app/webapp/static/_vendored/toast", sha = "8d158466f990d070308b1d1a66fc80b295ea4a86", dest = "app/webapp/static/_vendored/toast" }
 build-watch = { src = "app/webapp/static/_vendored/build-watch", sha = "8d158466f990d070308b1d1a66fc80b295ea4a86", dest = "app/webapp/static/_vendored/build-watch" }
 fullscreen = { src = "app/webapp/static/_vendored/fullscreen", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/fullscreen" }
-windows_only_ratchet = { src = "scripts/ratchets/windows_only_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/windows_only_ratchet.py" }
-request_budget_ratchet = { src = "scripts/ratchets/request_budget_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/request_budget_ratchet.py" }
-request_budget_scan = { src = "scripts/request_budget_scan.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "scripts/request_budget_scan.py" }
 request_timing = { src = "src/request_timing.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "src/request_timing.py" }
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
@@ -114,7 +84,7 @@ data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2
 #   BuildInfo/stamp_html/stamp_js; only the no_window import path adapted)
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/static_ratchet.py, which fails on a
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.static_ratchet, which fails on a
 # duplicate block (jscpd via npx, Python and JS), an unused import/variable (ruff
 # F401,F841) or a likely-bug / security pattern (the scaffold's curated ruff B and S
 # codes, S113 strict) that is not in .static-ratchet-baseline.json. Needs Node and ruff in
@@ -127,23 +97,16 @@ auto-update = { src = "app/webapp/static/_vendored/auto-update", sha = "a5920255
 build_info = { src = "src/build_info.py", sha = "1c1007fcd0b65b54342779250cb66975d57482e8", dest = "src/build_info.py" }
 health_routes = { src = "src/health_routes.py", sha = "732c304a4735d4e654f5acb3b6f53b7db67d47ef", dest = "src/health_routes.py" }
 restart_check = { src = "src/restart_check.py", sha = "f8c2f66eae7a69f3c834386579702ed5b747d7af", dest = "src/restart_check.py" }
-ratchet_baseline = { src = "scripts/ratchets/ratchet_baseline.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/ratchet_baseline.py" }
-personal_data_ratchet = { src = "scripts/ratchets/personal_data_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/personal_data_ratchet.py" }
 installer = { src = "src/installer.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "src/installer.py" }
 installer_migrate = { src = "src/installer_migrate.py", sha = "5657233088ce6edb07ba4f2e13440f7b40092a03", dest = "src/installer_migrate.py" }
 installer_declaration = { src = "src/installer_declaration.py", sha = "48169b83d116d89d467338b6a70e048f0fe01ea9", dest = "src/installer_declaration.py" }
 ports_scan = { src = "src/ports_scan.py", sha = "3edf826135cbc9e5fbf37ca25dc97fe06ed704aa", dest = "src/ports_scan.py" }
 installer_inplace = { src = "src/installer_inplace.py", sha = "5657233088ce6edb07ba4f2e13440f7b40092a03", dest = "src/installer_inplace.py" }
 setup_bat = { src = "scripts/templates/setup.bat", sha = "3edf826135cbc9e5fbf37ca25dc97fe06ed704aa", dest = "setup.bat" }
-install_standard_ratchet = { src = "scripts/ratchets/install_standard_ratchet.py", sha = "5657233088ce6edb07ba4f2e13440f7b40092a03", dest = "scripts/install_standard_ratchet.py" }
-probe_fake_ratchet = { src = "scripts/ratchets/probe_fake_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/probe_fake_ratchet.py" }
 ps_script = { src = "src/ps_script.py", sha = "2d786d295c9b8d545aaf35703889638096f251ad", dest = "src/ps_script.py" }
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
-glossary_ratchet = { src = "scripts/ratchets/glossary_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/glossary_ratchet.py" }
-port_host_ratchet = { src = "scripts/ratchets/port_host_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/port_host_ratchet.py" }
 hub_endpoint = { src = "src/hub_endpoint.py", sha = "d67ec150cab809a627379ce8fec036d0da96e4e6", dest = "src/hub_endpoint.py" }
 tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
-conventions_hub = { src = "scripts/ratchets/conventions_hub.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/conventions_hub.py" }
 comment_ratchet_doc = { src = "docs/comment-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/comment-ratchet.md" }
 conventions_ratchet_doc = { src = "docs/conventions-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/conventions-ratchet.md" }
 dead_code_ratchet_doc = { src = "docs/dead-code-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/dead-code-ratchet.md" }
@@ -302,7 +265,7 @@ baseline = ".ratchets/static.json"
 exclude  = ["**/_vendored/**"]
 
 # [docs_ratchet] -- the scaffold's docs ratchet. The gate (scripts/verify-before-ship.ps1)
-# runs scripts/docs_ratchet.py, which fails when README.md grows past 40 KiB or when
+# runs fleet_ratchets.docs_ratchet, which fails when README.md grows past 40 KiB or when
 # README.md / docs/**/*.md gains a history marker (issue reference, dated heading,
 # changelog heading) beyond .docs-ratchet-baseline.json. A check that cannot run
 # exits 3, which fails the gate. Convention: project-scaffolding docs/readme-and-docs.md;
@@ -317,7 +280,7 @@ exclude  = ["docs/validation.md", "docs/validation/**"]
 allow_refs = ["#36", "#12"]
 
 # [structure_ratchet] -- the scaffold's baseline-and-ratchet layout stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/structure_ratchet.py, which fails when a new
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.structure_ratchet, which fails when a new
 # file passes 1,000 lines, a new function 100 lines or a flat directory 40 modules, when a
 # baselined offender grows past its size in .structure-ratchet-baseline.json, when src/
 # imports app/, and when the root folders do not match `shape` plus `extra_roots` above.
@@ -329,7 +292,7 @@ enabled  = true
 baseline = ".ratchets/structure.json"
 
 # [instruction_ratchet] -- the scaffold's instruction-file lint stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/instruction_ratchet.py, which fails when a
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.instruction_ratchet, which fails when a
 # deterministic prompt-audit rule (R-01 to R-12, R-14 size caps, R-15 to R-17, R-30, R-34 to
 # R-36, R-45) gains a hit in CLAUDE.md, AGENTS.md or a SKILL.md and its reference docs beyond
 # .instruction-ratchet-baseline.json. Existing hits are baselined at today's count, never
@@ -340,7 +303,7 @@ enabled  = true
 baseline = ".ratchets/instruction.json"
 
 # [doc_refs_ratchet] -- the scaffold's dangling-reference stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/doc_refs_ratchet.py, which fails when
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.doc_refs_ratchet, which fails when
 # README.md, CLAUDE.md or docs/**/*.md names a repo path, python -m module, relative link or
 # loopback port that does not exist beyond .doc-refs-ratchet-baseline.json. Existing
 # dangling references are baselined, never excluded. Exit 3 (git unusable, an unreadable
@@ -365,7 +328,7 @@ retired = [
 ]
 
 # [dead_code_ratchet] -- the scaffold's dead-definition stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/dead_code_ratchet.py, which fails when a
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.dead_code_ratchet, which fails when a
 # tracked Python file gains a function, class or method nothing references (route handlers,
 # `__all__`, tests and decorated hooks are entry points) beyond
 # .dead-code-ratchet-baseline.json. Existing dead definitions are baselined at their real
@@ -376,7 +339,7 @@ enabled  = true
 baseline = ".ratchets/dead-code.json"
 
 # [conventions_ratchet] -- the scaffold's fleet-convention stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/conventions_ratchet.py, which counts each
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.conventions_ratchet, which counts each
 # enabled rule's hits per tracked Python file and fails when a count rises above
 # .conventions-ratchet-baseline.json. Existing hits are baselined at their real size, never
 # excluded. Exit 3 (git unusable, a file that cannot be read or parsed) fails the gate.
@@ -407,7 +370,7 @@ helper = ["src/db.py"]
 why    = "CLAUDE.md: one get_db, zero per-handler sqlite3.connect; src/db.py applies the fleet pragmas"
 paths  = ["app/", "src/"]
 
-# [runtime_write_ratchet] -- scripts/runtime_write_ratchet.py fails when a tracked
+# [runtime_write_ratchet] -- fleet_ratchets.runtime_write_ratchet fails when a tracked
 # Python file gains a write target (open for writing, Path.write_*, mkdir, a log
 # FileHandler, sqlite3.connect, a copy destination) whose path resolves under a code
 # folder, beyond .runtime-write-ratchet-baseline.json; a new target it cannot resolve
@@ -418,8 +381,8 @@ paths  = ["app/", "src/"]
 enabled  = true
 baseline = ".ratchets/runtime-write.json"
 
-# [usage_track_ratchet] -- scripts/usage_track_ratchet.py (with its reader
-# scripts/usage_track_scan.py) fails when the web app's HTML or JS gains a control with no
+# [usage_track_ratchet] -- fleet_ratchets.usage_track_ratchet (with its reader
+# fleet_ratchets.usage_track_scan) fails when the web app's HTML or JS gains a control with no
 # constant `data-track` id, a <dialog> with no `data-track-view`, or a tracking id built at
 # run time, beyond .usage-track-ratchet-baseline.json; `usage-log-wired` also fails, never
 # baselined, when the app does not vendor, start and mount its usage log. Exit 3 is "not
@@ -442,7 +405,7 @@ builders = [
   "app/webapp/static/js/prep/parts.js:noteBox",
 ]
 
-# [ux_surface_ratchet] -- scripts/ux_surface_ratchet.py fails when the web app's HTML or JS gains a
+# [ux_surface_ratchet] -- fleet_ratchets.ux_surface_ratchet fails when the web app's HTML or JS gains a
 # surface root (a <dialog>, a dialog/menu/tabpanel role, a popover) with no constant
 # `data-surface` id, an id with no entry in docs/ux-surfaces.yaml, a map entry no element
 # carries, one id on two surfaces, a link to an id with no entry, or a committed
@@ -456,8 +419,8 @@ map      = "docs/ux-surfaces.yaml"
 paths    = ["app/webapp/static/**"]
 
 # [request_budget_ratchet] -- the scaffold's request-budget stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/request_budget_ratchet.py (with its reader
-# scripts/request_budget_scan.py), which fails when a fixed-rate browser poll that reaches the
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.request_budget_ratchet (with its reader
+# fleet_ratchets.request_budget_scan), which fails when a fixed-rate browser poll that reaches the
 # server, a poll under the 2 s floor, an undeclared fast server loop, a directory scan in a
 # request handler, a submit to the shared default pool, or a web app without the request-timing
 # middleware is new beyond .request-budget-ratchet-baseline.json. Existing hits are baselined
@@ -508,7 +471,7 @@ function   = "TeamSyncService._run"
 interval_s = 3
 why        = "sends local edits while nobody is viewing; it waits on an event with no timer, and the 3 s is one pause after a write so neighbouring edits go together (60 s between tries while unsent edits wait for the folder)"
 
-# [install_standard_ratchet] -- scripts/install_standard_ratchet.py fails when an installer module is missing,
+# [install_standard_ratchet] -- fleet_ratchets.install_standard_ratchet fails when an installer module is missing,
 # undeclared or behind the scaffold's, [install.migrate] does not parse, or docs/install.md lacks its Install,
 # Update or Migrate section. Exit 3 fails the gate. Mechanism: project-scaffolding docs/install-standard-ratchet.md.
 [install_standard_ratchet]
@@ -516,7 +479,7 @@ enabled  = true
 baseline = ".ratchets/install-standard.json"
 
 # [windows_only_ratchet] -- the scaffold's Windows-only-test stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/windows_only_ratchet.py, which fails when a test
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.windows_only_ratchet, which fails when a test
 # imports a Windows-only module, reads a Windows-only API or environment variable, or plants a
 # Windows `.exe` install without the `windows_only` marker the Mac nightly deselects
 # ([ci.nightly]); a file's count above .windows-only-ratchet-baseline.json fails. Exit 3 is
@@ -527,7 +490,7 @@ baseline   = ".ratchets/windows-only.json"
 test_paths = ["tests/**"]
 exclude    = ["tests/fixtures/**"]
 
-# [probe_fake_ratchet] -- scripts/probe_fake_ratchet.py fails when a declared process, port or
+# [probe_fake_ratchet] -- fleet_ratchets.probe_fake_ratchet fails when a declared process, port or
 # listener probe module has no test that fakes each platform's probe output beyond
 # .ratchets/probe-fake.json, or when the branch's diff changes one with no change to a test that
 # imports it (never baselined). A diff touching a probe prints `MAC_NIGHTLY: unverified`. Vendored
@@ -539,7 +502,7 @@ baseline = ".ratchets/probe-fake.json"
 probes   = ["app/webapp/manager.py", "src/hub_probe.py"]
 
 # [comment_ratchet] -- the scaffold's comment-history stage. The gate
-# (scripts/verify-before-ship.ps1) runs scripts/comment_ratchet.py, which counts `#NNN`
+# (scripts/verify-before-ship.ps1) runs fleet_ratchets.comment_ratchet, which counts `#NNN`
 # issue references inside product-code comments (.py, .js, .css, .ps1; strings and
 # docstrings are not comments) per file and fails when a count rises above
 # .comment-ratchet-baseline.json. Tests and vendored destinations are left out by the script
@@ -554,7 +517,7 @@ baseline = ".ratchets/comment.json"
 history_phrases = true
 docstrings = true
 
-# [personal_data_ratchet] -- scripts/personal_data_ratchet.py fails when a tracked file gains
+# [personal_data_ratchet] -- fleet_ratchets.personal_data_ratchet fails when a tracked file gains
 # an absolute local path, a personal email address, the owner's handle used as a value or a
 # term from the machine-local list (~/.config/personal-data/terms.toml, never committed)
 # beyond .ratchets/personal-data.json, which is empty: this repo is published to other
@@ -1006,7 +969,7 @@ name   = "ai-suggestion"
 module = "src/ai/triage.py"
 type   = "SuggestionStatus"
 
-# [glossary_ratchet] -- scripts/glossary_ratchet.py fails when a tracked file gains a word the
+# [glossary_ratchet] -- fleet_ratchets.glossary_ratchet fails when a tracked file gains a word the
 # fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond
 # .ratchets/glossary.json, and on a malformed or contradicting glossary entry. Existing uses
 # are baselined and may only shrink. Exit 3 (not confirmed) fails the gate.
@@ -1014,7 +977,7 @@ type   = "SuggestionStatus"
 enabled  = true
 baseline = ".ratchets/glossary.json"
 
-# [port_host_ratchet] -- scripts/port_host_ratchet.py fails when a script or code file gains a port
+# [port_host_ratchet] -- fleet_ratchets.port_host_ratchet fails when a script or code file gains a port
 # literal, a machine-local host or a local model hub address written outside the samples, beyond
 # .ratchets/port-host.json. The hub address is one fact about the machine, so no client writes it:
 # each asks src/hub_endpoint.py, the vendored resolver. Mechanism + limits: project-scaffolding
@@ -1027,8 +990,8 @@ baseline = ".ratchets/port-host.json"
 enabled = true
 
 # ---------------------------------------------------------------------------
-# Security ratchet. scripts/security_ratchet.py runs maintained scanners (ruff's
-# bandit codes, Semgrep with the registry packs and scripts/security_rules.yaml,
+# Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's
+# bandit codes, Semgrep with the registry packs and the package's security_rules.yaml,
 # pip-audit), keys their findings into one list and fails on a new High finding
 # or a new finding in a file the change touches, beyond .ratchets/security.json.
 # A listed tool that is not installed is exit 3 (not run), never a pass. semgrep
@@ -1046,3 +1009,14 @@ require_contract = true
 [capabilities]
 domain  = "tasks"
 summary = "The to-do list: what is due today, list and read tasks; add, reschedule, edit, close, cancel, comment, link."
+
+# fleet-ratchets update bot (project-scaffolding docs/ratchets-package.md, "Update bot"):
+# a daily local job opens a bump pull request when a newer ratchets-v release is tagged.
+# auto_merge is the owner's switch; a major never merges itself.
+[ratchets_update]
+enabled    = true
+auto_merge = false
+forge      = "github"
+remote     = "origin"
+base       = "main"
+gate       = ["{python}", "-m", "fleet_ratchets.run_ratchets"]
