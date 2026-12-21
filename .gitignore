@@ -42,5 +42,5 @@ config/app_password.json
 # Top-up backups of a settings file hold its values (src/installer.py)
 *.json.bak-*
 
-# The UX surface page, generated from docs/ux-surfaces.yaml (scripts/ux_surface_map.py)
+# The UX surface page, generated from docs/ux-surfaces.yaml (fleet_ratchets.ux_surface_map)
 docs/ux-surface-map.md

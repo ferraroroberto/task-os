@@ -30,7 +30,7 @@ Personal open-source task manager: FastAPI + SQLite + vanilla-JS PWA + pystray t
 
 ## Gate ratchets
 
-The gate's one ratchet stage is the vendored `scripts/run_ratchets.py`: it runs each enabled `.fleet.toml [<name>_ratchet]` script, baseline in `.ratchets/`, and fails an exit 3 as NOT CONFIRMED; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
+The gate's one ratchet stage is the vendored `fleet_ratchets.run_ratchets`: it runs each enabled `.fleet.toml [<name>_ratchet]` script, baseline in `.ratchets/`, and fails an exit 3 as NOT CONFIRMED; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
 
 - `[static_ratchet]`: `docs/static-ratchet.md`. `jscpd` runs through `npx`, so Node is a prerequisite.
 - `[comment_ratchet]`: `docs/comment-ratchet.md`. The baseline is empty.
@@ -77,4 +77,4 @@ The gate's one ratchet stage is the vendored `scripts/run_ratchets.py`: it runs 
 
 ## Naming
 
-Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the gate fails a new use of a word either lists under _Avoid_.
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`fleet_ratchets.glossary_ratchet`) in the gate fails a new use of a word either lists under _Avoid_.

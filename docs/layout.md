@@ -94,7 +94,7 @@ One stylesheet per view or shared surface under `app/webapp/static/styles/`, non
 
 ## Structure ratchet
 
-The tree above is held to the fleet's `webapp-tray` shape by the structure ratchet (`scripts/structure_ratchet.py`, vendored byte-for-byte from the scaffold, never edited here; the gate runs it through `scripts/run_ratchets.py`, which fails exit 3 as NOT CONFIRMED). It checks five things:
+The tree above is held to the fleet's `webapp-tray` shape by the structure ratchet (`fleet_ratchets.structure_ratchet`, vendored byte-for-byte from the scaffold, never edited here; the gate runs it through `fleet_ratchets.run_ratchets`, which fails exit 3 as NOT CONFIRMED). It checks five things:
 
 - **File size**: a file over 1,000 lines does not grow; code, stylesheets, markup and tests alike.
 - **Function length**: a Python or JS function over 100 lines does not grow. A nested function counts inside its outer one, so a view's `mount<View>()` closure is held as a whole.
@@ -102,7 +102,7 @@ The tree above is held to the fleet's `webapp-tray` shape by the structure ratch
 - **Layer contract**: `src/` never imports `app/`; a helper both need lives in `src/`.
 - **Root layout**: the tracked root folders match the shape plus the declared extras below. This one is not baselined.
 
-Every offender that existed on adoption is recorded in `.ratchets/structure.json` at its size that day, with nothing excluded. A baselined entry may shrink but never grow, and a new offender fails by name. After splitting or shortening one, lower the baseline with `scripts/structure_ratchet.py --update-baseline`; only `--allow-additions` raises it, and that shows in review.
+Every offender that existed on adoption is recorded in `.ratchets/structure.json` at its size that day, with nothing excluded. A baselined entry may shrink but never grow, and a new offender fails by name. After splitting or shortening one, lower the baseline with `fleet_ratchets.structure_ratchet --update-baseline`; only `--allow-additions` raises it, and that shows in review.
 
 ### Root folders
 
@@ -123,4 +123,4 @@ Every offender that existed on adoption is recorded in `.ratchets/structure.json
 
 ### Baselined offenders and their way out
 
-The baseline is empty — no file is over 1,000 lines, no function over 100, and no flat directory past its cap. A file, function or flat directory that later grows past its cap is recorded here at that size; shrink it with `scripts/structure_ratchet.py --update-baseline`, and a new offender needs `--allow-additions`, which shows in review.
+The baseline is empty — no file is over 1,000 lines, no function over 100, and no flat directory past its cap. A file, function or flat directory that later grows past its cap is recorded here at that size; shrink it with `fleet_ratchets.structure_ratchet --update-baseline`, and a new offender needs `--allow-additions`, which shows in review.
