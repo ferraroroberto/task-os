@@ -125,6 +125,52 @@ def test_story_02_add_nest_comment_tree_due_show(run: Runner) -> None:
     assert (show["activity"][0]["field"], show["activity"][0]["old_value"], show["activity"][0]["new_value"]) == ("due", None, "2026-09-01")
 
 
+def test_comment_edit_and_delete_over_both_backends(run: Runner) -> None:
+    """#1110: `show` names each comment by id, `comment-edit` rewrites one, `comment-delete` removes one."""
+    run("add", "Renew passport")
+    run("add", "Book appointment")
+    _, out, _ = run("comment", "1", "calld the office", "--json")
+    cid = _json(out)["id"]
+    run("comment", "1", "second note")
+    code, out, _ = run("show", "1")
+    assert code == 0 and f"#{cid}  " in out and "(cli): calld the office" in out
+
+    code, out, _ = run("comment-edit", "1", str(cid), "called the office")
+    assert code == 0 and out.strip() == f"edited comment #{cid} on #1: called the office"
+    code, out, _ = run("show", "1", "--json")
+    first = _json(out)["comments"][0]
+    assert (first["id"], first["body"], first["author"], first["origin"]) == (cid, "called the office", "tester", "cli")
+    code, out, _ = run("show", "1")
+    assert "called the office" in out and "calld" not in out
+
+    code, out, _ = run("comment-delete", "1", str(cid))
+    assert code == 0 and out.strip() == f"deleted comment #{cid} on #1"
+    code, out, _ = run("show", "1", "--json")
+    assert [c["body"] for c in _json(out)["comments"]] == ["second note"]
+
+
+def test_comment_edit_and_delete_refuse_a_wrong_pair_and_change_nothing(run: Runner) -> None:
+    run("add", "One")
+    run("add", "Two")
+    _, out, _ = run("comment", "1", "keep me", "--json")
+    cid = _json(out)["id"]
+    for argv in (
+        ("comment-edit", "2", str(cid), "hijacked"),      # the comment belongs to task 1
+        ("comment-edit", "1", "999", "hijacked"),         # no such comment
+        ("comment-edit", "99", str(cid), "hijacked"),     # no such task
+        ("comment-delete", "2", str(cid)),
+        ("comment-delete", "1", "999"),
+    ):
+        code, out, err = run(*argv)
+        assert code == 1 and out == "" and "not found" in err, argv
+    code, out, err = run("comment-delete", "2", str(cid), "--json")
+    assert code == 1 and _json(out)["error"]["code"] == "not_found"
+    code, out, _ = run("show", "1", "--json")
+    assert [(c["id"], c["body"]) for c in _json(out)["comments"]] == [(cid, "keep me")]
+    code, out, _ = run("show", "2", "--json")
+    assert _json(out)["comments"] == []
+
+
 def test_add_every_seven_weeks_on_saturday_and_roll_it(run: Runner) -> None:
     """#229 over both backends: the flag, the label, and a completion 7 weeks on."""
     code, out, _ = run("add", "Treat clothes against moths", "--due", "2099-09-05",

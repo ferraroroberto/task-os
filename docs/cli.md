@@ -15,9 +15,11 @@ tasks ls [--status todo,standby | open | all] [--project N] [--due today|week|ov
          [--deferred]              only the sleeping tasks (a start date still ahead)
          [--blocked]               only tasks with an open blocker
          [--updated-before <date|30d>]   only tasks last touched strictly before that day (Nd = N days ago)
-tasks show N               detail with breadcrumb, children, links, comments, activity (old → new)
+tasks show N               detail with breadcrumb, children, links, comments (each with its `#id`), activity (old → new)
 tasks tree [N]             nested view (everything, or N's subtree)
 tasks comment N "text"     origin = cli
+tasks comment-edit N C "text"   rewrite comment C of task N (the `#id` before each comment in `show`); author, time and origin stay, screenshots are left as they are
+tasks comment-delete N C   delete comment C of task N (its screenshots go to the Recycle Bin); a comment that is not N's, or is not there, fails with exit 1 and changes nothing
 tasks set N [--title "…"] [--status …] [--priority …] [--desc "…"] [--folder <ref|path>|none] [--owner <member id>]
                            edit fields, one activity row each; --status done does not roll a recurring task (use done)
 tasks link N <url> [--label "…"] [--kind web|folder|email|issue|ai]   kind omitted → inferred from the URL
