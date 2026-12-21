@@ -9,6 +9,8 @@
     tasks show N
     tasks tree [N]
     tasks comment N "text"
+    tasks comment-edit N C "text"   rewrite comment C (its id is in `show`) of task N; author and origin stay
+    tasks comment-delete N C        delete comment C of task N
     tasks set N [--title] [--status] [--priority] [--desc] [--folder ref|none] [--owner id]   edit fields
     tasks link N URL [--label "..."] [--kind web|folder|email|issue|ai]   kind inferred when omitted
     tasks due N <date>          natural (fri, next friday, in 2 weeks) or ISO; "none" clears
@@ -361,6 +363,16 @@ def _cmd_comment(args: argparse.Namespace, backend: HttpBackend | LocalBackend) 
     return c, f"commented on #{args.id}: {c['body']}"
 
 
+def _cmd_comment_edit(args: argparse.Namespace, backend: HttpBackend | LocalBackend) -> tuple[Any, str]:
+    c = backend.comment_edit(args.id, args.comment_id, args.text)
+    return c, f"edited comment #{c['id']} on #{args.id}: {c['body']}"
+
+
+def _cmd_comment_delete(args: argparse.Namespace, backend: HttpBackend | LocalBackend) -> tuple[Any, str]:
+    r = backend.comment_delete(args.id, args.comment_id)
+    return r, f"deleted comment #{r['id']} on #{args.id}"
+
+
 def _cmd_set(args: argparse.Namespace, backend: HttpBackend | LocalBackend) -> tuple[Any, str]:
     changes: dict[str, Any] = {}
     if args.title is not None:
@@ -493,6 +505,8 @@ _COMMANDS: dict[str, Callable[[argparse.Namespace, HttpBackend | LocalBackend], 
     "show": _cmd_show,
     "tree": _cmd_tree,
     "comment": _cmd_comment,
+    "comment-edit": _cmd_comment_edit,
+    "comment-delete": _cmd_comment_delete,
     "set": _cmd_set,
     "link": _cmd_link,
     "due": _cmd_due,
@@ -526,7 +540,7 @@ def run(args: argparse.Namespace, backend: HttpBackend | LocalBackend) -> tuple[
 
 
 def _add_task_commands(sub: argparse._SubParsersAction, common: argparse.ArgumentParser) -> None:
-    """Create and read: add · ls · journal · show · tree · comment · set."""
+    """Create and read: add · ls · journal · show · tree · comment · comment-edit · comment-delete · set."""
     a = sub.add_parser("add", parents=[common], help="add a task")
     a.add_argument("title")
     a.add_argument("--parent", help="parent task id (nesting)")
@@ -583,6 +597,16 @@ def _add_task_commands(sub: argparse._SubParsersAction, common: argparse.Argumen
     c = sub.add_parser("comment", parents=[common], help="add a comment")
     c.add_argument("id", type=int)
     c.add_argument("text")
+
+    ce = sub.add_parser("comment-edit", parents=[common],
+                        help="rewrite a comment's text (ids are in `show`); author and origin stay")
+    ce.add_argument("id", type=int, help="the task")
+    ce.add_argument("comment_id", type=int, help="the comment")
+    ce.add_argument("text")
+
+    cd = sub.add_parser("comment-delete", parents=[common], help="delete a comment")
+    cd.add_argument("id", type=int, help="the task")
+    cd.add_argument("comment_id", type=int, help="the comment")
 
     se_ = sub.add_parser("set", parents=[common], help="edit fields — title, status, priority, description, folder, owner")
     se_.add_argument("id", type=int)

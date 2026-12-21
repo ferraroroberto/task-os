@@ -165,6 +165,12 @@ class HttpBackend:
         body = {"body": text, "origin": "cli", "author": self.actor}
         return self._call("POST", f"/api/tasks/{task_id}/comments", body)
 
+    def comment_edit(self, task_id: int, comment_id: int, text: str) -> dict[str, Any]:
+        return self._call("PATCH", f"/api/tasks/{task_id}/comments/{comment_id}", {"body": text})
+
+    def comment_delete(self, task_id: int, comment_id: int) -> dict[str, Any]:
+        return self._call("DELETE", f"/api/tasks/{task_id}/comments/{comment_id}")
+
     def due(self, task_id: int, due: str | None) -> dict[str, Any]:
         return self._call("PATCH", f"/api/tasks/{task_id}", {"due": due, "actor": self.actor})
 
@@ -324,6 +330,13 @@ class LocalBackend:
 
     def comment(self, task_id: int, text: str) -> dict[str, Any]:
         return self._wrap(self._repo.add_comment, task_id, text, author=self.actor, origin="cli")
+
+    def comment_edit(self, task_id: int, comment_id: int, text: str) -> dict[str, Any]:
+        return self._wrap(self._repo.update_comment, task_id, comment_id, text)
+
+    def comment_delete(self, task_id: int, comment_id: int) -> dict[str, Any]:
+        self._wrap(self._repo.delete_comment, task_id, comment_id)
+        return {"id": comment_id, "deleted": 1}
 
     def due(self, task_id: int, due: str | None) -> dict[str, Any]:
         return self._wrap(self._repo.set_due, task_id, due, actor=self.actor)

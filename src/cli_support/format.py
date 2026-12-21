@@ -124,7 +124,9 @@ def fmt_show(t: dict[str, Any]) -> str:
         lines.extend(f"    [{lk['kind']}] {lk.get('label') or lk['url']}  {lk['url']}" for lk in t["links"])
     if t.get("comments"):
         lines.append("  comments:")
-        lines.extend(f"    {c['ts']}  {c.get('author') or '-'} ({c['origin']}): {c['body']}" for c in t["comments"])
+        lines.extend(
+            f"    #{c['id']}  {c['ts']}  {c.get('author') or '-'} ({c['origin']}): {c['body']}" for c in t["comments"]
+        )
     if t.get("activity"):
         lines.append("  activity:")
         for a in t["activity"]:
