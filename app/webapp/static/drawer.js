@@ -40,6 +40,7 @@ import { toast } from './toast.js';
 import { setOpenTask } from './js/tasks/openrow.js';
 import { handleKey, setStatus, toggleLinks } from './js/drawer/flow.js';
 import { SHEET_QUERY, renderDrawer } from './js/drawer/render.js';
+import { hasUnsavedWork, watchTyping } from './js/drawer/unsaved.js';
 
 /** The task payload and who is looking. The author is read on every open and
  *  every refresh, not once at start, because Settings' "Your name" changes it
@@ -86,7 +87,6 @@ export function createDrawer(el, opts) {
   // is dropped (resetView says why).
   let loads = 0;
   let opening = null;
-  let typed = false;   // something was typed or picked since the last paint
 
   const ctx = {
     el: el,
@@ -100,7 +100,8 @@ export function createDrawer(el, opts) {
     syncShown: false,          // the issue sync's activity rows, unfolded
     linksEditing: false,       // the folder and link editors under the Links row
     commentsAll: false,        // every comment, not only the latest three
-    render: function () { typed = false; renderDrawer(ctx); },
+    typed: false,              // something was typed or picked since the last paint
+    render: function () { ctx.typed = false; renderDrawer(ctx); },
     refresh: refresh,
     patch: patch,
     setStatus: function (status, o) { return setStatus(ctx, status, o); },
@@ -111,16 +112,7 @@ export function createDrawer(el, opts) {
   // window crosses the sheet breakpoint.
   window.matchMedia(SHEET_QUERY).addEventListener('change', function () { if (ctx.current) ctx.render(); });
 
-  el.addEventListener('input', function () { typed = true; });
-  // The phone's attach button leaves the page for the picker and comes back.
-  el.addEventListener('click', function (ev) { if (ev.target.type === 'file') typed = true; });
-
-  /** Whether a repaint would throw away work: an open editor, unsent text or screenshots. */
-  function busy() {
-    return typed || ctx.descEditing || ctx.pickerOpen || ctx.editingLinkId != null || ctx.editingCommentId != null
-      || el.querySelector('.comment-staged:not([hidden])') != null
-      || (el.contains(document.activeElement) && document.activeElement.matches('input, textarea, select'));
-  }
+  watchTyping(ctx, el);
 
   async function patch(changes) {
     if (!ctx.current) return;
@@ -143,7 +135,7 @@ export function createDrawer(el, opts) {
     try {
       const loaded = await loadTask(id);
       if (seq !== loads || !ctx.current || ctx.current.id !== id) return;
-      if (quiet && (busy() || JSON.stringify(loaded.task) === JSON.stringify(ctx.current))) return;
+      if (quiet && (hasUnsavedWork(ctx, el) || JSON.stringify(loaded.task) === JSON.stringify(ctx.current))) return;
       ctx.current = loaded.task; ctx.author = loaded.author; ctx.render();
     } catch (err) {
       toast(err.message || 'Could not load the task', 'error');
