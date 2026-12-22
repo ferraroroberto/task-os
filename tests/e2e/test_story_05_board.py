@@ -167,7 +167,7 @@ from tests.e2e._geometry import (
 )
 from tests.e2e._saved_read_steps import walk_saved_read
 from tests.e2e._surface import surface
-from tests.e2e._today_steps import walk_empty_due
+from tests.e2e.today._empty_due import walk_empty_due
 from tests.e2e._ui import close_filter_sheet, filter_button, open_filter_sheet, press_in_sheet
 from tests.e2e.conftest import (
     E2E_ANCHOR,
