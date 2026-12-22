@@ -75,6 +75,7 @@ function linkEditor(ctx, t, l) {
       const saved = await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'PATCH', body: body });
       if (body.url && saved.kind === 'folder') foldNote(body.url, saved.url);
       await ctx.refresh();
+      ctx.opts.onChanged();
     } catch (err) { toast(err.message, 'error'); ctx.render(); }
   };
   box.addEventListener('keydown', function (ev) {
@@ -125,6 +126,7 @@ function linkRow(ctx, t, l) {
     try {
       await api('/api/tasks/' + t.id + '/links/' + l.id, { method: 'DELETE' });
       await ctx.refresh();
+      ctx.opts.onChanged();
     } catch (err) { toast(err.message, 'error'); }
   });
   actions.appendChild(rm);
@@ -146,6 +148,7 @@ function linkAddForm(ctx, t) {
       const saved = await api('/api/tasks/' + t.id + '/links', { method: 'POST', body: { url: u, label: label.value.trim() || null } });
       if (saved.kind === 'folder') foldNote(u, saved.url);
       await ctx.refresh();
+      ctx.opts.onChanged();
     } catch (err) { toast(err.message, 'error'); }
   });
   return linkForm;

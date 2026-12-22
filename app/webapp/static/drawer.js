@@ -86,6 +86,7 @@ export function createDrawer(el, opts) {
   // is dropped (resetView says why).
   let loads = 0;
   let opening = null;
+  let typed = false;   // something was typed or picked since the last paint
 
   const ctx = {
     el: el,
@@ -99,7 +100,7 @@ export function createDrawer(el, opts) {
     syncShown: false,          // the issue sync's activity rows, unfolded
     linksEditing: false,       // the folder and link editors under the Links row
     commentsAll: false,        // every comment, not only the latest three
-    render: function () { renderDrawer(ctx); },
+    render: function () { typed = false; renderDrawer(ctx); },
     refresh: refresh,
     patch: patch,
     setStatus: function (status, o) { return setStatus(ctx, status, o); },
@@ -109,6 +110,17 @@ export function createDrawer(el, opts) {
   // The comment field moves between the list and the sheet's foot as the
   // window crosses the sheet breakpoint.
   window.matchMedia(SHEET_QUERY).addEventListener('change', function () { if (ctx.current) ctx.render(); });
+
+  el.addEventListener('input', function () { typed = true; });
+  // The phone's attach button leaves the page for the picker and comes back.
+  el.addEventListener('click', function (ev) { if (ev.target.type === 'file') typed = true; });
+
+  /** Whether a repaint would throw away work: an open editor, unsent text or screenshots. */
+  function busy() {
+    return typed || ctx.descEditing || ctx.pickerOpen || ctx.editingLinkId != null || ctx.editingCommentId != null
+      || el.querySelector('.comment-staged:not([hidden])') != null
+      || (el.contains(document.activeElement) && document.activeElement.matches('input, textarea, select'));
+  }
 
   async function patch(changes) {
     if (!ctx.current) return;
@@ -122,14 +134,17 @@ export function createDrawer(el, opts) {
     }
   }
 
-  async function refresh() {
+  /** `quiet`: nobody asked for this read, so paint only a task that changed, and never over unsaved work. */
+  async function refresh(quiet) {
     // an open still in flight is about to render a fresh payload of its own
     if (ctx.current == null || opening != null) return;
     const id = ctx.current.id;
     const seq = ++loads;
     try {
       const loaded = await loadTask(id);
-      if (seq === loads && ctx.current && ctx.current.id === id) { ctx.current = loaded.task; ctx.author = loaded.author; ctx.render(); }
+      if (seq !== loads || !ctx.current || ctx.current.id !== id) return;
+      if (quiet && (busy() || JSON.stringify(loaded.task) === JSON.stringify(ctx.current))) return;
+      ctx.current = loaded.task; ctx.author = loaded.author; ctx.render();
     } catch (err) {
       toast(err.message || 'Could not load the task', 'error');
     }
@@ -168,7 +183,8 @@ export function createDrawer(el, opts) {
       delete document.body.dataset.drawer;
       setOpenTask(null);
     },
-    refresh: refresh,
+    refresh: function () { return refresh(false); },
+    catchUp: function () { return refresh(true); },
     currentId() { return ctx.current ? ctx.current.id : null; },
     handleKey(key) { return handleKey(ctx, key); },
   };

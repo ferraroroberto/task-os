@@ -169,3 +169,15 @@
 **Test:** `tests/e2e/test_story_05_board.py` — `_assert_filter_sheet_reads_whole` inside `_walk_many_members` and `_phone_dark_people_sheet`; no new test function. Both checks fail without the CSS change.
 
 **Result:** measured headless on a disposable synthetic instance. Before: four of five person labels cut at 390px, and the *Modified* select 7px under the footer at 1280×900. After: none cut and nothing hidden at 390×844, 1280×900 and 1440×900; 375px and 320px wrap the row with every name whole. Looked at phone and desktop, light and dark. **Not verified:** a headed walk by hand, a real phone. Date: 2026-12-13.
+
+## Refresh after every change (#1117)
+
+**Story.** A change made elsewhere shows when the owner comes back to the tab, and a link written in the drawer re-reads the lists behind it.
+
+**Steps.** Board with a task's drawer open: add, edit and remove a link. Hide the tab, change the title through the API, show the tab. Leave and return again at once. Type a comment without sending it, then repeat the change and the return.
+
+**Expected.** Each link write re-reads the lists. Nothing is read while hidden; the return reads once and the row and drawer show the new title; the immediate second return reads nothing; the unsent comment is still in its field. A return reads exactly one full re-read, and a minute hidden sends only the usage beacon.
+
+**Test.** `test_story_05_board.py::test_desktop_board_day` (`_walk_link_writes`, `_walk_return_to_tab`) and `test_story_01_open.py::test_story_01_open` (request budget leg). No screenshot: the change is in what gets read, not in how anything looks.
+
+**Result.** Pass, 2026-12-22, headless Chromium on a disposable instance; both fail against the previous client code. **Not verified:** a real phone returning to the tab after a change from another device.
