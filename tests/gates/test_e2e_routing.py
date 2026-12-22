@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
         ("tests/host/_synthetic_host.py", "full"),
         ("config/config.sample.json", "full"),
         # the broad rules those two are carved out of still hold
-        ("tests/test_dates.py", "skip"),
+        ("tests/unit/tasks/test_dates.py", "skip"),
         ("config/sharepoint-mapping.sample.json", "skip"),
         # a generated search-tool ignore list no test opens
         (".ignore", "skip"),

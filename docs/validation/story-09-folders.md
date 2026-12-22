@@ -241,7 +241,7 @@ In the drawer's **Links** row the pill paints 34px tall instead of 24px, so wrap
 
 The pencil on a link row edits the URL (or folder ref) as well as the label, so a wrong address no longer costs the link its place.
 
-**Test:** `tests/e2e/test_story_09_folders.py::_edit_a_link` (the same Chromium walk, a leg at its end; no new e2e test). Unit coverage: `tests/tasks/test_repo_records.py` (the edit rule), `tests/test_api.py::test_links_issue_and_people` (the PATCH route and the kind re-detection).
+**Test:** `tests/e2e/test_story_09_folders.py::_edit_a_link` (the same Chromium walk, a leg at its end; no new e2e test). Unit coverage: `tests/tasks/test_repo_records.py` (the edit rule), `tests/api/webapp/test_api.py::test_links_issue_and_people` (the PATCH route and the kind re-detection).
 
 **Steps → expected**
 

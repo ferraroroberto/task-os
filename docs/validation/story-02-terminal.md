@@ -1,6 +1,6 @@
 # Story 02 — Add and nest from the terminal
 
-**Issue:** #3 (Step 2/13). **Tests:** `tests/test_cli.py::test_story_02_add_nest_comment_tree_due_show` (parametrised over both CLI backends: direct DB and HTTP via the app), `tests/test_api.py::test_story_02_over_http` (the same sequence as raw REST calls). No browser leg — this step has no UI surface; the on-screen proof is the terminal transcript below.
+**Issue:** #3 (Step 2/13). **Tests:** `tests/test_cli.py::test_story_02_add_nest_comment_tree_due_show` (parametrised over both CLI backends: direct DB and HTTP via the app), `tests/api/webapp/test_api.py::test_story_02_over_http` (the same sequence as raw REST calls). No browser leg — this step has no UI surface; the on-screen proof is the terminal transcript below.
 
 **Steps → expected**
 

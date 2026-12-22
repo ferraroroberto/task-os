@@ -1,6 +1,6 @@
 # Story 35 — Available features (#712)
 
-**Issue:** #712. **Tests:** `tests/features/test_features.py` (unit and API, one test per block) and the `_available_features` leg inside `tests/e2e/test_story_07_phone.py` (WebKit device emulation, 390×844, light then dark).
+**Issue:** #712. **Tests:** `tests/api/features/test_features.py` (unit and API, one test per block) and the `_available_features` leg inside `tests/e2e/test_story_07_phone.py` (WebKit device emulation, 390×844, light then dark).
 
 **User story:** on another computer I switch off the parts of the app whose dependency is not there, once, in Settings. The code is the same; only that machine's config differs.
 
@@ -25,7 +25,7 @@ Per block, the unit tests prove the same three effects: routes answer `409 featu
 
 ## A status that cannot be read (#934)
 
-**Tests:** `tests/features/test_unreadable_row.py` and `test_a_read_during_the_switch_waits_for_it` in `tests/team_sync/test_switch.py`.
+**Tests:** `tests/api/features/test_unreadable_row.py` and `test_a_read_during_the_switch_waits_for_it` in `tests/team_sync/test_switch.py`.
 
 **Steps → expected**
 

@@ -22,7 +22,7 @@
 
 - Screenshots: [story-29-row-actions-1-desktop.png](../screenshots/story-29-row-actions-1-desktop.png) (the open menu on a Today row) · [story-29-row-actions-2-desktop.png](../screenshots/story-29-row-actions-2-desktop.png) (Settings → Row actions, customised).
 - E2e: step 4b of `_walk_starts_and_snooze` inside `tests/e2e/test_story_04_triage.py`, the circle in `tests/e2e/test_story_05_board.py`, and the phone row in `tests/e2e/test_story_07_phone.py` (`_walk_row_tap_targets`). They ride existing stories, so the suite gains no test function.
-- Unit: `tests/test_row_actions.py`, the shared table's plans, inverses and messages under node. `tests/test_swipe.py`, the swipe classifier: edge zone, slop and direction lock, the 96px / 35 % threshold, flick. `tests/test_row_prefs.py`, the Row actions choice: defaults, normalising whatever storage returns, and a swipe's action always kept in the menu.
+- Unit: `tests/unit/webapp/test_row_actions.py`, the shared table's plans, inverses and messages under node. `tests/unit/webapp/test_swipe.py`, the swipe classifier: edge zone, slop and direction lock, the 96px / 35 % threshold, flick. `tests/unit/webapp/test_row_prefs.py`, the Row actions choice: defaults, normalising whatever storage returns, and a swipe's action always kept in the menu.
 
 ## Owner's iPhone checklist (not verified)
 

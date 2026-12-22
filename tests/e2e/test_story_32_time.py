@@ -17,7 +17,7 @@ here reads 0:00 and a stop saves the one-minute floor: the shots never frame a
 ticking value. The second device is the API (``page.request``), the way a
 phone's request reaches the same server: its timer is independent, a second
 start for the same person is a 409, a second stop is a 409 that saves
-nothing. Every rule behind those answers is unit-tested in tests/test_time.py;
+nothing. Every rule behind those answers is unit-tested in tests/api/tasks/test_time.py;
 this walk proves the screen says the same. The Settings leg runs after the
 last desktop shot, so it frames nothing: Delete is offered only on a category
 nothing points at, and the server refuses a used one with its own code.
