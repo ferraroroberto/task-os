@@ -36,4 +36,4 @@ A saved read is drawn only when it answers the question the page is asking now, 
 - the same day and the same `/api/tasks` parameters (filters, scope, whose tasks), because Today's horizons and "done today" are relative to the day;
 - at least one task: an empty install has nothing worth drawing.
 
-It is dropped on sign-out and on a 401 (`api.js`), so a device someone else signs in on never paints the previous person's tasks, and it is not kept past 1.5 million characters or when the quota refuses it. `tests/runtime/test_boot_snapshot_js.py` pins the rules under node; the walk in `tests/e2e/_saved_read_steps.py` reloads with every boot read held and sees the rows. It adds no request, so the request budget is unchanged.
+It is dropped on sign-out and on a 401 (`api.js`), so a device someone else signs in on never paints the previous person's tasks, and it is not kept past 1.5 million characters or when the quota refuses it. `tests/runtime/test_boot_snapshot_js.py` pins the rules under node; the walk in `tests/e2e/_today_steps.py` reloads with every boot read held and sees the rows. It adds no request, so the request budget is unchanged.

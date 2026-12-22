@@ -155,7 +155,6 @@ from tests.e2e._board_steps import (
 from tests.e2e._board_walks import (
     _pick_one_person,
     _walk_done_journal,
-    _walk_empty_due,
     _walk_keyboard_actions,
     _walk_many_members,
     _walk_phone_today_landing_and_board_carousel,
@@ -166,8 +165,8 @@ from tests.e2e._geometry import (
     assert_no_horizontal_overflow,
     assert_no_overlap,
 )
-from tests.e2e._saved_read_steps import walk_saved_read
 from tests.e2e._surface import surface
+from tests.e2e._today_steps import walk_empty_due, walk_saved_read
 from tests.e2e._ui import close_filter_sheet, filter_button, open_filter_sheet, press_in_sheet
 from tests.e2e.conftest import (
     E2E_ANCHOR,
@@ -236,7 +235,7 @@ def test_desktop_board_day(
         context.close()
     _walk_phone_today_landing_and_board_carousel(base, playwright, shots)
     _walk_second_member_phone(authed_webapp, playwright, shots)
-    _walk_empty_due(playwright, shots)
+    walk_empty_due(playwright, shots)
     _walk_one_member(browser.browser_type)
     _walk_many_members(browser.browser_type, shots)
 
