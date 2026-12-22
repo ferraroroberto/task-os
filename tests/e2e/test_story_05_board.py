@@ -102,6 +102,7 @@ opens them, and the due rows carry no header of their own: the page header
 names them, and the open count is the text field's placeholder.
 
     docs/screenshots/story-31-today-horizons-{1,2,3,4}-desktop.png
+    docs/screenshots/story-31-today-horizons-{5,6}-{desktop,phone}.png   (nothing due, light / dark)
 
 § #321 (``_walk_edit_refresh`` in ``_edit_refresh_steps.py``, same reason): an edit the server confirmed shows
 on every visible row without a reload even when an earlier refresh is still in
@@ -164,8 +165,8 @@ from tests.e2e._geometry import (
     assert_no_horizontal_overflow,
     assert_no_overlap,
 )
-from tests.e2e._saved_read_steps import walk_saved_read
 from tests.e2e._surface import surface
+from tests.e2e._today_steps import walk_empty_due, walk_saved_read
 from tests.e2e._ui import close_filter_sheet, filter_button, open_filter_sheet, press_in_sheet
 from tests.e2e.conftest import (
     E2E_ANCHOR,
@@ -234,6 +235,7 @@ def test_desktop_board_day(
         context.close()
     _walk_phone_today_landing_and_board_carousel(base, playwright, shots)
     _walk_second_member_phone(authed_webapp, playwright, shots)
+    walk_empty_due(playwright, shots)
     _walk_one_member(browser.browser_type)
     _walk_many_members(browser.browser_type, shots)
 

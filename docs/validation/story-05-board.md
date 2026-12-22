@@ -136,7 +136,7 @@
 
 **Expected:** rows on screen while no read has answered; none when the saved read belongs to another build; no extra request on the page (the request-budget leg is unchanged).
 
-**Test:** `tests/e2e/test_story_05_board.py` — `walk_saved_read` in `tests/e2e/_saved_read_steps.py` (folded into the existing test, no new test function); `tests/runtime/test_boot_snapshot_js.py` for the rules. The walk fails with the draw call removed and passes with it.
+**Test:** `tests/e2e/test_story_05_board.py` — `walk_saved_read` in `tests/e2e/_today_steps.py` (folded into the existing test, no new test function); `tests/runtime/test_boot_snapshot_js.py` for the rules. The walk fails with the draw call removed and passes with it.
 
 **Measurement** (headless Chromium, seeded instance, median of 8 warm reloads, selector `#todayHost section.today`; the sample is small, so the figures are lower than a real install's): rows on screen at **116 ms without the saved read, 63 ms with it** on loopback; with 150 ms of simulated round-trip latency on every request, **766 ms without, 214 ms with**. Not measured through `/perf-review` against the live install.
 
