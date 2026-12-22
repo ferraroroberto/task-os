@@ -8,8 +8,8 @@ from pathlib import Path
 from playwright.sync_api import Browser, Playwright, expect
 
 from tests.conftest import write_test_config
-from tests.e2e._surface import surface
 from tests.e2e._board_steps import DESKTOP, PHONE
+from tests.e2e._surface import surface
 from tests.e2e.conftest import E2E_ANCHOR, booted, dismiss_toasts, e2e_workdir, shot
 
 
