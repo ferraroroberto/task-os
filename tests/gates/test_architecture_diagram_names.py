@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import fleet_helpers
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DIAGRAM = REPO_ROOT / "docs" / "architecture.mmd"
 _ROOTS = ("src", "app", "scripts", "assets/opener", "tests/fixtures")
@@ -18,7 +20,7 @@ _CLASS_RE = re.compile(r"\b([A-Z][A-Za-z0-9]*(?:Service|Client|Scheduler))\b")
 
 
 def _python_files() -> list[Path]:
-    files = list(REPO_ROOT.glob("*.py"))
+    files = [*REPO_ROOT.glob("*.py"), *Path(fleet_helpers.MODULES).rglob("*.py")]
     for root in _ROOTS:
         files.extend((REPO_ROOT / root).rglob("*.py"))
     return files
