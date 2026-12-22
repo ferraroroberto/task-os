@@ -11,6 +11,7 @@ from datetime import timedelta
 from playwright.sync_api import Page, expect
 
 from tests.e2e._board_steps import _today_row
+from tests.e2e._ui import open_links_editor
 from tests.e2e.conftest import E2E_ANCHOR, _get, settle
 
 # Wraps the page's own fetch so a list read is answered by the server at once
@@ -140,7 +141,12 @@ def _edit_refresh_rows_after_release(page: Page, counts, drawer, tid) -> None:
     expect(_today_row(page, "Renew the residents' permit")).to_have_count(0)
     expect(_today_row(page, "Renew the parking permit")).to_have_count(0)
 
-    # 6. Leave the instance as found: the phone leg shares it, and one more
+    # 6. Back on the Board: the drawer's link writes, then a change from elsewhere.
+    page.click("nav.tabs .tab[data-tab='board']")
+    _walk_link_writes(page, drawer)
+    _walk_return_to_tab(page, drawer, tid)
+
+    # 7. Leave the instance as found: the phone leg shares it, and one more
     #    task would move its counts and the shots that show them.
     page.evaluate(f"fetch('/api/tasks/{tid}', {{method: 'DELETE'}})")
 
@@ -164,3 +170,64 @@ def _walk_edit_refresh(page: Page, base: str) -> None:
     counts, drawer, tid = _edit_refresh_hold_the_reads(page, base, made)
     _edit_refresh_second_edit(page, base, drawer, tid)
     _edit_refresh_rows_after_release(page, counts, drawer, tid)
+
+
+# The tab leaving and coming back, as the page is told it: the two properties and the event.
+_SET_HIDDEN = """value => {
+  Object.defineProperty(document, 'hidden', {configurable: true, get: () => value});
+  Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => value ? 'hidden' : 'visible'});
+  document.dispatchEvent(new Event('visibilitychange'));
+}"""
+
+_PATCH_ELSEWHERE = """([id, body]) => fetch('/api/tasks/' + id, {method: 'PATCH',
+  headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.ok)"""
+
+
+def _lists_reread(response) -> bool:
+    return response.request.method == "GET" and response.url.endswith("/api/today")
+
+
+def _walk_link_writes(page: Page, drawer) -> None:
+    """§ #1117 — a link added, edited or removed in the drawer re-reads the lists behind it."""
+    editor = open_links_editor(drawer)
+    editor.locator(".link-url-input").fill("https://example.com/permit")
+    with page.expect_response(_lists_reread):
+        editor.locator(".link-form .button-surface").click()
+    drawer.get_by_role("button", name="Edit link https://example.com/permit").click()
+    field = drawer.locator(".link-edit .link-label-input")
+    field.fill("Permit page")
+    with page.expect_response(_lists_reread):
+        field.press("Enter")
+    with page.expect_response(_lists_reread):
+        drawer.get_by_role("button", name="Remove link Permit page").click()
+
+
+def _walk_return_to_tab(page: Page, drawer, tid) -> None:
+    """§ #1117 — a change made elsewhere shows on the return to the tab, not before."""
+    reads: list[str] = []
+    page.on("request", lambda r: reads.append(r.url) if r.url.endswith("/api/today") else None)
+    row = page.locator(f"#boardHost .trow[data-id='{tid}'] .trow-title")
+    page.wait_for_timeout(3100)   # past the window in which a return repeats nothing
+    page.evaluate(_SET_HIDDEN, True)
+    assert page.evaluate(_PATCH_ELSEWHERE, [tid, {"title": "Renew the visitors' permit"}])
+    page.wait_for_timeout(500)
+    assert not reads, f"a hidden tab read the lists: {reads}"
+    page.evaluate(_SET_HIDDEN, False)
+    expect(row).to_have_text("Renew the visitors' permit")
+    expect(drawer.locator("#drawerTitle")).to_have_value("Renew the visitors' permit")
+    # Straight out and back: what was just read is not read again.
+    page.evaluate(_SET_HIDDEN, True)
+    page.evaluate(_SET_HIDDEN, False)
+    page.wait_for_timeout(500)
+    assert len(reads) == 1, reads
+    # Unsent text in the drawer survives the catch-up read.
+    note = drawer.locator(".comment-input")
+    note.fill("half a thought")
+    note.blur()
+    page.wait_for_timeout(3100)
+    page.evaluate(_SET_HIDDEN, True)
+    assert page.evaluate(_PATCH_ELSEWHERE, [tid, {"title": "Renew the guest permit"}])
+    page.evaluate(_SET_HIDDEN, False)
+    expect(row).to_have_text("Renew the guest permit")
+    settle(page)
+    expect(note).to_have_value("half a thought")

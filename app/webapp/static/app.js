@@ -46,11 +46,7 @@ import { initNavTabs } from './_vendored/nav/nav-tabs.js';
 import { emptyStateEl } from './_vendored/empty-state/empty-state.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
 import { createActions } from './actions.js';
-import { api, postRestart, qs } from './api.js';
-import { initRestartSheet, openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
-import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
-import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
-import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
+import { api, qs } from './api.js';
 import { mountArchive } from './archive.js';
 import { mountBoard } from './board.js';
 import { mountBulkBar } from './bulkbar.js';
@@ -86,9 +82,10 @@ import { createViewRows } from './js/app/viewrows.js';
 import { JOURNAL_HASH } from './js/app/journal.js';
 import * as settingsPane from './js/app/settings.js';
 import { SETTINGS_HASH, SETTINGS_SHEET_HASH } from './js/app/settings.js';
+import { watchReturn } from './js/app/catchup.js';
+import { startUpdateWatch } from './js/app/updatewatch.js';
 import * as writes from './js/app/writes.js';
 import * as labelStore from './js/labels/store.js';
-import { initBuildWatch } from './_vendored/build-watch/build-watch.js';
 
 const THEME_KEY = 'task-os.theme';
 const TAB_KEY = 'task-os.tab';
@@ -149,6 +146,7 @@ const state = {
   // you" count off it.
   // `null` = not established yet (or the status call failed), never "off".
   archive: null,
+  readAt: 0,          // when the last whole re-read succeeded; 0 = none, or it failed
   aiSuggestions: {},  // task id → one pending staged suggestion
   triaging: false,
   // The done journal: its own list (closed tasks in a window of whole
@@ -392,6 +390,7 @@ async function refreshAll() {
       renderNoTasks();
       state.headNote = null;
       app.renderHeadStatus();
+      state.readAt = performance.now();
       return;
     }
     state.headNote = null;
@@ -406,8 +405,10 @@ async function refreshAll() {
     if (state.journal.open) app.refreshJournal();
     app.refreshPrep();
     if (historyTab) historyTab.refresh();
+    state.readAt = performance.now();
   } catch (err) {
     state.headNote = 'Server unreachable';
+    state.readAt = 0;   // stale: the next return to the tab reads again
     app.renderHeadStatus();
     toast(err.message || 'Could not load tasks', 'error');
   }
@@ -897,20 +898,6 @@ function readStoredTab() {
   return restorableTab(stored, TAB_KEY);
 }
 
-/** The build readout, the restart sheet and the three ways the page learns a newer build exists. */
-function startUpdateWatch() {
-  app.fetchVersion();
-  initRestartSheet({ fetchJson: api, postJson: postRestart });
-  // Once per start: "Update available · Pull and restart" when the checkout is behind.
-  initStartupUpdate({ fetchJson: api, postJson: postRestart });
-  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: api, postJson: postRestart });
-  bindSecuritySettings(document.getElementById('securityPasswordRow'), {
-    fetchJson: api, postJson: postRestart, restart: openRestartSheet,
-  });
-  // "New version available · Reload" when a deploy lands under an open page.
-  initBuildWatch();
-}
-
 async function boot() {
   wireTheme();
   wireActions();
@@ -985,11 +972,16 @@ async function boot() {
   wireEscape();
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('popstate', onHashChange);
-  startUpdateWatch();
+  startUpdateWatch(app);
   settings.refreshStatus();
   app.paintSnapshot();
   await Promise.all([loadPeople(), loadMembers()]);
   await Promise.all([refreshAll(), app.fetchIssuesStatus(), loadStatus()]);
+  // After the boot read, so a tab shown while it is in flight does not ask twice.
+  watchReturn(async function () {
+    await refreshAll();
+    await drawer.catchUp();
+  }, function () { return state.readAt; });
   if (state.total) renderBoardPane();
   onHashChange();
   if (isTaskLink(location)) showLinkedRow(els.todayHost, hashTaskId());

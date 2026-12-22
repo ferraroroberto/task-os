@@ -127,6 +127,10 @@ def test_story_01_open(
 # once at the moment the tab hides so the last view is not lost. Nothing repeats after it.
 HIDE_BEACON = "/api/usage/events"
 
+# The one re-read a return to the tab makes (#1117): the list is read as shown,
+# with today's done tasks, and counted.
+RETURN_READS = {"/api/tasks/tree": 1, "/api/projects": 1, "/api/tasks": 3, "/api/today": 1, "/api/labels": 1}
+
 
 def _request_budget_leg(webapp: str, browser: Browser) -> None:
     """The main page in a fake-clock minute visible and a minute hidden: within the
@@ -138,6 +142,8 @@ def _request_budget_leg(webapp: str, browser: Browser) -> None:
         context.close()
     assert reading.hidden[HIDE_BEACON] == 1, reading.summary()
     del reading.hidden[HIDE_BEACON]
+    returned = {path: reading.catch_up.pop(path, 0) for path in RETURN_READS}
+    assert returned == RETURN_READS, reading.summary()
     assert_request_budget(reading, visible_budget(REPO_ROOT))
 
 
