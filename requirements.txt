@@ -8,6 +8,8 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 hypercorn>=0.18
 pystray>=0.19
+# CVE-2026-137940 (Pillow) is accepted in the security baseline because ImageMath, the affected module, is not used
+# here. Remove this note and that one entry once Pillow ships a fixed release.
 Pillow>=10.0
 # scripts/gen_tailscale_cert.py --check (auto-renew) reads the leaf's expiry
 # and SAN; src/certs.py reads the tailnet name off it for the tray's URL.
