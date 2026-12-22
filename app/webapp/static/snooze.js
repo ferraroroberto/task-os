@@ -111,12 +111,13 @@ export function keyHint(key) {
  * drawer's Due block both build it here, so the two never drift.
  * @param {Array<[string,string]>} options   [phrase, label] pairs
  * @param {{onPick: (phrase:string) => void, current?: string|null,
- *          pickLabel: string, keys?: boolean}} o
+ *          pickLabel: string, keys?: boolean, confirm?: boolean}} o
  *        `current` is the task's due date (its chip is marked); `pickLabel`
- *        the calendar chip's accessible name; `keys` adds the shortcut hints.
- * @returns {{grid: HTMLElement, picker: HTMLInputElement, pick: HTMLButtonElement}}
- *        the native date input stays outside the grid, since on a phone it
- *        shows inline under it
+ *        the calendar chip's accessible name; `keys` adds the shortcut hints;
+ *        `confirm` makes a picked date wait for a "Set date" button.
+ * @returns {{grid: HTMLElement, picker: HTMLInputElement, field: HTMLElement, pick: HTMLButtonElement}}
+ *        `field` (the native date input, with "Set date" when confirming)
+ *        stays outside the grid, since on a phone it shows inline under it
  */
 export function dateChips(options, o) {
   const grid = document.createElement('div');
@@ -149,7 +150,7 @@ export function dateChips(options, o) {
     title: 'Pick a date',
     ariaLabel: o.pickLabel,
     value: o.current || null,
-    onPick: function (iso) { if (iso) o.onPick(iso); },
+    onPick: function (iso) { if (iso && !o.confirm) o.onPick(iso); },
   });
   const pickLabel = document.createElement('span');
   pickLabel.className = 'snooze-opt-label';
@@ -160,7 +161,32 @@ export function dateChips(options, o) {
     pick.button.appendChild(keyHint('D'));
   }
   grid.append(...buttons, pick.button);
-  return { grid: grid, picker: pick.picker, pick: pick.button };
+  const field = o.confirm ? confirmField(pick, o.onPick) : pick.picker;
+  return { grid: grid, picker: pick.picker, field: field, pick: pick.button };
+}
+
+/**
+ * The date input with its "Set date" button, for the sheet that closes on a
+ * pick. A phone's picker reports a value while it is still up (on opening an
+ * empty input, on each wheel step), so a `change` alone must not close the
+ * sheet under it: the button is the pick.
+ */
+function confirmField(pick, onPick) {
+  const field = document.createElement('div');
+  field.className = 'date-confirm';
+  const set = document.createElement('button');
+  set.dataset.track = 'snooze.set-date';
+  set.type = 'button';
+  set.className = 'button-tint detail-save-btn date-set';
+  set.textContent = 'Set date';
+  set.hidden = true;
+  const sync = function () { set.disabled = !pick.picker.value; };
+  pick.button.addEventListener('click', function () { set.hidden = false; sync(); });
+  pick.picker.addEventListener('input', sync);
+  pick.picker.addEventListener('change', sync);
+  set.addEventListener('click', function () { if (pick.picker.value) onPick(pick.picker.value); });
+  field.append(pick.picker, set);
+  return field;
 }
 
 const DIALOG_HEADING = 'Move to a date';
@@ -176,9 +202,10 @@ const DIALOG_HEADING = 'Move to a date';
  * @param {object} t                          a task summary (`title`, and `due` for the clear option)
  * @param {(phrase:string|null) => void} onPick  a phrase, an ISO date from the picker,
  *        or null ("No date", only while the task has a date)
+ * @param {{confirm?: boolean}} [o]           see `dateChips()`
  * @returns {HTMLElement} a `<div class="snooze-menu">`
  */
-export function dateMenu(t, onPick) {
+export function dateMenu(t, onPick, o) {
   const menu = document.createElement('div');
   menu.className = 'snooze-menu';
   // The shadcn Popover role (role="dialog"): a non-modal layer over the
@@ -190,8 +217,9 @@ export function dateMenu(t, onPick) {
 
   const chips = dateChips(DUE_OPTIONS, {
     onPick: onPick, current: t.due, pickLabel: 'Due date of ' + t.title + ': a date you pick',
+    confirm: !!(o && o.confirm),
   });
-  menu.append(chips.grid, chips.picker);
+  menu.append(chips.grid, chips.field);
 
   // `clearable`: a selection — its tasks' dates are not known here,
   // so "No date" is always offered; clearing an undated task changes nothing
@@ -270,7 +298,7 @@ function openDialog(t, onPick) {
   name.className = 'date-card-task muted';
   name.textContent = t.title;
   let picked;   // undefined = nothing picked; null is a pick ("No date")
-  const menu = dateMenu(t, function (phrase) { picked = phrase; dialog.close(); });
+  const menu = dateMenu(t, function (phrase) { picked = phrase; dialog.close(); }, { confirm: true });
   menu.classList.add('date-sheet');
   card.append(name, menu);
   const handle = { close: function () { dialog.close(); } };

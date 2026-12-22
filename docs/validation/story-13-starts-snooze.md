@@ -82,3 +82,17 @@ Result: **verified** (e2e desktop + phone legs · unit across repo, API, CLI, mi
 **Test:** `tests/test_dates.py::test_menu_shortcuts_on_edge_days` (Monday, Friday, Saturday, Sunday, month end, leap and common February, year end; red against the old parser) and the label and date assertion in `tests/e2e/_ui.py::assert_date_sheet`, walked by `test_desktop_triage`.
 
 **Result:** verified — unit tests, the full e2e suite on the disposable instance, and a WebKit walk of the sheet at 390×844 and 390×664 in light and dark (last row's bottom edge 528 px of 664). Not verified: a real phone, which stays the owner's check.
+
+## Phone date sheet: Pick… waits for Set date (2026-12-22, #1116)
+
+**Story:** on a phone, several ticked tasks are moved to a day chosen on the calendar.
+
+**Steps:** Today → Select → tick two tasks → **Move** → **Pick…** → choose a day → **Set date**. The same from one row's ⋯ → *Move…*.
+
+**Expected:** the sheet stays up while the phone's picker reports values; **Set date** moves every ticked task and closes it. The chips and *No date* still apply on one tap; the drawer's Due block and the desktop popover are unchanged.
+
+**Repro:** at 390×844 with a touch context, *Pick…* leaves the sheet up, and then a single value on the empty date input fired `change`, which closed the sheet (Chromium: `input → change → close` on `#dateDialog`). Bulk Move always opens that input empty. The new leg fails on the code before the fix at "sheet stays visible".
+
+**Test:** `tests/e2e/test_story_04_triage.py::test_desktop_triage` — `_phone_date_sheet_waits_for_set` (row Move… and bulk Move, WebKit phone projection; `change` sent by hand, since no desktop engine opens the native picker).
+
+**Result:** verified in emulation (e2e leg; the sheet looked at in light and dark). **Not verified:** the native picker on a real phone, which stays the owner's check. Date: 2026-12-22.

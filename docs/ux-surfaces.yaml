@@ -694,7 +694,9 @@ surfaces:
         Mon · Month end**, each over the date it lands on (the task's own day tinted), and **Pick…**
         (a native date field) as the eighth; **No date** as a row under the grid.
     phone: >-
-      a bottom sheet (a dialog). One pick moves the task and leaves it on the list, with Undo.
+      a bottom sheet (a dialog). One chip tap moves the task and leaves it on the list, with Undo. A
+      date from **Pick…** waits for **Set date**, because the phone's picker reports a value while it
+      is still open.
     desktop: a popover next to the row.
   - id: row.swipe
     area: row

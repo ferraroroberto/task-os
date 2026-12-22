@@ -461,6 +461,10 @@
 .date-card-task { margin: 0 0 var(--space-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .date-card .snooze-menu.date-sheet { position: static; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .date-sheet .snooze-opt { min-height: var(--row-sm); font-size: var(--font-body); }
+/* "Pick…" reveals the native date input and its "Set date" under the grid. */
+.date-confirm { display: flex; flex-direction: column; gap: var(--space-sm); }
+.date-confirm:has(.due-date.is-visible) { margin: var(--space-sm) 0; }
+.date-sheet .due-date.is-visible { width: 100%; height: var(--row-sm); }
 /* A mouse's popover holds the four chips across without squeezing a label. */
 .snooze-pop > .snooze-menu { width: 360px; max-width: calc(100vw - var(--space-md)); }
 
