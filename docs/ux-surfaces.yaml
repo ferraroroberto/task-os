@@ -327,6 +327,15 @@ surfaces:
       - to: row.item
       - to: today.detail-split
         via: desktop
+  - id: today.empty-due
+    area: today
+    title: Nothing due
+    root:
+      none: "a state of the list: the due rows are absent, so there is no element of its own."
+    reach:
+      - "Today with no task due today or overdue, and no text filter."
+    holds:
+      - "no block where the due rows go: the strip, then **Soon** first; the floating plus adds a task."
   - id: today.detail-split
     area: today
     title: Detail split
