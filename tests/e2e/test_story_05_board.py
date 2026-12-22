@@ -155,6 +155,7 @@ from tests.e2e._board_steps import (
 from tests.e2e._board_walks import (
     _pick_one_person,
     _walk_done_journal,
+    _walk_empty_due,
     _walk_keyboard_actions,
     _walk_many_members,
     _walk_phone_today_landing_and_board_carousel,
@@ -176,7 +177,6 @@ from tests.e2e.conftest import (
     e2e_workdir,
     shot,
 )
-from tests.e2e.today._empty_due import walk_empty_due
 
 # ----------------------------------------------------------- desktop leg
 
@@ -236,7 +236,7 @@ def test_desktop_board_day(
         context.close()
     _walk_phone_today_landing_and_board_carousel(base, playwright, shots)
     _walk_second_member_phone(authed_webapp, playwright, shots)
-    walk_empty_due(playwright, shots)
+    _walk_empty_due(playwright, shots)
     _walk_one_member(browser.browser_type)
     _walk_many_members(browser.browser_type, shots)
 
