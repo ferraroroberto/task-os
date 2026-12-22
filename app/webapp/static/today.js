@@ -122,22 +122,17 @@ export function renderToday(host, items, handlers, opts) {
   section.className = 'today';
   section.setAttribute('aria-label', 'Due');
 
-  // Under a text filter an empty section says the filter hid it, never "all
-  // clear": the day may be full. The way forward is the box it names.
+  // Nothing due draws nothing, so Soon follows the strip directly. Under a text
+  // filter the section says the filter hid it: the day may be full.
   const q = (o.query || '').trim();
-  const noMatch = function (what) {
-    return 'No task ' + what + ' matches “' + q + '” — change the filter text above';
-  };
-  if (!data.due.length) {
-    // …with its way forward: a task due today
-    section.appendChild(q ? emptyStateEl('search', noMatch('due today'))
-      : emptyStateEl('circle-check', 'All clear', handlers.onAdd ? {
-        actionLabel: 'Add a task for today', onAction: function () { handlers.onAdd({ due: t }); },
-      } : undefined));
-  } else {
+  if (data.due.length) {
     appendRows(section, data.due, handlers, o);
+  } else if (q) {
+    section.appendChild(emptyStateEl('search',
+      'No task due today matches “' + q + '” — change the filter text above'));
   }
-  main.appendChild(section);
+  // An empty section would still take the column's gap, so it is left out.
+  if (section.childElementCount) main.appendChild(section);
 
   // Soon always shows its header, and a zero reads as zero: no filler block under
   // it, with or without a filter. Later and No date show only when they hold something.

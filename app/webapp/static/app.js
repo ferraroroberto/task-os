@@ -576,7 +576,7 @@ function renderTodayPane() {
   state.todayCounts = renderToday(els.todayHost, todayItems(), {
     onOpen: openTask, onStatus: app.setStatus,
     onToggleSelect: selectHandlers.onToggleSelect, onPickSelect: selectHandlers.onPickSelect,
-    menu: menus.today, onAdd: addTask,
+    menu: menus.today,
   }, Object.assign({
     sort: state.filters.sort, query: state.filters.q,
     calendar: state.calendar, assignees: assigneeNames(),

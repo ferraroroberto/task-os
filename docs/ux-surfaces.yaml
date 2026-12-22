@@ -312,13 +312,14 @@ surfaces:
         the horizons are **Due** (overdue first, then today; no heading, the header names it),
         **Soon** (tomorrow to a week out; its header stays as *Soon 0* when empty, with no
         empty-state block), **Later** and **No date** (each shows only when it holds
-        something). Soon, Later and No date sit under the Planner's group header (name and count,
+        something). With nothing due, Due draws nothing and Soon follows the strip.
+        Soon, Later and No date sit under the Planner's group header (name and count,
         no rule, no chevron) and are always open: nothing folds. Inside a horizon rows run by due
         day, no project first, project A–Z, title.
     states:
       - >-
-        empty install shows *Add your first task* with an **Add a task** button; a filter with no
-        match shows an empty line; counts sit on the group headers.
+        empty install shows *Add your first task* with an **Add a task** button; under a text
+        filter that hides everything due today, *No task due today matches …*; counts sit on the group headers.
     desktop: the list scrolls inside its own box under the strip at 1024px and up.
     links:
       - to: strip.top
