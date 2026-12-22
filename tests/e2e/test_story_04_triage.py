@@ -100,6 +100,7 @@ from tests.e2e._triage_steps import (
     _trow,
     _walk_recurrence_anchor,
     _walk_recurrence_interval,
+    phone_date_sheet_waits_for_set,
     tap_with_ctrl_down,
     walk_copy_link,
     walk_old_comment_dates,
@@ -922,7 +923,7 @@ def _phone_snooze_target(page: Page, base: str, shots: Path):
     return menu
 
 
-def _phone_sleeping_marker(page: Page, context, base: str, shots: Path, drawer, menu) -> None:
+def _phone_sleeping_marker(page: Page, base: str, shots: Path, drawer, menu) -> None:
     """The sleeping seed task wears its marker wherever it shows."""
     page.keyboard.press("Escape")
     expect(menu).to_be_hidden()
@@ -960,7 +961,6 @@ def _phone_sleeping_marker(page: Page, context, base: str, shots: Path, drawer, 
     assert_no_horizontal_overflow(page)
     shot(page, shots / "story-25-recurrence-interval-2-phone.png")
     page.request.patch(task_url, data={"recurrence_anchor": "fri", "recurrence_interval": None})
-    context.close()
 
 
 def _walk_phone_rows_and_drawer_sheet(base: str, playwright: Playwright, shots: Path) -> None:
@@ -992,6 +992,8 @@ def _walk_phone_rows_and_drawer_sheet(base: str, playwright: Playwright, shots: 
         menu = _phone_snooze_target(page, base, shots)
         surface(page, "row.date")
         walk_phone_clear_all(page, base, shots)
-        _phone_sleeping_marker(page, context, base, shots, drawer, menu)
+        _phone_sleeping_marker(page, base, shots, drawer, menu)
+        phone_date_sheet_waits_for_set(page, base)
+        context.close()
     finally:
         wk.close()

@@ -218,9 +218,11 @@ def _row_date_sheet_and_undo(page: Page, base: str, shots: Path, row, sheet, tas
     shot(page, shots / "story-07-phone-10-phone.png")
     sheet.locator(".snooze-pick").tap()
     expect(sheet.locator(".due-date")).to_have_class(re.compile(r"\bis-visible\b"))
-    # picking a day commits it - the row re-renders on the new date (today,
-    # so it stays on Today)
+    # "Set date" commits the picked day - the row re-renders on the new date
+    # (today, so it stays on Today)
     new_due = E2E_ANCHOR.isoformat()
+    sheet.locator(".due-date").evaluate(
+        "(el, v) => { el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); }", new_due)
     # The sheet closes the moment the pick lands, which is *before* the
     # write and the refresh: `to_be_hidden` alone passes with the row still
     # on the old date, and a single 5 s `expect` on the row then reads one
@@ -230,8 +232,7 @@ def _row_date_sheet_and_undo(page: Page, base: str, shots: Path, row, sheet, tas
     with page.expect_response(
         lambda r: r.request.method == "POST" and r.url.endswith("/api/tasks/bulk")
     ) as written:
-        sheet.locator(".due-date").evaluate(
-            "(el, v) => { el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); }", new_due)
+        sheet.locator(".date-set").tap()
     assert written.value.ok, f"the date pick's write answered {written.value.status}"
     expect(sheet).to_be_hidden()
     expect(page.locator(f"#paneToday .trow[data-id='{task['id']}'] .trow-due")).to_have_attribute(

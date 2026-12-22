@@ -21,6 +21,7 @@ from tests.e2e._ui import (
     board_mode,
     close_filter_sheet,
     copy_without_clipboard,
+    enter_select_from_sheet,
     filter_button,
     open_filter_sheet,
     open_pick,
@@ -689,3 +690,42 @@ def _phone_status_pick(page: Page, sheet: Locator, shots: Path) -> None:
     shot(page, shots / "story-04-triage-16-phone.png")
     status.locator(".filter-pick-open").click()
     expect(status.locator(".filter-pick-panel")).to_be_hidden()
+
+
+def phone_date_sheet_waits_for_set(page: Page, base: str) -> None:
+    """#1116: a value from the phone's picker leaves the date sheet up, and
+    "Set date" is the pick — from a row's Move… and from Select mode's Move.
+    No desktop engine opens the native picker, so its `change` is sent by hand."""
+    page.goto(f"{base}/")
+    page.locator("nav.tabs .tab[data-tab='today']").tap()
+    rows = page.locator("#paneToday .today-list .trow:visible")
+    expect(rows.nth(1)).to_be_visible()
+    ids = [rows.nth(i).get_attribute("data-id") for i in (0, 1)]
+    sheet = page.locator("dialog#dateDialog")
+
+    def pick(iso: str) -> None:
+        sheet.locator(".snooze-pick").tap()
+        date = sheet.locator("input.due-date")
+        date.fill(iso)
+        date.dispatch_event("change")
+        expect(sheet).to_be_visible()
+        assert_min_target(sheet.locator(".date-set"))
+        sheet.locator(".date-set").tap()
+        expect(sheet).to_be_hidden()
+
+    def due(task_id: str, iso: str) -> None:
+        page.wait_for_function("async ([id, iso]) => (await (await fetch('/api/tasks/' + id)).json()).due === iso",
+                               arg=[task_id, iso])
+
+    rows.nth(0).locator(".trow-kebab").tap()
+    page.locator(".row-menu [data-action='change-date']").tap()
+    pick("2030-01-15")
+    due(ids[0], "2030-01-15")
+
+    enter_select_from_sheet(page, "paneToday", tap=True)
+    for task_id in ids:
+        page.locator(f"#paneToday .trow[data-id='{task_id}']:visible .trow-main").tap()
+    page.locator("#paneToday .bulk-move").tap()
+    pick("2030-02-20")
+    for task_id in ids:
+        due(task_id, "2030-02-20")
