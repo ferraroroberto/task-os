@@ -30,7 +30,7 @@ card's *on* state, *Check now*, and the captured task's ``.msg`` chip — rides
 here instead of in a file of its own. Everything story 21 proved that is not
 on screen (the re-run creating nothing, an un-flagged mail keeping its task,
 the WhatsApp replay, the pre-flag *not configured* reason) is unit-level in
-``tests/test_capture.py`` and ``tests/test_api.py`` and stayed there.
+``tests/test_capture.py`` and ``tests/api/webapp/test_api.py`` and stayed there.
 
 1440×900 Chromium then a 390-wide touch context, saving the proof shots the
 validation record links to:

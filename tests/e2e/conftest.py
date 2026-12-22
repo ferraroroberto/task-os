@@ -14,7 +14,7 @@ the session ends green and keeps it, ``webapp.log`` included, when it does not.
 Auth (Step 7): the browser reaches the disposable instance over loopback,
 which ``src.auth`` treats as the owner — no token, cookie or env switch is
 needed; there is deliberately no ``TASKOS_AUTH_DISABLED`` flag. The
-non-loopback gate is proven at unit level (``tests/test_auth.py``) with a
+non-loopback gate is proven at unit level (``tests/api/auth/test_auth.py``) with a
 spoofed client address; story 07 walks the /login page against an instance
 booted with a temp config that carries a token.
 

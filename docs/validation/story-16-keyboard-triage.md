@@ -20,7 +20,7 @@
 
 - Screenshots: [story-16-keyboard-triage-1-desktop.png](../screenshots/story-16-keyboard-triage-1-desktop.png) (the row acted on, toast with Undo (Z)) · [2](../screenshots/story-16-keyboard-triage-2-desktop.png) (one key over a two-task selection) · [3](../screenshots/story-16-keyboard-triage-3-desktop.png) (the `?` sheet) · [4](../screenshots/story-16-keyboard-triage-4-desktop.png) (the sheet, dark) · [5](../screenshots/story-16-keyboard-triage-5-desktop.png) (the palette entry carrying its key).
 - E2e: `_walk_keyboard_actions` inside `tests/e2e/test_story_05_board.py` (§ #99 — rides the existing Planner/select story, so the suite stays at 14 tests).
-- Unit: `tests/test_api.py::test_bulk_sets_starts_and_priority_for_the_row_keys` — `POST /api/tasks/bulk` takes `starts` and `priority` (the `s` and `p` keys over a selection), resolves a start phrase once per request, and accepts a priority-only body, which the grouped cycle and the grouped undo both send.
+- Unit: `tests/api/webapp/test_api.py::test_bulk_sets_starts_and_priority_for_the_row_keys` — `POST /api/tasks/bulk` takes `starts` and `priority` (the `s` and `p` keys over a selection), resolves a start phrase once per request, and accepts a priority-only body, which the grouped cycle and the grouped undo both send.
 
 ## Result
 

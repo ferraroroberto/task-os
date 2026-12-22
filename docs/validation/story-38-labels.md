@@ -19,7 +19,7 @@
 
 - Screenshots: [6](../screenshots/story-20-blocked-by-6-desktop.png) (Settings → Labels, two made) · [7](../screenshots/story-20-blocked-by-7-desktop.png) (the picker, both ticked) · [8](../screenshots/story-20-blocked-by-8-desktop.png) (Filters & sort, Labels ticked) · [9](../screenshots/story-20-blocked-by-9-desktop.png) (the Clear confirm) · [10](../screenshots/story-20-blocked-by-10-phone.png) (phone, dark, first label + *+1*).
 - E2e: the labels leg of `tests/e2e/test_story_20_blocked_by.py` (`tests/e2e/_label_steps.py`), folded into story 20 because the suite is at its test budget. It tags `settings.labels`, `settings.label-menu`, `drawer.label-picker` and `confirm.dialog`.
-- Unit: `tests/tasks/test_labels.py` (create and palette cycle, one activity row per change, independence from due and status, any / all / no-label filters and the tree, rename-merge, delete and clear with their Undo, reorder, cascade on task delete, quick-add `@name`, every route over HTTP) · `tests/test_row_actions.py::test_labels_add_and_remove_per_task_and_undo_puts_each_set_back` · `tests/test_schema.py` (v23).
+- Unit: `tests/tasks/test_labels.py` (create and palette cycle, one activity row per change, independence from due and status, any / all / no-label filters and the tree, rename-merge, delete and clear with their Undo, reorder, cascade on task delete, quick-add `@name`, every route over HTTP) · `tests/unit/webapp/test_row_actions.py::test_labels_add_and_remove_per_task_and_undo_puts_each_set_back` · `tests/test_schema.py` (v23).
 
 ## Result
 

@@ -22,7 +22,7 @@ Not a numbered build step — a feature issue validated story-style. The automat
 
 **`include_closed` lifts the gate too.** `?include_closed=true` means "hide nothing", so it shows sleeping tasks as well — otherwise a total taken with it (the app's "any tasks at all?", the mirror's file count) would quietly omit them and report a number nobody could reconcile. Found by the story-06 mirror e2e, which timed out waiting for a file count that could never match; pinned in `test_deferred_hidden_from_lists_but_never_from_tree_or_search`.
 
-Unit legs: `tests/tasks/` (field + activity + clearing; the three `deferred` modes; the status intersection; the recurrence rule; `include_closed`), `tests/test_api.py` (phrases over HTTP, the `status=deferred` pseudo-value and its intersection, the 422 on an unknown phrase, `POST /api/parse` returning both dates), `tests/test_cli.py::test_starts_and_deferred_over_both_backends` (identical `--json` on the HTTP and local backends), `tests/test_mirror.py::test_starts_round_trips_and_conflicts_like_any_field` (export → hand edit → import → conflict → convergence), `tests/test_quick_add.py::test_parse_starts` and `tests/test_dates.py` (`this weekend`, the month-name dates, and the rejections).
+Unit legs: `tests/tasks/` (field + activity + clearing; the three `deferred` modes; the status intersection; the recurrence rule; `include_closed`), `tests/api/webapp/test_api.py` (phrases over HTTP, the `status=deferred` pseudo-value and its intersection, the 422 on an unknown phrase, `POST /api/parse` returning both dates), `tests/test_cli.py::test_starts_and_deferred_over_both_backends` (identical `--json` on the HTTP and local backends), `tests/test_mirror.py::test_starts_round_trips_and_conflicts_like_any_field` (export → hand edit → import → conflict → convergence), `tests/unit/tasks/test_quick_add.py::test_parse_starts` and `tests/unit/tasks/test_dates.py` (`this weekend`, the month-name dates, and the rejections).
 
 ## Real walk (this PC, 2026-08-30)
 
@@ -59,7 +59,7 @@ Result: **verified** (e2e desktop + phone legs · unit across repo, API, CLI, mi
 
 **Screenshots:** the chips on the hovered row (retired below, shot removed); the Today shots that were taken with the pointer over a row now show them (`story-05-board-6`, `story-05-board-13`, `story-13-starts-snooze-4`, `story-29-row-actions-1`, `story-30-today-split-2`, `story-31-today-horizons-1`), and Settings → Row actions lists the two new actions (`story-29-row-actions-2`).
 
-**Test:** `tests/e2e/test_story_04_triage.py::test_desktop_triage` — `_snooze_from_the_chips` (desktop hover, both chips, Undo, hidden at rest) and the phone assertion that no chip is drawn; `tests/e2e/test_story_07_phone.py` — a swipe left set to `snooze-tomorrow` snoozes and Undo restores; `tests/test_row_actions.py::test_the_one_tap_snoozes_plan_undo_and_say_what_snooze_says`.
+**Test:** `tests/e2e/test_story_04_triage.py::test_desktop_triage` — `_snooze_from_the_chips` (desktop hover, both chips, Undo, hidden at rest) and the phone assertion that no chip is drawn; `tests/e2e/test_story_07_phone.py` — a swipe left set to `snooze-tomorrow` snoozes and Undo restores; `tests/unit/webapp/test_row_actions.py::test_the_one_tap_snoozes_plan_undo_and_say_what_snooze_says`.
 
 **Result:** the unit legs and both e2e legs pass in Chromium and WebKit with synthetic touch pointers on the disposable seeded instance, and the full gate is green. The chips were also looked at in dark mode on the seeded instance (a headless Chromium hover at 1440×900): accent text on the hover tint, the fade matching the row. **Not verified:** a headed walk by hand, and the swipe's feel on a real phone. Date: 2026-11-14.
 
@@ -79,7 +79,7 @@ Result: **verified** (e2e desktop + phone legs · unit across repo, API, CLI, mi
 
 **Screenshots:** the date sheet and the drawer's quick moves in the re-baselined gallery (`story-13-starts-snooze-6-phone`, `story-04-triage-10-phone`, `story-04-triage-3-desktop` and the drawer shots that share the panel).
 
-**Test:** `tests/test_dates.py::test_menu_shortcuts_on_edge_days` (Monday, Friday, Saturday, Sunday, month end, leap and common February, year end; red against the old parser) and the label and date assertion in `tests/e2e/_ui.py::assert_date_sheet`, walked by `test_desktop_triage`.
+**Test:** `tests/unit/tasks/test_dates.py::test_menu_shortcuts_on_edge_days` (Monday, Friday, Saturday, Sunday, month end, leap and common February, year end; red against the old parser) and the label and date assertion in `tests/e2e/_ui.py::assert_date_sheet`, walked by `test_desktop_triage`.
 
 **Result:** verified — unit tests, the full e2e suite on the disposable instance, and a WebKit walk of the sheet at 390×844 and 390×664 in light and dark (last row's bottom edge 528 px of 664). Not verified: a real phone, which stays the owner's check.
 

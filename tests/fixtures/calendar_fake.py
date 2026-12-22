@@ -13,7 +13,7 @@ one per failure the lane has to tell apart:
 ``slow``    the feed, after ``delay_s`` of silence — a server that hangs
 ``drop``    the connection closed before any response — a dead link
 
-Used in-process by ``tests/test_calendar.py`` and, from the pytest process,
+Used in-process by ``tests/api/integrations/test_calendar.py`` and, from the pytest process,
 by story 28's disposable instance.
 """
 

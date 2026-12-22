@@ -38,7 +38,7 @@ allowed on screen). What a browser can prove of the story:
   against an instance booted with a temp config that carries one — the cookie
   comes back and the shell loads; a second member's own token (#474) signs in
   as them, and Settings reads "Signed in as" their name. The non-loopback gate itself is unit-level
-  (``tests/test_auth.py``: a spoofed client address gets 401 / a redirect).
+  (``tests/api/auth/test_auth.py``: a spoofed client address gets 401 / a redirect).
 
 Screenshots the validation record links to:
 

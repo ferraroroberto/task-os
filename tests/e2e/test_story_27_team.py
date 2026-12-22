@@ -16,7 +16,7 @@ under its writer's name. Numbered after the story index's next
 free slot (27), not the Step number — docs/validation.md.
 
 What a browser on this PC cannot prove, and the unit tests in
-``tests/test_auth.py`` do: the disposable instance binds loopback, so both
+``tests/api/auth/test_auth.py`` do: the disposable instance binds loopback, so both
 contexts are the owner as far as the *gate* goes. The teammate's sign-in is
 still the real team-password → ``taskos_team`` cookie exchange, but the
 non-loopback half — a page redirecting to the name step until one is picked,
