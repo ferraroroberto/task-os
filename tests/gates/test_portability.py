@@ -190,7 +190,7 @@ def test_tray_bat_starts_the_shared_helper_under_allsigned(tmp_path: Path, monke
 def test_no_script_overrides_the_policy_or_carries_a_signature() -> None:
     """A signature appended to a tracked script turns every ``git pull`` on an AllSigned PC into a conflict."""
     scripts = [*REPO_ROOT.glob("*.bat"), *(REPO_ROOT / "scripts").glob("*.ps1"), *(REPO_ROOT / "scripts").glob("*.bat"),
-               REPO_ROOT / "src" / "ps_script.py"]
+               Path(ps_script.__file__)]
     texts = {p.name: p.read_text(encoding="utf-8") for p in scripts}
     assert [n for n, t in texts.items() if re.search(r"-ExecutionPolicy\s+Bypass", t, re.I)] == []
     assert [n for n, t in texts.items() if "SIG # Begin signature block" in t] == []
