@@ -143,6 +143,7 @@ function readMode() {
  *          onAdd?: ()=>void, onModeChange?: ()=>void}} handlers
  * @returns {{el: HTMLElement, render: (items: Array<object>, filters: object, opts?: object) =>
  *           {inbox: number, overdue: number, today: number}, show: () => void,
+ *           paintAI: (opts: object) => void,
  *           modes: HTMLElement, triage: HTMLElement}}
  *          `modes` (the Week · Status segment) and `triage` (shown in Status
  *          mode while the Inbox holds tasks) are the Board's own controls
@@ -154,6 +155,7 @@ export function mountBoard(handlers) {
   el.className = 'board';
   let mode = readMode();
   let last = null;   // the last render's arguments, to redraw on a mode switch
+  let inboxCount = 0;
 
   const modes = modesSegment();
   modes.addEventListener('click', function (ev) {
@@ -229,14 +231,21 @@ export function mountBoard(handlers) {
       } : undefined));
     }
 
-    paintTriage(triage, o, mode !== 'status' || counts.inbox === 0);
+    inboxCount = counts.inbox;
+    paintAI(o);
     if (mode === 'status') status.place(false, true);
     return counts;
+  }
+
+  /** The Triage button alone, off the counts last drawn. */
+  function paintAI(o) {
+    paintTriage(triage, o, mode !== 'status' || inboxCount === 0);
   }
 
   return {
     el: el,
     render: render,
+    paintAI: paintAI,
     modes: modes,
     triage: triage,
     // The pane was hidden until now — position the carousel on the remembered

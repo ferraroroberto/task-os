@@ -93,6 +93,7 @@ from tests.e2e._triage_steps import (
     _filtered_board,
     _open_drawer_with_activity,
     _open_multi_pick,
+    walk_only_open_tab_drawn,
     _parent_move_remove_and_cycle,
     _phone_status_pick,
     _quick_add_create,
@@ -165,7 +166,7 @@ def test_desktop_triage(seeded_webapp: str, browser: Browser, playwright: Playwr
 
         # ------------------------------- closed tasks on demand (#309) ----
         _walk_closed_on_demand(page, base)
-
+        walk_only_open_tab_drawn(browser, base)
         # ---------------------------------------------- story 13 (#87) ----
         _walk_starts_and_snooze(page, base, shots)
 

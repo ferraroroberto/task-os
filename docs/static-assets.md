@@ -28,7 +28,7 @@ Rules that keep it honest:
 
 ## The saved boot read
 
-A warm relaunch has its page ready in well under a quarter second, then waits for the boot reads (the open tree, the shared list, today's calendar). So `js/app/snapshot.js` keeps the last good answer of those reads in `localStorage` (`task-os.snapshot`, one entry, written 400 ms after a render so a burst of edits writes once) and `js/app/savedread.js` draws it before the first request, through the same `renderAll()` the live answer uses; the live answer then replaces it, so the saved read never decides what is true. With the server unreachable the saved lists stay up under the "Server unreachable" header note.
+A warm relaunch has its page ready in well under a quarter second, then waits for the boot reads (the open tree, the shared list, today's calendar). So `js/app/snapshot.js` keeps the last good answer of those reads in `localStorage` (`task-os.snapshot`, one entry, written 400 ms after a render so a burst of edits writes once) and `js/app/savedread.js` draws it before the first request, through the same `renderAll()` the live answer uses (which draws the open tab only, `js/app/panes.js`); the live answer then replaces it, so the saved read never decides what is true. With the server unreachable the saved lists stay up under the "Server unreachable" header note.
 
 A saved read is drawn only when it answers the question the page is asking now, and is otherwise ignored:
 

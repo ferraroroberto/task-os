@@ -729,3 +729,28 @@ def phone_date_sheet_waits_for_set(page: Page, base: str) -> None:
     pick("2030-02-20")
     for task_id in ids:
         due(task_id, "2030-02-20")
+
+
+def walk_only_open_tab_drawn(browser, base: str) -> None:
+    """Boot draws the open tab alone (#1113): the Planner holds no row until it
+    is visited, and a filter typed there leaves the hidden Today as it was drawn
+    until Today is visited again. No shots: nothing on screen changes."""
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light")
+    try:
+        page = ctx.new_page()
+        page.goto(f"{base}/")
+        today = page.locator("#todayHost .trow[data-id]")
+        planner = page.locator("#boardHost .trow[data-id]")
+        expect(today.first).to_be_visible()
+        page.wait_for_load_state("networkidle")   # the whole boot, status included
+        expect(planner).to_have_count(0)
+        drawn = today.count()
+        page.click("nav.tabs .tab[data-tab='board']")
+        expect(planner.first).to_be_visible()
+        page.locator("#boardFilterText .filter-q").fill("no such task")
+        expect(planner).to_have_count(0)
+        expect(today).to_have_count(drawn)
+        page.click("nav.tabs .tab[data-tab='today']")
+        expect(today).to_have_count(0)
+    finally:
+        ctx.close()
