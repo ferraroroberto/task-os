@@ -31,7 +31,7 @@
  * state, the elements, the mounted handles) and binds each part's exports
  * onto it. Each part lives in js/app/<part>.js and takes `app` as its first
  * argument: writes · journal · head · settings (the pane, not its cards) ·
- * issues · commands.
+ * issues · panes (only the open tab is drawn) · commands.
  * viewrows.js is the one factory among them: the view toggles of the
  * Filters & sort sheet (Layout · Kind of task · Whose tasks), built once
  * and handed to each tab's `mountFilters`.
@@ -76,6 +76,7 @@ import * as commands from './js/app/commands.js';
 import * as head from './js/app/head.js';
 import * as issues from './js/app/issues.js';
 import * as journal from './js/app/journal.js';
+import * as panes from './js/app/panes.js';
 import * as prepPane from './js/app/prep.js';
 import * as savedread from './js/app/savedread.js';
 import { createViewRows } from './js/app/viewrows.js';
@@ -219,7 +220,7 @@ const app = {
   renderTodayPane: renderTodayPane,
 };
 const views = createViewRows(app);
-[commands, head, issues, journal, prepPane, savedread, settingsPane, writes].forEach(function (part) {
+[commands, head, issues, journal, panes, prepPane, savedread, settingsPane, writes].forEach(function (part) {
   Object.keys(part).forEach(function (name) {
     if (typeof part[name] === 'function') app[name] = part[name].bind(null, app);
   });
@@ -243,6 +244,7 @@ function emptyCard(iconName, message, opts) {
 }
 
 function renderNoTasks() {
+  app.forgetStalePanes();
   document.querySelectorAll('[data-empty="tasks"]').forEach(function (host) {
     host.replaceChildren(emptyCard('list-checks', 'Add your first task', {
       actionLabel: 'Add a task',
@@ -551,6 +553,7 @@ function assigneeNames() {
 }
 
 function renderBoardPane() {
+  if (!app.paneDue('board')) return;
   if (!board) {
     board = mountBoard({
       onOpen: openTask, onStatus: app.setStatus, onDue: app.setDue,
@@ -566,7 +569,8 @@ function renderBoardPane() {
   }
   if (!els.boardHost.contains(board.el)) els.boardHost.replaceChildren(board.el);
   state.boardCounts = board.render(boardItems(), state.filters, Object.assign({
-    ai: state.ai, suggestions: state.aiSuggestions, triaging: state.triaging,
+    get ai() { return state.ai; },   // live: a mode switch redraws from these options
+    suggestions: state.aiSuggestions, triaging: state.triaging,
     assignees: assigneeNames(),
   }, selectOpts()));
   menus.board.endRender();
@@ -574,6 +578,7 @@ function renderBoardPane() {
 }
 
 function renderTodayPane() {
+  if (!app.paneDue('today')) return;
   state.todayCounts = renderToday(els.todayHost, todayItems(), {
     onOpen: openTask, onStatus: app.setStatus,
     onToggleSelect: selectHandlers.onToggleSelect, onPickSelect: selectHandlers.onPickSelect,
@@ -927,12 +932,12 @@ async function boot() {
       app.setHeadTitleFromTab(tab);
       app.hideJournal(); app.hidePrep();   // a tab press is how the journal and the prep are left
       app.hideSettings();  // …and Settings, the same way
+      app.paneOpened(tab);
       // …even before they have opened: boot only opens them at its end,
       // so a tab pressed while it loads would otherwise be covered again by the
       // `#settings` / `#journal` hash it left behind. `nav` is still null for
       // the init call that restores the stored tab, which must keep the hash.
       if (nav) app.dropPendingPaneHash();
-      if (tab === 'board' && board) board.show();
       if (tab === 'time') time.show();
       else time.hide();
       if (tab === 'history') historyTab.show(); else historyTab.hide();
@@ -982,7 +987,7 @@ async function boot() {
     await refreshAll();
     await drawer.catchUp();
   }, function () { return state.readAt; });
-  if (state.total) renderBoardPane();
+  app.statusArrived();
   onHashChange();
   if (isTaskLink(location)) showLinkedRow(els.todayHost, hashTaskId());
   preselectToday();

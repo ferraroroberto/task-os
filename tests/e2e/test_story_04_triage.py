@@ -104,6 +104,7 @@ from tests.e2e._triage_steps import (
     tap_with_ctrl_down,
     walk_copy_link,
     walk_old_comment_dates,
+    walk_only_open_tab_drawn,
     walk_phone_clear_all,
 )
 from tests.e2e._ui import (
@@ -165,7 +166,7 @@ def test_desktop_triage(seeded_webapp: str, browser: Browser, playwright: Playwr
 
         # ------------------------------- closed tasks on demand (#309) ----
         _walk_closed_on_demand(page, base)
-
+        walk_only_open_tab_drawn(browser, base)
         # ---------------------------------------------- story 13 (#87) ----
         _walk_starts_and_snooze(page, base, shots)
 

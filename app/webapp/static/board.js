@@ -329,6 +329,12 @@ function paintTriage(triage, o, hidden) {
     : !ai.enabled ? (ai.configured ? 'AI unavailable' : 'Triage off') : 'Triage Inbox';
 }
 
+/** The Triage button alone, on a Planner already drawn: the AI's state can land
+ *  after the lanes did, and `inbox` is the count they were drawn with. */
+export function paintBoardTriage(board, o, inbox) {
+  paintTriage(board.triage, o, board.el.dataset.mode !== 'status' || inbox === 0);
+}
+
 // ------------------------------------------------------------------ lanes
 /**
  * One mode's lanes: the columns container, the phone strip (Status mode's
