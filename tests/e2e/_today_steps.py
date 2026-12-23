@@ -86,11 +86,13 @@ def walk_saved_read(page: Page, base: str) -> None:
     expect(page.locator(ROWS)).to_have_count(drawn)
 
 
-def walk_empty_due(playwright: Playwright, shots: Path) -> None:
+def walk_empty_due(browser: Browser, playwright: Playwright, shots: Path) -> None:
     """§ #1118 (story 31) — a throwaway instance with nothing due today.
 
     Soon follows the strip with no all-clear block and no add button, the plus
     still opens quick-add, and a text filter still says it hid the day.
+    The desktop leg runs on *browser*, the run's own engine: the Mac nightly
+    installs WebKit only.
     """
     work = e2e_workdir("empty-due")
     with booted(work, work / "tasks.db", write_test_config(work / "config.json")) as base:
@@ -102,14 +104,12 @@ def walk_empty_due(playwright: Playwright, shots: Path) -> None:
                 assert res.ok, res.status
         finally:
             api.dispose()
-        chromium = playwright.chromium.launch(headless=True)
         webkit = playwright.webkit.launch(headless=True)
         try:
             for scheme in ("light", "dark"):
-                _empty_due_desktop(chromium, base, shots, scheme)
+                _empty_due_desktop(browser, base, shots, scheme)
                 _empty_due_phone(webkit, base, shots, scheme)
         finally:
-            chromium.close()
             webkit.close()
 
 
