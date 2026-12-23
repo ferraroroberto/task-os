@@ -317,6 +317,12 @@ def fmt_folders_status(f: dict[str, Any]) -> str:
     return f"folders  searched in folder-explorer at {f.get('url')}"
 
 
+def fmt_folders_check(r: dict[str, Any]) -> str:
+    from src.folders.heal import summary_line
+
+    return summary_line(r) + "\nsummary posted: " + str(r.get("posted"))
+
+
 def fmt_folders_search(r: dict[str, Any]) -> str:
     items = r.get("items") or []
     if not items:

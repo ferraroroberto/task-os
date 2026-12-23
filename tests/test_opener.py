@@ -85,7 +85,9 @@ def _pc_env(pc: dict[str, str], dryrun: bool, env_over: dict[str, str]) -> dict[
     base = {k: v for k, v in os.environ.items()
             if k not in ("TASKOS_OPENER_ENV", "TASKOS_OPENER_URL")}
     env = {**base, "OneDrive": pc["od"], "OneDriveCommercial": "", "USERNAME": "tester",
-           "LOCALAPPDATA": pc["la"], "TASKOS_TEST_ROOT": pc["root"], **env_over}
+           "LOCALAPPDATA": pc["la"], "TASKOS_TEST_ROOT": pc["root"],
+           # a missing folder would otherwise be asked about at this PC's live task-os
+           "TASKOS_OPENER_SERVER": "none", **env_over}
     if dryrun:
         env["TASKOS_OPENER_DRYRUN"] = "1"
     else:
@@ -619,3 +621,71 @@ def test_env_template_from_placeholders() -> None:
 def test_href_and_handler_agree_on_encoding() -> None:
     ref = "{onedrive}/a b/c#d"
     assert opener_url(ref) == "taskos://open?ref=" + quote(ref, safe="")
+
+
+class _HealStub:
+    """task-os's ``POST /api/folders/heal`` on a loopback port: answers ``body`` and keeps each request's JSON."""
+
+    def __init__(self, body: dict) -> None:
+        import json
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+        self.body, self.seen = body, []
+        stub = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:  # noqa: N802 — BaseHTTPRequestHandler's name
+                stub.seen.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                payload = json.dumps(stub.body).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, *args: object) -> None:
+                """Silence."""
+
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self._server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
+
+    def stop(self) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+
+
+@windows_only
+def test_the_js_launcher_asks_task_os_where_a_missing_folder_went(pc: dict[str, str]) -> None:
+    """Each heal outcome as the launcher acts on it: a healed link opens its new folder,
+    an unproven move or an unavailable folder-explorer opens the nearest folder that exists
+    and says why, and no answer (or a placeholder this PC lacks) keeps the missing line."""
+    od = pc["od"]
+    stub = _HealStub({"outcome": "healed", "new_ref": "{onedrive}/house/kitchen (2024)"})
+    try:
+        r = run_js(opener_url("{onedrive}/house/kitchen-café"), pc, TASKOS_OPENER_SERVER=stub.url)
+        assert (r.returncode, _out(r)) == (0, f"healed: {od}\\house\\kitchen (2024)")
+        assert stub.seen == [("/api/folders/heal", {"ref": "{onedrive}/house/kitchen-café"})]
+
+        stub.body = {"outcome": "pick", "nearest_ref": "{onedrive}/house", "candidates": [
+            {"ref": "{onedrive}/house/a", "path": "E:/x/a", "name": "a", "match": "name"},
+            {"ref": "{onedrive}/house/b", "path": "E:/x/b", "name": "b", "match": "words"}]}
+        lines = _lines(run_js(opener_url("{onedrive}/house/old/deeper"), pc, TASKOS_OPENER_SERVER=stub.url))
+        assert "pick its new folder (2 suggested)." in " ".join(lines)
+        assert lines[-1] == f"nearest: {od}\\house"
+
+        stub.body = {"outcome": "unavailable", "state": "not-configured", "reason": "outside every scanned root"}
+        lines = _lines(run_js(opener_url("{onedrive}/gone/away"), pc, TASKOS_OPENER_SERVER=stub.url))
+        assert "folder-explorer is not-configured: outside every scanned root" in lines
+        assert lines[-1] == f"nearest: {od}"
+
+        stub.body = {"outcome": "found"}
+        assert _out(run_js(opener_url("{onedrive}/x"), pc, TASKOS_OPENER_SERVER=stub.url)) == f"missing: {od}\\x"
+
+        asked = len(stub.seen)
+        assert _out(run_js(opener_url("{nope}/x"), pc, TASKOS_OPENER_SERVER=stub.url)) == "missing: {nope}\\x"
+        assert len(stub.seen) == asked                    # a placeholder this PC lacks asks nobody
+    finally:
+        stub.stop()
+    assert _out(run_js(opener_url("{onedrive}/x"), pc, TASKOS_OPENER_SERVER=stub.url)) == f"missing: {od}\\x"

@@ -1,7 +1,8 @@
 """A stand-in for folder-explorer's v1 search API — never a real mailbox or folder index.
 
 :class:`FakeFolderExplorer` is a real ``ThreadingHTTPServer`` on a loopback port
-answering ``/api/v1/search/{status,folders,emails}`` and ``/api/v1/mail/{flagged,filed}`` in the documented shapes
+answering ``/api/v1/search/{status,folders,emails}``, ``/api/v1/mail/{flagged,filed}`` and
+``/api/v1/folders/resolve`` in the documented shapes
 (``docs/service-api.md`` in folder-explorer), so the client under test does its
 real GET and its real parse; only the data is imaginary. Each part has its own
 state (``ok`` · ``not-configured`` · ``indexing`` · ``error``) and ``mode``
@@ -88,7 +89,10 @@ class FakeFolderExplorer:
         #: ``mail/filed``'s mails (:func:`filed_mail`), oldest first, and the first day it has them all from
         self.filed: list[dict[str, Any]] = []
         self.filed_since = "2000-01-01"
-        self.state = {part: ("ok", None) for part in ("folders", "emails", "flagged", "filed")}
+        self.state = {part: ("ok", None) for part in ("folders", "emails", "flagged", "filed", "resolve")}
+        #: ``folders/resolve``: a queried path → the answer's own fields (``answer``, ``path``,
+        #: ``candidates``, ``nearest_existing``); a path not listed answers ``found``
+        self.resolves: dict[str, dict[str, Any]] = {}
         self.mode = "ok"
         #: when a query matches no folder, list them all as ``closest`` guesses
         self.closest = False
@@ -178,6 +182,8 @@ class FakeFolderExplorer:
         route = parts.path.rsplit("/", 1)[-1]
         if parts.path == "/api/v1/explorer/folder":
             return self._explorer_answer()
+        if parts.path == "/api/v1/folders/resolve":
+            return self._resolve_answer(q.get("path", ""))
         if route == "status":
             return 200, self._envelope("ok", None, folders=self._part("folders"), emails=self._part("emails"))
         if route not in ("folders", "emails", "flagged", "filed"):
@@ -208,6 +214,15 @@ class FakeFolderExplorer:
         hits.sort(key=lambda h: 0 if any(w in h["subject"].replace(MARK_START, "").lower() for w in words) else 1)
         return 200, self._envelope("ok", None, query=q.get("q", ""), hits=hits[:limit], total=len(hits), notes=[],
                                    facets=None, marks={"start": MARK_START, "end": MARK_END}, page="/#search?mode=emails")
+
+    def _resolve_answer(self, path: str) -> tuple[int, Any]:
+        state, reason = self.state["resolve"]
+        blank = {"query": path, "answer": None, "path": None, "moved_at": None, "candidates": [],
+                 "truncated": False, "nearest_existing": None}
+        if state != "ok":
+            return _HTTP[state], self._envelope(state, reason, **blank)
+        said = self.resolves.get(path, {"answer": "found", "path": path})
+        return 200, self._envelope("ok", None, **{**blank, **said})
 
     def _filed_answer(self, state: str, reason: str | None, q: dict[str, str]) -> tuple[int, Any]:
         if state != "ok":

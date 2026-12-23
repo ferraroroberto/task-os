@@ -30,7 +30,7 @@ flowchart LR
     mirrorr["routers/mirror<br/>/api/status (+ folders · capture · AI · calendar · opener · placeholders)<br/>/api/mirror/export|import · GET/DELETE /api/mirror/events · /api/backup"]
     air["routers/ai (#95)<br/>GET /api/ai/suggestions<br/>POST /api/ai/triage<br/>POST /api/ai/suggestions/{id}/accept|reject"]
     issuesr["routers/issues<br/>/api/issues/status · /api/issues/sync<br/>GET/POST /api/tasks/{id}/issue"]
-    foldersr["routers/folders<br/>POST /api/resolve · /api/folders/search"]
+    foldersr["routers/folders<br/>POST /api/resolve · /api/folders/search · heal · pick · check"]
     capturer["routers/capture (#98)<br/>POST /api/capture/email/run"]
     capabilitiesr["routers/capabilities (#1079)<br/>GET /api/capabilities (the voice manifest)<br/>GET|POST /api/voice/tasks/‹id› → resolve_task_ref · dates.py · a spoken summary"]
     voice_connector["app-launcher voice connector<br/>tasks_list_actions · tasks_run_action<br/>(loopback, X-Automation-Source: voice)"]
@@ -101,6 +101,7 @@ ${LINE}
     catt["comment_attachments (v24, #1022)<br/>rel_path relative to the task folder · size · width · height<br/>no image bytes · cascades with its comment · per install, not synced"]
     lab["labels · task_labels (v23, #1020)<br/>name unique ignoring case · colour · position<br/>both ends cascade · per install, not synced"]
     prep["label_preps · prep_buckets · prep_items (v25, #1082)<br/>one prep per label · cascades with it<br/>a removed bucket → Not sorted · never writes a task"]
+    fchk["folder_checks (v26, #1131)<br/>a folder ref folder-explorer could not follow · candidates · nearest_ref<br/>the card's moved, pick mark · keyed on the ref · per install, not synced"]
     own["tasks.owner (v20, #476)<br/>a member id · NULL = the install owner<br/>the rule lives in tasks_repo only"]
   end
 
@@ -187,6 +188,7 @@ ${LINE}
   mirrorr --> openerinfo
   foldersr --> placeholders
   foldersr --> feclient
+  foldersr -->|"src/folders/heal.py: resolve → heal a moved ref · mark the rest"| fchk
   pwa -->|"fetch"| foldersr
   pwa -.->|"folder chip → taskos://open?ref=…"| opener
   opener -.->|"start explorer"| roots

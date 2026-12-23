@@ -142,7 +142,7 @@ function linksRow(ctx, t) {
   const pills = document.createElement('div');
   pills.className = 'prop-val drawer-pill-row folder-chips';
   if (t.folder_ref) {
-    const chip = folderChip(t);
+    const chip = folderChip(t, ctx);
     chip.classList.add('drawer-folder-chip');   // the one the `e` key follows
     chip.setAttribute('aria-keyshortcuts', 'E');
     const group = document.createElement('span');
@@ -160,7 +160,7 @@ function linksRow(ctx, t) {
     // linking an issue also stores it as an `issue` link; the issue chip
     // above already is that link, with its state
     if (l.kind === 'issue' && issueHref && new URL(l.url, location.href).href === issueHref) return;
-    pills.appendChild(linkChip(l));
+    pills.appendChild(linkChip(l, ctx, (t.link_checks || {})[l.url]));
   });
   if (!pills.childElementCount) {
     const none = document.createElement('span');

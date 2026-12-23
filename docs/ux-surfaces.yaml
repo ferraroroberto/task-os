@@ -1864,3 +1864,8 @@ surfaces:
     does:
       - Escape or an outside click closes it without closing the drawer under it.
       - "**Copy path** copies the path, over plain HTTP too."
+      - >-
+        a folder chip marked **moved, pick** (its folder left its path and folder-explorer could not
+        prove where to) opens the pick instead: one button per folder folder-explorer suggests, which
+        re-points the folder or link and re-reads the drawer, and **Open the nearest folder**. Nothing
+        is picked for the owner; with no suggestion it says to set the folder by hand.

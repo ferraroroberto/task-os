@@ -36,6 +36,7 @@ from src.tasks.schema import (
     _summary,
     _validate_date,
     _validate_enum,
+    folder_marks,
     install_owner,
 )
 from src.tasks.search import rank_tasks
@@ -187,6 +188,8 @@ def get_task(conn: sqlite3.Connection, task_id: int) -> dict[str, Any]:
         ],
     )
     out["links"] = list_links(conn, task_id)
+    # the "moved, pick" marks of its folder links, by ref: the drawer's chips read them
+    out["link_checks"] = folder_marks(conn, [lk["url"] for lk in out["links"] if lk["kind"] == "folder"])
     out["comments"] = list_comments(conn, task_id)
     # the drawer is the one reader of a comment's screenshots; a list never joins them
     screens = screens_by_comment(conn, task_id)

@@ -77,7 +77,7 @@ export function folderSection(ctx, t) {
   if (t.folder_ref) {
     const cur = document.createElement('div');
     cur.className = 'folder-current';
-    cur.appendChild(folderChip(t));
+    cur.appendChild(folderChip(t, ctx));
     const remove = document.createElement('button');
     remove.dataset.track = 'drawer.folder-remove';
     remove.type = 'button';

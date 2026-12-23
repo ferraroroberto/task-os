@@ -22,6 +22,18 @@
           ``folders_unavailable`` 503), never an empty ``path``. A POST so a cache never
           answers for the window that is in front now.
 
+    POST /api/folders/heal  {"ref"}
+        → src/folders/heal.py's outcome for one ref: ``found`` · ``healed`` (with
+          ``new_ref``) · ``pick`` (``candidates``, ``nearest_ref``) · ``unmapped`` ·
+          ``unavailable`` (folder-explorer's ``state`` and ``reason``). What the opener
+          asks when a folder is not where its ref says; a ``moved`` answer rewrites
+          every task folder and folder link storing the ref.
+    POST /api/folders/pick  {"ref", "folder"}
+        → {ref, new_ref, task_ids}  the owner's one-tap pick of a marked ref's new folder.
+    POST /api/folders/check {"notify": bool}
+        → the nightly link check's summary (healed, need a pick, not confirmed …), and
+          ``posted`` (``sent`` · ``off`` · ``failed`` · ``skipped``) for its alert line.
+
 ``/api/resolve`` is a POST although it only reads: ``ref`` is a *query
 parameter name on every tracking-parameter blocklist*, so a URL-cleaning
 browser extension (uBlock Origin's "Remove tracking parameters", AdGuard,
@@ -36,6 +48,7 @@ The client lives on ``app.state.folder_explorer`` (built by the lifespan). The
 
 from __future__ import annotations
 
+import sqlite3
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -43,10 +56,12 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.webapp.routers._helpers import error_response, require_feature
-from src.folders import placeholders
+from src.core.db import get_db
+from src.folders import heal, placeholders
 from src.folders.explorer_window import front_explorer_folder
-from src.search.folder_explorer import Unavailable
+from src.search.folder_explorer import FolderExplorerClient, Unavailable
 from src.search.folders_adapter import folder_item
+from src.web.login_guard import notifier_for
 from src.web.this_pc import is_this_pc
 
 router = APIRouter(prefix="/api", tags=["folders"])
@@ -54,6 +69,20 @@ router = APIRouter(prefix="/api", tags=["folders"])
 
 class ResolveBody(BaseModel):
     ref: str = Field(min_length=1)
+
+
+class PickBody(BaseModel):
+    ref: str = Field(min_length=1)
+    folder: str = Field(min_length=1)
+
+
+class CheckBody(BaseModel):
+    notify: bool = True
+
+
+def _heal_client(request: Request) -> FolderExplorerClient:
+    """folder-explorer at this install's address, with the longer timeout a resolve needs."""
+    return FolderExplorerClient(request.app.state.config.search.folder_explorer_url, timeout_s=heal.HEAL_TIMEOUT_S)
 
 
 
@@ -92,3 +121,24 @@ async def folders_explorer_window(request: Request) -> Any:
         return error_response(403, "not_this_pc", "The Explorer window can only be read from the PC itself")
     path = await run_in_threadpool(front_explorer_folder, getattr(request.app.state, "folder_explorer", None))
     return {"path": path}
+
+
+@router.post("/folders/heal")
+def folders_heal(request: Request, body: ResolveBody, db: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    cfg = request.app.state.config
+    return heal.heal_ref(db, _heal_client(request), cfg.placeholders, body.ref).as_dict()
+
+
+@router.post("/folders/pick")
+def folders_pick(request: Request, body: PickBody, db: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    cfg = request.app.state.config
+    ids = heal.pick_folder(db, cfg.placeholders, body.ref, body.folder)
+    return {"ref": body.ref, "new_ref": placeholders.to_ref(body.folder, cfg.placeholders), "task_ids": ids}
+
+
+@router.post("/folders/check")
+def folders_check(request: Request, body: CheckBody, db: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    cfg = request.app.state.config
+    summary = heal.check_all(db, _heal_client(request), cfg.placeholders)
+    summary["posted"] = heal.post_summary(summary, notifier_for(cfg.alerts)) if body.notify else "skipped"
+    return summary
