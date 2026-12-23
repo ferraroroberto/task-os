@@ -33,7 +33,7 @@ import { followLink, issueUrl, openTaskFolder, providerIcon, writeClipboard } fr
 import { menuOrder, rowPrefs } from './rowprefs.js';
 import { askActionArg } from './js/actions/ask.js';
 import { conversationItems } from './js/conversations/resume.js';
-import { bindSwipe } from './swipe.js';
+import { bindRowTouch } from './swipe.js';
 import { icon } from './_vendored/icons/icons.js';
 import { taskLink } from './js/tasks/link.js';
 import { toast } from './toast.js';
@@ -146,18 +146,22 @@ export function createTaskMenu(ctx) {
 
   return {
     attach: function (t, kebab) { ctl.attach(String(t.id), kebab, items(t, kebab)); },
-    /** Make a row swipeable (swipe.js): each side runs its configured action. */
-    swipe: function (t, li) {
-      bindSwipe(li, {
-        action: function (side) {
-          const a = swipeAction(t, side);
-          return a ? { label: a.label, icon: a.icon } : null;
+    /** Make a row swipeable (swipe.js): each side runs its configured action.
+     *  `onHold` is the row's long-press, on the same listeners. */
+    swipe: function (t, li, onHold) {
+      bindRowTouch(li, {
+        swipe: {
+          action: function (side) {
+            const a = swipeAction(t, side);
+            return a ? { label: a.label, icon: a.icon } : null;
+          },
+          onCommit: function (side) {
+            const a = swipeAction(t, side);
+            return a ? run(a, t, li) : false;
+          },
+          icon: icon,
         },
-        onCommit: function (side) {
-          const a = swipeAction(t, side);
-          return a ? run(a, t, li) : false;
-        },
-        icon: icon,
+        onHold: onHold,
       });
     },
     /** The completion circle: complete an open task, reopen a closed one. */

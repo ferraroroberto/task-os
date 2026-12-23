@@ -34,7 +34,8 @@ Walk these in the **installed standalone PWA** on the iPhone. Record each item a
   - Swipe left: the row springs back and the date sheet (top-anchored modal) opens. Cancel writes nothing.
   - Flick-scroll a long Today list vertically: no row should swipe by accident.
   - A slow diagonal drag should scroll, not swipe.
-  - A long-press on a row: no callout and no text selection.
+  - A long-press on a row: no callout, magnifier or text selection; Select mode opens with that row ticked, and lifting the finger neither unticks nor opens it (#1133).
+  - A long-press on a Planner card, open and after a scroll of the columns: same, and no card lifts for a drag.
 - **Feedback and access**
   - Undo works inside 10 s, and the toast sits clear of the nav pill.
   - With Reduce Motion on in iOS Settings, the row still follows the finger, but the spring-back and slide-out are instant.

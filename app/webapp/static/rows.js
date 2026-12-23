@@ -21,6 +21,7 @@
  *
  * Select mode swaps the circle for the checkbox and drops the verb and the
  * kebab: there the row's one job is to tick and the bulk bar owns the actions.
+ * On a touch screen a long-press on a row enters it with that row ticked.
  * A view may pass an `extra` line (a Search snippet, an AI suggestion) that
  * wraps under the row — the row itself never changes shape. Flat hairlines
  * between rows, no per-row box.
@@ -36,6 +37,7 @@ import { recurrenceLabel } from './recurrence.js';
 import { labelChip } from './js/labels/chip.js';
 import { ofTask as labelsOf } from './js/labels/store.js';
 import { opensTask } from './js/tasks/openrow.js';
+import { bindRowTouch } from './swipe.js';
 
 export const SORTS = [
   ['due', 'due date'], ['priority', 'priority'], ['updated', 'last modified'], ['created', 'created'], ['title', 'title'],
@@ -303,7 +305,7 @@ function moveVerb(t, menu) {
 /**
  * The row's ⋯ kebab, wired to the view's menu. A right-click on the row (and
  * the menu key, which the browser sends as the same event) opens that menu
- * too — on a fine pointer only: a touch long-press is kept free.
+ * too — on a fine pointer only: a touch long-press starts Select mode instead.
  */
 function rowKebab(t, menu, li) {
   const kebab = document.createElement('button');
@@ -376,7 +378,10 @@ export function taskRow(t, handlers, opts) {
   li.dataset.surface = 'row.item';
   li.dataset.status = t.status;
   if (o.depth != null) li.style.setProperty('--depth', String(o.depth));
-  if (o.draggable) li.draggable = true;
+  // Where the view can select, a touch long-press does (swipe.js). A draggable
+  // row would be lifted by that same press on a touch screen.
+  if (handlers.onPickSelect) li.classList.add('is-holdable');
+  if (o.draggable && !(handlers.onPickSelect && window.matchMedia('(pointer: coarse)').matches)) li.draggable = true;
 
   // In Select mode the whole row is a tick target — the same gesture that
   // opens the task otherwise. One affordance for the Board's cards AND
@@ -436,10 +441,14 @@ export function taskRow(t, handlers, opts) {
 
   if (handlers.menu && !o.selectable && !CLOSED[t.status] && o.verb !== false) li.appendChild(moveVerb(t, handlers.menu));
   if (handlers.menu && !o.selectable) li.appendChild(rowKebab(t, handlers.menu, li));
-  // A touch swipe runs a row action (swipe.js) — an open task's row
-  // only (a closed one's circle reopens it), never in Select mode, and not
-  // where the view swipes sideways itself (the phone Board's carousel).
-  if (handlers.menu && !o.selectable && !CLOSED[t.status] && o.swipe !== false) handlers.menu.swipe(t, li);
+  // The touch gestures (swipe.js), never in Select mode. A swipe runs a row
+  // action — an open task's row only (a closed one's circle reopens it), and
+  // not where the view swipes sideways itself (the phone Board's carousel). A
+  // long-press enters Select mode, on every row of a view that can select.
+  const onHold = handlers.onPickSelect && !o.selectable
+    ? function () { handlers.onPickSelect(t.id, null); } : null;
+  if (handlers.menu && !o.selectable && !CLOSED[t.status] && o.swipe !== false) handlers.menu.swipe(t, li, onHold);
+  else if (onHold) bindRowTouch(li, { onHold: onHold });
   if (o.extra) {
     o.extra.classList.add('trow-extra');
     li.appendChild(o.extra);

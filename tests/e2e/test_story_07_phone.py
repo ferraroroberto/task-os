@@ -34,6 +34,9 @@ allowed on screen). What a browser can prove of the story:
   sheet and writes nothing, a touch starting in the 20px edge zone is ignored,
   right completes with Undo. The feel of the gesture on a real iPhone is the
   owner's checklist (story 29);
+- a long-press on a row, with synthetic touch pointers (#1133): it enters
+  Select mode with the row ticked, a tap adds another; a scroll, a short press
+  and the kebab do not;
 - the /login page renders (phone + desktop shot) and signs in with the token
   against an instance booted with a temp config that carries one — the cookie
   comes back and the shell loads; a second member's own token (#474) signs in
@@ -62,6 +65,7 @@ Screenshots the validation record links to:
     docs/screenshots/story-07-phone-18-phone.png   Settings → Time categories at 390×664, Done pinned
     docs/screenshots/story-07-phone-19-phone.png   History, a run of two changes expanded (light)
     docs/screenshots/story-07-phone-20-phone.png   History filtered to Date moved (dark)
+    docs/screenshots/story-07-phone-26-phone.png   two rows ticked after a long-press (#1133)
 
 What no browser can prove — the real iPhone install over the tailnet HTTPS
 URL — is recorded **not verified** in docs/validation/story-07-phone.md with
@@ -96,6 +100,7 @@ from tests.e2e._history_steps import walk_history
 from tests.e2e._login_steps import walk_login
 from tests.e2e._sheet_fit import walk_sheets_fit
 from tests.e2e._ui import (
+    HOLD_JS,
     SWIPE_JS,
     assert_control_boundaries,
     assert_crumb_trail,
@@ -418,6 +423,47 @@ def _walk_row_tap_targets(page: Page, base: str, shots: Path) -> None:
         page.request.delete(f"{base}/api/tasks/{project['id']}")
         page.request.delete(f"{base}/api/tasks/{task['id']}")
         page.request.delete(f"{base}/api/tasks/{blocker['id']}")
+
+
+def _walk_long_press(page: Page, base: str, shots: Path) -> None:
+    """A long-press on a row enters Select mode with it ticked (#1133), in Today
+    (a swipeable row) and on the Board (a row with no swipe)."""
+    page.goto(f"{base}/")
+    page.locator("nav.tabs .tab[data-tab='today']").tap()
+    rows = page.locator("#paneToday section.today .trow")
+    expect(rows.nth(1)).to_be_visible()
+    # a scroll that starts on a row, a short press and a press on the kebab
+    # are not a long-press
+    rows.first.locator(".trow-main").evaluate(HOLD_JS, [30, 700])
+    rows.first.locator(".trow-main").evaluate(HOLD_JS, [0, 200])
+    rows.first.locator(".trow-kebab").evaluate(HOLD_JS, [0, 700])
+    expect(page.locator("#paneToday .trow.has-select")).to_have_count(0)
+    page.keyboard.press("Escape")                          # the kebab's click opened its menu
+    expect(page.locator(".row-menu")).to_have_count(0)
+    first, second = (rows.nth(i).get_attribute("data-id") for i in (0, 1))
+    row = page.locator(f"#paneToday section.today .trow[data-id='{first}']")
+    assert row.locator(".trow-main").evaluate("el => getComputedStyle(el).webkitUserSelect") == "none"
+    row.locator(".trow-main").evaluate(HOLD_JS, [0, 700])
+    # ticked, and the release's click neither unticked it nor opened it
+    expect(row).to_have_class(re.compile(r"\bis-selected\b"))
+    count = page.locator("#todayBulk .bulk-count")
+    expect(count).to_have_attribute("aria-label", "1 selected")
+    expect(page.locator("#taskDrawer")).to_be_hidden()
+    page.locator(f"#paneToday section.today .trow[data-id='{second}'] .trow-main").tap()
+    expect(count).to_have_attribute("aria-label", "2 selected")
+    shot(page, shots / "story-07-phone-26-phone.png")
+    page.keyboard.press("Escape")
+    expect(page.locator("#paneToday .trow.has-select")).to_have_count(0)
+    page.locator("nav.tabs .tab[data-tab='board']").tap()
+    board_mode(page, "status")
+    card = page.locator("#paneBoard .board-status .trow").first
+    expect(card).to_be_visible()
+    card.scroll_into_view_if_needed()
+    expect(card).not_to_have_attribute("draggable", "true")   # a lift would take the press
+    card.locator(".trow-main").evaluate(HOLD_JS, [0, 700])
+    expect(page.locator("#boardBulk .bulk-count")).to_have_attribute("aria-label", "1 selected")
+    page.keyboard.press("Escape")
+    page.wait_for_load_state("networkidle")
 
 
 # ---------------------------------------------------------- phone story
@@ -766,6 +812,7 @@ def _dark_theme_persists(page: Page, context, base: str, shots: Path, errors, vi
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     _walk_row_tap_targets(page, base, shots)
+    _walk_long_press(page, base, shots)
     assert errors == [], errors
     context.close()
 

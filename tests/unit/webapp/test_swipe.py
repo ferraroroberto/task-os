@@ -1,4 +1,4 @@
-"""``swipe.js`` — when a touch on a task row becomes a swipe, and whether its release commits (#311).
+"""``swipe.js`` — when a touch on a task row becomes a swipe or a long-press (#311, #1133).
 
 The gesture's rules are the part a desktop browser cannot walk honestly —
 slop, direction lock, threshold, flick, the iOS edge zone — so the pure
@@ -40,6 +40,18 @@ def test_nothing_happens_inside_the_slop_then_the_direction_locks() -> None:
         ("lockDirection", [3, 40]),      # a scroll
     ])
     assert got == ["pending", "pending", "x", "x", "y", "y"]
+
+
+def test_a_hold_is_500ms_inside_the_slop_and_a_move_cancels_it() -> None:
+    got = _call_js([
+        ("holdVerdict", [499, 0, 0]),    # not long enough yet
+        ("holdVerdict", [500, 0, 0]),
+        ("holdVerdict", [500, 6, 6]),    # jitter under 10px of travel
+        ("holdVerdict", [500, 0, 10]),   # a scroll
+        ("holdVerdict", [100, -12, 0]),  # a swipe, cancelled before the time is up
+        ("holdVerdict", [900, 8, 8]),    # past the slop on the diagonal
+    ])
+    assert got == ["waiting", "held", "held", "cancelled", "cancelled", "cancelled"]
 
 
 def test_the_commit_distance_is_96px_or_35_percent_of_the_row() -> None:
