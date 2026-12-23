@@ -197,6 +197,14 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  /* A long-press on the row's body enters Select mode (swipe.js): no callout,
+     no text selection, no magnifier there, in Select mode too — the finger is
+     still down when the rows are rebuilt. */
+  .trow.is-holdable .trow-main {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 .trow:is(.is-swiping, .is-settling, .is-leaving) { overflow: hidden; }
 .trow:is(.is-swiping, .is-settling, .is-leaving)::before {

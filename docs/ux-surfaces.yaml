@@ -31,7 +31,7 @@ notes: |
 
   The 1024px breakpoint (side panel, split, a list scrolling inside its own box) is separate from the 1100px rail breakpoint, so a 1024 to 1099px window has the top bar and the split.
 
-  **Input modes.** A mouse or trackpad gets the completion circle and the **Move** verb on each row and right-click on a row. A touch screen has neither: a row swipes (right completes, left opens the date sheet) and the kebab holds everything else. The keyboard reaches every row action through keys and the palette, so no action is gesture-only. Drag-and-drop on the Planner is mouse only.
+  **Input modes.** A mouse or trackpad gets the completion circle and the **Move** verb on each row and right-click on a row. A touch screen has neither: a row swipes (right completes, left opens the date sheet), a long-press starts Select mode with it ticked, and the kebab holds everything else. The keyboard reaches every row action through keys and the palette, so no action is gesture-only. Drag-and-drop on the Planner is mouse only.
 
   **Gating.** Surfaces tagged for a feature block disappear when the block is off: Time (tab and Time categories row), Calendar lane (and Calendar row), Issue sync (and Issues row, drawer panel, issues scope), Email and folders (Capture, Email archiving, folder and email search), Local AI (Voice, AI Inbox triage, Triage), Mirror and backups. A Settings group whose every row is gated (Sync, Email) leaves with its label, and returns with the first row. `Available features` is itself a Settings group.
 
@@ -578,7 +578,8 @@ surfaces:
     reach:
       - >-
         **Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip. With a
-        mouse, Ctrl+click (Cmd+click on a Mac) or Shift+click on a Today or Planner row.
+        mouse, Ctrl+click (Cmd+click on a Mac) or Shift+click on a Today or Planner row. On a touch
+        screen, a long-press on a Today or Planner row, which arrives ticked.
     does:
       - >-
         every row becomes a tick target (drag and phone swipe off; one selection shared across Today
@@ -647,6 +648,8 @@ surfaces:
         via: mouse
       - to: row.swipe
         via: touch
+      - to: row.hold
+        via: touch
   - id: row.complete
     area: row
     title: Completion circle
@@ -710,6 +713,19 @@ surfaces:
       - >-
         Starts away from the screen edge, locks sideways, commits past 96px or a quick flick, never
         in the phone Planner's Status carousel. Revealed label turns to *Release to …* when armed.
+  - id: row.hold
+    area: row
+    title: Long-press
+    root:
+      none: >-
+        a gesture, with no element of its own. *Touch only, Today and Planner rows, open or closed,
+        outside Select mode.* Held half a second without moving, it enters Select mode with that row
+        ticked.
+    holds:
+      - >-
+        A scroll, a swipe or a tap is not a long-press, and a press on a link, a field or the kebab
+        keeps the browser's own behaviour. Where rows can be dragged, a touch screen gives the drag
+        up to this gesture.
 
   # --- Task drawer --------------------------------------------------
   - id: drawer.panel

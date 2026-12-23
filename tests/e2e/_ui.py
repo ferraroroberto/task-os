@@ -110,6 +110,22 @@ SWIPE_JS = """(el, [x0, x1]) => {
 }"""
 
 
+# A touch held on an element: `evaluate(HOLD_JS, [dy, ms])` presses, travels
+# `dy` down, stays `ms` and lifts, then sends the click WebKit may send after a
+# release — to whatever is under the finger by then, as a browser would.
+HOLD_JS = """async (el, [dy, ms]) => {
+  const r = el.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const fire = (type, py) => el.dispatchEvent(new PointerEvent(type, {
+    pointerId: 9, pointerType: 'touch', isPrimary: true, bubbles: true, clientX: x, clientY: py }));
+  fire('pointerdown', y);
+  if (dy) fire('pointermove', y + dy);
+  await new Promise(done => setTimeout(done, ms));
+  fire('pointerup', y + dy);
+  if (ms >= 500 && !dy) document.elementFromPoint(x, y)?.click();
+}"""
+
+
 # A page served over plain HTTP has no clipboard API, so a copy goes through a
 # selected textarea. What was taken is recorded on the copy event: nothing, when
 # the textarea sits in the page a modal made inert.
