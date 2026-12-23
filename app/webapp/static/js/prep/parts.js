@@ -7,8 +7,8 @@
 
 import { icon } from '../../_vendored/icons/icons.js';
 import { noteFieldEl } from '../../_vendored/note-field/note-field.js';
-import { relDue } from '../../format.js';
-import { promptText } from '../../time-dialogs.js';
+import { relDue } from '../shared/format.js';
+import { promptText } from '../time/time-dialogs.js';
 import { pickColour } from '../settings/labels.js';
 import { el } from '../time/dom.js';
 

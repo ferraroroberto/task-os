@@ -3,8 +3,8 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
 import { renderHead, renderPicker, renderRecent } from './head.js';
 import { renderReport } from './report.js';
 import { runIsLive } from './state.js';

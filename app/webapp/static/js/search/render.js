@@ -17,10 +17,10 @@
 
 'use strict';
 
-import { collapsibleCard } from '../../collapsible.js';
-import { matchesFilters, matchesScope, statusCoverage } from '../../filters.js';
-import { sortItems } from '../../rows.js';
-import { featureOn } from '../features.js';
+import { collapsibleCard } from '../ui/collapsible.js';
+import { matchesFilters, matchesScope, statusCoverage } from '../filters/filters.js';
+import { sortItems } from '../rows/rows.js';
+import { featureOn } from '../shared/features.js';
 import { hitRow, taskHitRow } from './hits.js';
 import { KINDS, foldParts, hintText, hitWord, placeholderText } from './text.js';
 import { tierHeading, tierOf } from './tiers.js';

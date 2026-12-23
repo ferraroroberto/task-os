@@ -5,7 +5,7 @@
 
 'use strict';
 
-import { featureOn } from '../features.js';
+import { featureOn } from '../shared/features.js';
 import { JOURNAL_HASH } from './journal.js';
 import { PREP_HASH } from './prep.js';
 

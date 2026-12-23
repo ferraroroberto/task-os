@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { api, qs } from '../../api.js';
+import { api, qs } from '../shared/api.js';
 
 //: The per-device person key the first Time tab stored; ignored since sign-in names the person, and removed on the first read.
 const STALE_PERSON_KEY = 'task-os.time.person';

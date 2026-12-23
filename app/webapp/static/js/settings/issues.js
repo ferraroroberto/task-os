@@ -2,7 +2,7 @@
 
 'use strict';
 
-import { codeEl, fmtTsShort, statusPart } from '../../format.js';
+import { codeEl, fmtTsShort, statusPart } from '../shared/format.js';
 import { setWord } from './words.js';
 
 /** The Settings row's half of the issue-provider status; the sync call

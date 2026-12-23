@@ -19,7 +19,7 @@ from pathlib import Path
 
 from tests.fixtures.node_js import call_js, requires_node
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "filters.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "filters" / "filters.js"
 
 # Reads [[fn, arg, arg2], …] on stdin and prints each result as one JSON array.
 _RUNNER = """

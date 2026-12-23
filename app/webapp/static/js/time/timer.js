@@ -3,11 +3,11 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { askSwitch, openEntryEditor } from '../../time-dialogs.js';
-import { fmtMinutes } from '../../time-format.js';
-import { toast } from '../../toast.js';
-import { holdBusy, releaseBusy } from '../busy.js';
+import { api } from '../shared/api.js';
+import { askSwitch, openEntryEditor } from './time-dialogs.js';
+import { fmtMinutes } from './time-format.js';
+import { toast } from '../ui/toast.js';
+import { holdBusy, releaseBusy } from '../shared/busy.js';
 import { nameOf, refreshLive, refreshRecent, timerOf } from './data.js';
 import { renderGlance, renderStart, renderTimer } from './log.js';
 

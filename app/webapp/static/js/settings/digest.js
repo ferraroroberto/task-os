@@ -9,8 +9,8 @@
 'use strict';
 
 import { setSwitch, switchEl } from '../../_vendored/switch/switch.js';
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);

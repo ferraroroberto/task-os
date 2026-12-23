@@ -6,7 +6,7 @@
 
 'use strict';
 
-import { paintBoardTriage } from '../../board.js';
+import { paintBoardTriage } from '../board/board.js';
 
 /** tab → the render call that draws its pane. */
 const RENDERS = { today: 'renderTodayPane', board: 'renderBoardPane' };

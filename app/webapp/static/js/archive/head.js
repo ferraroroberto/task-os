@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { fmtTsShort, modelName, pct, statusPart } from '../../format.js';
+import { fmtTsShort, modelName, pct, statusPart } from '../shared/format.js';
 import { runIsLive, runTone } from './state.js';
 import { counts, outcomes } from './text.js';
 

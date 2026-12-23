@@ -2,8 +2,8 @@
 
 'use strict';
 
-import { takeExplorerFolder } from '../../folderpick.js';
-import { closeOnBackdrop } from '../../modal.js';
+import { takeExplorerFolder } from './folderpick.js';
+import { closeOnBackdrop } from '../ui/modal.js';
 import { setPicker } from './folder.js';
 import { resetForm } from './form.js';
 import { parseNow } from './preview.js';

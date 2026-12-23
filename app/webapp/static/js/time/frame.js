@@ -4,8 +4,8 @@
 'use strict';
 
 import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
-import { fmtMinutes } from '../../time-format.js';
-import { createPoll } from '../poll.js';
+import { fmtMinutes } from './time-format.js';
+import { createPoll } from '../shared/poll.js';
 import { loadMeta, refreshLive, refreshRecent, timerOf } from './data.js';
 import { loadHistory } from './history.js';
 import { buildLog, renderGlance, renderTimer, tick, timerSignature } from './log.js';

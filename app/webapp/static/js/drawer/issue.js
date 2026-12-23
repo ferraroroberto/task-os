@@ -3,10 +3,10 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { fmtTs, issueChip, providerIcon, toneChip } from '../../format.js';
-import { toast } from '../../toast.js';
+import { fmtTs, issueChip, providerIcon, toneChip } from '../shared/format.js';
+import { toast } from '../ui/toast.js';
 import { formButton, section } from './dom.js';
 
 /** The "Sync now" tool in the section title; off while no provider is configured. */

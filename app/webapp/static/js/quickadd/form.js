@@ -4,9 +4,9 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { resolveFolderRef } from '../../folderpick.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { resolveFolderRef } from './folderpick.js';
+import { toast } from '../ui/toast.js';
 import { setPicker } from './folder.js';
 import { placementBody } from './placement.js';
 import { renderChips, showDate } from './preview.js';

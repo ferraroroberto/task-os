@@ -3,9 +3,9 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { confirmDialog } from '../../confirm.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { toast } from '../ui/toast.js';
 
 /** Delete the open task. The dialog names the task, the subtree that goes
  *  with it, and — for a synced coding task whose issue is still open — that

@@ -4,7 +4,7 @@
 
 'use strict';
 
-import { addDays, todayISO } from '../../format.js';
+import { addDays, todayISO } from '../shared/format.js';
 
 /** `updated` window → the ISO date the list API's `updated_since` takes. */
 export function updatedSince(window, now) {

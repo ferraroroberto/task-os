@@ -8,7 +8,7 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import {
   CLI, activeLauncher, conversationSettings, launcherBase, launcherFor,
   loadConversationSettings, setConversationSettings,

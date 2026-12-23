@@ -3,11 +3,11 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { aiChip, chipFor, showFolderPick } from '../../format.js';
-import { foldNote } from '../../folderpick.js';
-import { toast } from '../../toast.js';
+import { aiChip, chipFor, showFolderPick } from '../shared/format.js';
+import { foldNote } from '../quickadd/folderpick.js';
+import { toast } from '../ui/toast.js';
 import { formButton, section } from './dom.js';
 
 /** The folder ref as its opener chip. An unresolvable ref keeps its warning

@@ -6,7 +6,7 @@
 'use strict';
 
 import { HEAD_MAX_PARTS } from '../../_vendored/home-head/home-head.js';
-import { codeEl } from '../../format.js';
+import { codeEl } from '../shared/format.js';
 
 //: How a hub client's reason starts when nobody can say where the hub is
 //: (src/settings/hub.py `HUB_UNKNOWN`): such a row reads unknown.

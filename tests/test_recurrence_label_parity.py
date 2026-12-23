@@ -19,7 +19,7 @@ from src.core.dates import (
 )
 from tests.fixtures.node_js import CALL_RUNNER, call_js, requires_node
 
-MODULE = Path(__file__).resolve().parents[1] / "app" / "webapp" / "static" / "recurrence.js"
+MODULE = Path(__file__).resolve().parents[1] / "app" / "webapp" / "static" / "js" / "quickadd" / "recurrence.js"
 
 pytestmark = requires_node
 

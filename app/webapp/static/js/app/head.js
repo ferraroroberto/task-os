@@ -5,9 +5,9 @@
 'use strict';
 
 import { HEAD_MAX_PARTS } from '../../_vendored/home-head/home-head.js';
-import { boardHeadParts } from '../../board.js';
-import { statusCoverage } from '../../filters.js';
-import { todayHeadParts } from '../../today.js';
+import { boardHeadParts } from '../board/board.js';
+import { statusCoverage } from '../filters/filters.js';
+import { todayHeadParts } from '../today/today.js';
 
 // What a typed query covers while the status pill is untouched: the to-do tasks.
 const RESTING_COVERAGE = 'todo';

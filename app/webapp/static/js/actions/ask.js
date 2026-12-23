@@ -7,8 +7,8 @@
 
 'use strict';
 
-import { openLabelPicker } from '../../labelpick.js';
-import { openDatePicker } from '../../snooze.js';
+import { openLabelPicker } from '../quickadd/labelpick.js';
+import { openDatePicker } from '../ui/snooze.js';
 
 /**
  * @param {object} action                  an ACTIONS entry with a `menu`

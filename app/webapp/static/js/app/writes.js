@@ -6,12 +6,12 @@
 
 'use strict';
 
-import { actionById, failedOf, failureText } from '../../actions.js';
-import { api } from '../../api.js';
+import { actionById, failedOf, failureText } from '../actions/actions.js';
+import { api } from '../shared/api.js';
 import { askActionArg } from '../actions/ask.js';
-import { confirmDialog } from '../../confirm.js';
-import * as selection from '../../selection.js';
-import { toast } from '../../toast.js';
+import { confirmDialog } from '../ui/confirm.js';
+import * as selection from '../rows/selection.js';
+import { toast } from '../ui/toast.js';
 import { Status } from '../tasks/status.js';
 
 export async function triageInbox(app) {

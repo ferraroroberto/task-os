@@ -9,8 +9,8 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { confirmDialog } from '../../confirm.js';
-import { toast } from '../../toast.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { toast } from '../ui/toast.js';
 import { columnTasks, dot, el, noteBox, taskMeta, textButton } from './parts.js';
 
 function steps(ctx) {

@@ -18,7 +18,7 @@ between them is the shipped code.** Two things are stood in for:
     blanks both ``voice`` endpoints for exactly that reason;
   * the microphone — an init script hands ``getUserMedia`` a **real**
     ``MediaStream``, synthesised by Web Audio from a tone. Real is the point:
-    ``static/voice.js`` taps the stream through an AudioWorklet, so a faked
+    ``static/js/voice/voice.js`` taps the stream through an AudioWorklet, so a faked
     stream object would test nothing.
 
 Everything else runs for real: the toggle, the worklet capture, the rolling

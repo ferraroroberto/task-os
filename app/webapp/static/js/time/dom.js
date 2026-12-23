@@ -3,7 +3,7 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { initialOf } from '../../time-format.js';
+import { initialOf } from './time-format.js';
 
 export function el(tag, cls, text) {
   const e = document.createElement(tag);

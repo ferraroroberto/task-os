@@ -5,11 +5,11 @@
 
 'use strict';
 
-import { api, qs } from '../../api.js';
-import { addDays, todayISO } from '../../format.js';
+import { api, qs } from '../shared/api.js';
+import { addDays, todayISO } from '../shared/format.js';
 import { CLOSED_STATUSES, Status } from '../tasks/status.js';
-import { renderJournal } from '../../journal.js';
-import { toast } from '../../toast.js';
+import { renderJournal } from '../today/journal.js';
+import { toast } from '../ui/toast.js';
 
 // The journal's hash — `#journal`, or `#journal/task/<id>` with the drawer open on it.
 export const JOURNAL_HASH = /^#journal(\/|$)/;

@@ -1,4 +1,4 @@
-"""``js/poll.js`` — the one repeating read: single-flight, silent while hidden, one catch-up on return.
+"""``js/shared/poll.js`` — the one repeating read: single-flight, silent while hidden, one catch-up on return.
 
 Loaded bare under node with a fake clock and a fake ``document``, so each case
 counts reads exactly instead of timing them.
@@ -12,7 +12,7 @@ from tests.fixtures.node_js import call_js, requires_node
 
 pytestmark = requires_node
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "poll.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "shared" / "poll.js"
 
 # A fake timer list and a fake document; every step answers the read count and
 # the number of live interval timers so a case reads as the budget it spends.

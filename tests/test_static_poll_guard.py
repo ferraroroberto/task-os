@@ -164,7 +164,7 @@ def _is_guarded(poll_body: str, call_start: int) -> bool:
 
 def test_no_poll_unconditionally_rebuilds_a_live_input_field():
     offenders: list[str] = []
-    for path in sorted(STATIC_DIR.glob("*.js")):
+    for path in sorted(p for p in STATIC_DIR.rglob("*.js") if "_vendored" not in p.parts):
         src = path.read_text(encoding="utf-8")
         masked = _mask_non_code(src)
         functions = _function_bodies(src, masked)

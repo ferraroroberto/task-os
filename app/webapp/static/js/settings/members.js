@@ -21,10 +21,10 @@
 
 import { icon } from '../../_vendored/icons/icons.js';
 import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
-import { api } from '../../api.js';
-import { confirmDialog } from '../../confirm.js';
-import { pickOption, promptText } from '../../time-dialogs.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { pickOption, promptText } from '../time/time-dialogs.js';
+import { toast } from '../ui/toast.js';
 import { mountNames } from './names.js';
 
 const HISTORY_NOTE = 'Comments and activity already written keep the name they were written with.';

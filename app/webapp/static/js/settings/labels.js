@@ -20,10 +20,10 @@
 
 import { icon } from '../../_vendored/icons/icons.js';
 import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
-import { api } from '../../api.js';
-import { confirmDialog } from '../../confirm.js';
-import { modalCard, onceClosed } from '../../modal.js';
-import { promptText } from '../../time-dialogs.js';
+import { api } from '../shared/api.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { modalCard, onceClosed } from '../ui/modal.js';
+import { promptText } from '../time/time-dialogs.js';
 import { showToast } from '../../_vendored/toast/toast.js';
 import { labelDot } from '../labels/chip.js';
 import { el } from '../time/dom.js';

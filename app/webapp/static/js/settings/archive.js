@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { codeEl, pct } from '../../format.js';
+import { codeEl, pct } from '../shared/format.js';
 import { runFailed } from '../archive/state.js';
 import { setWord } from './words.js';
 

@@ -5,8 +5,8 @@
 
 'use strict';
 
-import { escapeHtml, folderChip } from '../../format.js';
-import { taskRow } from '../../rows.js';
+import { escapeHtml, folderChip } from '../shared/format.js';
+import { taskRow } from '../rows/rows.js';
 import { opensTask } from '../tasks/openrow.js';
 import { markHtml } from './text.js';
 

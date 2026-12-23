@@ -3,8 +3,8 @@
 
 'use strict';
 
-import { collapsibleCard } from '../../collapsible.js';
-import { isDeferred, relDue } from '../../format.js';
+import { collapsibleCard } from '../ui/collapsible.js';
+import { isDeferred, relDue } from '../shared/format.js';
 import { dateField, textField } from './fields.js';
 import { renderIssuePanel } from './issue.js';
 import { blockedBySection, childrenSection } from './relations.js';

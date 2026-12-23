@@ -5,8 +5,8 @@
 
 import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { fmtDay, todayISO } from '../../format.js';
-import { dayLabel } from '../../journal.js';
+import { fmtDay, todayISO } from '../shared/format.js';
+import { dayLabel } from '../today/journal.js';
 import { opensTask } from '../tasks/openrow.js';
 import { KINDS, changeText, timeOf } from './text.js';
 

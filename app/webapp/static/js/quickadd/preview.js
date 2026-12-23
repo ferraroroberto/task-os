@@ -4,9 +4,9 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { relDue } from '../../format.js';
+import { relDue } from '../shared/format.js';
 import { labelChip } from '../labels/chip.js';
 import * as labelStore from '../labels/store.js';
 

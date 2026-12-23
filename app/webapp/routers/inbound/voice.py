@@ -25,7 +25,7 @@ app ever waits on, and it must not be waited on *by the event loop*.
 The body **is** the recording — no multipart, so the app needs no
 ``python-multipart`` and the browser posts its blob with one ``fetch``. The
 ``Content-Type`` header is the clip's own type and rides along to whisper
-unchanged; ``static/voice.js`` always sends 16 kHz mono PCM WAV, which is the
+unchanged; ``static/js/voice/voice.js`` always sends 16 kHz mono PCM WAV, which is the
 only thing whisper.cpp's server decodes (see ``src/capture/voice.py``).
 
 The parse is folded in on purpose: the transcript's whole point is to become

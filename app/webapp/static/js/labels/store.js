@@ -10,7 +10,7 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 
 let items = [];       // [{id, name, colour, position, open, closed}] in the owner's order
 let colours = [];     // the palette's hue names, in menu order

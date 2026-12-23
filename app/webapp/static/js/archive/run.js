@@ -3,10 +3,10 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
-import { holdBusy, releaseBusy } from '../busy.js';
-import { createPoll } from '../poll.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
+import { holdBusy, releaseBusy } from '../shared/busy.js';
+import { createPoll } from '../shared/poll.js';
 import { renderPicker } from './head.js';
 import { loadRuns, refresh, refreshStatus } from './load.js';
 import { renderReport } from './report.js';

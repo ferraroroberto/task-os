@@ -4,7 +4,7 @@
 'use strict';
 
 import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
-import { fmtTsShort } from '../../format.js';
+import { fmtTsShort } from '../shared/format.js';
 import { verbButton } from './actions.js';
 import {
   confidenceEl, destinationEl, filesEl, reasonEl, stateChip, subjectCellEl, subjectEl,

@@ -11,9 +11,9 @@
 'use strict';
 
 import { setSwitch, switchEl } from '../../_vendored/switch/switch.js';
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
-import { featureOn, setFeaturesOff } from '../features.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
+import { featureOn, setFeaturesOff } from '../shared/features.js';
 
 //: The Settings rows each block owns, by their `data-settings-sheet` key.
 const SHEET_OWNER = {

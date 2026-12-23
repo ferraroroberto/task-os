@@ -5,7 +5,7 @@
 
 'use strict';
 
-import { featureOn } from '../features.js';
+import { featureOn } from '../shared/features.js';
 
 /** Look up the sheet sections, wire the rows and the close buttons, and hand
  *  back the show / hide the bootstrap calls. */

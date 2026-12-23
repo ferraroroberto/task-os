@@ -3,9 +3,9 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { confirmDialog } from '../../confirm.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { toast } from '../ui/toast.js';
 import { runAction } from './actions.js';
 import { renderHead, renderRecent } from './head.js';
 import { loadRun } from './load.js';

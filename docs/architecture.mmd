@@ -213,7 +213,7 @@ ${LINE}
   capturer --> capture
   voice_connector -->|"loopback = owner"| capabilitiesr
   capabilitiesr --> repo
-  pwa -->|"static/voice.js: click-toggle mic → 16 kHz mono WAV → POST<br/>(re-posts the growing take every partial_interval_seconds)"| voicer
+  pwa -->|"static/js/voice/voice.js: click-toggle mic → 16 kHz mono WAV → POST<br/>(re-posts the growing take every partial_interval_seconds)"| voicer
   voicer --> voice
   voicer --> enrich
   air --> ai
@@ -238,7 +238,7 @@ ${LINE}
   calendar -->|"GET, bounded (pooled_http)"| icsfeed
   cli -->|"voice reachability (app down)"| voice
   mirrorr -->|"status()"| capture
-  pwa -->|"static/archive.js: run · read the run · accept / move / revert / retry per mail (#159, #174)"| archiver
+  pwa -->|"static/js/archive/archive.js: run · read the run · accept / move / revert / retry per mail (#159, #174)"| archiver
   llm -->|"curl / scripts — the same routes the tab uses"| archiver
   archiver --> archive
   archiver -->|"get_run · list_runs · list_items (read-only)"| astore

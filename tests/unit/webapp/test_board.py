@@ -22,7 +22,7 @@ import pytest
 
 from src.no_window import NO_WINDOW
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "board.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "board" / "board.js"
 NODE = shutil.which("node")
 
 # Reads [[fn, arg, arg2], …] on stdin and prints each result as one JSON array.

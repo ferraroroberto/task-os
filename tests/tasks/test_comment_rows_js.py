@@ -10,7 +10,7 @@ from pathlib import Path
 
 from tests.fixtures.node_js import CALL_RUNNER, call_js, requires_node
 
-MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "format.js"
+MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "js" / "shared" / "format.js"
 
 pytestmark = requires_node
 
