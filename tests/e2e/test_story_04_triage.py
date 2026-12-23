@@ -93,7 +93,6 @@ from tests.e2e._triage_steps import (
     _filtered_board,
     _open_drawer_with_activity,
     _open_multi_pick,
-    walk_only_open_tab_drawn,
     _parent_move_remove_and_cycle,
     _phone_status_pick,
     _quick_add_create,
@@ -105,6 +104,7 @@ from tests.e2e._triage_steps import (
     tap_with_ctrl_down,
     walk_copy_link,
     walk_old_comment_dates,
+    walk_only_open_tab_drawn,
     walk_phone_clear_all,
 )
 from tests.e2e._ui import (
