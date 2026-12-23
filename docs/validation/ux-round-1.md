@@ -19,4 +19,4 @@ Result: **verified** — full e2e 14/14 green (`scripts/verify-before-ship.ps1`,
 
 Found along the way: the seed's pinned default anchor rotted the suite one day after 2026-08-17 — fixed first, separately (issue #29, PR #30), so this round's gate ran against a green `main`.
 
-Not verified: the same walk on the real iPhone over the tailnet (owner-only — the standing item in [validation.md](../validation.md)'s owner checklist).
+Not verified: the same walk on the real iPhone over the tailnet (owner-only — the standing item in [validation.md](../operations/validation.md)'s owner checklist).

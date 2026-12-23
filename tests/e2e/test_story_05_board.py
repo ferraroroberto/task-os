@@ -42,7 +42,7 @@ one-column scroll-snap carousel — with the geometry checks:
 § #81 (multi-select, folded into this story rather than a 15th e2e test, the
 way #77 rides inside story 09): Select mode across Board and Today over ONE
 selection store, the bulk status / due actions, and the partial-failure
-report. Story 12 in ``docs/validation.md`` points here.
+report. Story 12 in ``docs/operations/validation.md`` points here.
 
 § #476 (an owner per task, same reason): the bulk bar's Set owner… hands a
 selection to the second member in one pick, and the drawer's Owner — in the

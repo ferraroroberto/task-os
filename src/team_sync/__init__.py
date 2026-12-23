@@ -2,7 +2,7 @@
 
 Each copy keeps its own database. The shared folder holds, per copy, a queue of
 change batches that never change once written; no file there is ever written by two
-copies. ``docs/team-sync.md`` has the design.
+copies. ``docs/integrations/team-sync.md`` has the design.
 
 Nothing here is imported while the ``team_sync`` block is off
 (``app/webapp/team_sync.py`` is the one door).

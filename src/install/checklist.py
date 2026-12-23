@@ -76,7 +76,7 @@ def sample_values_kept(root: Path, data: dict[str, Any]) -> Check:
     if not same:
         return Check(item, "ok")
     return Check(item, "unknown", "still the sample's values, right for this PC? " + ", ".join(same)
-                 + " (docs/setup-and-migration.md)")
+                 + " (docs/operations/setup-and-migration.md)")
 
 
 def _tray_helper() -> Path:
@@ -160,7 +160,7 @@ def check_certificate(root: Path) -> Check:
     item = "HTTPS certificate (phone access)"
     if cert_paths(project_root=root):
         return Check(item, "ok")
-    return Check(item, "missing", "optional, for the phone: scripts/gen_tailscale_cert.py (docs/access.md)")
+    return Check(item, "missing", "optional, for the phone: scripts/gen_tailscale_cert.py (docs/reference/access.md)")
 
 
 def _password_status() -> int:

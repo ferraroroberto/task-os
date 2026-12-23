@@ -45,7 +45,7 @@
 
 **Proof.** With the pane nudged 28 px back once, five frames after it first reaches the end (a scratch run, not a suite member): the shipped pattern captured `scrollTop 483` and produced a file differing from the calm one by **142089 px, worst channel delta 224** — the reported flake, to within 0.8 %. The same nudge through `scroll_to_bottom()` captured `scrollTop 511`, at the end, and its file was indistinguishable from the calm one. With no nudge, the two patterns produce byte-identical files.
 
-**Result — 2026-09-09: verified.** All four drawer captures in this story now go through `tests/e2e/conftest.py`'s `scroll_to_bottom()` (settle → scroll → settle → accept only at the end with an unmoved height, else scroll again), and `docs/validation.md`'s capture rules carry it as rule 3. `scripts/shot_determinism` came back `0 moved` on three consecutive invocations.
+**Result — 2026-09-09: verified.** All four drawer captures in this story now go through `tests/e2e/conftest.py`'s `scroll_to_bottom()` (settle → scroll → settle → accept only at the end with an unmoved height, else scroll again), and `docs/operations/validation.md`'s capture rules carry it as rule 3. `scripts/shot_determinism` came back `0 moved` on three consecutive invocations.
 
 **2026-10-05 (#350):** the Table view (grid and Tree) was removed. Step 3 files the task with the drawer's Move to instead of the Tree's drag.
 

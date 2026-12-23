@@ -2,7 +2,7 @@
 
 One file per view. Seeded from the repo's committed inventories, never hand-written: the e2e suite's `surface()` names first, then `[[design.review.extra_steps]]`, then the `## UX surface` key views in `CLAUDE.md`. Regenerate with project-scaffolding's `scripts/gen_verify_skill.py`; add traps to a view's `## Gotchas`, the only hand-written part.
 
-The step-by-step user stories this map sits beside, with their screenshots, test names and results, are in [`docs/validation.md`](../../../../docs/validation.md). It is linked by hand: the generator does not parse it.
+The step-by-step user stories this map sits beside, with their screenshots, test names and results, are in [`docs/operations/validation.md`](../../../../docs/operations/validation.md). It is linked by hand: the generator does not parse it.
 
 <!-- gen:begin index -->
 | Feature | Sub-features | Driving nodes | Seeded from |

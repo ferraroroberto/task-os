@@ -17,4 +17,4 @@ A coding task's card now names its issue on the context line (the launcher's `re
 
 Result: **verified** — full e2e green (14 tests, ≤ 15 budget), screenshots above read back and compared against the reference before shipping. Row heights measured before → after: phone 95–120px → 67–75px, desktop 78–103px → 59–75px; `.board-col` radius 16px → 0. Date: 2026-08-19.
 
-Not verified: the same walk on the real iPhone over the tailnet (owner-only — the standing item in [validation.md](../validation.md)'s owner checklist).
+Not verified: the same walk on the real iPhone over the tailnet (owner-only — the standing item in [validation.md](../operations/validation.md)'s owner checklist).

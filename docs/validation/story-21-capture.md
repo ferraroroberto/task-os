@@ -27,7 +27,7 @@
 
 ## Result
 
-*(filled in at ship time — see the row in `docs/validation.md`.)*
+*(filled in at ship time — see the row in `docs/operations/validation.md`.)*
 
 ## What this story does **not** cover
 

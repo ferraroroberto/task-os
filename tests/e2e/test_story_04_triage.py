@@ -35,7 +35,7 @@ the Board explicitly.
 **Story 13 — start date + snooze (#87)** rides in this file too, as
 ``_walk_starts_and_snooze`` at the end of the desktop leg plus the phone
 assertions in the phone leg. It is a story of its own in
-``docs/validation.md``, not a new test: the e2e suite is capped at 15 tests
+``docs/operations/validation.md``, not a new test: the e2e suite is capped at 15 tests
 (CLAUDE.md) and already held 14, and this story walks the same surface —
 the filter sheet, the quick-add dialog, a Today row, the drawer. Its shots:
 

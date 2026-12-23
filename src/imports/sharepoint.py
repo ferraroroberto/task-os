@@ -4,7 +4,7 @@
     python -m src.imports.sharepoint --from-json dump.json --mapping config/sharepoint-mapping.json [--db data/tasks.db]
 
 Reads the JSON dump the owner takes from a signed-in browser (SharePoint's REST
-API, no token needed here — ``docs/sharepoint-import.md`` has the console
+API, no token needed here — ``docs/integrations/sharepoint-import.md`` has the console
 script), maps it onto the task-os schema and writes it through
 ``src.tasks_repo``, the same domain layer the API and CLI use. Nothing is
 fetched over the network: the dump is the only input.
@@ -474,7 +474,7 @@ def render_report(summary: dict[str, Any], plan: Counter[str], *, dry_run: bool,
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="import_sharepoint", description=__doc__.split("\n\n")[0])
-    p.add_argument("--from-json", type=Path, required=True, help="the browser export (see docs/sharepoint-import.md)")
+    p.add_argument("--from-json", type=Path, required=True, help="the browser export (see docs/integrations/sharepoint-import.md)")
     p.add_argument("--mapping", type=Path, default=None, help="column / value mapping file (config/sharepoint-mapping.json)")
     p.add_argument("--dry-run", action="store_true", help="map + report; write nothing")
     p.add_argument("--db", type=Path, default=None, help="SQLite file (default: the app's data/tasks.db / TASKOS_DB_PATH)")

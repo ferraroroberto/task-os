@@ -2,7 +2,7 @@
 
 **Issue:** #668. **Tests:** `tests/unit/imports/test_import_sharepoint.py` (the synthetic dump `tests/fixtures/sharepoint_export.json` mapped and written; comment order with each reply after its parent; an append column read as one comment per version, by prefix, by suffix and rewritten; links from text and attachments without repeats; owner and unknown-member handling; a re-run changes nothing, byte for byte; a changed source updates only what changed; `--dry-run` writes nothing, not even the file; a missing dump exits 1; `sharepoint` accepted as a comment origin; the v20 → v21 rebuild keeps comments, their search, the unique key and the check), plus the bumped `tests/test_schema.py` (`schema_version` 21). No browser suite leg: the step adds no UI of its own, and the e2e suite is already over its target. The on-screen proof is the terminal transcript and a drawer read below, against a disposable instance.
 
-**Real data stayed out.** No SharePoint list was read, fetched or imported at any point; the browser export script in `docs/sharepoint-import.md` was **not run** against a site. Every figure below comes from the synthetic dump. A first import of the owner's real list is the owner's check.
+**Real data stayed out.** No SharePoint list was read, fetched or imported at any point; the browser export script in `docs/integrations/sharepoint-import.md` was **not run** against a site. Every figure below comes from the synthetic dump. A first import of the owner's real list is the owner's check.
 
 **Steps → expected**
 

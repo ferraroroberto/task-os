@@ -23,7 +23,7 @@ The text input is now built **once** and only its value is synced (skipped while
 
 - Screenshots above: captured in a headed Chrome (desktop) and WebKit (phone) walk on the seeded disposable instance, read back one by one; no page errors in either leg.
 - `scripts\verify-before-ship.ps1` green: byte-compile · ruff · 269 unit · e2e full tier, 14 tests. The stories carry the new DOM: story 04 opens the dialog from the Table's `+` and adds through it, story 05 types in the Planner strip with the card provably still collapsed and opens/discards the dialog, story 07 adds from Today on the phone and checks the strip's two controls for the 44 px floor and non-overlap.
-- Not verified here: the same walk on the real phone over the tailnet (owner-only — the standing item in [validation.md](../validation.md)'s owner checklist).
+- Not verified here: the same walk on the real phone over the tailnet (owner-only — the standing item in [validation.md](../operations/validation.md)'s owner checklist).
 
 ## Round 2 (owner feedback on the walk)
 
