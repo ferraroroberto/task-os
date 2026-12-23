@@ -6,6 +6,8 @@
 
 'use strict';
 
+import { paintBoardTriage } from '../../board.js';
+
 /** tab → the render call that draws its pane. */
 const RENDERS = { today: 'renderTodayPane', board: 'renderBoardPane' };
 /** The tabs whose pane is behind the state. */
@@ -34,6 +36,7 @@ export function forgetStalePanes() {
 export function statusArrived(app) {
   if (!app.state.total) return;
   if (Object.keys(app.state.aiSuggestions).length) { app.renderBoardPane(); return; }
-  if (app.board) app.board.paintAI({ ai: app.state.ai, triaging: app.state.triaging });
+  // no counts yet = the Planner was never drawn; its first draw paints the button
+  if (app.state.boardCounts) paintBoardTriage(app.board, app.state, app.state.boardCounts.inbox);
   app.renderHeadStatus();
 }
