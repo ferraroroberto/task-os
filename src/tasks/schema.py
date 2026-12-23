@@ -9,6 +9,7 @@ in one module. Part of the ``src.tasks`` package, whose docstring holds the rule
 
 from __future__ import annotations
 
+import json
 import logging
 import sqlite3
 from collections.abc import Callable, Sequence
@@ -480,6 +481,7 @@ def _summaries(conn: sqlite3.Connection, rows: list[dict[str, Any]]) -> list[dic
     if not rows:
         return []
     pre = _summary_lookups(conn, [int(r["id"]) for r in rows])
+    pre["folder_checks"] = folder_marks(conn, [str(r["folder_ref"]) for r in rows if r.get("folder_ref")])
     person_ids = sorted({int(r["person_id"]) for r in rows if r.get("person_id") is not None})
     people: dict[int, dict[str, Any]] = {}
     if person_ids:
@@ -491,6 +493,26 @@ def _summaries(conn: sqlite3.Connection, rows: list[dict[str, Any]]) -> list[dic
             ).fetchall()
         }
     return [_summary_from(row, pre, people) for row in rows]
+
+
+def folder_marks(conn: sqlite3.Connection, refs: list[str]) -> dict[str, dict[str, Any]]:
+    """``ref → mark`` for the given folder refs folder-explorer could not follow to one
+    folder (``folder_checks``, v26): ``{answer, candidates, nearest_ref, checked_at}``."""
+    wanted = sorted({r for r in refs if r})
+    if not wanted:
+        return {}
+    marks = ", ".join("?" * len(wanted))
+    out: dict[str, dict[str, Any]] = {}
+    for r in conn.execute(
+        f"SELECT ref, answer, candidates, nearest_ref, checked_at FROM folder_checks WHERE ref IN ({marks})", wanted,
+    ).fetchall():
+        try:
+            candidates = json.loads(r[2]) if r[2] else []
+        except ValueError:
+            logger.warning("⚠️ folder check: a mark's candidates are unreadable, shown as none")
+            candidates = []
+        out[str(r[0])] = {"answer": r[1], "candidates": candidates, "nearest_ref": r[3], "checked_at": r[4]}
+    return out
 
 
 def _summary_from(
@@ -510,6 +532,8 @@ def _summary_from(
     ref = row.get("folder_ref")
     out["folder_resolved"] = None
     out["folder_url"] = None
+    # The "moved, pick" mark of the task's folder, or None: what a click on its chip offers.
+    out["folder_check"] = pre.get("folder_checks", {}).get(str(ref)) if ref else None
     if ref:
         if _folder_resolver is not None:
             try:

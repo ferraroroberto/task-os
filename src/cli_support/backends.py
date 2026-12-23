@@ -60,6 +60,10 @@ _LONG_TIMEOUT_SECONDS = 45.0
 #: Paths that get `_LONG_TIMEOUT_SECONDS` instead of the default.
 _LONG_TIMEOUT_PATHS = frozenset({"/api/ai/triage", "/api/issues/sync"})
 
+#: ``/api/folders/check`` asks folder-explorer once per stored folder ref, each bounded by
+#: ``src.folders.heal.HEAL_TIMEOUT_S``: a nightly run over a few hundred refs needs minutes.
+_CHECK_TIMEOUT_SECONDS = 900.0
+
 
 def _tls_context(base: str) -> ssl.SSLContext | None:
     """HTTPS to loopback skips certificate verification (hostname included): the served leaf names the
@@ -88,6 +92,8 @@ def _urllib_transport(base: str, actor: str | None) -> Transport:
         if actor:
             req.add_header("X-Actor", actor)
         timeout = _LONG_TIMEOUT_SECONDS if path in _LONG_TIMEOUT_PATHS else _DEFAULT_TIMEOUT_SECONDS
+        if path == "/api/folders/check":
+            timeout = _CHECK_TIMEOUT_SECONDS
         try:
             # security-exempt: `base` is the operator's own --server / TASKOS_URL or this install's loopback port, typed on this PC; no request names it
             with urllib.request.urlopen(req, timeout=timeout, context=tls) as res:
@@ -233,6 +239,9 @@ class HttpBackend:
 
     def folders_search(self, q: str) -> dict[str, Any]:
         return self._call("GET", "/api/folders/search?" + urllib.parse.urlencode({"q": q}))
+
+    def folders_check(self, notify: bool) -> dict[str, Any]:
+        return self._call("POST", "/api/folders/check", {"notify": notify})
 
     def triage(self) -> list[dict[str, Any]]:
         return self._call("POST", "/api/ai/triage", {})["items"]
@@ -545,3 +554,14 @@ class LocalBackend:
             raise CliError(f"folder-explorer is {exc.state}: {exc.reason}", code="folders_unavailable") from exc
         items = [folder_item(r, config.placeholders) for r in body.get("results") or []]
         return {"q": q, "items": items, "count": len(items)}
+
+    def folders_check(self, notify: bool) -> dict[str, Any]:
+        from src.folders import heal
+        from src.search.folder_explorer import FolderExplorerClient
+        from src.web.login_guard import notifier_for
+
+        config = load_config()
+        client = FolderExplorerClient(config.search.folder_explorer_url, timeout_s=heal.HEAL_TIMEOUT_S)
+        summary = self._wrap(heal.check_all, client, config.placeholders)
+        summary["posted"] = heal.post_summary(summary, notifier_for(config.alerts)) if notify else "skipped"
+        return summary

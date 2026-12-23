@@ -146,6 +146,14 @@ class FolderExplorerClient:
         """``GET /api/v1/search/emails``; the body when ``ok``, else :class:`Unavailable`."""
         return self._get("/api/v1/search/emails", {"q": q, "limit": limit})
 
+    def resolve_folder(self, path: str) -> dict[str, Any]:
+        """``GET /api/v1/folders/resolve`` — where the folder once at ``path`` is now; the body when ``ok``.
+
+        ``answer`` is ``found`` · ``moved`` · ``candidates`` · ``gone``; a path outside every
+        scanned root is ``not-configured`` and a disk that cannot say is ``failed``, both raised.
+        """
+        return self._get("/api/v1/folders/resolve", {"path": path})
+
     def flagged(self, limit: int, offset: int = 0) -> dict[str, Any]:
         """``GET /api/v1/mail/flagged`` — one page of flagged mail, oldest first; the body when ``ok``."""
         return self._get("/api/v1/mail/flagged", {"limit": limit, "offset": offset})

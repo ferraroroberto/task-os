@@ -415,9 +415,62 @@ export function folderChip(ref, opts) {
   if (info.resolved) el.dataset.resolved = info.resolved;
   el.addEventListener('click', function (ev) {
     ev.stopPropagation();          // never also opens the row's drawer
+    if (o.onTap) { ev.preventDefault(); o.onTap(el); return; }
     openFolderInfo(info, el, ev);
   });
   return el;
+}
+
+/**
+ * The pick a "moved, pick" chip offers (`check` is the payload's `folder_check`):
+ * one button per candidate folder-explorer named, and the nearest folder that
+ * still exists. `onPick(ref)` re-points the link; a candidate is never chosen here.
+ * @param {HTMLElement} anchor
+ * @param {{answer: string, candidates: Array<{ref: string, path: string, name: string}>, nearest_ref: ?string}} check
+ * @param {function(string): void} onPick
+ */
+export function showFolderPick(anchor, check, onPick) {
+  const el = popEl();
+  el.innerHTML = '';
+  el.dataset.mode = 'pick';
+  const title = document.createElement('p');
+  title.className = 'folder-pop-title';
+  title.textContent = 'This folder was moved or renamed';
+  const said = document.createElement('p');
+  said.className = 'folder-pop-hint';
+  const candidates = check.candidates || [];
+  said.textContent = candidates.length
+    ? 'Pick its new folder — folder-explorer could not prove which one it is:'
+    : 'folder-explorer found no folder like it. Set the folder by hand under Edit the folder and links.';
+  el.append(title, said);
+  candidates.forEach(function (c) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.track = 'folder-pop.pick';
+    b.className = 'button-ghost folder-pop-candidate';
+    b.title = c.path || c.ref;
+    b.innerHTML = icon('folder');
+    const name = document.createElement('span');
+    name.textContent = c.name || shortFolderLabel(c.ref);
+    const where = document.createElement('span');
+    where.className = 'muted folder-pop-candidate-ref';
+    where.textContent = c.ref;
+    b.append(name, where);
+    b.addEventListener('click', function () { hideFolderPopover(); onPick(c.ref); });
+    el.appendChild(b);
+  });
+  const row = document.createElement('div');
+  row.className = 'folder-pop-actions';
+  if (check.nearest_ref) {
+    const near = document.createElement('a');
+    near.dataset.track = 'folder-pop.nearest';
+    near.className = 'button-surface';
+    near.href = openerHref(check.nearest_ref);
+    near.title = check.nearest_ref;
+    near.innerHTML = icon('folder') + ' Open the nearest folder';
+    row.appendChild(near);
+  }
+  placeFolderPopover(el, row, anchor);
 }
 
 /** Follow a link the way a tap on an `<a>` would — `taskos://` reaches the

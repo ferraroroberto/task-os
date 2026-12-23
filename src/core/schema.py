@@ -138,6 +138,11 @@ Version history:
     25 label_preps · prep_buckets · prep_items — a label's prep for a review
        (buckets, hand order, notes, covered ticks); one per label, cascading
        with it, never writing a task; per install, not synced (``src/tasks/prep.py``).
+    26 folder_checks(ref, answer, candidates, nearest_ref, checked_at)
+       — a stored folder ref folder-explorer could not follow to one folder:
+       the card asks its owner to pick (``src/tasks/folder_checks.py``). Keyed
+       on the ref, so a task folder and a folder link share one row; per
+       install, not synced.
 
 Contract (plan §04): a task with children is a project; ``coding`` ⇔ an
 ``issue_refs`` row exists (enforced in ``src/tasks_repo.py``); every due /
@@ -871,11 +876,25 @@ CREATE TABLE prep_items (
 CREATE INDEX idx_prep_items_bucket ON prep_items(bucket_id);
 """
 
+# A folder ref whose folder left its path and that folder-explorer could not
+# follow to exactly one new place (``candidates`` or ``gone``). The row is the
+# card's "moved, pick" mark; healing or re-pointing the ref drops it. No FK:
+# the ref lives in ``tasks.folder_ref`` and ``links.url`` alike.
+_V26 = """
+CREATE TABLE folder_checks (
+    ref         TEXT PRIMARY KEY CHECK (length(trim(ref)) > 0),
+    answer      TEXT NOT NULL CHECK (answer IN ('candidates', 'gone')),
+    candidates  TEXT NOT NULL DEFAULT '[]',
+    nearest_ref TEXT,
+    checked_at  TEXT NOT NULL
+);
+"""
+
 #: version → SQL script that upgrades from version - 1.
 MIGRATIONS: dict[int, str] = {
     1: _V1, 2: _V2, 3: _V3, 4: _V4, 5: _V5, 6: _V6, 7: _V7, 8: _V8, 9: _V9, 10: _V10, 11: _V11,
     12: _V12, 13: _V13, 14: _V14, 15: _V15, 16: _V16, 17: _V17, 18: _V18, 19: _V19,
-    20: _V20, 21: _V21, 22: _V22, 23: _V23, 24: _V24, 25: _V25,
+    20: _V20, 21: _V21, 22: _V22, 23: _V23, 24: _V24, 25: _V25, 26: _V26,
 }
 
 #: The version a freshly migrated database carries.

@@ -18,9 +18,19 @@
  *     TASKOS_OPENER_DRYRUN=1       prints open: / missing: / reveal: / refused: <path> and opens
  *                                  nothing (run it under cscript to capture the line)
  *     TASKOS_OPENER_ENV            overrides the opener.env location
+ *     TASKOS_OPENER_SERVER         the task-os address a missing folder is asked about
+ *                                  (else opener.env's taskos_server= line, else this
+ *                                  PC's task-os on loopback); "none" asks nobody
  *
- * Exit codes: 0 opened or revealed, 1 not on this PC, 2 no URL, 3 a quote in the
- * link, 4 unexpected error, 5 resume could not run, 6 refused.
+ * A folder that is not where its link says is asked about once: task-os asks
+ * folder-explorer where it went (POST /api/folders/heal). A proven move opens,
+ * and task-os has rewritten the link; an unproven one opens the nearest folder
+ * that still exists while the card asks for a pick. When task-os does not
+ * answer, the "not synced" notice says the move was not checked.
+ *
+ * Exit codes: 0 opened or revealed (a healed link too), 1 not on this PC (the
+ * nearest folder may have opened instead), 2 no URL, 3 a quote in the link,
+ * 4 unexpected error, 5 resume could not run, 6 refused.
  */
 var STARTED = new Date();
 var DOCS = '.pdf;.txt;.md;.rtf;.csv;.tsv;.log;.json;.doc;.docx;.xls;.xlsx;.ppt;.pptx;.odt;.ods;.odp;.vsdx;.msg;.eml;.png;.jpg;.jpeg;.gif;.bmp;.webp;.tif;.tiff;.heic;.mp3;.m4a;.wav;.mp4;.mov;.mkv;.webm;.zip';
@@ -121,11 +131,23 @@ function readEnvFile(path) {
   return plain;
 }
 
-function expand(ref, envFile) {
+/* opener.env's name=value lines, each as [line, name, value]. */
+function envLines(envFile) {
+  var out = [];
   var lines = readEnvFile(envFile).replace(/^\ufeff/, '').split(/\r?\n/);
   for (var i = 0; i < lines.length; i++) {
     var m = /^\s*([^#=][^=]*?)\s*=(.+)$/.exec(lines[i]);
-    if (!m) continue;
+    if (m) out.push(m);
+  }
+  return out;
+}
+
+function expand(ref, envFile) {
+  var lines = envLines(envFile);
+  for (var i = 0; i < lines.length; i++) {
+    var m = lines[i];
+    /* the opener's own setting, never a placeholder */
+    if (m[1].toLowerCase() === 'taskos_server') continue;
     var value = sh.ExpandEnvironmentStrings(m[2]);
     ref = replaceToken(ref, '{sharepoint:' + m[1] + '}', value);
     ref = replaceToken(ref, '{' + m[1] + '}', value);
@@ -170,6 +192,117 @@ function openFolder(path) {
   }
 }
 
+/* ---------------------------------------------------------------- healing
+ * The JScript engine has no JSON: the request body is written by hand and the
+ * answer's flat fields are read one by one, never evaluated. */
+// port-host-exempt: copied to %LOCALAPPDATA%, so no repo config to read; the fallback after TASKOS_OPENER_SERVER and opener.env
+var TASKOS_PORT = '8448';
+
+function jsonString(text) {
+  return '"' + text.replace(/[\\"\x00-\x1f\u007f-\uffff]/g, function (c) {
+    var hex = c.charCodeAt(0).toString(16);
+    return '\\u' + '0000'.substr(hex.length) + hex;
+  }) + '"';
+}
+
+/* One top-level string (or number) field of a JSON answer; '' when absent or null. */
+function field(body, name) {
+  var m = new RegExp('"' + name + '"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*"|null|-?\\d+)').exec(body);
+  if (!m || m[1] === 'null') return '';
+  if (m[1].charAt(0) !== '"') return m[1];
+  return m[1].slice(1, -1).replace(/\\(u[0-9a-fA-F]{4}|.)/g, function (_, e) {
+    if (e.length === 5) return String.fromCharCode(parseInt(e.substr(1), 16));
+    var plain = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' };
+    return plain[e] || e;
+  });
+}
+
+/* How many candidates the answer offers: each carries one "ref" key. */
+function candidateCount(body) {
+  var at = body.indexOf('"candidates"');
+  if (at < 0) return 0;
+  var end = body.indexOf(']', at);
+  return (body.substring(at, end < 0 ? body.length : end).match(/"ref"\s*:/g) || []).length;
+}
+
+function servers(envFile) {
+  var named = procEnv('TASKOS_OPENER_SERVER');
+  if (!named) {
+    var lines = envLines(envFile);
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i][1].toLowerCase() === 'taskos_server') named = lines[i][2];
+    }
+  }
+  if (named) return /^\s*none\s*$/i.test(named) ? [] : [named.replace(/[\s\/]+$/, '')];
+  return ['https://127.0.0.1:' + TASKOS_PORT, 'http://127.0.0.1:' + TASKOS_PORT];
+}
+
+/* POST /api/folders/heal at the first address that answers: its body, or '' when none did. */
+function askHeal(stored, envFile) {
+  var bases = servers(envFile);
+  for (var i = 0; i < bases.length; i++) {
+    try {
+      var x = new ActiveXObject('MSXML2.ServerXMLHTTP.6.0');
+      x.setTimeouts(2000, 2000, 5000, 12000);
+      x.open('POST', bases[i] + '/api/folders/heal', false);
+      /* the loopback certificate names the tailnet host, never 127.0.0.1 */
+      try { x.setOption(2, 13056); } catch (e) { /* plain http */ }
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.send('{"ref":' + jsonString(stored) + '}');
+      if (x.status === 200) return x.responseText;
+    } catch (e) { /* not there: the next address */ }
+  }
+  return '';
+}
+
+/* The deepest folder on the way to `path` that exists on this PC, or ''. */
+function nearestHere(path) {
+  var p = path;
+  while (p && !fso.FolderExists(p)) {
+    var up = fso.GetParentFolderName(p);
+    if (!up || up === p) return '';
+    p = up;
+  }
+  return p || '';
+}
+
+/* A missing folder: ask task-os where it went. Opens and quits when there is
+ * something to open; returns whether task-os answered at all otherwise. */
+function heal(stored, path, raw, envFile) {
+  var body = askHeal(stored, envFile);
+  if (!body) return false;
+  var outcome = field(body, 'outcome');
+  if (outcome === 'healed') {
+    var moved = expand(field(body, 'new_ref'), envFile);
+    if (fso.FolderExists(moved)) {
+      if (dryRun) say('healed', moved, raw);
+      openFolder(fso.GetAbsolutePathName(moved));
+      finish(0, 'healed', raw);
+    }
+    return true;
+  }
+  var lines;
+  if (outcome === 'pick') {
+    var n = candidateCount(body);
+    lines = ['This folder was moved or renamed, and folder-explorer could not prove where to:', '',
+      '    ' + path, '', 'The card now asks you to pick its new folder' +
+      (n ? ' (' + n + ' suggested).' : ' (no folder looks like it).')];
+  } else if (outcome === 'unavailable') {
+    lines = ['This folder is not where the link says, and it could not be looked up:', '',
+      '    ' + path, '', 'folder-explorer is ' + field(body, 'state') + ': ' + field(body, 'reason')];
+  } else {
+    return true;
+  }
+  var hinted = field(body, 'nearest_ref');
+  var near = (hinted && nearestHere(expand(hinted, envFile))) || nearestHere(path);
+  if (near) lines.push('', 'Opened the nearest folder that still exists:', '    ' + near);
+  if (dryRun) { notice(lines); say(near ? 'nearest' : 'missing', near || path, raw); }
+  if (near) openFolder(fso.GetAbsolutePathName(near));
+  log(outcome, raw);
+  notice(lines);
+  WScript.Quit(1);
+}
+
 function main() {
   var url = WScript.Arguments.length ? WScript.Arguments(0) : '';
   if (url === 'taskos://selftest') { WScript.Echo('TASKOS_OPENER_JS_OK'); WScript.Quit(0); }
@@ -192,6 +325,7 @@ function main() {
   if (flipped.substr(0, 2) === '\\\\' || /[\x00-\x1f]/.test(ref)) refuse(flipped.replace(/[\x00-\x1f]/g, '?'), raw);
 
   var envFile = procEnv('TASKOS_OPENER_ENV') || dataDir() + '\\opener.env';
+  var stored = ref;
   ref = expand(ref, envFile);
   /* A {sharepoint:<name>} still here has no opener.env line: the missing notice.
    * Otherwise a colon past the drive names a stream and a wildcard names no one file. */
@@ -218,11 +352,16 @@ function main() {
     new ActiveXObject('Shell.Application').ShellExecute('explorer.exe', '/select,"' + full + '"', '', 'open', 1);
     finish(0, 'reveal', raw);
   }
+  /* A placeholder this PC lacks is a setup fault, not a move: nothing to ask. */
+  var lacking = unmapped || /\{[^}]*\}/.test(ref);
+  var asked = !lacking && heal(stored, ref, raw, envFile);
   if (dryRun) say('missing', ref, raw);
   log('missing', raw);
-  notice(['This folder is not synced on this PC, or a placeholder is missing:', '', '    ' + ref, '',
+  var lines = ['This folder is not synced on this PC, or a placeholder is missing:', '', '    ' + ref, '',
     'Copy the path above (Ctrl+C copies this box), sync the folder here, or add its placeholder to',
-    '    ' + envFile, '(one name=path line per placeholder)']);
+    '    ' + envFile, '(one name=path line per placeholder)'];
+  if (!lacking && !asked) lines.push('', 'task-os did not answer, so whether the folder moved was not checked.');
+  notice(lines);
   WScript.Quit(1);
 }
 

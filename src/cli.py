@@ -28,6 +28,7 @@
     tasks issues sync|status            issue provider: one sync pass now · status (default)
     tasks issue create N --repo owner/name   open an issue from task N and link it (→ coding)
     tasks folders status|search "q"   folder search through folder-explorer (search.folder_explorer_url)
+    tasks folders check [--no-notify]  heal moved folder links, mark the rest (the nightly link check)
 
 Every command takes ``--json`` for machine-readable output (the same shapes
 the REST API returns — a fact only a live request can settle, such as
@@ -68,6 +69,7 @@ from src.cli_support.format import (
     _crumb,
     _fmt_task_line,
     _recurrence_text,
+    fmt_folders_check,
     fmt_folders_search,
     fmt_folders_status,
     fmt_issues_status,
@@ -488,6 +490,9 @@ def _cmd_issue(args: argparse.Namespace, backend: HttpBackend | LocalBackend) ->
 
 
 def _cmd_folders(args: argparse.Namespace, backend: HttpBackend | LocalBackend) -> tuple[Any, str]:
+    if args.action == "check":
+        r = backend.folders_check(not args.no_notify)
+        return r, fmt_folders_check(r)
     if args.action == "search":
         if not args.query:
             raise CliError("folders search needs a query", code="usage")
@@ -687,10 +692,13 @@ def _add_service_commands(sub: argparse._SubParsersAction, common: argparse.Argu
     ic.add_argument("id", type=int)
     ic.add_argument("--repo", required=True, help="owner/name to open the issue in")
 
-    fo = sub.add_parser("folders", parents=[common], help="folder search through folder-explorer: status · search")
-    fo.add_argument("action", choices=("status", "search"), nargs="?", default="status",
-                    help="search = folder-explorer's folder search for the words · status (default)")
+    fo = sub.add_parser("folders", parents=[common],
+                        help="folders through folder-explorer: status · search · check")
+    fo.add_argument("action", choices=("status", "search", "check"), nargs="?", default="status",
+                    help="search = folder-explorer's folder search for the words · check = heal moved folder"
+                         " links and mark the rest · status (default)")
     fo.add_argument("query", nargs="?", help="search terms (for: search)")
+    fo.add_argument("--no-notify", action="store_true", help="check: do not post the summary to the alert channel")
 
 
 def build_parser() -> argparse.ArgumentParser:

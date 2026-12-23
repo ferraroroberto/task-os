@@ -5,7 +5,7 @@
 
 import { api } from '../../api.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { aiChip, chipFor } from '../../format.js';
+import { aiChip, chipFor, showFolderPick } from '../../format.js';
 import { foldNote } from '../../folderpick.js';
 import { toast } from '../../toast.js';
 import { formButton, section } from './dom.js';
@@ -13,9 +13,12 @@ import { formButton, section } from './dom.js';
 /** The folder ref as its opener chip. An unresolvable ref keeps its warning
  *  ON the chip: a placeholder this server does not know is a config fault,
  *  not a silent one. */
-export function folderChip(t) {
-  const chip = chipFor(t.folder_ref, null, { resolved: t.folder_resolved, url: t.folder_url });
-  if (t.folder_resolved) {
+export function folderChip(t, ctx) {
+  const pick = movedPick(ctx, t.folder_ref, t.folder_check);
+  const chip = chipFor(t.folder_ref, null, { resolved: t.folder_resolved, url: t.folder_url, onTap: pick });
+  if (pick) {
+    markMoved(chip);
+  } else if (t.folder_resolved) {
     chip.title = t.folder_resolved + ' — the path this server resolves the ref to';
   } else {
     chip.classList.add('chip-missing');
@@ -29,13 +32,40 @@ export function folderChip(t) {
  *  opens or shows selected, so its chip wears a file glyph, not a folder's. */
 const FILE_NAME_RE = /\.[A-Za-z0-9]{1,8}$/;
 
-export function linkChip(l) {
+/** `check` is the link's "moved, pick" mark (the task's `link_checks[url]`), if any. */
+export function linkChip(l, ctx, check) {
   // an email link is a .msg ref the opener opens as a file — same chip, mail glyph;
   // an ai link keeps the bot chip + open/resume popover regardless of URL shape
   if (l.kind === 'ai') return aiChip(l.url, l.label || null);
   if (l.kind === 'email') return chipFor(l.url, l.label || null, { icon: 'mail' });
   const isFile = l.kind === 'folder' && FILE_NAME_RE.test(String(l.url).split('/').pop());
-  return chipFor(l.url, l.label || null, isFile ? { icon: 'file-text' } : undefined);
+  const pick = l.kind === 'folder' ? movedPick(ctx, l.url, check) : null;
+  const chip = chipFor(l.url, l.label || null, Object.assign(isFile ? { icon: 'file-text' } : {}, { onTap: pick }));
+  if (pick) markMoved(chip);
+  return chip;
+}
+
+/** The tap of a folder chip whose folder moved and folder-explorer could not
+ *  follow (`check` is the payload's `folder_check`): the pick, then the drawer
+ *  re-reads the task. Null when the folder is fine or there is no drawer to re-read. */
+function movedPick(ctx, ref, check) {
+  if (!check || !ctx) return null;
+  return function (anchor) {
+    showFolderPick(anchor, check, async function (picked) {
+      try {
+        await api('/api/folders/pick', { method: 'POST', body: { ref: ref, folder: picked } });
+        toast('Folder updated');
+        await ctx.refresh();
+        ctx.opts.onChanged();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  };
+}
+
+function markMoved(chip) {
+  chip.classList.add('chip-moved');
+  chip.title = 'Moved or renamed — pick the new folder';
+  chip.insertAdjacentHTML('beforeend', icon('triangle-alert') + '<span class="chip-moved-note">moved, pick</span>');
 }
 
 /** The two fields a link has, for the add form and a row's editor alike. */
@@ -105,7 +135,7 @@ function linkRow(ctx, t, l) {
     row.appendChild(linkEditor(ctx, t, l));
     return row;
   }
-  row.appendChild(linkChip(l));
+  row.appendChild(linkChip(l, ctx, (t.link_checks || {})[l.url]));
   const actions = document.createElement('div');
   actions.className = 'link-actions';
   const edit = document.createElement('button');

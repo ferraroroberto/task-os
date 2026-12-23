@@ -39,6 +39,7 @@ tasks backup               copy the database to mirror.backup_dir now (tasks-YYY
 tasks issues [sync|status] issue provider: one sync pass now (new / retitled / reopened / closed, ids) · status (default)
 tasks issue create N --repo owner/name   open an issue from task N (title + description) and link it → coding
 tasks folders [status|search "q"]   folder search through folder-explorer (search.folder_explorer_url) · status (default) · search → refs
+tasks folders check [--no-notify]   the folder link check: heal every moved folder link, mark the rest for a pick, post one summary line to alerts.notifier (exit 0; see docs/tasks/folders.md#folders-that-moved)
 ```
 
 Dates (`--due`, `--starts` — and the API's `due` / `starts` fields, and quick-add) accept natural phrases via `src/core/dates.py`: `today`, `tomorrow`, `fri` (the coming Friday — today if it is Friday), `next friday` (+7), `this friday` (same as `fri`), `this weekend` (the coming Saturday), `upcoming monday` (the first Monday strictly after today), `end of month` / `eom` (the last day of this month — today if it is the last), `next week|month|year`, `in 3 days`, `in 2 weeks`, `2w`, `+10d`, `oct 15` / `15 oct` (the coming one — next year once it has passed; add a year to pin it), and ISO `YYYY-MM-DD`. Anything else is an error, never a silently unset date. Exit codes: 0 ok · 1 error (stderr, or the JSON error envelope with `--json`) · 2 usage.

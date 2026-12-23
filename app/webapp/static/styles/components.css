@@ -157,6 +157,22 @@ a.chip:hover { text-decoration: underline; }
   text-decoration: none;
 }
 
+/* A folder folder-explorer could not follow to one place: the chip says so in
+   the deficit tone, and its tap opens the pick (format.js showFolderPick). */
+.chip-moved, a.chip.chip-moved { color: var(--deficit); background: var(--deficit-soft); border-color: var(--deficit-border-soft); }
+.chip-moved-note { font-weight: 600; }
+.folder-pop-candidate {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: center;
+  justify-items: start;
+  min-height: 40px;
+  padding: 4px 10px;
+  text-align: left;
+}
+.folder-pop-candidate-ref { grid-column: 2; font-size: var(--font-caption); overflow-wrap: anywhere; }
+
 /* Drawer: Folder section — chip + delete, then ref editor + folder-index picker */
 .drawer-folder { display: grid; gap: var(--space-sm); }
 /* Two lines, never more: [chip + delete] then [ref + Change + Pick].

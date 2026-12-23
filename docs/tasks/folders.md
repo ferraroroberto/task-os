@@ -19,6 +19,25 @@ task-os keeps no folder index. Folder search is [folder-explorer](https://github
 
 **From Explorer window.** On the PC itself the drawer's Folder field also offers **From Explorer window**: it fills the field with the folder of the front File Explorer window (a glyph beside the picker, named *From Explorer window*), shows the path in full in a note under the line, and nothing is saved until **Set folder** (the path is folded onto the placeholders then, like any pasted one). task-os never reads a window itself; `POST /api/folders/explorer-window` asks folder-explorer's `GET /api/v1/explorer/folder`, the one place the Windows window read lives. With no folder window open, or when Windows cannot say, or when folder-explorer is down or too old to have the route, a message says which and the field stays as it was. The quick-add dialog's Folder field offers the same button beside **Find in folder index**, through the same function (`folderpick.js::takeExplorerFolder`); there the path is shown in the field itself, and **Add** stores it. A phone or another PC does not get the button, and the route refuses them (`not_this_pc`).
 
+## Folders that moved
+
+A folder renamed or moved after a task linked it keeps working: [folder-explorer](https://github.com/ferraroroberto/folder-explorer) records, at each nightly scan, which folders left their path, and its `GET /api/v1/folders/resolve` says where the folder behind a path is now. task-os keeps no index of its own; `src/folders/heal.py` turns that answer into the one thing task-os owns, the stored ref, through `POST /api/folders/heal`:
+
+| folder-explorer answers | task-os does |
+| --- | --- |
+| `found` | nothing: the ref is right (on another PC the folder is just not synced) |
+| `moved` (proven: the same folder elsewhere) | rewrites every task folder and folder link storing the ref, folded onto the placeholders; one info line in the log names the task ids, never the path |
+| `candidates` or `gone` (not proven) | marks the ref (`folder_checks`, v26): its chip reads **moved, pick**, and a tap shows the folders folder-explorer suggests, one tap each to re-point it, and the nearest folder that still exists. A candidate is never picked for you, and a link is never deleted |
+| not answering (`not-configured`, `indexing`, `failed`, `unreachable`) | nothing is changed, and the state is said as it is, never as "not synced" |
+
+A ref whose placeholder this server does not know is a setup fault, not a move, and nobody is asked.
+
+**When you click.** The opener asks this PC's task-os (`POST /api/folders/heal`, on loopback) the moment a folder is not where its ref says. A healed ref opens its new folder at once. An unproven move, or folder-explorer not answering, opens the nearest folder that still exists and says why. When task-os does not answer, the usual *not synced* notice says the move was not checked. Another PC's opener names its task-os in an `opener.env` line `taskos_server=<address>`; one that cannot reach it keeps the plain *not synced* notice.
+
+**Every night.** `tasks folders check` resolves every stored folder ref once, heals the moved ones, marks the rest, drops the marks of refs nothing stores any more, and posts one line to `alerts.notifier` (*healed N, need a pick M*, plus anything not confirmed). It stops at the first `unreachable`, since every later ref would say the same, and counts the rest as unchecked; `--no-notify` skips the post. Schedule it after folder-explorer's own nightly scan, so it reads that night's moves: a launcher Job running `tasks.bat folders check` in this checkout, queued behind the folder scan Job.
+
+Limits are folder-explorer's: a move shows after the next scan, only for a folder an earlier scan listed, and a move to another volume is a new folder (`candidates` or `gone`).
+
 ## Screenshots in comments
 
 A task's folder is also where its screenshots live. Paste an image (Ctrl+V) into the drawer's comment field, or on the phone tap **Attach a screenshot** beside Send: it waits as a thumbnail above the field, and Send files it with the comment. One comment can carry text and several screenshots, or screenshots alone.
