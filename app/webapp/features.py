@@ -1,6 +1,6 @@
 """Available features at runtime — what a switch does to the running app.
 
-``src/features.py`` owns the table of blocks and the config key; this module owns
+``src/settings/features.py`` owns the table of blocks and the config key; this module owns
 the three things a switch changes while the process is up:
 
 - :func:`apply_features` — start the background services of every block that is on
@@ -23,7 +23,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from app.webapp.team_sync import apply_team_sync
-from src.features import FEATURES, OFF_REASON, PUBLISH_ADDRESS, TEAM_SYNC
+from src.settings.features import FEATURES, OFF_REASON, PUBLISH_ADDRESS, TEAM_SYNC
 from src.sharing.publisher import path_problem
 
 logger = logging.getLogger(__name__)

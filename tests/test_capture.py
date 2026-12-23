@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 
-from src import email_capture
 from src import tasks_repo as repo
-from src.config import AppConfig, CaptureConfig, SearchConfig
-from src.email_capture import EmailCaptureService, FlaggedEmailIndex, capture_once
+from src.capture import email_capture
+from src.capture.email_capture import EmailCaptureService, FlaggedEmailIndex, capture_once
 from src.search.folder_explorer import FolderExplorerClient
+from src.settings.config import AppConfig, CaptureConfig, SearchConfig
 from tests.fixtures.emails_fixture import FLAGGED, build_emails_db
 from tests.fixtures.flagged_mail import flagged_mails
 from tests.fixtures.folder_explorer_fake import FakeFolderExplorer

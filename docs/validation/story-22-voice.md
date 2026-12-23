@@ -30,7 +30,7 @@ Not a fixture: the fleet's `whisper-server` (`ggml-large-v3-turbo`) running on `
 - **Format, established first.** `POST`ing the same phrase three ways to the live endpoint: **200** `{"text": …}` for 16 kHz WAV, **400 `Invalid request`** for webm/opus, **400** for mp4/aac. The issue assumed whisper accepted the browser formats; it does not, which is why the conversion lives in `static/voice.js`. Verified before a line of the UI was written.
 - **The happy path, end to end.** A real `MediaStream` (a real WAV of speech fed through Web Audio, so `MediaRecorder` encoded webm/opus for real) → hold 4 s → release. Transcript on the line: **`Buy a new filter for the dehumidifier next week`**. Due: **`2026-09-14`**. Toast: *Added #51 Buy a new filter for the dehumidifier*. Settings: `on` · reachable.
 - **Two defects the live walk found, both fixed here.**
-  - The live server answers *"Buy a new filter for the dehumidifier next week**.**"* — and `next week.` is not a date phrase, so every spoken due date silently vanished. `src.voice.clean_transcript` trims trailing sentence punctuation (voice only; a *typed* "next week." still means what it says).
+  - The live server answers *"Buy a new filter for the dehumidifier next week**.**"* — and `next week.` is not a date phrase, so every spoken due date silently vanished. `src.capture.voice.clean_transcript` trims trailing sentence punctuation (voice only; a *typed* "next week." still means what it says).
   - The browser's own capture chain delivered the clip **31 dB down**, and whisper does not fail on quiet audio — it invents, confidently: *"Thank you."*, then *"The End"*. `static/voice.js` now peak-normalises before encoding, with a silence floor so an empty room stays empty.
 - **The failure path, live.** Whisper stopped, URL still configured: `/api/status` → `enabled: false` + *"127.0.0.1:8090 did not answer within 1.5s — whisper may be down, or the port may be busy (it is shared with the fleet's other transcriber)"*; the same sentence under the mic, which is disabled; `POST /api/transcribe` → **503** `voice_unavailable` naming the endpoint and carrying the socket error. A third finding fixed here: a dead loopback port takes **~2 s** to report *refused* on this machine, so a probe short enough for the UI to wait on genuinely cannot tell "down" from "busy" — the reason now names both possibilities instead of asserting the one it has not established.
 
@@ -91,7 +91,7 @@ due            '2026-09-11'   due_phrase     'before friday'      → Friday
 starts         '2026-09-08'   starts_phrase  'tomorrow'
 ```
 
-The model named the *phrase*; `src/dates.py` turned it into the day. That is the whole difference between the two lines above.
+The model named the *phrase*; `src/core/dates.py` turned it into the day. That is the whole difference between the two lines above.
 
 **Does the model actually try to invent one?** Five dateless notes, live, to find out whether the guards are theatre:
 
@@ -103,7 +103,7 @@ The model named the *phrase*; `src/dates.py` turned it into the day. That is the
 | book the dentist appointment for the kids at some point | **`'at some point'`** | no date |
 | look into replacing the bathroom extractor fan, it is noisy | `None` | no date |
 
-Twice out of five it offered something that is not a date. Both phrases *were* in the note, so the verbatim guard passed them — and `src/dates.py` refused them, which is the second guard doing the work the first cannot. Neither is redundant: the first stops a date the note never contained, the second stops words that were said but mean nothing to a calendar.
+Twice out of five it offered something that is not a date. Both phrases *were* in the note, so the verbatim guard passed them — and `src/core/dates.py` refused them, which is the second guard doing the work the first cannot. Neither is redundant: the first stops a date the note never contained, the second stops words that were said but mean nothing to a calendar.
 
 **In the browser**, headed, real speech through a real `MediaStream`: the transcript landed first (`.is-enriching` visible on the line while the model worked), then the model's title replaced it — including repairing a word the transcription had truncated (`"…the dehumidity"` → `Buy a new filter for the dehumidifier`). Description stayed empty, correctly: that sentence has no detail beyond its title. Settings' **Wording** row read *reachable · agentic_light_nothink*.
 

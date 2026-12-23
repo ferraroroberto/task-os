@@ -14,7 +14,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from src import clock as process_clock
+from src.core import clock as process_clock
 from src.tasks import shared_rows
 from src.team_sync import graph, store
 from src.team_sync.events import Event

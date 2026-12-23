@@ -11,7 +11,7 @@ The theme running through most of it: **the model proposes words, the app
 decides facts.** A title and a description are words, so the model owns them.
 A due date is a fact about the calendar, and the model demonstrably gets it
 wrong (a live probe answered `2026-09-13` for "before friday" when Friday was
-the 11th), so it may only point at the phrase and :mod:`src.dates` resolves it.
+the 11th), so it may only point at the phrase and :mod:`src.core.dates` resolves it.
 """
 
 from __future__ import annotations
@@ -26,9 +26,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
-from src.config import AppConfig, EnrichConfig
-from src.enrich import (
+from src.capture.enrich import (
     LLM,
     PARSER,
     EnrichClient,
@@ -36,6 +34,8 @@ from src.enrich import (
     enrich_line,
     resolve_phrase,
 )
+from src.core import db as dbmod
+from src.settings.config import AppConfig, EnrichConfig
 from tests.conftest import LOOPBACK, UNKNOWN_HUB_REASON
 from tests.fixtures.chat_fake import FakeChat
 
@@ -100,7 +100,7 @@ def test_a_phrase_nobody_said_is_dropped() -> None:
 
 
 def test_a_phrase_that_is_said_but_is_not_a_date_yields_no_date() -> None:
-    """`src.dates` is the only thing allowed to turn words into a day, so a
+    """`src.core.dates` is the only thing allowed to turn words into a day, so a
     phrase it cannot read is simply not a date — never a guess."""
     assert resolve_phrase("the leaking radiator", NOTE, TODAY) == (None, None)
     # Case and trailing punctuation are the model's, not a difference of meaning.
@@ -199,7 +199,7 @@ def test_the_spoken_sentence_becomes_a_title_a_description_and_a_real_date(
     # date (that is its job) and then leaves the entire remaining sentence as
     # the title, with nothing in the description — which is the thing a spoken
     # note most needs split.
-    from src import quick_add
+    from src.capture import quick_add
     bare = quick_add.parse(NOTE, TODAY)
     assert bare["due"] == "2026-09-11"
     assert bare["title"] == (
@@ -334,7 +334,7 @@ def test_a_bad_today_is_the_one_thing_the_route_refuses(client: TestClient) -> N
 def test_enrich_is_gated_like_every_other_api_route(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """New `/api/` routes are closed by construction (`src/auth.py`), and a
+    """New `/api/` routes are closed by construction (`src/web/auth.py`), and a
     route that sends text to a model is exactly one to prove it for."""
     monkeypatch.setenv(dbmod.DB_PATH_ENV, str(tmp_path / "tasks.db"))
     from app.webapp.server import create_app

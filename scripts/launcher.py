@@ -22,8 +22,8 @@ if str(REPO_ROOT) not in sys.path:
 
 
 def main(argv: list[str]) -> int:
-    from src.config import load_config
-    from src.logger import TRAY_LOG_FILE, configure_logging
+    from src.runtime.logger import TRAY_LOG_FILE, configure_logging
+    from src.settings.config import load_config
 
     command = argv[1] if len(argv) > 1 else "tray"
     if command == "port":
@@ -44,7 +44,7 @@ def main(argv: list[str]) -> int:
         import os
 
         from app.webapp.serve import run
-        from src.certs import BIND_STATE_ENV, resolve_app_bind
+        from src.web.certs import BIND_STATE_ENV, resolve_app_bind
 
         # The fleet bind rule (src/remote_bind.py) — the same call the tray's manager makes.
         bind = resolve_app_bind(config)

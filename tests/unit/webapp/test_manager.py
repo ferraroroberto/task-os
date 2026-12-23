@@ -12,8 +12,8 @@ import pytest
 from app.webapp import manager as mgr
 from app.webapp.manager import WebappManager, WebappManagerConfig, _open_child_log
 from src import remote_bind
-from src.certs import BIND_STATE_ENV
 from src.remote_bind import Bind
+from src.web.certs import BIND_STATE_ENV
 
 LOOPBACK_BIND = Bind("127.0.0.1", 18448, remote_bind.STATE_OFF)
 
@@ -88,7 +88,7 @@ def test_start_hands_the_child_the_bind_state_it_was_started_on(tmp_path: Path, 
 
 
 def test_config_server_defaults_to_hypercorn_and_rejects_unknown_values(tmp_path: Path) -> None:
-    from src.config import load_config
+    from src.settings.config import load_config
 
     def load(body: str):
         path = tmp_path / "config.json"

@@ -17,11 +17,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
-from src.config import AppConfig, NetworkSharingConfig, load_config
-from src.features import PUBLISH_ADDRESS, features_block, off_keys, on_keys
+from src.core import db as dbmod
 from src.runtime.files import REPO_ROOT
+from src.settings import config as cfgmod
+from src.settings.config import AppConfig, NetworkSharingConfig, load_config
+from src.settings.features import PUBLISH_ADDRESS, features_block, off_keys, on_keys
 from src.sharing import publisher as pub
 from src.sharing.address import Discovery, discover, share_server
 from tests.conftest import LOOPBACK, write_test_config

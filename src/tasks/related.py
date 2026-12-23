@@ -11,8 +11,8 @@ import sqlite3
 from collections.abc import Sequence
 from typing import Any
 
-from src.clock import now_iso
-from src.schema import (
+from src.core.clock import now_iso
+from src.core.schema import (
     COMMENT_ORIGINS,
     ISSUE_PROVIDERS,
     LINK_KINDS,
@@ -329,7 +329,7 @@ def rename_external_id(
     """Re-key the task captured under ``old_external_id``; how many rows moved.
 
     The capture key is derived from the source's own identity — for a flagged
-    email, the folded path of its ``.msg`` (:mod:`src.email_capture`) — so a
+    email, the folded path of its ``.msg`` (:mod:`src.capture.email_capture`) — so a
     source that renames the thing it offered leaves this database keyed on a
     name nothing will ever present again, and the next poll captures the same
     mail a second time. Re-keying is what keeps *capture lands once* true

@@ -19,9 +19,9 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from src import clock as process_clock
-from src.backup import copy_database
-from src.db import connect
+from src.core import clock as process_clock
+from src.core.db import connect
+from src.markdown_mirror.backup import copy_database
 from src.runtime import files as runtime_files
 from src.sharing.settings import KEEP_DAYS_DEFAULT
 from src.team_sync import retire, snapshot, store, triggers

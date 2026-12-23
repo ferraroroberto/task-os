@@ -5,7 +5,7 @@ per field a write changed, old → new) and ``comments`` (each with its own
 timestamp). Nothing is written here and no table is added — the feed is a view.
 
 The day of a change is the first ten characters of its timestamp, a local
-ISO stamp (``src.clock.now_iso``), the same rule as the done journal — never
+ISO stamp (``src.core.clock.now_iso``), the same rule as the done journal — never
 UTC arithmetic. Inside a day, consecutive changes to the same task fold into
 one group, so a re-plan of five fields reads as one entry that expands.
 
@@ -23,7 +23,7 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Any
 
-from src.clock import today
+from src.core.clock import today
 from src.tasks.schema import CLOSED_STATUSES, ValidationError
 
 KINDS: tuple[str, ...] = ("dates", "closed", "status", "priority", "moved", "comment", "other")

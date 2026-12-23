@@ -144,7 +144,7 @@ def test_the_rules_of_an_edit_do_not_run_a_second_time(make: Callable[..., Copy]
 
 def test_a_write_from_outside_the_app_travels(make: Callable[..., Copy]) -> None:
     """The CLI writes the database directly while no sync runs: the triggers see it all the same."""
-    from src.db import connect
+    from src.core.db import connect
 
     a, b = make("Ana"), make("Ben")
     a.make("Report")

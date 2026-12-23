@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from src import config as cfgmod
+from src.settings import config as cfgmod
 
 ROOT = Path(__file__).resolve().parents[2]
 

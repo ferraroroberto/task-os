@@ -1,7 +1,7 @@
 """A chat-endpoint stand-in — the route and the shapes, none of the model (#147).
 
 Speaks the OpenAI chat-completions shape the hub exposes on ``:8000``, so
-:class:`src.enrich.EnrichClient` does its real JSON build, its real pooled
+:class:`src.capture.enrich.EnrichClient` does its real JSON build, its real pooled
 POST and its real answer parse against a loopback port — only the model is
 imaginary. Same isolation, and the same reason, as
 ``tests.fixtures.whisper_fake.FakeWhisper``: the suite must never depend on
@@ -21,7 +21,7 @@ are settable between calls so one test can walk the endpoint answering,
 refusing and going away.
 
 ``stop()`` closes the connections it is still serving (see
-:class:`tests.fixtures.loopback_fake.LoopbackFake`): ``src.enrich`` posts
+:class:`tests.fixtures.loopback_fake.LoopbackFake`): ``src.capture.enrich`` posts
 through ``src.pooled_http``'s keep-alive session (#185).
 """
 

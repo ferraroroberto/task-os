@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.webapp import manager as mgr
-from src import hub_probe
+from src.runtime import hub_probe
 
 #: What `connect_ex` returns on a socket with a timeout when no connection is made.
 CONNECT_EX_ERRNOS = {

@@ -6,7 +6,7 @@ Same shape as the sister trays (voice-transcriber / app-launcher):
 - ``start()``  — adopts an already-listening webapp (no second spawn) or
   spawns ``python -m app.webapp.serve`` from this venv, under the
   vendored ``cross_process_lock`` so two trays starting at once can't both
-  spawn. Before the spawn it asks the fleet bind rule (``src.certs.resolve_app_bind``,
+  spawn. Before the spawn it asks the fleet bind rule (``src.web.certs.resolve_app_bind``,
   over the vendored ``src/remote_bind.py``) where to listen and passes its
   host and ``--ssl-*`` flags: every interface over HTTPS once an app password
   is set (the tailnet certificate, else a self-signed one), loopback over plain
@@ -41,11 +41,11 @@ from pathlib import Path
 from typing import IO, Any
 
 from app.tray.single_instance import cross_process_lock
-from src.certs import BIND_STATE_ENV, cert_hostname, resolve_app_bind
-from src.config import load_config
 from src.no_window import NO_WINDOW
 from src.remote_bind import Bind
 from src.runtime import files as runtime_files
+from src.settings.config import load_config
+from src.web.certs import BIND_STATE_ENV, cert_hostname, resolve_app_bind
 
 logger = logging.getLogger(__name__)
 

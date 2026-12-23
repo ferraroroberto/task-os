@@ -11,10 +11,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
 from src import tasks_repo as repo
-from src.features import TEAM_SYNC
+from src.core import db as dbmod
+from src.settings import config as cfgmod
+from src.settings.features import TEAM_SYNC
 from tests.conftest import LOOPBACK, write_test_config
 from tests.team_sync._copies import Copy
 

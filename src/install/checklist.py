@@ -20,9 +20,9 @@ from pathlib import Path
 from typing import Any
 
 from src import password
-from src.certs import cert_paths
-from src.config import DEFAULT_PORT
 from src.install.machine import SCHEME, opener_state
+from src.settings.config import DEFAULT_PORT
+from src.web.certs import cert_paths
 
 #: The app answers its health route in milliseconds; a slow answer is not one worth waiting on.
 _PROBE_TIMEOUT_S = 3.0

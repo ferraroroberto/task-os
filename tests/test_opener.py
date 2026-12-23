@@ -4,7 +4,7 @@
 ``TASKOS_OPENER_DRYRUN=1`` makes the handler print ``open: <path>`` /
 ``missing: <path>`` / ``reveal: <path>`` / ``refused: <path>`` instead of
 launching anything. Windows-only (skipped elsewhere); ``install_opener.py
---dry-run`` and ``src/opener.py`` run anywhere."""
+--dry-run`` and ``src/folders/opener.py`` run anywhere."""
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ from urllib.parse import quote
 
 import pytest
 
-from src import opener as opener_info
+from src.folders import opener as opener_info
+from src.folders.placeholders import opener_url
 from src.no_window import NO_WINDOW
-from src.placeholders import opener_url
 
 REPO = Path(__file__).resolve().parents[1]
 HANDLER = REPO / "assets" / "opener" / "opener.cmd"

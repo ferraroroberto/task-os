@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from src import clock as process_clock
+from src.core import clock as process_clock
 from src.tasks import shared_rows
 from src.team_sync import graph, store, writes
 from src.team_sync.capture import capture

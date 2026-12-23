@@ -4,7 +4,7 @@
 
 A task you add by hand starts in **To Do**, not Inbox — in the quick-add dialog, from `POST /api/tasks` with no `status`, and from `tasks add`. Inbox is the arrivals tray for things that came in *on their own* (see [Capture into the Inbox](#capture-into-the-inbox)): a flagged email, a marked WhatsApp message — things you have not looked at yet. Something you typed or spoke has already been triaged by the act of writing it, so sending it to Inbox would mean moving every manual task twice.
 
-One name behind all of it — `src/schema.py`'s `DEFAULT_STATUS` — so the terminal and the UI cannot disagree about what "no status given" means. Capture names `inbox` for itself rather than inheriting that default, which is what keeps the tray filling with what it is for. To file something for later triage by hand, say so: the quick-add **Status** select, or `tasks add "…" --status inbox`.
+One name behind all of it — `src/core/schema.py`'s `DEFAULT_STATUS` — so the terminal and the UI cannot disagree about what "no status given" means. Capture names `inbox` for itself rather than inheriting that default, which is what keeps the tray filling with what it is for. To file something for later triage by hand, say so: the quick-add **Status** select, or `tasks add "…" --status inbox`.
 
 ## AI Inbox triage
 
@@ -18,7 +18,7 @@ The response is an all-or-nothing contract. It must be JSON with exactly one res
 
 Search is *pull* — you go looking. Capture is *push*: something you already marked elsewhere lands in Inbox on its own, so nothing depends on remembering it. Two channels, both idempotent, both **one-way**.
 
-**Flagged emails.** `src/email_capture.py` polls folder-explorer's `GET /api/v1/mail/flagged` (oldest first, paged by `offset`) at `search.folder_explorer_url`; task-os opens no database file of folder-explorer's, so its on-disk schema is its own business. Every message carrying an Outlook **follow-up flag** becomes an Inbox task: title = the subject, description = `From email: sender · date` + the preview, plus a `links(kind=email)` row holding the `.msg` ref — so the existing [opener chip](folders.md#folders-that-open-on-any-pc) opens the mail with no new UI. `created_by` is `email-archiver`, so the activity row says which channel brought it in.
+**Flagged emails.** `src/capture/email_capture.py` polls folder-explorer's `GET /api/v1/mail/flagged` (oldest first, paged by `offset`) at `search.folder_explorer_url`; task-os opens no database file of folder-explorer's, so its on-disk schema is its own business. Every message carrying an Outlook **follow-up flag** becomes an Inbox task: title = the subject, description = `From email: sender · date` + the preview, plus a `links(kind=email)` row holding the `.msg` ref — so the existing [opener chip](folders.md#folders-that-open-on-any-pc) opens the mail with no new UI. `created_by` is `email-archiver`, so the activity row says which channel brought it in.
 
 The flag is something the **archiver** records while scanning (`flag_status` 2 = flagged for follow-up; a mail marked complete is not listed), and folder-explorer owns what that means: the route answers the mails and `total`, in the same envelope and states as search. Its states are shown, never folded into "no flagged mail":
 

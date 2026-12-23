@@ -17,12 +17,11 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
-from src.config import load_config
-from src.issue_sync import IssueSyncService
+from src.core import db as dbmod
+from src.folders.placeholders import to_ref
 from src.issues.base import IssueInfo
 from src.issues.fake import FakeProvider
-from src.placeholders import to_ref
+from src.issues.issue_sync import IssueSyncService
 from src.search import KINDS, FederatedSearch, Hit, build_federated, parse_kinds
 from src.search.base import mark_terms
 from src.search.emails_adapter import EmailsAdapter
@@ -30,6 +29,7 @@ from src.search.folder_explorer import FolderExplorerClient, Unavailable
 from src.search.folders_adapter import FoldersAdapter
 from src.search.issues_adapter import IssuesAdapter
 from src.search.tasks_adapter import TasksAdapter
+from src.settings.config import load_config
 from src.tasks.search import split_terms
 from tests.conftest import write_test_config
 from tests.fixtures.folder_explorer_fake import FakeFolderExplorer, fixture_mails, folders_under

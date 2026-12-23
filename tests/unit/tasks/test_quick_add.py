@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from src import clock
 from src import tasks_repo as repo
-from src.db import connect, init_db
-from src.quick_add import parse, resolve_parent
+from src.capture.quick_add import parse, resolve_parent
+from src.core import clock
+from src.core.db import connect, init_db
 
 MONDAY = date(2026, 8, 17)
 
@@ -90,7 +90,7 @@ def test_resolve_parent(tmp_path: Path) -> None:
 
 
 def test_the_default_today_is_the_process_clock_not_the_machine() -> None:
-    """`parse()` inherits `src.dates`' clock, so a pinned process parses its own day (#225)."""
+    """`parse()` inherits `src.core.dates`' clock, so a pinned process parses its own day (#225)."""
     pinned = datetime.combine(MONDAY, datetime.min.time()).astimezone()
     with clock.use_clock(lambda: pinned):
         assert parse("Water the plants tomorrow")["due"] == "2026-08-18"

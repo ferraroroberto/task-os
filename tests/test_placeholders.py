@@ -1,4 +1,4 @@
-"""Folder refs ↔ absolute paths (``src/placeholders.py``, Step 9) + the API's
+"""Folder refs ↔ absolute paths (``src/folders/placeholders.py``, Step 9) + the API's
 ``/api/resolve`` and the ``folder_resolved`` / ``folder_url`` fields."""
 
 from __future__ import annotations
@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
-from src.config import load_config
-from src.placeholders import is_ref, normalize_path, opener_url, resolve, to_ref, web_url
+from src.core import db as dbmod
+from src.folders.placeholders import is_ref, normalize_path, opener_url, resolve, to_ref, web_url
+from src.settings.config import load_config
 from tests.conftest import write_test_config
 
 PH = {"onedrive": "E:/onedrive", "user": "sam", "sharepoint:docs": "E:/onedrive/Tenant/docs - Documents"}

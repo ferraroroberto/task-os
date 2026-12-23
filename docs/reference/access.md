@@ -2,7 +2,7 @@
 
 ## Phone access & auth
 
-The phone reaches the same app by this PC's address, as an installed PWA when the certificate is trusted. Remote access is on unless `config/config.json` sets `"remote_access": false`, and the one rule that follows from it is the fleet's, the vendored `src/remote_bind.py`, which both spawn points (the tray's `manager.py` and `scripts/launcher.py webapp`; `scripts/webapp.bat` is a wrapper over the latter) ask through `src/certs.py::resolve_app_bind`:
+The phone reaches the same app by this PC's address, as an installed PWA when the certificate is trusted. Remote access is on unless `config/config.json` sets `"remote_access": false`, and the one rule that follows from it is the fleet's, the vendored `src/remote_bind.py`, which both spawn points (the tray's `manager.py` and `scripts/launcher.py webapp`; `scripts/webapp.bat` is a wrapper over the latter) ask through `src/web/certs.py::resolve_app_bind`:
 
 | State | When | Listens | Settings says |
 | --- | --- | --- | --- |

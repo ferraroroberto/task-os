@@ -2,6 +2,6 @@
   "version": 1,
   "entries": [
     {"key": "app/webapp/manager.py", "counts": {"port-literal": 1}},
-    {"key": "src/config.py", "counts": {"port-literal": 2}}
+    {"key": "src/settings/config.py", "counts": {"port-literal": 2}}
   ]
 }

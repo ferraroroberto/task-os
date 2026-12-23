@@ -14,7 +14,7 @@ Rules enforced here (plan §04):
   person, description, …) change writes an ``activity`` row with actor,
   field, old → new;
 - ``done()`` on a recurring task rolls the *same* task's due forward to the
-  next occurrence after both that due and today (``src.dates.next_due``,
+  next occurrence after both that due and today (``src.core.dates.next_due``,
   honouring the fixed-day ``recurrence_anchor`` and the every-N
   ``recurrence_interval``) and logs the completion; a
   non-recurring task becomes ``done`` with ``done_at``; the roll never
@@ -48,13 +48,13 @@ Rules enforced here (plan §04):
   is no member is a :class:`ValidationError`. ``owner`` is not ``person_id``,
   which stays the contact a task is about.
 
-Timestamps come from ``src.clock``'s :func:`now_iso` (local time, second
+Timestamps come from ``src.core.clock``'s :func:`now_iso` (local time, second
 precision, offset kept), re-exported here with :func:`use_clock` and
 :func:`today` so a seed or a test still pins the clock through ``repo``.
 
 Write hooks: every mutation ends by calling the registered write listeners
 with the task ids it touched (:func:`add_write_listener`) — the markdown
-mirror's debounced exporter (``src/mirror.py``) hangs off this so a change
+mirror's debounced exporter (``src/markdown_mirror/mirror.py``) hangs off this so a change
 made through the API, the CLI's local backend or an importer all reach the
 mirror through the one layer that owns the rules.
 

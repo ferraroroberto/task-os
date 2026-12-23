@@ -17,8 +17,8 @@ from typing import Any
 import pytest
 
 from scripts import import_time_prototype as importer
-from src import db as dbmod
-from src import time_repo as repo
+from src.core import db as dbmod
+from src.tasks import time_repo as repo
 
 AT = int(datetime(2026, 10, 16, 18, 0).timestamp() * 1000)
 

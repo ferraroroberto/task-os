@@ -49,11 +49,11 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from src import tasks_repo as repo
-from src.config import load_config
-from src.db import connect, db_path, init_db
+from src.core.db import connect, db_path, init_db
+from src.core.schema import TASK_PRIORITIES, TASK_STATUSES, TaskStatus
 from src.imports.common import ensure_person, fmt_counts, plan_against
-from src.logger import configure_logging
-from src.schema import TASK_PRIORITIES, TASK_STATUSES, TaskStatus
+from src.runtime.logger import configure_logging
+from src.settings.config import load_config
 
 logger = logging.getLogger("import_sharepoint")
 

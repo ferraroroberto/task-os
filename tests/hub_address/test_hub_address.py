@@ -15,9 +15,9 @@ import pytest
 from src import hub_endpoint
 from src.ai.client import AIClient
 from src.ai.digest_summary import summary_client
-from src.config import AIConfig, AppConfig, EnrichConfig, VoiceConfig, load_config
-from src.enrich import EnrichClient
-from src.voice import VoiceClient
+from src.capture.enrich import EnrichClient
+from src.capture.voice import VoiceClient
+from src.settings.config import AIConfig, AppConfig, EnrichConfig, VoiceConfig, load_config
 from tests.conftest import SAMPLE_CONFIG
 from tests.fixtures.anthropic_fake import FakeAnthropic
 from tests.fixtures.chat_fake import FakeChat

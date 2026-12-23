@@ -1,4 +1,4 @@
-"""``src/certs.py`` — this app's inputs to the fleet bind rule (``src/remote_bind.py``).
+"""``src/web/certs.py`` — this app's inputs to the fleet bind rule (``src/remote_bind.py``).
 
 Hermetic: the rule is called with a temp certificate folder and fixed names, so no
 test makes a pair in the real ``webapp/certificates/`` or reads a real password.
@@ -11,8 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from src import certs, remote_bind
-from src.config import AppConfig, AuthConfig
+from src import remote_bind
+from src.settings.config import AppConfig, AuthConfig
+from src.web import certs
 
 PASSWORD_HASH = "pbkdf2_sha256$1$synthetic$synthetic"
 

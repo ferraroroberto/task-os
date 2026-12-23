@@ -13,7 +13,7 @@
                          it cannot fake this)
     GET /opener/opener.js  → the per-PC folder opener (Step 9), served as text
     GET /opener/opener.ps1   so a second PC's install one-liner can
-    GET /opener/opener.cmd   Invoke-WebRequest them (public — see src/auth.py).
+    GET /opener/opener.cmd   Invoke-WebRequest them (public — see src/web/auth.py).
                          All three: opener.js is what gets registered, opener.ps1
                          resumes sessions, and the last two stand in where a
                          policy blocks the first.
@@ -32,11 +32,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse
 
 from app.webapp.routers._helpers import BUILD_INFO, STATIC_DIR
-from src.db import db_path, get_db, schema_version
+from src.core.db import db_path, get_db, schema_version
+from src.folders.opener import HANDLER_PATH, LAUNCHER_PATH, POWERSHELL_PATH
 from src.health_routes import health_router
 from src.js_bundle import BUNDLE_DIR, JsBundleHost, expand_preloads
-from src.opener import HANDLER_PATH, LAUNCHER_PATH, POWERSHELL_PATH
-from src.static_versioning import IMMUTABLE_CACHE_CONTROL
+from src.web.static_versioning import IMMUTABLE_CACHE_CONTROL
 
 logger = logging.getLogger(__name__)
 

@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
+from src.core import db as dbmod
 from src.web.security_headers import SECURITY_HEADERS, SecurityHeadersMiddleware
 
 

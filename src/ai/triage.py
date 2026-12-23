@@ -10,11 +10,11 @@ from datetime import date
 from enum import StrEnum
 from typing import Any
 
-from src import clock
 from src import tasks_repo as repo
 from src.ai.client import AIClient, AIError
 from src.ai.json_payload import json_payload
-from src.schema import CLOSED_SQL
+from src.core import clock
+from src.core.schema import CLOSED_SQL
 
 logger = logging.getLogger(__name__)
 

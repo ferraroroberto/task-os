@@ -10,10 +10,10 @@ from typing import Any
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from src.features import OFF_REASON, Feature, FeatureOff, feature
-from src.static_versioning import BuildInfo
+from src.members.team import NAME_COOKIE, member_from_cookie
+from src.settings.features import OFF_REASON, Feature, FeatureOff, feature
 from src.tasks_repo import DEFAULT_ACTOR
-from src.team import NAME_COOKIE, member_from_cookie
+from src.web.static_versioning import BuildInfo
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 STATIC_DIR = PROJECT_ROOT / "app" / "webapp" / "static"
@@ -28,7 +28,7 @@ ACTOR_HEADER = "X-Actor"
 
 def resolve_actor(request: Request, explicit: str | None = None) -> str:
     """Who is acting: an explicit body field → the ``X-Actor`` header → in
-    team mode, the name this browser picked (``src.team``) → a member signed
+    team mode, the name this browser picked (``src.members.team``) → a member signed
     in with their own token → the member this install acts as (``you``) → the first
     configured team member (the owner's name: with a top-level ``people``
     block, the first member's) → ``"me"``."""
@@ -50,7 +50,7 @@ def resolve_actor(request: Request, explicit: str | None = None) -> str:
 
 
 def require_signed_in(request: Request) -> None:
-    """Route dependency: refuse unless :class:`src.auth.AuthMiddleware` admitted a credential.
+    """Route dependency: refuse unless :class:`src.web.auth.AuthMiddleware` admitted a credential.
 
     The middleware records its verdict on the request (``loopback``, ``token``
     or ``team`` for a caller it let in; ``public`` for an exempt path, which
@@ -66,7 +66,7 @@ def sets_owner_password(request: Request) -> bool:
     """Whether this request may read or set the install owner's password.
 
     The owner's own credential or this PC. A team sign-in never may, whichever
-    name it picked: ``src.auth.resolve_viewer`` gives it no owner's rights.
+    name it picked: ``src.web.auth.resolve_viewer`` gives it no owner's rights.
     """
     viewer = getattr(request.state, "viewer", None)
     return viewer is not None and viewer.owner
@@ -81,7 +81,7 @@ def require_owner_password(request: Request) -> None:
 
 def require_feature(key: str) -> Callable[[Request], None]:
     """A route dependency that answers 409 ``feature_off`` while this machine has
-    switched the block ``key`` off (``src/features.py``). Read per request from
+    switched the block ``key`` off (``src/settings/features.py``). Read per request from
     ``app.state.config``, so a switch takes effect with no restart."""
     label = (feature(key) or Feature(key, key, "")).label
 

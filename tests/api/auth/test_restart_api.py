@@ -16,9 +16,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.webapp.routers._helpers import require_signed_in
-from src import config as cfgmod
-from src import db as dbmod
+from src.core import db as dbmod
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
+from src.settings import config as cfgmod
 from tests.conftest import LOOPBACK, write_test_config
 
 PHONE = ("100.101.102.103", 50000)  # a tailnet client

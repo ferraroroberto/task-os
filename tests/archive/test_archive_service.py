@@ -16,10 +16,10 @@ from pathlib import Path
 
 import pytest
 
-from src import archive_store
 from src.ai import AIClient
-from src.archive_batch import ArchiveBatchService, ArchiveError
-from src.config import AIConfig, AppConfig, ArchiveConfig, SearchConfig
+from src.archive import archive_store
+from src.archive.archive_batch import ArchiveBatchService, ArchiveError
+from src.settings.config import AIConfig, AppConfig, ArchiveConfig, SearchConfig
 from tests.archive._support import (
     ARCHIVED_FILE,
     OLDER_FILE,

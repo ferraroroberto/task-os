@@ -82,7 +82,7 @@ def test_the_tree_holds_no_request_budget_debt_and_every_declared_loop_is_real()
     assert tree.found == {}
     assert tree.stale_loops == []
     assert set(cfg.loops) == {
-        "app/tray/tray.py", "app/webapp/manager.py", "src/mirror.py", "src/poller.py", "src/team_sync/service.py",
+        "app/tray/tray.py", "app/webapp/manager.py", "src/markdown_mirror/mirror.py", "src/runtime/poller.py", "src/team_sync/service.py",
     }
     assert {(path, rule) for path, _line, rule, _why in tree.exempted} == {
         ("app/webapp/static/js/time/frame.js", "fixed-rate-poll"),

@@ -2,7 +2,7 @@
 
 How to run task-os on another computer from the same repository, with no fork, and how to move an existing install's state across. The code is identical on every machine; only the machine-local files below and Settings → Available features differ.
 
-The lists here come from the code's own read and write paths (`src/config.py`, `src/db.py`, `src/runtime_data.py`, `src/logger.py`, `src/certs.py`, `src/password.py`, `src/team.py`, `src/mirror.py`, `src/backup.py`, `src/opener.py`, `scripts/import_notion.py`) and the gitignore rules, not from memory. If a path moves, this page moves with it.
+The lists here come from the code's own read and write paths (`src/settings/config.py`, `src/core/db.py`, `src/runtime_data.py`, `src/runtime/logger.py`, `src/web/certs.py`, `src/password.py`, `src/members/team.py`, `src/markdown_mirror/mirror.py`, `src/markdown_mirror/backup.py`, `src/folders/opener.py`, `scripts/import_notion.py`) and the gitignore rules, not from memory. If a path moves, this page moves with it.
 
 ## Set up a new machine
 

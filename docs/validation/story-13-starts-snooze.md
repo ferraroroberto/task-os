@@ -75,7 +75,7 @@ Result: **verified** (e2e desktop + phone legs · unit across repo, API, CLI, mi
 
 **Steps:** Today → a row's ⋯ → *Move…* (or the drawer's Due quick moves) → the menu lists *Tomorrow · This Friday · This weekend · Next week · Next Monday · End of month · Today*, each with the date it resolves to, then *Pick a date…* and *No date*.
 
-**Expected:** each phrase resolves server-side through `src/dates.py` (`this friday` = the coming Friday, today if Friday; `upcoming monday` = the first Monday strictly after today; `end of month` / `eom` = the last day of this month); `next monday` keeps its +7 meaning in quick-add and the CLI. On a 390×664 phone the sheet, *No date* included, stays inside the screen.
+**Expected:** each phrase resolves server-side through `src/core/dates.py` (`this friday` = the coming Friday, today if Friday; `upcoming monday` = the first Monday strictly after today; `end of month` / `eom` = the last day of this month); `next monday` keeps its +7 meaning in quick-add and the CLI. On a 390×664 phone the sheet, *No date* included, stays inside the screen.
 
 **Screenshots:** the date sheet and the drawer's quick moves in the re-baselined gallery (`story-13-starts-snooze-6-phone`, `story-04-triage-10-phone`, `story-04-triage-3-desktop` and the drawer shots that share the panel).
 

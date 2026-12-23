@@ -9,9 +9,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from src import clock
-from src import db as dbmod
-from src.schema import SCHEMA_VERSION
+from src.core import clock
+from src.core import db as dbmod
+from src.core.schema import SCHEMA_VERSION
 from tests.fixtures.seed import PINNED_ANCHOR, seed_db
 
 
@@ -409,7 +409,7 @@ def test_natural_due_on_create_and_update(client: TestClient) -> None:
     tid = r.json()["id"]
     p = client.patch(f"/api/tasks/{tid}", json={"due": "2026-09-01"})
     assert p.status_code == 200 and p.json()["due"] == "2026-09-01"
-    # a natural phrase resolves through src.dates (relative to today, so only its shape is asserted)
+    # a natural phrase resolves through src.core.dates (relative to today, so only its shape is asserted)
     p = client.patch(f"/api/tasks/{tid}", json={"due": "in 2 weeks"})
     assert p.status_code == 200 and len(p.json()["due"]) == 10
     bad = client.patch(f"/api/tasks/{tid}", json={"due": "someday"})

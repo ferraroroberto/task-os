@@ -10,12 +10,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
 from src import password as app_password
 from src import remote_bind
-from src.auth import is_loopback
-from src.certs import BIND_STATE_ENV
+from src.core import db as dbmod
+from src.settings import config as cfgmod
+from src.web.auth import is_loopback
+from src.web.certs import BIND_STATE_ENV
 from tests.conftest import LOOPBACK, write_test_config
 
 PHONE = ("100.101.102.103", 50000)

@@ -15,10 +15,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from src import clock
-from src.config import AppConfig
-from src.features import PUBLISH_ADDRESS
+from src.core import clock
 from src.runtime import files as runtime_files
+from src.settings.config import AppConfig
+from src.settings.features import PUBLISH_ADDRESS
 from src.sharing.address import Discovery, discover
 
 logger = logging.getLogger(__name__)

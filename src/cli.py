@@ -63,7 +63,6 @@ import urllib.request
 from collections.abc import Callable
 from typing import Any
 
-from src import clock
 from src.cli_support.backends import UNKNOWN, CliError, HttpBackend, LocalBackend, _tls_context
 from src.cli_support.format import (
     _crumb,
@@ -82,15 +81,16 @@ from src.cli_support.format import (
     fmt_tree,
     group_journal,
 )
-from src.config import load_config
-from src.dates import DateParseError, days_ago, parse_date, parse_days_ago
-from src.schema import (
+from src.core import clock
+from src.core.dates import DateParseError, days_ago, parse_date, parse_days_ago
+from src.core.schema import (
     DEFAULT_STATUS,
     LINK_KINDS,
     RECURRENCES,
     TASK_PRIORITIES,
     TASK_STATUSES,
 )
+from src.settings.config import load_config
 
 logger = logging.getLogger(__name__)
 
@@ -128,9 +128,9 @@ def pick_backend(args: argparse.Namespace) -> HttpBackend | LocalBackend:
 
 def _default_bases(port: int) -> list[str]:
     """Where the app is on this PC: HTTPS first when the cert pair exists (the
-    tray then serves TLS — ``src/certs.py``), plain HTTP always as the second
+    tray then serves TLS — ``src/web/certs.py``), plain HTTP always as the second
     try, like the tray's own probe."""
-    from src import certs
+    from src.web import certs
 
     plain = f"http://127.0.0.1:{port}"
     return [f"https://127.0.0.1:{port}", plain] if certs.cert_paths() else [plain]
@@ -152,7 +152,7 @@ def _parse_date_arg(text: str | None) -> str | None:
 def _parse_before_arg(text: str) -> str:
     """``--updated-before`` vocabulary: ``Nd`` = N days ago, else a date.
 
-    The relative form is :func:`src.dates.parse_days_ago`'s, resolved CLI-side —
+    The relative form is :func:`src.core.dates.parse_days_ago`'s, resolved CLI-side —
     the wire (and the repo layer) only ever see a plain date, same as the web
     filter card.
     """
@@ -262,7 +262,7 @@ def _folder_arg(value: str) -> str | None:
     """``--folder`` → the stored ref: ``none`` / empty clears, an absolute path
     folds onto the configured placeholders (``{onedrive}/…``) exactly as the
     drawer's ``POST /api/resolve`` does, so the chip opens on any PC."""
-    from src import placeholders
+    from src.folders import placeholders
 
     if value.strip().lower() in ("", "none"):
         return None

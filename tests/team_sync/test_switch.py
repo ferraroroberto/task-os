@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
-from src.features import TEAM_SYNC, on_keys
+from src.core import db as dbmod
 from src.no_window import NO_WINDOW
+from src.settings import config as cfgmod
+from src.settings.features import TEAM_SYNC, on_keys
 from src.sharing.settings import TeamSyncConfig
 from tests.conftest import LOOPBACK, REPO_ROOT, write_test_config
 from tests.team_sync._copies import Copy

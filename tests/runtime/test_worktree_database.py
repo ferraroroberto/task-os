@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from src import db as dbmod
-from src.mirror import resolve_dir
+from src.core import db as dbmod
+from src.markdown_mirror.mirror import resolve_dir
 
 
 def _checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git: str) -> Path:

@@ -13,10 +13,10 @@ from typing import Any
 import pytest
 
 from src import tasks_repo as repo
-from src.config import AppConfig
-from src.db import connect
-from src.features import TEAM_SYNC
+from src.core.db import connect
 from src.runtime import files as runtime_files
+from src.settings.config import AppConfig
+from src.settings.features import TEAM_SYNC
 from src.sharing.settings import TeamSyncConfig
 from src.team_sync import merge, store
 from src.team_sync.capture import capture

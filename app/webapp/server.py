@@ -38,7 +38,7 @@ Route families (each in ``app/webapp/routers/``):
                                    rides /api/status's `archive`
     time_tracker /api/time/…     → the Time tab: timers (start / switch / stop /
                                    discard), entries, summary, CSV, guesses, area +
-                                   category admin; every rule in src/time_repo.py
+                                   category admin; every rule in src/tasks/time_repo.py
     team_sync /api/team-sync…    → Settings → Shared folder: status, settings, sync now,
                                    the Conflicts list. Mounted, and imported, only while
                                    the opt-in block is on (app/webapp/team_sync.py)
@@ -51,7 +51,7 @@ Route families (each in ``app/webapp/routers/``):
     security /api/security/password → Settings → Security → Password: the
             owner's alone (vendored src/security_routes.py)
 
-Access (``src.auth.AuthMiddleware``): loopback is the owner; any other client
+Access (``src.web.auth.AuthMiddleware``): loopback is the owner; any other client
 needs the bearer token (header or the ``taskos_token`` cookie ``/login``
 sets) or, in team mode, the ``taskos_team`` cookie the team password buys.
 Static assets, ``/healthz``, ``/api/version`` and ``/login`` stay
@@ -59,16 +59,16 @@ public. HTTPS is uvicorn's job (``--ssl-*`` from ``app.webapp.manager`` /
 ``scripts/webapp.bat`` when ``webapp/certificates/{cert,key}.pem`` exist).
 
 Background services (started in the lifespan, stopped on shutdown, exposed
-on ``app.state``): ``src.mirror.Mirror`` (debounced export on every write via
+on ``app.state``): ``src.markdown_mirror.mirror.Mirror`` (debounced export on every write via
 the repo's write listener + the 2 s import watcher),
-``src.backup.BackupScheduler`` (daily 03:00 copy + a startup copy when
-today's is missing), ``src.issue_sync.IssueSyncService`` (the forge's
+``src.markdown_mirror.backup.BackupScheduler`` (daily 03:00 copy + a startup copy when
+today's is missing), ``src.issues.issue_sync.IssueSyncService`` (the forge's
 open issues → coding tasks, first pass 10 s after startup then every
 ``issues.sync_minutes``), ``src.search.folder_explorer.FolderExplorerClient``
 (``app.state.folder_explorer``: no thread, one GET per search) and
-``src.email_capture.EmailCaptureService`` (flagged emails in the archiver's
+``src.capture.email_capture.EmailCaptureService`` (flagged emails in the archiver's
 read-only index → Inbox tasks, every ``capture.email_poll_minutes``).
-``src.voice.VoiceClient`` (``app.state.voice``), ``src.enrich.EnrichClient``
+``src.capture.voice.VoiceClient`` (``app.state.voice``), ``src.capture.enrich.EnrichClient``
 (``app.state.enrich``) and ``src.ai.AIClient`` (``app.state.ai``,
 ``app.state.digest_ai``)
 are the exceptions with no
@@ -80,7 +80,7 @@ All stay disabled — with a logged, status-visible reason — when not
 configured. ``src.search.FederatedSearch`` (``app.state.search``) is built
 over the folder-index and issue-sync services so the search box reads the same
 folder index and issue cache they keep warm. The lifespan also installs the repo's folder
-resolvers (``src.placeholders``: path + ``config.web_roots`` cloud twin)
+resolvers (``src.folders.placeholders``: path + ``config.web_roots`` cloud twin)
 so every task payload carries ``folder_resolved`` / ``folder_url``.
 
 Errors are one JSON envelope everywhere — ``{"error": {"code", "message",
@@ -111,63 +111,61 @@ from starlette.responses import Response
 from starlette.types import Scope
 
 from app.webapp.features import apply_features
-from app.webapp.routers import (
-    ai,
-    archive,
+from app.webapp.routers import misc
+from app.webapp.routers._helpers import BUILD_INFO, STATIC_DIR, error_response, require_signed_in
+from app.webapp.routers.admin import (
     auth,
-    capabilities,
-    capture,
     conversations,
     data_structure,
-    digest_sections,
     features,
-    folders,
     issues,
-    labels,
     members,
     mirror,
-    misc,
     people,
+    security,
+)
+from app.webapp.routers.inbound import ai, archive, capabilities, capture, voice
+from app.webapp.routers.work import (
+    digest_sections,
+    folders,
+    labels,
     prep,
     search,
-    security,
     tasks,
     time_tracker,
     views,
-    voice,
 )
-from app.webapp.routers._helpers import BUILD_INFO, STATIC_DIR, error_response, require_signed_in
 from app.webapp.team_sync import stop_team_sync
-from src import placeholders
 from src import tasks_repo as repo
 from src.ai import AIClient, AIError
 from src.ai.digest_summary import summary_client
-from src.archive_batch import ArchiveBatchService, ArchiveError
-from src.auth import AuthMiddleware
-from src.backup import BackupScheduler
-from src.calendar_lane import CalendarService
-from src.certs import running_bind_state
+from src.archive.archive_batch import ArchiveBatchService, ArchiveError
+from src.capture.calendar_lane import CalendarService
+from src.capture.email_capture import EmailCaptureService
+from src.capture.enrich import EnrichClient
+from src.capture.voice import VoiceClient, VoiceError
 from src.compression import StreamSafeGZipMiddleware
-from src.config import AppConfig, load_config
-from src.db import db_path, init_db, usage_db_path
-from src.email_capture import EmailCaptureService
-from src.enrich import EnrichClient
-from src.explorer_window import ExplorerWindowError
-from src.features import FeatureOff, search_kind_off_reason
-from src.issue_sync import IssueSyncService
-from src.logger import configure_logging
-from src.login_guard import build_lockout, notifier_for
-from src.mirror import Mirror
+from src.core.db import db_path, init_db, usage_db_path
+from src.folders import placeholders
+from src.folders.explorer_window import ExplorerWindowError
+from src.issues.issue_sync import IssueSyncService
+from src.markdown_mirror.backup import BackupScheduler
+from src.markdown_mirror.mirror import Mirror
 from src.request_timing import RequestTimingMiddleware
+from src.runtime.logger import configure_logging
 from src.search import build_federated
 from src.search.folder_explorer import FolderExplorerClient
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
+from src.settings.config import AppConfig, load_config
+from src.settings.features import FeatureOff, search_kind_off_reason
 from src.sharing.publisher import AddressPublisher
-from src.static_versioning import IMMUTABLE_CACHE_CONTROL, SHEET_BUNDLE_NAME
 from src.tasks_repo import RepoError
 from src.usage_log import usage_router
-from src.voice import VoiceClient, VoiceError
+from src.web.auth import AuthMiddleware
+from src.web.certs import running_bind_state
+from src.web.login_guard import build_lockout, notifier_for
 from src.web.security_headers import SecurityHeadersMiddleware
+from src.web.static_versioning import IMMUTABLE_CACHE_CONTROL, SHEET_BUNDLE_NAME
 
 logger = logging.getLogger(__name__)
 

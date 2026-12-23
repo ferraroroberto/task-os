@@ -1,7 +1,7 @@
 """Tasks adapter — ``tasks_fts`` + ``comments_fts`` through :func:`src.tasks_repo.search`.
 
 Always configured (the database is the app). Each call opens its own
-connection (``conn_factory``, default :func:`src.db.connect`) because the
+connection (``conn_factory``, default :func:`src.core.db.connect`) because the
 adapters run concurrently in a thread pool.
 
 Hit: title = the task title · subtitle = ``breadcrumb › … · status`` ·
@@ -19,7 +19,7 @@ from collections.abc import Callable
 from typing import Any
 
 from src import tasks_repo as repo
-from src.db import connect
+from src.core.db import connect
 from src.search.base import Hit
 
 __all__ = ["TasksAdapter"]

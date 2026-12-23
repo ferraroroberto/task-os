@@ -68,7 +68,7 @@ if ([string]::IsNullOrWhiteSpace($Url)) {
     exit 2
 }
 
-# Every ref this app builds is percent-encoded (src/placeholders.py::opener_url
+# Every ref this app builds is percent-encoded (src/folders/placeholders.py::opener_url
 # uses quote(safe='')), so a literal quote never arrives from task-os itself. One
 # that arrives anyway means the link was crafted or mangled somewhere else: stop
 # and say so, rather than acting on half of a path.

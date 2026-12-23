@@ -12,8 +12,8 @@ import logging
 
 from fastapi import FastAPI
 
-from src.db import connect
-from src.features import TEAM_SYNC
+from src.core.db import connect
+from src.settings.features import TEAM_SYNC
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ def apply_team_sync(app: FastAPI) -> None:
 
 
 def _start(app: FastAPI) -> None:
-    from app.webapp.routers import team_sync as routes
+    from app.webapp.routers.admin import team_sync as routes
     from src.team_sync.service import TeamSyncService
 
     if getattr(app.state, "team_sync", None) is None:

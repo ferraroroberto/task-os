@@ -16,9 +16,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
-from src.features import KEYS, PUBLISH_ADDRESS, TEAM_SYNC
+from src.core import db as dbmod
+from src.settings import config as cfgmod
+from src.settings.features import KEYS, PUBLISH_ADDRESS, TEAM_SYNC
 from src.sharing.publisher import AddressPublisher
 from src.team_sync.service import TeamSyncService
 from tests.conftest import LOOPBACK, write_test_config

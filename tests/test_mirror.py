@@ -1,4 +1,4 @@
-"""``src/mirror.py`` — export/import engine on a hermetic seeded database + a temp mirror dir."""
+"""``src/markdown_mirror/mirror.py`` — export/import engine on a hermetic seeded database + a temp mirror dir."""
 
 from __future__ import annotations
 
@@ -11,12 +11,18 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
-from src import mirror as mirror_mod
 from src import tasks_repo as repo
-from src.config import load_config
-from src.mirror import Mirror
-from src.mirror_format import MirrorParseError, file_name, parse_file, render, slugify
+from src.core import db as dbmod
+from src.markdown_mirror import mirror as mirror_mod
+from src.markdown_mirror.mirror import Mirror
+from src.markdown_mirror.mirror_format import (
+    MirrorParseError,
+    file_name,
+    parse_file,
+    render,
+    slugify,
+)
+from src.settings.config import load_config
 from tests.conftest import write_test_config
 from tests.fixtures.seed import PINNED_ANCHOR, seed_db
 
@@ -272,7 +278,7 @@ def test_starts_round_trips_and_conflicts_like_any_field(env, mirror: Mirror) ->
     assert (task["activity"][0]["field"], task["activity"][0]["actor"]) == ("starts", "md")
     assert "starts: 2026-12-01" in path.read_text(encoding="utf-8")
 
-    # a natural phrase in the file resolves through src/dates.py, like due
+    # a natural phrase in the file resolves through src/core/dates.py, like due
     text = path.read_text(encoding="utf-8").replace("\nstarts: 2026-12-01\n", "\nstarts: 2027-01-15\n")
     _touch(path, text)
     with repo.use_clock(_clock(T0.replace(hour=12))):
@@ -495,7 +501,7 @@ def test_malformed_file_is_skipped_not_fatal(env, mirror: Mirror, caplog: pytest
     tid, path = _bathroom(env)
     mirror.export_task(conn, tid)
     _touch(path, f"---\nid: {tid}\ntitle: [oops\n")
-    with caplog.at_level("WARNING", logger="src.mirror"):
+    with caplog.at_level("WARNING", logger="src.markdown_mirror.mirror"):
         r1 = mirror.import_tick(conn)
         r2 = mirror.import_tick(conn)  # same broken version → not re-read, warned once
     assert r1["errors"][0]["path"] == path.name and "unterminated" in r1["errors"][0]["error"]
@@ -661,7 +667,7 @@ def test_stale_copy_of_our_file_is_judged_against_its_own_snapshot(env, mirror: 
 def test_overridden_db_only_mirrors_beside_itself(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """#126: an instance on ``TASKOS_DB_PATH`` (a harness, a scratch walk) never gets
     the mirror or the backup into a folder that is not next to that database."""
-    from src.backup import BackupScheduler
+    from src.markdown_mirror.backup import BackupScheduler
 
     db = tmp_path / "instance" / "tasks.db"
     db.parent.mkdir()
@@ -681,7 +687,7 @@ def test_overridden_db_only_mirrors_beside_itself(tmp_path: Path, monkeypatch: p
 def test_committed_sample_never_enables_mirror_or_backup(monkeypatch: pytest.MonkeyPatch) -> None:
     """#126: a checkout without its own config (a fresh clone, a worktree) reads the
     sample, whose placeholders resolve to a real synced folder — both services stay off."""
-    from src.config import CONFIG_SAMPLE_PATH
+    from src.settings.config import CONFIG_SAMPLE_PATH
 
     cfg = load_config(CONFIG_SAMPLE_PATH)
     assert cfg.mirror.dir == "" and cfg.mirror.backup_dir == ""
@@ -694,7 +700,7 @@ def test_committed_sample_never_enables_mirror_or_backup(monkeypatch: pytest.Mon
 
 
 def test_migration_v4_adds_mirror_state_and_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src import schema
+    from src.core import schema
 
     db = tmp_path / "v3.db"
     conn = sqlite3.connect(db)

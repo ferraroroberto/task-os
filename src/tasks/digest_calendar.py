@@ -22,7 +22,7 @@ the copy is never left to guess:
   most the hours the calendar filled; time outside the working day is stated
   on its own line (``outside_workday_minutes``).
 - **A gap is stated, never dropped.** A recurring event whose rule is not
-  expanded (:mod:`src.ics`) and an event whose start cannot be read are
+  expanded (:mod:`src.capture.ics`) and an event whose start cannot be read are
   counted in ``recurring_not_counted`` / ``unreadable``, and a period that
   starts before the feed's first event says so in ``feed_starts`` — each makes
   the hours a minimum.
@@ -35,8 +35,9 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from src import clock, ics
-from src.calendar_lane import CalendarFetchError, CalendarService, WindowRead
+from src.capture import ics
+from src.capture.calendar_lane import CalendarFetchError, CalendarService, WindowRead
+from src.core import clock
 from src.settings.digest import CalendarDigest, CalendarRule
 from src.tasks.schema import SourceUnreadable
 

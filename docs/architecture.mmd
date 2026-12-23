@@ -16,10 +16,10 @@ flowchart LR
   end
 
   subgraph webapp["FastAPI webapp · :8448 (HTTPS on every interface once a password is set)<br/>app/webapp/server.py"]
-    authmw["src/auth.py · AuthMiddleware<br/>loopback = owner · else bearer / cookie<br/>team mode: + taskos_team cookie, name step before any page<br/>public: /static /healthz /api/version /login"]
+    authmw["src/web/auth.py · AuthMiddleware<br/>loopback = owner · else bearer / cookie<br/>team mode: + taskos_team cookie, name step before any page<br/>public: /static /healthz /api/version /login"]
     misc["routers/misc<br/>/ (the shell: modulepreload links, entry on the bundle once built) · /healthz · /api/version<br/>/static/js-bundle/{name} (src/js_bundle.py: esbuild bundle of app.js, built in the background)<br/>/opener/opener.{js,ps1,cmd} (public)"]
     authr["routers/auth<br/>/login · /api/login · /api/logout<br/>/api/team · /api/team/name · /api/team/avatars (Step 12)<br/>access_status() → /api/status"]
-    team["src/team.py<br/>taskos_name → the picked author (a label, not a credential)<br/>data/avatars/(name slug).png|jpg|webp"]
+    team["src/members/team.py<br/>taskos_name → the picked author (a label, not a credential)<br/>data/avatars/(name slug).png|jpg|webp"]
     tasksr["routers/tasks<br/>/api/tasks… (POST: external_id → idempotent capture, #98) (+done_from/done_to — the journal's window, #102) · POST /api/tasks/bulk (#81; +starts/priority #99) · POST /api/tasks/bulk/delete (#121)<br/>/api/activity · GET /api/history (the viewer's own changes by day and task) · GET /api/digest · POST /api/digest/summary (the digest answered by ai/) · /api/parse (quick-add) · GET /api/dates (what each date phrase means today, #391)"]
     labelsr["routers/labels (#1020)<br/>/api/labels… · order · clear · restore (the Undo)<br/>PUT /api/tasks/{id}/labels"]
     prepr["routers/prep (#1082)<br/>/api/labels/{id}/prep · buckets · place · tasks/{tid}<br/>every write answers the whole prep"]
@@ -38,7 +38,7 @@ flowchart LR
     archiver["routers/archive (#157)<br/>POST /api/archive/run {limit?} → 202<br/>GET /api/archive/runs · /runs/{id}<br/>POST /api/archive/items/{id}/revert|move|accept|retry<br/>move also files a needs_review mail (#159)<br/>retry re-sends a refused move, files on disk (#174)"]
     voicer["routers/voice (#92, #146)<br/>POST /api/transcribe → {text, parse}<br/>POST /api/transcribe?parse=0 → {text}<br/>(the rolling partial pass; raw audio body)"]
     timer["routers/time_tracker (#457)<br/>/api/time/meta · timers (start · switch · stop · discard)<br/>entries · entries.csv · recent · summary · guesses<br/>areas · categories (admin)<br/>hands it config.time.people — no rule here"]
-    featuresr["routers/features<br/>GET /api/features · PUT /api/features/{key}<br/>the machine-local switches: config.features → src/features.py (the six blocks + the opt-in publish_address and team_sync)<br/>off = 409 feature_off on the block's routes · its pollers stopped (app/webapp/features.py) · its UI hidden (html data-features-off)"]
+    featuresr["routers/features<br/>GET /api/features · PUT /api/features/{key}<br/>the machine-local switches: config.features → src/settings/features.py (the six blocks + the opt-in publish_address and team_sync)<br/>off = 409 feature_off on the block's routes · its pollers stopped (app/webapp/features.py) · its UI hidden (html data-features-off)"]
     digestr["routers/digest_sections<br/>GET /api/digest/sections · PUT /api/digest/sections/{key}<br/>Settings → Period digest: config digest.sections → src/settings/digest.py<br/>an off section is not read, and is left out of the digest, its Markdown and its prompt"]
     convr["routers/conversations<br/>GET/PUT /api/conversations/settings · GET /api/conversations/resolve<br/>Settings → Conversations: config conversations → src/settings/conversations.py (the launcher's port asked on loopback)<br/>a claude.ai session id → this PC's conversation id: src/conversations/transcripts.py (~/.claude/projects, newest first)"]
     schemar["routers/data_structure<br/>GET /api/schema — Settings → Data structure<br/>tasks.db + usage.sqlite3, structure only, opened read-only<br/>(vendored src/schema_routes.py)"]

@@ -1,6 +1,6 @@
 """The ``network_sharing`` and ``team_sync`` config blocks, parsed.
 
-Kept here rather than in ``src/config.py`` (which imports them), so the blocks have
+Kept here rather than in ``src/settings/config.py`` (which imports them), so the blocks have
 no dependency on the config loader and the loader stays small. Parsing a block
 imports none of the code that acts on it.
 """

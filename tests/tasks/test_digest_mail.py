@@ -14,7 +14,7 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
-from src import archive_store
+from src.archive import archive_store
 from src.search.folder_explorer import FolderExplorerClient
 from src.tasks.digest import digest
 from tests.fixtures.folder_explorer_fake import FakeFolderExplorer, filed_mail

@@ -42,8 +42,8 @@ from app.tray.watchdog import (
     retry_with_backoff,
 )
 from app.webapp.manager import WebappManager, WebappManagerConfig
-from src.config import AppConfig
 from src.no_window import NO_WINDOW
+from src.settings.config import AppConfig
 
 logger = logging.getLogger(__name__)
 

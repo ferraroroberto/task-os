@@ -78,4 +78,4 @@ The same look counts the folder for Settings: how many batches, the size, the ol
 
 ## Files
 
-`src/team_sync/` holds the engine, one module per part (its `__init__` lists them); `src/tasks/shared_rows.py` the raw writes; `app/webapp/team_sync.py` the switch; `app/webapp/routers/team_sync.py` the routes; `static/js/settings/sharedfolder.js` the Settings group. The tables are `sync_*` in [the data model](../reference/data-model.md).
+`src/team_sync/` holds the engine, one module per part (its `__init__` lists them); `src/tasks/shared_rows.py` the raw writes; `app/webapp/team_sync.py` the switch; `app/webapp/routers/admin/team_sync.py` the routes; `static/js/settings/sharedfolder.js` the Settings group. The tables are `sync_*` in [the data model](../reference/data-model.md).

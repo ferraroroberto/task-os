@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from src import tasks_repo as repo
-from src.db import connect, init_db
+from src.core.db import connect, init_db
 from src.team_sync import conflicts, store
 from src.team_sync.engine import Engine, Report
 

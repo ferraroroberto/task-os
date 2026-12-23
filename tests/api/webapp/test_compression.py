@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
+from src.core import db as dbmod
 
 
 @pytest.fixture(autouse=True)
@@ -73,8 +73,8 @@ def test_the_vendored_middleware_is_the_outermost_and_only_gzip_layer() -> None:
     from starlette.middleware.gzip import GZipMiddleware
 
     from app.webapp.server import create_app
-    from src.auth import AuthMiddleware
     from src.compression import StreamSafeGZipMiddleware
+    from src.web.auth import AuthMiddleware
 
     layers = [m.cls for m in create_app().user_middleware]
     assert layers[0] is StreamSafeGZipMiddleware

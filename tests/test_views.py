@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
 from src import tasks_repo as repo
+from src.core import db as dbmod
 from tests.fixtures.seed import PINNED_ANCHOR, seed
 
 ANCHOR = PINNED_ANCHOR  # 2026-08-17

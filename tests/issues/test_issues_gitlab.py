@@ -19,11 +19,11 @@ from typing import Any
 import pytest
 
 from src import tasks_repo as repo
-from src.config import AppConfig, IssuesConfig, load_config
-from src.issue_sync import SYNC_ACTOR, sync_once
 from src.issues import IssueProviderError, get_provider
 from src.issues.github import GitHubProvider
 from src.issues.gitlab import GitLabProvider
+from src.issues.issue_sync import SYNC_ACTOR, sync_once
+from src.settings.config import AppConfig, IssuesConfig, load_config
 
 HOST = "gitlab.example.com"
 GROUP = "example-group/platform"

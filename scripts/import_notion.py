@@ -51,11 +51,11 @@ from typing import Any
 
 from src import safe_outbound
 from src import tasks_repo as repo
-from src.db import connect, db_path, init_db
+from src.core.db import connect, db_path, init_db
+from src.core.schema import TaskStatus
 from src.imports.common import ensure_person, fmt_counts, plan_against
-from src.logger import configure_logging
 from src.runtime import files as runtime_files
-from src.schema import TaskStatus
+from src.runtime.logger import configure_logging
 
 logger = logging.getLogger("import_notion")
 

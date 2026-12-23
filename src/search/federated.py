@@ -23,7 +23,7 @@ Rules the UI and the CLI rely on:
   cannot hold the others hostage; a timeout is that group's ``error``;
 - ``limit`` is per group.
 
-:func:`build_federated` wires the adapters from an :class:`~src.config.AppConfig`
+:func:`build_federated` wires the adapters from an :class:`~src.settings.config.AppConfig`
 plus the running services (the webapp lifespan passes ``app.state.folder_explorer`` /
 ``app.state.issues``; the CLI's local backend builds its own).
 """
@@ -37,13 +37,13 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from typing import Any
 
-from src.config import AppConfig
 from src.search.base import KINDS, SearchAdapter
 from src.search.emails_adapter import EmailsAdapter
 from src.search.folder_explorer import OK, FolderExplorerClient, Unavailable
 from src.search.folders_adapter import FoldersAdapter
 from src.search.issues_adapter import IssuesAdapter
 from src.search.tasks_adapter import TasksAdapter
+from src.settings.config import AppConfig
 
 logger = logging.getLogger(__name__)
 

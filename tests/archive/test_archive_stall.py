@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from src import archive_batch, archive_store
-from src.archive_batch import ArchiveBatchService
+from src.archive import archive_batch, archive_store
+from src.archive.archive_batch import ArchiveBatchService
 from tests.archive._support import ARCHIVED_FILE, service_for
 from tests.fixtures.archiver_fake import (
     FOLDER_BILLS,

@@ -11,8 +11,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src import cli
-from src import config as cfgmod
-from src import db as dbmod
+from src.core import db as dbmod
+from src.settings import config as cfgmod
 from tests.conftest import write_test_config
 
 LOOPBACK = ("127.0.0.1", 50000)

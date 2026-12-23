@@ -14,9 +14,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
-from src.this_pc import is_this_pc
+from src.core import db as dbmod
+from src.settings import config as cfgmod
+from src.web.this_pc import is_this_pc
 from tests.conftest import LOOPBACK, write_test_config
 from tests.fixtures.folder_explorer_fake import FakeFolderExplorer
 

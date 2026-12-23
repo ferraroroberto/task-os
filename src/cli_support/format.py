@@ -6,12 +6,12 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from src.dates import describe_recurrence
-from src.schema import CLOSED_STATUSES, DEFAULT_STATUS, TaskStatus
+from src.core.dates import describe_recurrence
+from src.core.schema import CLOSED_STATUSES, DEFAULT_STATUS, TaskStatus
 
 
 def _recurrence_text(t: dict[str, Any]) -> str:
-    """A task's cadence + anchor + interval in ``src.dates``' one wording."""
+    """A task's cadence + anchor + interval in ``src.core.dates``' one wording."""
     return describe_recurrence(
         t["recurrence"], t.get("recurrence_anchor"), t.get("recurrence_interval")
     )

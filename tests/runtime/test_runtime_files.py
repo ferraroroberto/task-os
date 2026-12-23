@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from src import db
+from src.core import db
 from src.runtime import files as runtime_files
 
 

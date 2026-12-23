@@ -1,6 +1,6 @@
 # Archive states
 
-The archive lifecycle is declared in one module, `src/archive_state.py`, at two levels: a **run** and a **mail** (an item). The tables store facts; the module is the only code that turns those facts into a mode. Every API response carries the result as an additive `state` field, and the screen reads that field instead of working it out again.
+The archive lifecycle is declared in one module, `src/archive/archive_state.py`, at two levels: a **run** and a **mail** (an item). The tables store facts; the module is the only code that turns those facts into a mode. Every API response carries the result as an additive `state` field, and the screen reads that field instead of working it out again.
 
 ## Why it is declared
 

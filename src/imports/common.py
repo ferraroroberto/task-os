@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from src import tasks_repo as repo
-from src.db import connect_read_only
-from src.schema import SCHEMA_VERSION, current_version
+from src.core.db import connect_read_only
+from src.core.schema import SCHEMA_VERSION, current_version
 
 logger = logging.getLogger("importers")
 

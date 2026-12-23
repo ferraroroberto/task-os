@@ -12,9 +12,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
 from src.conversations import transcripts
+from src.core import db as dbmod
+from src.settings import config as cfgmod
 from src.settings.conversations import (
     AddressError,
     ConversationsConfig,

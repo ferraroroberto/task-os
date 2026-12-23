@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from src.db import connect, connect_read_only
+from src.core.db import connect, connect_read_only
 from src.team_sync import store
 from src.team_sync.events import ORIGIN_VERSION, parse_line
 from src.team_sync.merge import Merger

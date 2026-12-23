@@ -48,11 +48,11 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src import clock  # noqa: E402
-from src import time_repo as repo  # noqa: E402
-from src.config import load_config  # noqa: E402
-from src.db import connect, db_path, init_db  # noqa: E402
-from src.logger import configure_logging  # noqa: E402
+from src.core import clock  # noqa: E402
+from src.core.db import connect, db_path, init_db  # noqa: E402
+from src.runtime.logger import configure_logging  # noqa: E402
+from src.settings.config import load_config  # noqa: E402
+from src.tasks import time_repo as repo  # noqa: E402
 
 logger = logging.getLogger("import_time_prototype")
 
