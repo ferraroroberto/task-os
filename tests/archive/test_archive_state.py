@@ -13,10 +13,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import archive_store
-from src import db as dbmod
-from src.archive_batch import ArchiveBatchService, ArchiveError
-from src.archive_state import (
+from src.archive import archive_store
+from src.archive.archive_batch import ArchiveBatchService, ArchiveError
+from src.archive.archive_state import (
     INTERRUPTED_ERROR,
     ItemState,
     ItemStatus,
@@ -26,7 +25,8 @@ from src.archive_state import (
     derive_item_state,
     derive_run_state,
 )
-from src.config import AIConfig, AppConfig
+from src.core import db as dbmod
+from src.settings.config import AIConfig, AppConfig
 from tests.archive._support import _finished_run, client_for
 from tests.fixtures.archiver_fake import build_fake_archiver
 

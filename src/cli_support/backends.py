@@ -15,7 +15,7 @@ import urllib.request
 from collections.abc import Callable
 from typing import Any
 
-from src.config import load_config
+from src.settings.config import load_config
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ _LONG_TIMEOUT_PATHS = frozenset({"/api/ai/triage", "/api/issues/sync"})
 def _tls_context(base: str) -> ssl.SSLContext | None:
     """HTTPS to loopback skips certificate verification (hostname included): the served leaf names the
     tailnet host (``<host>.ts.net``), never ``127.0.0.1``, and loopback is
-    already the owner (``src/auth.py``) — the same exception the tray's own
+    already the owner (``src/web/auth.py``) — the same exception the tray's own
     probe makes (``WebappManager.is_reachable``). Any other host is
     verified as usual (``None`` = urllib's default context)."""
     parts = urllib.parse.urlsplit(base)
@@ -251,7 +251,7 @@ class LocalBackend:
 
     def __init__(self, actor: str | None = None):
         from src import tasks_repo
-        from src.db import connect, init_db
+        from src.core.db import connect, init_db
 
         self.actor = actor
         self._repo = tasks_repo
@@ -272,7 +272,7 @@ class LocalBackend:
 
     def _mirror_service(self) -> Any:
         if self._mirror is None:
-            from src.mirror import Mirror
+            from src.markdown_mirror.mirror import Mirror
 
             self._mirror = Mirror(load_config())
         return self._mirror
@@ -369,10 +369,10 @@ class LocalBackend:
         # The same four adapters the webapp runs, built here over this
         # process's config: folders and emails over folder-explorer's API, the
         # issue service cold (local refs only — the sync's cache lives in the app).
-        from src.features import search_kind_off_reason
-        from src.issue_sync import IssueSyncService
+        from src.issues.issue_sync import IssueSyncService
         from src.search import build_federated
         from src.search.folder_explorer import FolderExplorerClient
+        from src.settings.features import search_kind_off_reason
 
         config = load_config()
         client = FolderExplorerClient(config.search.folder_explorer_url)
@@ -431,7 +431,7 @@ class LocalBackend:
         With the app down there is no connection and no process, so all three are reported as
         :data:`UNKNOWN` — never omitted (a missing key reads to a consumer as
         "plain HTTP", which is an answer this process did not establish) and
-        never inferred from the config (``src/certs.py`` knows what the *next*
+        never inferred from the config (``src/web/certs.py`` knows what the *next*
         webapp spawn would bind; that is not what a client actually got).
 
         Everything else the API returns is a property of the install, not of
@@ -440,16 +440,16 @@ class LocalBackend:
         PC's filesystem and registry — the opener registration and the
         placeholder map.
         """
-        from src import opener
         from src.ai import AIClient
-        from src.archive_batch import ArchiveBatchService
-        from src.backup import BackupScheduler
-        from src.calendar_lane import CalendarService
-        from src.email_capture import EmailCaptureService
-        from src.enrich import EnrichClient
+        from src.archive.archive_batch import ArchiveBatchService
+        from src.capture.calendar_lane import CalendarService
+        from src.capture.email_capture import EmailCaptureService
+        from src.capture.enrich import EnrichClient
+        from src.capture.voice import VoiceClient
+        from src.folders import opener
+        from src.markdown_mirror.backup import BackupScheduler
+        from src.members.team import author_status
         from src.search.folder_explorer import FolderExplorerClient
-        from src.team import author_status
-        from src.voice import VoiceClient
 
         config = load_config()
         placeholders = dict(config.placeholders)
@@ -490,7 +490,7 @@ class LocalBackend:
         }
 
     def backup(self) -> dict[str, Any]:
-        from src.backup import BackupScheduler
+        from src.markdown_mirror.backup import BackupScheduler
 
         scheduler = BackupScheduler(load_config())
         if not scheduler.enabled:
@@ -501,7 +501,7 @@ class LocalBackend:
         return {"file": target.name, "dir": str(target.parent), "path": str(target)}
 
     def _issue_service(self) -> Any:
-        from src.issue_sync import IssueSyncService
+        from src.issues.issue_sync import IssueSyncService
 
         return IssueSyncService(load_config())
 
@@ -521,12 +521,12 @@ class LocalBackend:
         return result.to_dict()
 
     def issue_create(self, task_id: int, repo: str) -> dict[str, Any]:
-        """The same workflow the route runs — ``src.issue_sync.issue_from_task``
+        """The same workflow the route runs — ``src.issues.issue_sync.issue_from_task``
 . ``_wrap`` turns its repo-family errors (already_linked,
         issues_disabled, validation, not_found) into the CLI's dialect; the
         provider error is mapped here, as the route maps it to its 502."""
-        from src.issue_sync import issue_from_task
         from src.issues import IssueProviderError
+        from src.issues.issue_sync import issue_from_task
 
         try:
             return self._wrap(issue_from_task, task_id, repo,

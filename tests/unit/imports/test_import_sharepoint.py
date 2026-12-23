@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from src import db as dbmod
-from src import schema
 from src import tasks_repo as repo
+from src.core import db as dbmod
+from src.core import schema
 from src.imports import sharepoint as imp
 
 ROOT = Path(__file__).resolve().parents[3]

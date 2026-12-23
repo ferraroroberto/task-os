@@ -15,10 +15,9 @@ from collections.abc import Callable, Sequence
 from datetime import date
 from typing import Any
 
-from src.clock import now_iso
-from src.dates import AnchorError, IntervalError, normalise_anchor, normalise_interval
-from src.placeholders import to_ref
-from src.schema import (
+from src.core.clock import now_iso
+from src.core.dates import AnchorError, IntervalError, normalise_anchor, normalise_interval
+from src.core.schema import (
     CLOSED_SQL,
     CLOSED_STATUSES,
     RECURRENCES,
@@ -26,6 +25,7 @@ from src.schema import (
     TASK_STATUSES,
     TASK_TYPES,
 )
+from src.folders.placeholders import to_ref
 
 logger = logging.getLogger(__name__)
 
@@ -103,7 +103,7 @@ class CaptureDismissed(RepoError):
 
 #: The install's member ids, the owner first — ``config.people``, set by
 #: the app's lifespan and the CLI's local backend. Unset = the one implicit
-#: member ``me`` (``src.config.IMPLICIT_PERSON``), the install on its own.
+#: member ``me`` (``src.settings.config.IMPLICIT_PERSON``), the install on its own.
 _members: tuple[str, ...] = (DEFAULT_ACTOR,)
 #: The member this copy acts as, when that is not the install owner.
 _acting: str | None = None
@@ -148,7 +148,7 @@ _folder_resolver: FolderResolver | None = None
 def set_folder_resolver(fn: FolderResolver | None) -> None:
     """Install (or clear, with ``None``) the ``ref → absolute path`` hook every
     summary calls for ``folder_resolved``. The app sets it from its config
-    (``src.placeholders.resolve``); with none installed the field is ``None``
+    (``src.folders.placeholders.resolve``); with none installed the field is ``None``
     — unknown, never a guessed path."""
     global _folder_resolver
     _folder_resolver = fn
@@ -169,7 +169,7 @@ def set_folder_web_resolver(fn: FolderResolver | None) -> None:
     """Install (or clear) the ``ref → cloud web URL`` hook. Only the
     fallback: an explicit ``links(kind=folder)`` web link on the task always
     wins. The app sets it from ``config.web_roots``
-    (``src.placeholders.web_url``); with none installed, no derivation."""
+    (``src.folders.placeholders.web_url``); with none installed, no derivation."""
     global _folder_web_resolver
     _folder_web_resolver = fn
 
@@ -183,7 +183,7 @@ _path_fold: PathFold | None = None
 def set_path_fold(fn: PathFold | None) -> None:
     """Install (or clear) the ``absolute path → portable ref`` hook a pasted
     path link goes through. The app sets it from its config
-    (``src.placeholders.to_ref`` over ``config.placeholders``); with none
+    (``src.folders.placeholders.to_ref`` over ``config.placeholders``); with none
     installed the fold uses no configured placeholder, so a path under a user
     profile still becomes ``C:/Users/{user}/…``."""
     global _path_fold
@@ -289,8 +289,8 @@ def _validate_date(value: Any, field: str = "due") -> str | None:
     """An ISO date column's value, or ``None`` for "no date".
 
     The repo layer only ever sees ISO: the natural phrases (`tomorrow`, `fri`,
-    `this weekend`) are resolved at the edges — ``app/webapp/routers/tasks.py``
-    for HTTP, ``src/cli.py`` for the terminal — through ``src/dates.py``.
+    `this weekend`) are resolved at the edges — ``app/webapp/routers/work/tasks.py``
+    for HTTP, ``src/cli.py`` for the terminal — through ``src/core/dates.py``.
     """
     if value is None or value == "":
         return None

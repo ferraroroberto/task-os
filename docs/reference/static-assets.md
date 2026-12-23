@@ -1,6 +1,6 @@
 # Static assets and the cold load
 
-The PWA is plain files under `app/webapp/static/`, served by `CachingStaticFiles` (`app/webapp/server.py`) with the build's fleet hash stamped on every `.js` / `.css` URL (`src/static_versioning.py`): one SHA-256 over every asset, so an edit to any file rotates every stamp and the year-long `immutable` cache can never serve a stale module graph.
+The PWA is plain files under `app/webapp/static/`, served by `CachingStaticFiles` (`app/webapp/server.py`) with the build's fleet hash stamped on every `.js` / `.css` URL (`src/web/static_versioning.py`): one SHA-256 over every asset, so an edit to any file rotates every stamp and the year-long `immutable` cache can never serve a stale module graph.
 
 ## One module request
 

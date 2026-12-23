@@ -89,7 +89,7 @@ class EnrichConfig:
                both reject schema-constrained decoding (their template injects
                a ``<think>`` prefix the grammar cannot accommodate), so the
                JSON is asked for in the prompt and validated in
-               :mod:`src.enrich` instead.
+               :mod:`src.capture.enrich` instead.
     """
 
     url: str = ""
@@ -153,7 +153,7 @@ class ArchiveConfig:
                  and in sent-date order. On by default: the
                  renaming is the archiver's own repair of a folder *this* app's
                  filing broke, and every path it renames is healed here from
-                 the map it returns (:func:`~src.archive_renumber.apply_renumber_map`).
+                 the map it returns (:func:`~src.archive.archive_renumber.apply_renumber_map`).
                  Off leaves both verbs behaving exactly as they did.
 
     The ranking reaches the same hub ``ai.base_url`` names, with its own

@@ -15,8 +15,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
-from src.config import DEFAULT_FOLDER_EXPLORER_URL, AppConfig, load_config
+from src.core import db as dbmod
+from src.settings.config import DEFAULT_FOLDER_EXPLORER_URL, AppConfig, load_config
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -81,7 +81,7 @@ def test_folder_explorer_address_defaults_to_this_pc_when_unset(
 ) -> None:
     """No hand edit: an absent key (no search block, or a block without it) is the local https address."""
     # A primary checkout (no ``.git`` file), wherever this run is: a linked worktree reads its own sample as off.
-    monkeypatch.setattr("src.config.PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr("src.settings.config.PROJECT_ROOT", tmp_path)
     assert DEFAULT_FOLDER_EXPLORER_URL == "https://127.0.0.1:8453"
     assert _search_url(tmp_path, None) == DEFAULT_FOLDER_EXPLORER_URL
     assert _search_url(tmp_path, {"email_deep_url": ""}) == DEFAULT_FOLDER_EXPLORER_URL
@@ -158,7 +158,7 @@ def test_the_build_sha_can_be_pinned_for_the_gallery(monkeypatch: pytest.MonkeyP
     never be compared against a regeneration. ``TASKOS_BUILD_SHA`` is the
     ``TASKOS_CLOCK`` of build identity: the e2e instances set it, nothing in
     production does, and without it the real SHA is still what is reported."""
-    from src.static_versioning import BUILD_SHA_ENV, _git_short_sha
+    from src.web.static_versioning import BUILD_SHA_ENV, _git_short_sha
 
     monkeypatch.setenv(BUILD_SHA_ENV, "e2e0000")
     assert _git_short_sha(REPO_ROOT) == "e2e0000"

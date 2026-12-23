@@ -7,9 +7,10 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from src import archive_store, time_repo
 from src import tasks_repo as repo
+from src.archive import archive_store
 from src.settings import digest as sections
+from src.tasks import time_repo
 from src.tasks.digest import COMMENT_DIGEST_CHARS, MAX_WINDOW_DAYS, digest, prompt
 from tests.fixtures.seed import seed
 from tests.tasks._support import ANCHOR, _at

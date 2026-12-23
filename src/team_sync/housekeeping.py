@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from src import clock as process_clock
+from src.core import clock as process_clock
 from src.team_sync import retire, snapshot, store
 from src.team_sync.events import NewerVersion
 from src.team_sync.share import BatchFile, NotConfirmed, Share

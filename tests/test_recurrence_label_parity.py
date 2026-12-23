@@ -1,4 +1,4 @@
-"""``recurrence.js`` ⇔ ``src/dates.py`` — the web UI's hand-kept copy of the recurrence words.
+"""``recurrence.js`` ⇔ ``src/core/dates.py`` — the web UI's hand-kept copy of the recurrence words.
 
 ``recurrenceLabel`` mirrors ``describe_recurrence`` and ``anchorOptions`` offers
 the anchors ``normalise_anchor`` stores; neither is generated, so this loads the
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.dates import (
+from src.core.dates import (
     RECURRENCES,
     WEEKDAY_ABBR,
     WEEKDAYS_ANCHOR,

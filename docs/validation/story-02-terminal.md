@@ -84,7 +84,7 @@ Observed = expected on both legs (2026-08-17 is a Monday, so `fri` → `2026-08-
 
 ## Where a new task starts (#148, walked 2026-09-07)
 
-A task added by hand now starts in **To Do**. Inbox is the arrivals tray for what came in on its own — a flagged email, a marked WhatsApp message — so sending something you just typed there meant moving every manual task twice. One name behind it, `src/schema.py`'s `DEFAULT_STATUS`, read by `tasks_repo.create_task`, the quick-add dialog and the CLI alike, so the terminal and the UI cannot disagree about what "no status given" means.
+A task added by hand now starts in **To Do**. Inbox is the arrivals tray for what came in on its own — a flagged email, a marked WhatsApp message — so sending something you just typed there meant moving every manual task twice. One name behind it, `src/core/schema.py`'s `DEFAULT_STATUS`, read by `tasks_repo.create_task`, the quick-add dialog and the CLI alike, so the terminal and the UI cannot disagree about what "no status given" means.
 
 Walked headed against a disposable seeded instance, all three surfaces in one sitting:
 

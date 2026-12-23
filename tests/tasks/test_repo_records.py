@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from src import db as dbmod
 from src import tasks_repo as repo
-from src.placeholders import to_ref
+from src.core import db as dbmod
+from src.folders.placeholders import to_ref
 from tests.tasks._support import (
     ANCHOR,
     _at,

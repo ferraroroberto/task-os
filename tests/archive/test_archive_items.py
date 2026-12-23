@@ -12,10 +12,11 @@ from pathlib import Path
 import pytest
 
 from scripts import apply_renumber_map as apply_map
-from src import archive_store, email_capture
 from src import tasks_repo as repo
-from src.archive_batch import ArchiveError
-from src.archive_renumber import apply_renumber_map
+from src.archive import archive_store
+from src.archive.archive_batch import ArchiveError
+from src.archive.archive_renumber import apply_renumber_map
+from src.capture import email_capture
 from tests.archive._support import (
     ARCHIVED_FILE,
     ATTACHMENT_FILE,

@@ -19,7 +19,7 @@ from typing import Any
 
 from src.ai.client import AIClient
 from src.ai.priority_claims import check_priority_claims
-from src.config import AppConfig
+from src.settings.config import AppConfig
 
 # Room for the four answers, and for the reasoning an open-weight model
 # emits before them out of the same budget.

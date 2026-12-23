@@ -12,8 +12,8 @@ import sqlite3
 from datetime import timedelta
 from typing import Any
 
-from src.clock import today
-from src.schema import (
+from src.core.clock import today
+from src.core.schema import (
     CLOSED_SQL,
     CLOSED_STATUSES,
 )

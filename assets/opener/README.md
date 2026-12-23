@@ -27,7 +27,7 @@ A URL scheme registered straight onto a `.cmd` reaches it as a **command-interpr
 
 Read it as two facts. **No `cmd`-based shape is safe** — each of them injects at *some* number of quotes in the URL, and the caller picks that number; `UseOriginalUrlEncoding` changes nothing. **An executable that takes the URL as an argument is safe** at every quote count, because no command interpreter ever parses the string. That is why a launcher is the registered command and the `.cmd`, where it is used at all, is reached through the environment, where `cmd`'s delayed expansion (`!VAR!`) never re-tokenises the value.
 
-Percent-encoded input is inert in every shape, which is what keeps ordinary use safe: browsers percent-encode, and every ref this app builds goes through `quote(ref, safe='')` (`src/placeholders.py::opener_url`). The exposure the launcher closes is a `taskos://` URL that did **not** come from task-os and was handed to `ShellExecute` unencoded — a `.url`/`.lnk` file, or another app relaying it raw.
+Percent-encoded input is inert in every shape, which is what keeps ordinary use safe: browsers percent-encode, and every ref this app builds goes through `quote(ref, safe='')` (`src/folders/placeholders.py::opener_url`). The exposure the launcher closes is a `taskos://` URL that did **not** come from task-os and was handed to `ShellExecute` unencoded — a `.url`/`.lnk` file, or another app relaying it raw.
 
 ## Why Windows Script Host
 

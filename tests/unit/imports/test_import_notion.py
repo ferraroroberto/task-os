@@ -16,9 +16,9 @@ from pathlib import Path
 import pytest
 
 from scripts import import_notion as imp
-from src import db as dbmod
-from src import schema
 from src import tasks_repo as repo
+from src.core import db as dbmod
+from src.core import schema
 
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "notion_export.json"
 P = {n: f"page-000{n}-0000-0000-0000-00000000000{n}" for n in range(1, 9)}

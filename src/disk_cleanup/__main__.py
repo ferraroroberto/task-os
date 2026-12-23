@@ -19,8 +19,8 @@ from typing import Any
 
 from urllib3.exceptions import InsecureRequestWarning
 
-from src.config import load_config
 from src.search.folder_explorer import FolderExplorerClient
+from src.settings.config import load_config
 
 from .plan import build_plan, recheck
 from .render import render_plan, render_recheck, render_report

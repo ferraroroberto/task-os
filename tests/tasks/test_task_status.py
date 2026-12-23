@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from src import tasks_repo as repo
-from src.schema import CLOSED_STATUSES, TASK_STATUSES, TaskStatus
+from src.core.schema import CLOSED_STATUSES, TASK_STATUSES, TaskStatus
 
 STATIC_JS = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "js"
 

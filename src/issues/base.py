@@ -4,7 +4,7 @@ issues to become tasks.
 Read-mostly by design (plan §05): a provider *lists* the open issues assigned
 to the configured user, *reads* one issue, and *creates* one from a task.
 task-os never edits titles / labels or closes issues remotely in v1 — the
-sync writes only into the local database (``src/issue_sync.py``).
+sync writes only into the local database (``src/issues/issue_sync.py``).
 
 Every failure is a :class:`IssueProviderError` with a ``code`` naming the
 condition (``not_installed`` · ``not_authenticated`` · ``timeout`` ·
@@ -134,7 +134,7 @@ def short_repo(repo: str) -> str:
 
 @runtime_checkable
 class IssueProvider(Protocol):
-    """What ``src/issue_sync.py`` and the issues router need from a forge."""
+    """What ``src/issues/issue_sync.py`` and the issues router need from a forge."""
 
     name: str
 

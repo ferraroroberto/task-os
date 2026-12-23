@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from src import tasks_repo as repo
-from src.backup import backup_before
+from src.markdown_mirror.backup import backup_before
 from src.team_sync import events, snapshot, store, triggers
 from src.team_sync.events import Event, NewerVersion, parse_line
 from tests.team_sync._copies import Copy, batches, same, settle

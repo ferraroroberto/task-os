@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src import cli
-from src import db as dbmod
+from src.core import db as dbmod
 from tests.fixtures.seed import PINNED_ANCHOR, seed_db
 
 Runner = Callable[..., tuple[int, str, str]]
@@ -292,10 +292,10 @@ def test_ls_updated_before_over_both_backends(run: Runner) -> None:
 
 
 def test_updated_before_and_journal_windows_follow_the_pinned_clock(run: Runner) -> None:
-    """The look-back windows are measured from `src.clock`, not the machine's calendar."""
+    """The look-back windows are measured from `src.core.clock`, not the machine's calendar."""
     from datetime import datetime
 
-    from src import clock
+    from src.core import clock
 
     pinned = datetime(2031, 3, 15, 9, 0).astimezone()
     with clock.use_clock(lambda: pinned):
@@ -428,7 +428,7 @@ def test_server_probe_false_on_closed_port() -> None:
 def test_pick_backend_falls_back_to_local_when_app_is_down(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from src import certs
+    from src.web import certs
 
     monkeypatch.setenv(dbmod.DB_PATH_ENV, str(tmp_path / "t.db"))
     monkeypatch.delenv(cli.SERVER_ENV, raising=False)
@@ -618,7 +618,7 @@ def test_pick_backend_prefers_https_on_loopback_when_a_cert_is_served(
     """#259: the tray serves HTTPS whenever the cert pair exists, so the default
     probe must try https://127.0.0.1 first — a plain-HTTP-only probe made every
     command on a real install fall back to the database."""
-    from src import certs
+    from src.web import certs
 
     monkeypatch.setenv(dbmod.DB_PATH_ENV, str(tmp_path / "t.db"))
     monkeypatch.delenv(cli.SERVER_ENV, raising=False)
@@ -635,7 +635,7 @@ def test_pick_backend_prefers_https_on_loopback_when_a_cert_is_served(
 
 def test_https_loopback_probe_and_calls_accept_a_cert_for_another_name(tmp_path: Path) -> None:
     """#259: the served leaf names the tailnet host, not 127.0.0.1 — loopback
-    (already the owner, src/auth.py) is reached without the hostname check,
+    (already the owner, src/web/auth.py) is reached without the hostname check,
     both by the probe and by the HTTP backend's calls."""
     import datetime as dt
     import http.server

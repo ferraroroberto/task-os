@@ -10,11 +10,11 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
 from src import tasks_repo as repo
-from src.backup import backup_before
-from src.db import connect, init_db
+from src.core import db as dbmod
+from src.core.db import connect, init_db
+from src.markdown_mirror.backup import backup_before
+from src.settings import config as cfgmod
 from src.tasks import names
 from tests.conftest import write_test_config
 

@@ -19,7 +19,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from src.placeholders import normalize_path, opener_url, to_ref
+from src.folders.placeholders import normalize_path, opener_url, to_ref
 from src.search.base import Hit, mark_terms
 from src.search.folder_explorer import OK, FolderExplorerClient
 

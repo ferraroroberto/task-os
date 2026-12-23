@@ -16,8 +16,8 @@ from pathlib import Path
 from typing import Any
 
 from src import tasks_repo as repo
-from src.config import AppConfig
-from src.db import connect, db_path
+from src.core.db import connect, db_path
+from src.settings.config import AppConfig
 from src.team_sync import store
 from src.team_sync.conflicts import listing, resolve
 from src.team_sync.engine import Engine

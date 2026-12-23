@@ -1,4 +1,4 @@
-"""The time tracker (#457): ``src/time_repo.py`` rules and the ``/api/time`` routes.
+"""The time tracker (#457): ``src/tasks/time_repo.py`` rules and the ``/api/time`` routes.
 
 Every test runs on a temp DB with the process clock pinned (and advanced by
 hand where a timer has to run). The people are the sample config's
@@ -19,10 +19,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import clock
-from src import db as dbmod
-from src import time_repo as repo
-from src.config import IMPLICIT_PERSON, load_config
+from src.core import clock
+from src.core import db as dbmod
+from src.settings.config import IMPLICIT_PERSON, load_config
+from src.tasks import time_repo as repo
 from src.tasks_repo import NotFound, ValidationError
 from tests.conftest import write_test_config
 

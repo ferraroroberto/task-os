@@ -18,10 +18,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import clock, ics
-from src import config as cfgmod
-from src import db as dbmod
-from src.calendar_lane import WindowRead
+from src.capture import ics
+from src.capture.calendar_lane import WindowRead
+from src.core import clock
+from src.core import db as dbmod
+from src.settings import config as cfgmod
 from src.settings.digest import (
     CalendarDigest,
     CalendarRule,

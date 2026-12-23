@@ -17,10 +17,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import calendar_lane, clock, ics
-from src import db as dbmod
-from src.calendar_lane import CalendarFetchError, CalendarService
-from src.config import AppConfig, CalendarConfig
+from src.capture import calendar_lane, ics
+from src.capture.calendar_lane import CalendarFetchError, CalendarService
+from src.core import clock
+from src.core import db as dbmod
+from src.settings.config import AppConfig, CalendarConfig
 from tests.conftest import LOOPBACK, write_test_config
 from tests.fixtures.calendar_fake import FIXTURES, SECRET, FakeCalendar, closed_port_url
 
@@ -297,7 +298,7 @@ def test_a_failure_is_retried_after_a_minute_not_on_every_request() -> None:
 def test_the_address_never_reaches_a_status_an_error_or_the_log(
     fake: FakeCalendar, caplog: pytest.LogCaptureFixture
 ) -> None:
-    # INFO is the level `src.logger` runs the app at. (urllib3's own DEBUG line
+    # INFO is the level `src.runtime.logger` runs the app at. (urllib3's own DEBUG line
     # quotes the request path — any library at DEBUG would; the app never logs
     # there.)
     caplog.set_level(logging.INFO)

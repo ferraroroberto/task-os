@@ -62,7 +62,7 @@ PHONE = {"width": 390, "height": 844}
 PARTIAL_S = 0.3
 
 #: What the *live* transcription server answered when this story was walked by
-#: hand — capitalised, and with a full stop nobody said. `src.voice` trims the
+#: hand — capitalised, and with a full stop nobody said. `src.capture.voice` trims the
 #: trailing stop, without which `next week.` is not a date phrase and the
 #: spoken due date silently disappears; the fake answers the real shape so the
 #: story proves that rather than a tidy string.

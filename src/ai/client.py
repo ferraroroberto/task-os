@@ -14,8 +14,8 @@ import threading
 import time
 from typing import TYPE_CHECKING, Any
 
-from src.config import AppConfig
-from src.hub_probe import CachedProbe, connect_failure, endpoint_of
+from src.runtime.hub_probe import CachedProbe, connect_failure, endpoint_of
+from src.settings.config import AppConfig
 from src.settings.hub import HUB_UNKNOWN, client_id_headers, hub_target
 
 if TYPE_CHECKING:

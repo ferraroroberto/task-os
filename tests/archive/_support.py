@@ -13,12 +13,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import archive_store, email_capture, placeholders
-from src import db as dbmod
 from src import tasks_repo as repo
 from src.ai import AIClient
-from src.archive_batch import ArchiveBatchService
-from src.config import AIConfig, AppConfig, ArchiveConfig, SearchConfig
+from src.archive import archive_store
+from src.archive.archive_batch import ArchiveBatchService
+from src.capture import email_capture
+from src.core import db as dbmod
+from src.folders import placeholders
+from src.settings.config import AIConfig, AppConfig, ArchiveConfig, SearchConfig
 from tests.conftest import write_test_config
 from tests.fixtures.archiver_fake import (
     FOLDER_BILLS,
@@ -133,7 +135,7 @@ OLDER_RENUMBERED = "E:\\archive\\house\\heating\\0001 - an older thread.msg"
 def _capture_the_email(conn: sqlite3.Connection, path: str) -> dict:
     """The task a flagged mail at ``path`` leaves behind — the link and the key.
 
-    Built through the same two calls :mod:`src.email_capture` makes, so the
+    Built through the same two calls :mod:`src.capture.email_capture` makes, so the
     heal is tested against what capture actually stores rather than against a
     hand-written row.
     """

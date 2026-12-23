@@ -19,10 +19,16 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
-from src import voice as voicemod
-from src.config import AppConfig, VoiceConfig
-from src.voice import VoiceClient, VoiceError, build_multipart, clean_transcript, endpoint_of
+from src.capture import voice as voicemod
+from src.capture.voice import (
+    VoiceClient,
+    VoiceError,
+    build_multipart,
+    clean_transcript,
+    endpoint_of,
+)
+from src.core import db as dbmod
+from src.settings.config import AppConfig, VoiceConfig
 from tests.conftest import LOOPBACK, UNKNOWN_HUB_REASON
 from tests.fixtures.whisper_fake import FakeWhisper, parse_multipart
 
@@ -95,7 +101,7 @@ def test_a_dictated_line_keeps_its_date_despite_whisper_s_full_stop() -> None:
     Trailing punctuation is the transcription's, not the speaker's."""
     from datetime import date
 
-    from src.quick_add import parse
+    from src.capture.quick_add import parse
 
     heard = " Buy a new filter for the dehumidifier next week.\n"
     assert clean_transcript(heard) == "Buy a new filter for the dehumidifier next week"
@@ -455,7 +461,7 @@ def test_an_unusable_interval_in_the_config_falls_back_loudly(
 ) -> None:
     """A typo must not silently become "live transcript off" — that would read
     as a deliberate setting rather than a broken one."""
-    from src.config import load_config
+    from src.settings.config import load_config
     from tests.conftest import write_test_config
 
     for bad in ("soon", -1):

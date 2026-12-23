@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import archive_store
-from src import db as dbmod
+from src.archive import archive_store
+from src.core import db as dbmod
 from tests.archive._support import (
     ARCHIVED_FILE,
     _finished_run,
@@ -200,7 +200,7 @@ def test_a_finished_run_waits_for_a_worker_that_outlives_stop(
     """
     import time
 
-    from src.archive_batch import ArchiveBatchService
+    from src.archive.archive_batch import ArchiveBatchService
 
     real_call = ArchiveBatchService._call
 

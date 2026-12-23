@@ -64,7 +64,7 @@ webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d
 data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/static/_vendored/data-structure" }
 # Not (yet) scaffold-owned — copied from the fleet reference apps the scaffold's
 # CLAUDE.md nominates; source repo noted in the key comment.
-# a reference app (25a80d144d3198b1a903499a94f93cc1ba3f4ba1): src/static_versioning.py (canonical
+# a reference app (25a80d144d3198b1a903499a94f93cc1ba3f4ba1): src/web/static_versioning.py (canonical
 #   BuildInfo/stamp_html/stamp_js; only the no_window import path adapted)
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
@@ -197,7 +197,7 @@ start   = ["tray.bat"]
 # there never acts on this PC's real folders, mail or outside services. Naming a list turns off the helper's
 # own guess at what is a path, so every such key belongs here; tests/gates/test_worktree_config.py holds both
 # lists. `blank_config_keys` empties strings and lists only, and only keys the file has. An absent
-# search.folder_explorer_url would mean this PC's folder-explorer, so src/config.py reads it as blank in a
+# search.folder_explorer_url would mean this PC's folder-explorer, so src/settings/config.py reads it as blank in a
 # linked worktree's own config. A switch cannot be emptied: `secret_config_keys` removes it instead (not
 # only for secrets), which leaves the app's default. The entries of a map the install names itself
 # (placeholders.sharepoint) are out of the helper's reach.
@@ -338,13 +338,13 @@ helper = ["src/pooled_http.py"]
 why    = "CLAUDE.md: outbound-connection discipline, one pooled session"
 paths  = ["app/", "src/"]
 
-# A raw connect skips the WAL, foreign-key and synchronous pragmas. src/db.py opens the
+# A raw connect skips the WAL, foreign-key and synchronous pragmas. src/core/db.py opens the
 # app database (and, read-only, the archiver's emails.db and the other files a reader
 # only looks at). scripts/ are one-shot CLIs and stay out of scope.
 [[conventions_ratchet.must_use]]
 call   = "sqlite3.connect"
-helper = ["src/db.py"]
-why    = "CLAUDE.md: one get_db, zero per-handler sqlite3.connect; src/db.py applies the fleet pragmas"
+helper = ["src/core/db.py"]
+why    = "CLAUDE.md: one get_db, zero per-handler sqlite3.connect; src/core/db.py applies the fleet pragmas"
 paths  = ["app/", "src/"]
 
 # [runtime_write_ratchet] -- fleet_ratchets.runtime_write_ratchet fails when a tracked
@@ -431,13 +431,13 @@ interval_s = 0.4
 why        = "a bounded startup wait: it ends once uvicorn answers, exits, or the startup timeout passes"
 
 [[request_budget.loops]]
-path       = "src/mirror.py"
+path       = "src/markdown_mirror/mirror.py"
 function   = "Mirror._run"
 interval_s = 2
 why        = "keeps the synced folder and the database in step for edits made elsewhere; it sleeps until the next debounce, change or 60 s sweep is due"
 
 [[request_budget.loops]]
-path       = "src/poller.py"
+path       = "src/runtime/poller.py"
 function   = "Poller._run"
 interval_s = 60
 why        = "issue sync and email capture land work in the Inbox while nobody is viewing; the interval is a setting in minutes, one at the least"
@@ -476,7 +476,7 @@ exclude    = ["tests/fixtures/**"]
 [probe_fake_ratchet]
 enabled  = true
 baseline = ".ratchets/probe-fake.json"
-probes   = ["app/webapp/manager.py", "src/hub_probe.py"]
+probes   = ["app/webapp/manager.py", "src/runtime/hub_probe.py"]
 
 # [comment_ratchet] -- the scaffold's comment-history stage. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.comment_ratchet, which counts `#NNN`
@@ -914,13 +914,13 @@ overlay = true
 # docs/tasks/archive-state.md says who reads them. Convention: project-scaffolding docs/implicit-state-machines.md.
 [[state_machines]]
 name   = "archive-run"
-module = "src/archive_state.py"
+module = "src/archive/archive_state.py"
 type   = "RunState"
 derive = "derive_run_state"
 
 [[state_machines]]
 name   = "archive-item"
-module = "src/archive_state.py"
+module = "src/archive/archive_state.py"
 type   = "ItemState"
 derive = "derive_item_state"
 
@@ -933,7 +933,7 @@ type   = "ArchiveState"
 # value is the state, and the module's enum is the only place that spells the set. docs/tasks/task-status.md.
 [[state_machines]]
 name   = "task-status"
-module = "src/schema.py"
+module = "src/core/schema.py"
 type   = "TaskStatus"
 
 [[state_machines]]

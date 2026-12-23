@@ -15,10 +15,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
-from src.config import load_config, save_features
-from src.features import (
+from src.core import db as dbmod
+from src.issues import FAKE_PATH_ENV, PROVIDER_ENV
+from src.issues.fake import FakeProvider
+from src.settings import config as cfgmod
+from src.settings.config import load_config, save_features
+from src.settings.features import (
     FEATURES,
     KEYS,
     OFF_REASON,
@@ -26,8 +28,6 @@ from src.features import (
     off_keys,
     search_kind_off_reason,
 )
-from src.issues import FAKE_PATH_ENV, PROVIDER_ENV
-from src.issues.fake import FakeProvider
 from tests.conftest import LOOPBACK, write_test_config
 from tests.fixtures.folder_explorer_fake import FakeFolderExplorer
 

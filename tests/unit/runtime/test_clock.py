@@ -1,4 +1,4 @@
-"""`src.clock`'s two pinned modes: frozen, and frozen-at-start-then-advancing (#459)."""
+"""`src.core.clock`'s two pinned modes: frozen, and frozen-at-start-then-advancing (#459)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from datetime import datetime
 
 import pytest
 
-from src import clock
+from src.core import clock
 
 PINNED = "2026-09-07T09:00:00+00:00"
 

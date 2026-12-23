@@ -128,8 +128,8 @@ def never_same(_before: dict[str, Any], _after: dict[str, Any]) -> bool:
 
 
 def config_same_behaviour(before: dict[str, Any], after: dict[str, Any]) -> bool:
-    """Both dicts through :func:`src.config.load_config`, compared as the app sees them."""
-    from src.config import load_config
+    """Both dicts through :func:`src.settings.config.load_config`, compared as the app sees them."""
+    from src.settings.config import load_config
 
     # One scratch path for both reads: the loaded config records where it came from.
     with tempfile.TemporaryDirectory(prefix="task-os-install-") as tmp:

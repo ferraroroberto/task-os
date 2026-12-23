@@ -14,9 +14,9 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from src import config as cfgmod
-from src import db as dbmod
 from src import tasks_repo as repo
+from src.core import db as dbmod
+from src.settings import config as cfgmod
 from src.tasks import attachments
 from tests.conftest import write_test_config
 

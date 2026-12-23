@@ -38,7 +38,7 @@ def parse_multipart(body: bytes, content_type: str) -> dict[str, Any]:
 
     Deliberately small — ``{fields, filename, file_content_type, file}`` — and
     deliberately hand-rolled: the point is to read back exactly what
-    ``src.voice.build_multipart`` produced, not to be a general parser.
+    ``src.capture.voice.build_multipart`` produced, not to be a general parser.
     """
     marker = "boundary="
     boundary = content_type.split(marker, 1)[1].strip() if marker in content_type else ""
@@ -81,7 +81,7 @@ class FakeWhisper(LoopbackFake):
         self.text = text
         self.status = status
         #: Overrides the JSON answer entirely (whisper's own refusal is the
-        #: plain-text ``Invalid request``, not JSON — see src/voice.py).
+        #: plain-text ``Invalid request``, not JSON — see src/capture/voice.py).
         self.body = body
         self._start(self._answer)
 

@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Browser, Page, Playwright, expect
 
-from src.schema import SCHEMA_VERSION
+from src.core.schema import SCHEMA_VERSION
 from tests.e2e._data_structure_steps import walk_data_structure, walk_data_structure_phone
 from tests.e2e._geometry import (
     assert_min_target,

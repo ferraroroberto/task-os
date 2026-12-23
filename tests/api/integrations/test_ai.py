@@ -13,7 +13,6 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
 from src import tasks_repo as repo
 from src.ai import AIClient, AIError
 from src.ai.json_payload import json_payload
@@ -25,7 +24,8 @@ from src.ai.triage import (
     list_suggestions,
     reject_suggestion,
 )
-from src.config import AIConfig, AppConfig
+from src.core import db as dbmod
+from src.settings.config import AIConfig, AppConfig
 from tests.fixtures.anthropic_fake import FakeAnthropic
 
 
@@ -240,7 +240,7 @@ def test_disabled_and_unreachable_are_distinct_statuses(
     unreachable = AIClient(AppConfig(ai=AIConfig(
         enabled=True, base_url="http://127.0.0.1:1", model="fake", timeout_seconds=1,
     )))
-    monkeypatch.setattr("src.hub_probe.PROBE_TIMEOUT_S", 0.01)
+    monkeypatch.setattr("src.runtime.hub_probe.PROBE_TIMEOUT_S", 0.01)
     with caplog.at_level("INFO", logger="src.ai.client"):
         status = unreachable.status()
     assert status["configured"] is True

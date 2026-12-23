@@ -8,7 +8,7 @@ REM  you and self-heals it. This bat is for headless boxes and dev iteration.
 REM
 REM  It only finds the venv and hands over to scripts\launcher.py, which owns the
 REM  port (config.json's `port`, NOT a literal here), the HTTPS decision
-REM  (src/certs.py: the Tailscale pair under webapp\certificates\ when it is
+REM  (src/web/certs.py: the Tailscale pair under webapp\certificates\ when it is
 REM  there, plain HTTP said loudly otherwise, --check auto-renew before the
 REM  bind) and the event loop -- the same code path the tray's manager.py
 REM  takes. Two spawn points that share one implementation cannot drift; a

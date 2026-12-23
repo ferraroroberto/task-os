@@ -31,7 +31,7 @@ PC-first: Planner and Today are two-dimensional (lanes, a calendar lane) and spa
   | You type | Result |
   | --- | --- |
   | `renew passport next friday` | title `renew passport`, due = next Friday |
-  | `pay water bill by tomorrow` · `… on fri` · `… in 2 weeks` | trailing date phrase (optional `on` / `by` / `due` lead-in) — every phrase `src/dates.py` knows |
+  | `pay water bill by tomorrow` · `… on fri` · `… in 2 weeks` | trailing date phrase (optional `on` / `by` / `due` lead-in) — every phrase `src/core/dates.py` knows |
   | `renew insurance due oct 15 starts oct 1` | both dates off one line — `starts` needs its keyword, a bare trailing date is the due date ([Start dates](task-workflow.md#start-dates)) |
   | `order sensor #12` | nested under task 12 |
   | `order sensor › garden-bot` (or `> garden-bot`) | nested under the open task whose title matches (exact title wins, then a task that already has children) |

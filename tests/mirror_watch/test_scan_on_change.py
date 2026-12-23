@@ -14,8 +14,8 @@ from collections.abc import Callable
 import pytest
 
 from src import tasks_repo as repo
-from src.config import load_config
-from src.mirror import Mirror
+from src.markdown_mirror.mirror import Mirror
+from src.settings.config import load_config
 from tests.test_mirror import _bathroom, _touch, env  # noqa: F401 — the `env` fixture
 
 windows_only = pytest.mark.skipif(sys.platform != "win32", reason="the folder signal is Windows-only")

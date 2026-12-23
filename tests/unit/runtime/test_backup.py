@@ -1,4 +1,4 @@
-"""``src/backup.py`` — dated copies, pruning, the daily scheduler's due logic."""
+"""``src/markdown_mirror/backup.py`` — dated copies, pruning, the daily scheduler's due logic."""
 
 from __future__ import annotations
 
@@ -9,12 +9,19 @@ from pathlib import Path
 
 import pytest
 
-from src import clock
-from src import db as dbmod
 from src import tasks_repo as repo
-from src.backup import KEEP, BackupScheduler, backup_name, list_backups, next_run_after, run_backup
-from src.config import load_config
-from src.db import SCHEMA_VERSION
+from src.core import clock
+from src.core import db as dbmod
+from src.core.db import SCHEMA_VERSION
+from src.markdown_mirror.backup import (
+    KEEP,
+    BackupScheduler,
+    backup_name,
+    list_backups,
+    next_run_after,
+    run_backup,
+)
+from src.settings.config import load_config
 from tests.conftest import write_test_config
 
 
@@ -146,7 +153,7 @@ def test_scheduler_thread_starts_and_stops(db: Path, tmp_path: Path) -> None:
 
 
 def test_scheduler_follows_the_process_clock(db: Path, tmp_path: Path) -> None:
-    """A pinned process (the e2e mirror instance) dates its copy and its next run from `src.clock` (#459)."""
+    """A pinned process (the e2e mirror instance) dates its copy and its next run from `src.core.clock` (#459)."""
     pinned = datetime(2026, 9, 7, 9, 0).astimezone()
     s = BackupScheduler(load_config(write_test_config(tmp_path / "c.json", backup_dir=str(tmp_path / "b"))), source=db)
     with clock.use_clock(lambda: pinned):

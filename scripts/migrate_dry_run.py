@@ -1,6 +1,6 @@
 """Rehearse a schema migration on a copy of a database — never on the database itself.
 
-The app migrates its database at every startup (``src/db.py::init_db``), so a
+The app migrates its database at every startup (``src/core/db.py::init_db``), so a
 schema step reaches the live file the moment the tray restarts on a new build.
 This script is the step before that restart:
 
@@ -10,7 +10,7 @@ This script is the step before that restart:
 2. counts every table's rows and fingerprints the content of every
    pre-existing column on the copy (all but the version stamp the migration
    itself bumps);
-3. runs ``src.schema.migrate`` on the copy only;
+3. runs ``src.core.schema.migrate`` on the copy only;
 4. counts and fingerprints again, and reports per table: rows before → after,
    whether the old columns' content is identical, plus the number of tasks
    whose ``owner`` is NULL (the install owner's, v20+).
@@ -43,14 +43,14 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.db import connect_read_only  # noqa: E402
-from src.logger import configure_logging  # noqa: E402
-from src.schema import current_version, migrate  # noqa: E402
+from src.core.db import connect_read_only  # noqa: E402
+from src.core.schema import current_version, migrate  # noqa: E402
+from src.runtime.logger import configure_logging  # noqa: E402
 
 logger = logging.getLogger("migrate_dry_run")
 
 #: Rows a migration writes by design, left out of the content fingerprint: the
-#: version stamp every step bumps (``src.schema.migrate``).
+#: version stamp every step bumps (``src.core.schema.migrate``).
 OWN_WRITES = {"settings": "key <> 'schema_version'"}
 
 

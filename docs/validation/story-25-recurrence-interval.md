@@ -26,4 +26,4 @@
 
 verified — unit + e2e (desktop and WebKit phone) + CLI walk, gate green (`scripts/verify-before-ship.ps1`). **Not verified:** a headed walk on the live install (the worker does not restart the tray) and the **real iPhone** — the owner's check after `tray.bat --restart`: open a recurring task, type a number into *Every*, confirm the digit keypad and that the sheet does not zoom or scroll sideways. Date: 2026-09-13.
 
-**Deliberate limits:** no end date or occurrence count; quick-add does not parse "every 7 weeks" from free text; `recurrence.js` is still a hand-kept mirror of `src/dates.py`, held in step by the parity test rather than generated.
+**Deliberate limits:** no end date or occurrence count; quick-add does not parse "every 7 weeks" from free text; `recurrence.js` is still a hand-kept mirror of `src/core/dates.py`, held in step by the parity test rather than generated.

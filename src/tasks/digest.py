@@ -59,8 +59,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from src.clock import today
-from src.placeholders import path_key
+from src.core.clock import today
+from src.folders.placeholders import path_key
 from src.settings.digest import default_sections, ordered
 from src.tasks.history import comment_preview, parse_day
 from src.tasks.schema import CLOSED_STATUSES, SourceUnreadable, ValidationError

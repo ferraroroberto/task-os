@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
-from src import clock as process_clock
+from src.core import clock as process_clock
 from src.team_sync.state import FIELDS, ORIGIN
 
 

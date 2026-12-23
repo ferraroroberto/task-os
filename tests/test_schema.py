@@ -1,4 +1,4 @@
-"""``src/schema.py`` — versioned migrations: fresh, upgrade from v1, idempotent."""
+"""``src/core/schema.py`` — versioned migrations: fresh, upgrade from v1, idempotent."""
 
 from __future__ import annotations
 
@@ -9,8 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from src import db as dbmod
-from src import schema, tasks_repo
+from src import tasks_repo
+from src.core import db as dbmod
+from src.core import schema
 
 EXPECTED_TABLES = {
     "settings", "tasks", "links", "comments", "activity", "people", "issue_refs",
@@ -299,7 +300,7 @@ def test_only_schema_spells_the_closed_pair() -> None:
     root = Path(__file__).resolve().parent.parent
     offenders: list[str] = []
     for path in sorted([*root.joinpath("src").rglob("*.py"), *root.joinpath("app").rglob("*.py")]):
-        if path == root / "src" / "schema.py":
+        if path == root / "src" / "core" / "schema.py":
             continue
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if "'done', 'cancelled'" in line or '"done", "cancelled"' in line:
@@ -312,12 +313,12 @@ def test_every_migration_has_a_version_history_line() -> None:
     schema, so a new ``MIGRATIONS`` step cannot ship without its line there."""
     history = (schema.__doc__ or "").split("Version history:", 1)[1].split("Contract", 1)[0]
     documented = {int(m) for m in re.findall(r"^ {4}(\d+) ", history, flags=re.MULTILINE)}
-    assert sorted(set(schema.MIGRATIONS) - documented) == [], "add a 'Version history' line to src/schema.py"
+    assert sorted(set(schema.MIGRATIONS) - documented) == [], "add a 'Version history' line to src/core/schema.py"
     assert sorted(documented - set(schema.MIGRATIONS)) == []
 
 
 # (id, title, due, recurrence, anchor) → the due ``done()`` rolled to on Mon
-# 17 Aug 2026 *before* #229 — each value read off origin/main's src/dates.py.
+# 17 Aug 2026 *before* #229 — each value read off origin/main's src/core/dates.py.
 _PRE_229_ROLLS = [
     (1, "Water the plants", "2026-08-14", "weekly", None, "2026-08-21"),
     (2, "Weekly review", "2026-08-14", "weekly", "fri", "2026-08-21"),

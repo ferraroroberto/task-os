@@ -8,8 +8,8 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from src import quick_add
 from src import tasks_repo as repo
+from src.capture import quick_add
 
 
 def _task(conn: sqlite3.Connection, title: str, **kw) -> int:

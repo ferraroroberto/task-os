@@ -23,8 +23,8 @@ import sqlite3
 from collections.abc import Iterable
 from typing import Any
 
-from src.clock import now_iso
-from src.schema import CLOSED_SQL
+from src.core.clock import now_iso
+from src.core.schema import CLOSED_SQL
 from src.tasks.schema import NotFound, ValidationError, _log, _require_task, _touched
 
 #: The fixed palette, in the order the colour menu shows it.

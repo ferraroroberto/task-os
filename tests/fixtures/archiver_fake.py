@@ -1,6 +1,6 @@
 """A fake folder-explorer archive service — the HTTP boundary, without Outlook.
 
-``src/archive_batch.py`` never imports the archiver: it calls folder-explorer's
+``src/archive/archive_batch.py`` never imports the archiver: it calls folder-explorer's
 v1 archive API (``POST /api/v1/archive/{plan,apply,revert,index}``,
 ``docs/service-api.md`` in that repo) and reads one envelope back. So the honest
 fake is not a monkeypatched client but a **real server**: :class:`FakeArchiver`

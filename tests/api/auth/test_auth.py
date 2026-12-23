@@ -13,13 +13,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
 from src import password as app_password
-from src import team as teammod
-from src.auth import COOKIE_NAME, TEAM_COOKIE, team_session
+from src.core import db as dbmod
+from src.members import team as teammod
+from src.members.team import NAME_COOKIE
 from src.password import hash_password, verify_hash
-from src.team import NAME_COOKIE
+from src.settings import config as cfgmod
+from src.web.auth import COOKIE_NAME, TEAM_COOKIE, team_session
 from tests.conftest import LOOPBACK, write_test_config
 
 PHONE = ("100.101.102.103", 50000)  # a tailnet client

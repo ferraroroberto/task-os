@@ -26,7 +26,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from src.clock import now_iso
+from src.core.clock import now_iso
 from src.tasks.labels import LABEL_COLOURS, _clean_colour, _require_label
 from src.tasks.queries import list_tasks
 from src.tasks.schema import NotFound, ValidationError

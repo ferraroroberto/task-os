@@ -2,7 +2,7 @@
 
 No forge call on a keystroke: the adapter reads (a) ``issue_refs`` joined to
 their tasks (:func:`src.tasks_repo.list_issue_refs`) and (b) the
-:class:`~src.issue_sync.IssueSyncService` cache — the last-seen
+:class:`~src.issues.issue_sync.IssueSyncService` cache — the last-seen
 :class:`~src.issues.IssueInfo` per issue (title, labels, state, url) the
 periodic sync keeps warm — which also surfaces open issues that have no task
 yet. Every query word must appear (case-insensitive) in ``owner/repo#N``,
@@ -25,7 +25,7 @@ from collections.abc import Callable
 from typing import Any
 
 from src import tasks_repo as repo
-from src.db import connect
+from src.core.db import connect
 from src.search.base import Hit, mark_terms, terms
 
 __all__ = ["IssuesAdapter"]

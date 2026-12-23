@@ -1,6 +1,6 @@
 """The folder ranking (#158) as a pure function — prompt, validator, degrade.
 
-``src/archive_rank.py`` touches no database, no Outlook and no hub of its own:
+``src/archive/archive_rank.py`` touches no database, no Outlook and no hub of its own:
 it takes mails, corrections and a client, and returns picks. So everything the
 model is allowed to do — and everything it is refused — is provable here with a
 canned client, and the service tests (``tests/archive/``) only have to
@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 
 from src.ai.client import AIError
-from src.archive_rank import Pick, build_prompt, format_correction, rank, short_folder
+from src.archive.archive_rank import Pick, build_prompt, format_correction, rank, short_folder
 from tests.fixtures.archiver_fake import FOLDER_BILLS, FOLDER_HOUSE, candidate, mail
 
 

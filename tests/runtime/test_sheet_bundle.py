@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import db as dbmod
-from src.static_versioning import (
+from src.core import db as dbmod
+from src.web.static_versioning import (
     SHEET_BUNDLE_NAME,
     BuildInfo,
     index_sheets,

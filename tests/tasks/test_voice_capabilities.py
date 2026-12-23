@@ -1,4 +1,4 @@
-"""The voice capability manifest (``app/webapp/routers/capabilities.py``): the
+"""The voice capability manifest (``app/webapp/routers/inbound/capabilities.py``): the
 fleet contract every entry must meet, and each capability against a temp
 database seeded with the synthetic fixture."""
 
@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.webapp.routers.capabilities import ACTOR, CAPABILITIES, DOMAIN
-from src import db as dbmod
+from app.webapp.routers.inbound.capabilities import ACTOR, CAPABILITIES, DOMAIN
 from src import tasks_repo as repo
+from src.core import db as dbmod
 from tests.fixtures.seed import seed
 from tests.tasks._support import ANCHOR, _at
 

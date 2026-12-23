@@ -16,7 +16,6 @@ from __future__ import annotations
 import os
 from collections.abc import Callable
 
-from src.config import AppConfig
 from src.issues.base import (
     IssueInfo,
     IssueProvider,
@@ -25,6 +24,7 @@ from src.issues.base import (
     NullProvider,
     short_repo,
 )
+from src.settings.config import AppConfig
 
 PROVIDER_ENV = "TASKOS_ISSUE_PROVIDER"
 FAKE_PATH_ENV = "TASKOS_ISSUE_FAKE_PATH"

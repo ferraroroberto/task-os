@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as cfgmod
-from src import db as dbmod
+from src.core import db as dbmod
+from src.settings import config as cfgmod
 from tests.conftest import LOOPBACK, write_test_config
 
 PHONE = ("100.101.102.103", 50000)  # a tailnet client
@@ -58,7 +58,7 @@ def test_the_apps_databases_are_listed_with_no_row_and_no_new_file(app, tmp_path
 
 
 def test_a_database_caught_mid_close_is_read_again(app, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.webapp.routers import data_structure
+    from app.webapp.routers.admin import data_structure
 
     dbmod.init_db()
     # A write-ahead log without its index: the instant a last close leaves.

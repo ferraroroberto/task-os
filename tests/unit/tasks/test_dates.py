@@ -1,4 +1,4 @@
-"""``src/dates.py`` — the natural-date parser and recurrence arithmetic."""
+"""``src/core/dates.py`` — the natural-date parser and recurrence arithmetic."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from src import clock
-from src.dates import (
+from src.core import clock
+from src.core.dates import (
     MAX_INTERVAL,
     RECURRENCES,
     AnchorError,

@@ -16,10 +16,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from scripts import assign_owner, migrate_dry_run
-from src import config as cfgmod
-from src import db as dbmod
-from src import schema
 from src import tasks_repo as repo
+from src.core import db as dbmod
+from src.core import schema
+from src.settings import config as cfgmod
 from tests.conftest import LOOPBACK, write_test_config
 
 PHONE = ("100.101.102.103", 50000)  # a tailnet client

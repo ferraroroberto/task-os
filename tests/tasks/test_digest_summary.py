@@ -17,10 +17,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import archive_store
-from src import config as cfgmod
-from src import db as dbmod
 from src.ai.digest_summary import CUT_OFF_NOTE, SUMMARY_MAX_TOKENS
+from src.archive import archive_store
+from src.core import db as dbmod
+from src.settings import config as cfgmod
 from tests.conftest import write_test_config
 from tests.fixtures.anthropic_fake import FakeAnthropic
 

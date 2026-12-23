@@ -50,8 +50,8 @@ from pathlib import Path
 from typing import Any
 
 from src import tasks_repo as repo
-from src import time_repo
-from src.db import connect, init_db
+from src.core.db import connect, init_db
+from src.tasks import time_repo
 
 # The frozen-clock unit suites (tests/tasks/, tests/test_views.py) pin
 # the repo clock to this date and must seed with the same anchor so the two

@@ -12,7 +12,7 @@ from collections.abc import Iterator
 import pytest
 import requests
 
-from src.explorer_window import front_explorer_folder
+from src.folders.explorer_window import front_explorer_folder
 from src.search import folder_explorer as fx
 from src.search.emails_adapter import EmailsAdapter
 from src.search.folders_adapter import FoldersAdapter

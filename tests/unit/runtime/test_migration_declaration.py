@@ -7,11 +7,13 @@ import json
 import subprocess
 from pathlib import Path
 
-from src import certs, installer_migrate, password, team
-from src.config import load_config
-from src.db import DEFAULT_DB_PATH
+from src import installer_migrate, password
+from src.core.db import DEFAULT_DB_PATH
 from src.installer_migrate import Migration, parse_migration, read_fleet_toml
+from src.members import team
 from src.no_window import NO_WINDOW
+from src.settings.config import load_config
+from src.web import certs
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 

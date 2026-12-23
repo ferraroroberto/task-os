@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from src import tasks_repo as repo
-from src.clock import use_clock
+from src.core.clock import use_clock
 from src.sharing.settings import TeamSyncConfig
 from src.team_sync import housekeeping, snapshot
 from src.team_sync.engine import Engine

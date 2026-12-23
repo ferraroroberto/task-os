@@ -1,7 +1,7 @@
 """The rules for editing the install's members (Settings → Team members, You are).
 
-Each function takes the running :class:`~src.config.AppConfig` and answers the
-new ``(people, you)`` pair, which :func:`src.config.save_members` writes. Rows
+Each function takes the running :class:`~src.settings.config.AppConfig` and answers the
+new ``(people, you)`` pair, which :func:`src.settings.config.save_members` writes. Rows
 and sign-ins key on a member's id, so an id is made once (the slug of the first
 name) and never changes: a rename changes only ``name``, and shows everywhere at
 once. The first member is the install owner and cannot be removed. Names stay
@@ -11,8 +11,8 @@ member by name.
 
 from __future__ import annotations
 
-from src.config import AppConfig
 from src.members.people import IMPLICIT_PERSON, Person, clean_member_name, new_member_id
+from src.settings.config import AppConfig
 from src.tasks.schema import NotFound, RepoError, ValidationError
 
 Members = tuple[tuple[Person, ...], str]

@@ -18,10 +18,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src import cli
-from src import db as dbmod
 from src import tasks_repo as repo
-from src.config import load_config
-from src.issue_sync import (
+from src.core import db as dbmod
+from src.issues import FAKE_PATH_ENV, PROVIDER_ENV, IssueProviderError, NullProvider, get_provider
+from src.issues.fake import FakeProvider
+from src.issues.github import GitHubProvider
+from src.issues.issue_sync import (
     SYNC_ACTOR,
     AlreadyLinked,
     IssuesDisabled,
@@ -29,9 +31,7 @@ from src.issue_sync import (
     issue_from_task,
     sync_once,
 )
-from src.issues import FAKE_PATH_ENV, PROVIDER_ENV, IssueProviderError, NullProvider, get_provider
-from src.issues.fake import FakeProvider
-from src.issues.github import GitHubProvider
+from src.settings.config import load_config
 
 # ------------------------------------------------------------------ fixtures
 
@@ -226,7 +226,7 @@ def test_issue_from_task_is_the_one_create_workflow(conn, fake: FakeProvider) ->
 
 def test_the_sample_config_names_no_owner_so_the_sync_stays_off(monkeypatch: pytest.MonkeyPatch) -> None:
     """A fresh install must not pull someone else's issues: no default owner, and the sync says why it is off."""
-    from src.config import CONFIG_SAMPLE_PATH, IssuesConfig
+    from src.settings.config import CONFIG_SAMPLE_PATH, IssuesConfig
 
     monkeypatch.delenv(PROVIDER_ENV, raising=False)
     config = load_config(CONFIG_SAMPLE_PATH)
@@ -254,7 +254,7 @@ def test_service_not_configured_states(monkeypatch: pytest.MonkeyPatch, tmp_path
     fake = get_provider(config)
     assert isinstance(fake, FakeProvider) and fake.is_configured() == (False, f"fake provider file missing: {tmp_path / 'forge.json'}")
     monkeypatch.delenv(PROVIDER_ENV)
-    from src.config import AppConfig, IssuesConfig
+    from src.settings.config import AppConfig, IssuesConfig
 
     assert isinstance(get_provider(AppConfig(issues=IssuesConfig(provider="bitbucket"))), NullProvider)   # unknown
     assert isinstance(get_provider(AppConfig(issues=IssuesConfig(provider=""))), NullProvider)
@@ -289,7 +289,7 @@ def test_first_pass_delay_env_pins_the_automatic_pass_out_of_a_story(conn, fake:
     """
     import time
 
-    from src.issue_sync import INITIAL_DELAY_S
+    from src.issues.issue_sync import INITIAL_DELAY_S
 
     env = "TASKOS_ISSUE_SYNC_DELAY_S"   # literal: the name tests/e2e/conftest.py's _boot() sets
     monkeypatch.delenv(env, raising=False)
