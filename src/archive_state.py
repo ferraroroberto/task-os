@@ -5,7 +5,7 @@ and ``finished_at``, an item row's ``status``, ``files`` and ``decided_at``;
 the service holds whether a worker is alive), and every reader asks the two
 functions here what those facts mean. A reader that compares ``status`` to a
 word, or combines it with ``files`` / ``decided_at``, is re-deriving a mode and
-will one day disagree with the others (``docs/archive-state.md``).
+will one day disagree with the others (``docs/tasks/archive-state.md``).
 
 The JavaScript mirror of the tables is ``app/webapp/static/js/archive/state.js``;
 ``tests/archive/test_archive_state.py`` keeps the two in step.

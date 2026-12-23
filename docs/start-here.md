@@ -14,7 +14,7 @@ py -3 --version
 - **Check:** both print a version, and the Python one is 3.14.
 - **If it fails:** install the missing tool, open a new terminal and run the check again.
 
-Everything else is optional and switches on one feature each: [what each feature needs](setup-and-migration.md#set-up-a-new-machine).
+Everything else is optional and switches on one feature each: [what each feature needs](operations/setup-and-migration.md#set-up-a-new-machine).
 
 ## 2. Clone and set up
 
@@ -42,10 +42,10 @@ notepad config\config.json
 - `placeholders.user`, `time.people`, `team.people`: your own names.
 - `issues.owner`: leave it blank until step 6.
 - `port`: change it only if 8448 is taken.
-- A block that cannot run on this PC (email and folders, local AI, calendar): [switch it off](setup-and-migration.md#set-up-a-new-machine) in a `features` object.
-- A second copy on the same PC opens the same database as the first: [where the database goes](setup-and-migration.md#set-up-a-new-machine).
+- A block that cannot run on this PC (email and folders, local AI, calendar): [switch it off](operations/setup-and-migration.md#set-up-a-new-machine) in a `features` object.
+- A second copy on the same PC opens the same database as the first: [where the database goes](operations/setup-and-migration.md#set-up-a-new-machine).
 
-Every key: [configuration.md](configuration.md).
+Every key: [configuration.md](reference/configuration.md).
 
 - **Check:** the second command prints `[ok]`, or `[unknown]` naming only keys whose sample value you mean to keep.
 - **If it fails:** `config/config.json is not valid JSON` names the problem; fix it and run the check again.
@@ -75,7 +75,7 @@ git rev-parse --short HEAD
 
 ## 6. Optional: GitHub issue sync (human)
 
-Open issues assigned to you come in as tasks. Install the [GitHub CLI](https://cli.github.com/), sign in, then set `issues.owner` in `config\config.json` to your account or organisation and choose **Restart webapp** on the tray menu. For GitLab, see [issues-as-tasks.md](issues-as-tasks.md).
+Open issues assigned to you come in as tasks. Install the [GitHub CLI](https://cli.github.com/), sign in, then set `issues.owner` in `config\config.json` to your account or organisation and choose **Restart webapp** on the tray menu. For GitLab, see [issues-as-tasks.md](tasks/issues-as-tasks.md).
 
 ```powershell
 gh auth login
@@ -89,7 +89,7 @@ gh auth login
 
 - **Calendar:** put your calendar's private ICS address in `calendar.ics_url`. Anyone who holds that address can read the calendar, so it stays in this file.
 - **Mail and folders:** install [folder-explorer](https://github.com/ferraroroberto/folder-explorer) and set up your mail there; task-os holds no mail sign-in of its own.
-- **Notion import only:** the token goes in a `.env` file you create ([import-notion.md](import-notion.md)).
+- **Notion import only:** the token goes in a `.env` file you create ([import-notion.md](integrations/import-notion.md)).
 
 Choose **Restart webapp** on the tray menu, then:
 
@@ -109,17 +109,17 @@ This needs your Tailscale account (with HTTPS certificates enabled in its admin 
 .\.venv\Scripts\python.exe scripts\gen_token.py
 ```
 
-The token is a secret: it is what the phone signs in with. Quit the tray from its menu and run `.\tray.bat` again, then follow [sign in and install](access.md#phone-access--auth) on the phone.
+The token is a secret: it is what the phone signs in with. Quit the tray from its menu and run `.\tray.bat` again, then follow [sign in and install](reference/access.md#phone-access--auth) on the phone.
 
 - **Check:** `.\.venv\Scripts\python.exe -m src.install check certificate` and `.\.venv\Scripts\python.exe -m src.install check signin` both print `[ok]`. The app now answers on `https://`, not `http://`, and the phone reaches `https://<your-host>.ts.net:8448`.
-- **If it fails:** the certificate script says what Tailscale refused. [access.md](access.md) covers the sign-in.
+- **If it fails:** the certificate script says what Tailscale refused. [access.md](reference/access.md) covers the sign-in.
 
 ## Next
 
 - How the app works behind the screens: [quick-reference.md](quick-reference.md).
 - Start the tray at log on: `.\setup.bat -Startup`.
 - Update, migrate, uninstall: [install.md](install.md).
-- Move to another PC: [setup-and-migration.md](setup-and-migration.md#migrate-from-an-existing-machine).
+- Move to another PC: [setup-and-migration.md](operations/setup-and-migration.md#migrate-from-an-existing-machine).
 
 ## For an agent
 

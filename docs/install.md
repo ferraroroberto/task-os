@@ -6,7 +6,7 @@ What `setup.bat` runs is the toolbox's shared installer, `src/installer.py`, dri
 
 ## Install
 
-You need Windows 10 or 11, **Git**, and **Python 3.14** (python.org, with the `py` launcher). `setup.bat` needs Python 3.11 or newer to start and builds the `.venv` with the interpreter it finds, so install 3.14 first. Optional, by feature: the GitHub CLI `gh` (logged in) or `glab` for issue sync; Tailscale for phone access over HTTPS; a reachable local model hub for voice and AI triage; folder-explorer for folder and email search and Inbox archiving. Node.js makes the page load faster (the server bundles the JavaScript at start; without it the page still works), and with the Playwright browsers it runs the developer gate. Which feature needs what: [Setup and migration](setup-and-migration.md#set-up-a-new-machine).
+You need Windows 10 or 11, **Git**, and **Python 3.14** (python.org, with the `py` launcher). `setup.bat` needs Python 3.11 or newer to start and builds the `.venv` with the interpreter it finds, so install 3.14 first. Optional, by feature: the GitHub CLI `gh` (logged in) or `glab` for issue sync; Tailscale for phone access over HTTPS; a reachable local model hub for voice and AI triage; folder-explorer for folder and email search and Inbox archiving. Node.js makes the page load faster (the server bundles the JavaScript at start; without it the page still works), and with the Playwright browsers it runs the developer gate. Which feature needs what: [Setup and migration](operations/setup-and-migration.md#set-up-a-new-machine).
 
 ```powershell
 git clone https://github.com/ferraroroberto/task-os <folder>
@@ -23,7 +23,7 @@ cd <folder>
 4. creates `config/config.json` and `config/sharepoint-mapping.json` from their `*.sample.json` when they are missing;
 5. ends with two lists: the required items, each `ok`, `missing` or `unknown`, and the optional features, each `available`, `off` or `unknown` with what it unlocks. Setup has succeeded when it ends with `Setup complete` and exits 0; an optional feature that is `off` never changes that.
 
-**Edit `config/config.json` before the first start.** The sample carries stand-in synced folders and a blank `issues.owner`: the mirror acts on the folders within seconds of the first start, and issue sync stays off until an owner is named. The checklist's *Config reviewed for this PC* item stays `unknown` until each such key holds a value of yours; `.venv\Scripts\python.exe -m src.install check config-reviewed` lists them. What to decide for each key: [Setup and migration](setup-and-migration.md#set-up-a-new-machine); every key: [Configuration](configuration.md).
+**Edit `config/config.json` before the first start.** The sample carries stand-in synced folders and a blank `issues.owner`: the mirror acts on the folders within seconds of the first start, and issue sync stays off until an owner is named. The checklist's *Config reviewed for this PC* item stays `unknown` until each such key holds a value of yours; `.venv\Scripts\python.exe -m src.install check config-reviewed` lists them. What to decide for each key: [Setup and migration](operations/setup-and-migration.md#set-up-a-new-machine); every key: [Configuration](reference/configuration.md).
 
 Then start it:
 
@@ -34,7 +34,7 @@ Then start it:
 The optional features that may still want you:
 
 - **Who you are:** Settings, You are (comments and activity are signed with that member's name); add the others in Settings, Team members.
-- **HTTPS certificate** and **Sign-in for other devices**, for the phone only: `.venv\Scripts\python.exe scripts\gen_tailscale_cert.py`, then `.venv\Scripts\python.exe scripts\gen_token.py` for the token every other device signs in with, plus a password if you want one to type instead of pasting it (Settings → Security → Password, or `.venv\Scripts\python.exe -m src.password set`) ([Phone access](access.md)). A password with no token is `off`: it only unlocks the token. A password file that holds no usable password (empty or corrupt) is `off` even when a token is set, and one that cannot be read is `unknown`.
+- **HTTPS certificate** and **Sign-in for other devices**, for the phone only: `.venv\Scripts\python.exe scripts\gen_tailscale_cert.py`, then `.venv\Scripts\python.exe scripts\gen_token.py` for the token every other device signs in with, plus a password if you want one to type instead of pasting it (Settings → Security → Password, or `.venv\Scripts\python.exe -m src.password set`) ([Phone access](reference/access.md)). A password with no token is `off`: it only unlocks the token. A password file that holds no usable password (empty or corrupt) is `off` even when a token is set, and one that cannot be read is `unknown`.
 - **Shared tray helper:** `tray.bat --restart` needs the fleet's `tray_lifecycle.ps1` under `%USERPROFILE%\.claude\tray`. A plain `tray.bat` start works without it.
 - **Start at log on:** run `.\setup.bat -Startup`. It adds a `task-os.bat` to your Startup folder that calls this checkout's `tray.bat`.
 
@@ -118,7 +118,7 @@ Only you can do these steps:
 - **Fall back** if verify fails (the report names the step): quit the new tray, rename the new folder away and the backup to the original name, and start it with `.\tray.bat`; it is untouched.
 - **Retire the backup** once you are sure the new copy works, by deleting it yourself. An agent working through this playbook asks you before it deletes anything.
 
-Moving to **another PC** is not this section: the old folder has to be reachable here, the database is not in it, and a certificate is issued for one PC's tailnet name, so reissue it there. The full table of state: [Setup and migration](setup-and-migration.md#migrate-from-an-existing-machine).
+Moving to **another PC** is not this section: the old folder has to be reachable here, the database is not in it, and a certificate is issued for one PC's tailnet name, so reissue it there. The full table of state: [Setup and migration](operations/setup-and-migration.md#migrate-from-an-existing-machine).
 
 ## Execution policy
 

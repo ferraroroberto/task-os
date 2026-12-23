@@ -40,4 +40,4 @@ def test_the_webapp_keeps_the_default_file(monkeypatch: pytest.MonkeyPatch, logg
     monkeypatch.setattr("src.certs.resolve_app_bind", lambda _config, _python=None: Bind("127.0.0.1", 18448, "off"))
     monkeypatch.setenv(BIND_STATE_ENV, "unset")   # the launcher stamps the bind state into the environment; teardown restores it
     assert launcher.main(["launcher.py", "webapp"]) == 0
-    assert logged == [None]   # → LOG_FILE, the file docs/access.md points a sign-in review at
+    assert logged == [None]   # → LOG_FILE, the file docs/reference/access.md points a sign-in review at

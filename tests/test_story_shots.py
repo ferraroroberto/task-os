@@ -181,7 +181,7 @@ def test_docstring_shot_list_is_produced(path: Path) -> None:
 
 
 def test_validation_records_link_existing_screenshots() -> None:
-    records = sorted(VALIDATION_DIR.glob("*.md")) + [REPO_ROOT / "docs" / "validation.md"]
+    records = sorted(VALIDATION_DIR.glob("*.md")) + [REPO_ROOT / "docs" / "operations" / "validation.md"]
     missing = [
         f"{record.relative_to(REPO_ROOT)} → {link}"
         for record in records

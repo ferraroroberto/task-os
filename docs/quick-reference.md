@@ -17,7 +17,7 @@ task-os is a personal task manager on your own PC: a tray icon owns a local web 
 |---|---|---|
 | 8448 | The web app | `port` in `config/config.json`. HTTPS once a certificate pair exists in `webapp/certificates/`, plain HTTP before. This PC needs no sign-in; every other client does |
 
-The app also calls out, each address optional and set in config: folder-explorer (search and mail, `https://127.0.0.1:8453` unless set), a local model hub (voice and AI, at this PC's [hub address](configuration.md#hub-address)) and your calendar's ICS address.
+The app also calls out, each address optional and set in config: folder-explorer (search and mail, `https://127.0.0.1:8453` unless set), a local model hub (voice and AI, at this PC's [hub address](reference/configuration.md#hub-address)) and your calendar's ICS address.
 
 ## Where state lives
 
@@ -28,7 +28,7 @@ Everything below is outside git, so an update never overwrites it.
 | Settings, sign-in token, calendar address | `config/config.json` |
 | Sign-in password hash | `config/app_password.json` |
 | Notion import token | `.env` |
-| Database | `tasks.db` in the `task-os` runtime-data folder, outside the checkout; `TASKOS_DB_PATH` or `TASK_OS_DATA_DIR` moves it, and a linked git worktree uses its own `data/`. [The full order](setup-and-migration.md#migrate-from-an-existing-machine) |
+| Database | `tasks.db` in the `task-os` runtime-data folder, outside the checkout; `TASKOS_DB_PATH` or `TASK_OS_DATA_DIR` moves it, and a linked git worktree uses its own `data/`. [The full order](operations/setup-and-migration.md#migrate-from-an-existing-machine) |
 | Usage log | `usage.sqlite3` beside the database |
 | Markdown mirror | The folder `mirror.dir` names: one `.md` per task, editable, rebuilt from the database |
 | Database backups | The folder `mirror.backup_dir` names: one dated copy a day, the newest 30 kept |
@@ -56,10 +56,10 @@ The build the running process serves: `GET /api/version` returns its `git_sha`. 
 
 - [architecture.mmd](architecture.mmd): clients, routes, domain code and tables.
 - [layout.md](layout.md): the repository tree and where new code goes.
-- [configuration.md](configuration.md): every config key and environment override.
-- [mirror-and-backups.md](mirror-and-backups.md): the mirror, backups and the usage log.
-- [access.md](access.md): HTTPS, sign-in, the phone and team mode.
-- [data-model.md](data-model.md): the tables and the rules on them.
-- [cli.md](cli.md) and [api.md](api.md): the terminal and the JSON API.
-- [static-assets.md](static-assets.md): how the pages are served.
+- [configuration.md](reference/configuration.md): every config key and environment override.
+- [mirror-and-backups.md](operations/mirror-and-backups.md): the mirror, backups and the usage log.
+- [access.md](reference/access.md): HTTPS, sign-in, the phone and team mode.
+- [data-model.md](reference/data-model.md): the tables and the rules on them.
+- [cli.md](reference/cli.md) and [api.md](reference/api.md): the terminal and the JSON API.
+- [static-assets.md](reference/static-assets.md): how the pages are served.
 - [install.md](install.md): update, migrate, uninstall.

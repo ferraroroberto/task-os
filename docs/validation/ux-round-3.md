@@ -34,7 +34,7 @@ Phone: [board](../screenshots/ux-round-3-1-phone-board.png) · [table](../screen
 
 - Screenshots above: captured on the seeded disposable instance and read back one by one; the pictures are the proof of each row in the tables.
 - `scripts/verify-before-ship.ps1`: byte-compile · ruff · unit suite (`updated_since` / `done_on` on the list API, the enriched search hit) · e2e full tier updated to the new DOM — result recorded in the PR (#46).
-- Not verified here: the same walk on the real phone over the tailnet and the real data set (owner-only — the standing item in [validation.md](../validation.md)'s owner checklist).
+- Not verified here: the same walk on the real phone over the tailnet and the real data set (owner-only — the standing item in [validation.md](../operations/validation.md)'s owner checklist).
 
 ## Round 4 (issue #48)
 

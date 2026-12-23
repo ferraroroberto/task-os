@@ -191,7 +191,7 @@ def _pin_scroller(page: Page) -> None:
 
     The nine columns fit 1440 with only a few pixels of slack, so focusing a
     control inside the panel can nudge the scroller — enough to reframe a shot
-    between two runs of one commit (rule 3 in `docs/validation.md`).
+    between two runs of one commit (rule 3 in `docs/operations/validation.md`).
     """
     scroller = page.locator("#archiveCard .archive-grid-scroll")
     scroller.evaluate("el => { el.scrollLeft = 0; }")
@@ -734,7 +734,7 @@ def _phone_review_menu(p: Page, base: str, run_id: int, shots: Path) -> tuple:
     assert_no_horizontal_overflow(p)
     # The panel is what this shot is for, so put it on screen and check it got
     # there — clear of the floating pill, which owns the last ~90px (rule 3 in
-    # docs/validation.md: a position is asserted, never assumed).
+    # docs/operations/validation.md: a position is asserted, never assumed).
     panel.evaluate("el => el.scrollIntoView({block: 'center'})")
     seat = _box(panel)
     assert seat["y"] >= 0 and seat["y"] + seat["height"] <= PHONE["height"] - 90, seat

@@ -1,6 +1,6 @@
 r"""Prove the story gallery is reproducible: run the e2e suite twice, diff the shots.
 
-`docs/screenshots/` is the on-screen proof `docs/validation.md` links to, so it
+`docs/screenshots/` is the on-screen proof `docs/operations/validation.md` links to, so it
 is only worth anything if a change in it means a change in the app. Two runs of
 one commit must therefore write identical files; otherwise a maintainer cannot
 tell a visual regression from capture noise.

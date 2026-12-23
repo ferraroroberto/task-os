@@ -51,7 +51,7 @@ The first round pointed straight at the local whisper-server on `:8090`, which b
 
 ## Result
 
-*(filled in at ship time — see the row in `docs/validation.md`.)*
+*(filled in at ship time — see the row in `docs/operations/validation.md`.)*
 
 ## What this story does **not** cover
 
@@ -122,7 +122,7 @@ The vendored `rec-wave` strip replaces the mic glyph while a take is open: twelv
 
 ## The hub address comes from the resolver (2026-12-05)
 
-Nothing saved for `voice.transcribe_url`, `enrich.url` and `ai.base_url` means the vendored `src/hub_endpoint.py` says where the hub is ([Hub address](../configuration.md#hub-address)). Walked in desktop Chromium on disposable instances with a synthetic home folder and a recording stand-in hub.
+Nothing saved for `voice.transcribe_url`, `enrich.url` and `ai.base_url` means the vendored `src/hub_endpoint.py` says where the hub is ([Hub address](../reference/configuration.md#hub-address)). Walked in desktop Chromium on disposable instances with a synthetic home folder and a recording stand-in hub.
 
 | Check | Result |
 | --- | --- |

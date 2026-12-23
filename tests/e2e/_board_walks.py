@@ -49,7 +49,7 @@ BOARD_COLUMNS = "#paneBoard .board-col"
 def _walk_keyboard_actions(page: Page, base: str, shots: Path) -> None:
     """§ #99 — a keyboard-only triage, with undo, on the Board.
 
-    Story 16 in ``docs/validation.md`` points here. The keys act on the row
+    Story 16 in ``docs/operations/validation.md`` points here. The keys act on the row
     that has focus (or on the ticked set), so the walk focuses rows the way a
     user's Tab does and then only presses keys.
     """

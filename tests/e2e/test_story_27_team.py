@@ -13,7 +13,7 @@ ref, and changes the priority; **the owner** (a second, fresh context — no
 cookies) opens the same task and sees Sam's comment under Sam's name, then
 answers under their own (``team.people[0]``); the thread then holds both, each
 under its writer's name. Numbered after the story index's next
-free slot (27), not the Step number — docs/validation.md.
+free slot (27), not the Step number — docs/operations/validation.md.
 
 What a browser on this PC cannot prove, and the unit tests in
 ``tests/api/auth/test_auth.py`` do: the disposable instance binds loopback, so both

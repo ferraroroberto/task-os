@@ -2,8 +2,8 @@
   "version": 1,
   "entries": [
     {"key": "CLAUDE.md", "counts": {"avoided-word": 1}},
-    {"key": "docs/setup-and-migration.md", "counts": {"avoided-word": 1}},
-    {"key": "docs/validation.md", "counts": {"avoided-word": 1}},
+    {"key": "docs/operations/setup-and-migration.md", "counts": {"avoided-word": 1}},
+    {"key": "docs/operations/validation.md", "counts": {"avoided-word": 1}},
     {"key": "requirements.txt", "counts": {"avoided-word": 1}},
     {"key": "scripts/shot_determinism.py", "counts": {"avoided-word": 2}},
     {"key": "scripts/verify-before-ship.ps1", "counts": {"avoided-word": 1}},

@@ -203,7 +203,7 @@ export function encodeSnapshot(blocks, rate) {
 
 /** What the hint says while the mic is open. Deliberately **not** a running
  *  elapsed-time counter: story screenshots have to be byte-identical across
- *  two runs of one commit (docs/validation.md), and a live clock cannot be.
+ *  two runs of one commit (docs/operations/validation.md), and a live clock cannot be.
  *  The red pulsing stop square is what says "recording"; this says how to end
  *  it. */
 const LISTENING = 'Listening… click the button to stop.';
