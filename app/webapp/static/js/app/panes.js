@@ -21,8 +21,9 @@ export function paneDue(app, tab) {
 }
 
 /** A tab was opened: draw it if the state moved while it was hidden. */
-export function drawStalePane(app, tab) {
+export function paneOpened(app, tab) {
   if (stale.has(tab)) app[RENDERS[tab]]();
+  if (tab === 'board' && app.board) app.board.show();   // its pane was hidden until now
 }
 
 /** The panes hold something newer than any list (the empty install's card). */

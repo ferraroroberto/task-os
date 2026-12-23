@@ -931,13 +931,12 @@ async function boot() {
       app.setHeadTitleFromTab(tab);
       app.hideJournal(); app.hidePrep();   // a tab press is how the journal and the prep are left
       app.hideSettings();  // …and Settings, the same way
-      app.drawStalePane(tab);
+      app.paneOpened(tab);
       // …even before they have opened: boot only opens them at its end,
       // so a tab pressed while it loads would otherwise be covered again by the
       // `#settings` / `#journal` hash it left behind. `nav` is still null for
       // the init call that restores the stored tab, which must keep the hash.
       if (nav) app.dropPendingPaneHash();
-      if (tab === 'board' && board) board.show();
       if (tab === 'time') time.show();
       else time.hide();
       if (tab === 'history') historyTab.show(); else historyTab.hide();
