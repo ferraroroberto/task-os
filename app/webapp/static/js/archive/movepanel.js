@@ -3,8 +3,8 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { mountFolderPicker } from '../../folderpick.js';
-import { toast } from '../../toast.js';
+import { mountFolderPicker } from '../quickadd/folderpick.js';
+import { toast } from '../ui/toast.js';
 import { moveItem, runAction, verbButton } from './actions.js';
 import { isFiled } from './state.js';
 import { sameFolder, shortFolder } from './text.js';

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from tests.fixtures.node_js import call_js, requires_node
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "actions.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "actions" / "actions.js"
 
 # Reads [[action id, method, tasks, arg, after], …] on stdin and prints each
 # result as one JSON array; "keys" lists the table's ids, keys and labels.

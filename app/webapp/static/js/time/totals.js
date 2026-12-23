@@ -5,8 +5,8 @@
 
 import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { api, qs } from '../../api.js';
-import { fmtMinutes } from '../../time-format.js';
+import { api, qs } from '../shared/api.js';
+import { fmtMinutes } from './time-format.js';
 import { categoryCard, compareCard, guessCard } from './cards.js';
 import { PERIODS, PERIOD_LABELS, nameOf, nameYou, solo } from './data.js';
 import { avatar, cardHead, el, segmented, titleText } from './dom.js';

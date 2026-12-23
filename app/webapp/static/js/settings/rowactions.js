@@ -2,9 +2,9 @@
 
 'use strict';
 
-import { ACTIONS, actionById } from '../../actions.js';
+import { ACTIONS, actionById } from '../actions/actions.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { isDefault, rowPrefs, setRowPrefs } from '../../rowprefs.js';
+import { isDefault, rowPrefs, setRowPrefs } from '../rows/rowprefs.js';
 
 /** Row actions: the two swipes and the ⋯ menu's list, choices from
  *  the one action table. Every change is stored at once (rowprefs.js) and

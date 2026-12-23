@@ -4,11 +4,11 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { api } from '../../api.js';
-import { confirmDialog } from '../../confirm.js';
-import { resolveFolderRef } from '../../folderpick.js';
-import { toast } from '../../toast.js';
-import { holdBusy, releaseBusy } from '../busy.js';
+import { api } from '../shared/api.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { resolveFolderRef } from '../quickadd/folderpick.js';
+import { toast } from '../ui/toast.js';
+import { holdBusy, releaseBusy } from '../shared/busy.js';
 import { isFiled } from './state.js';
 import { shortFolder } from './text.js';
 

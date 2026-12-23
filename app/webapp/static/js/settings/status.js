@@ -4,7 +4,7 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import { renderAccessCard, renderAccessUnknown } from './access.js';
 import { renderAI } from './ai.js';
 import { renderArchive } from './archive.js';

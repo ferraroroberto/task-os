@@ -2,7 +2,7 @@
 
 'use strict';
 
-import { codeEl, fmtTsShort, statusPart } from '../../format.js';
+import { codeEl, fmtTsShort, statusPart } from '../shared/format.js';
 import { addressNodes, isHubUnknown, setWord } from './words.js';
 
 export function renderAI(ctx, st) {

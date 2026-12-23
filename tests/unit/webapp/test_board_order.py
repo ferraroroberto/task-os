@@ -14,7 +14,7 @@ from tests.fixtures.node_js import call_js, requires_node
 
 pytestmark = requires_node
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "rows.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "rows" / "rows.js"
 
 # Reads [[fn, [args]], …] on stdin; `board_titles` answers the titles of the
 # sorted copy so a case reads as the order it expects.

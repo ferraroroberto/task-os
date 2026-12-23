@@ -6,9 +6,9 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
-import { mountMic } from '../../voice.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
+import { mountMic } from '../voice/voice.js';
 import { applyParse, parseNow } from './preview.js';
 
 function renderSpoken(ctx, text, provisional) {

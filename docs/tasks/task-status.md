@@ -14,4 +14,4 @@ The browser mirrors the five words in `app/webapp/static/js/tasks/status.js` (`S
 
 ## The in-flight flag
 
-The Time and Email-archiving sheets each keep a `busy` flag on their state so a second click is ignored while a request runs. `app/webapp/static/js/busy.js` is its only writer (`holdBusy`, `releaseBusy`); the screens read `st.busy` and call those around the request.
+The Time and Email-archiving sheets each keep a `busy` flag on their state so a second click is ignored while a request runs. `app/webapp/static/js/shared/busy.js` is its only writer (`holdBusy`, `releaseBusy`); the screens read `st.busy` and call those around the request.

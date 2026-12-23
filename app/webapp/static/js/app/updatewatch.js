@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { api, postRestart } from '../../api.js';
+import { api, postRestart } from '../shared/api.js';
 import { bindAutoUpdate } from '../../_vendored/auto-update/auto-update.js';
 import { initBuildWatch } from '../../_vendored/build-watch/build-watch.js';
 import { initRestartSheet, openRestartSheet } from '../../_vendored/page-foot/restart-sheet.js';

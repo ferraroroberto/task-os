@@ -3,9 +3,9 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { codeEl, fmtTsShort, statusPart } from '../../format.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { codeEl, fmtTsShort, statusPart } from '../shared/format.js';
+import { toast } from '../ui/toast.js';
 import { setWord } from './words.js';
 
 //: The state word in the row and the card header, per `calendar.state`.

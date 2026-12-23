@@ -6,8 +6,8 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { writeClipboard } from '../../format.js';
+import { api } from '../shared/api.js';
+import { writeClipboard } from '../shared/format.js';
 import { initDataStructure } from '../../_vendored/data-structure/data-structure.js';
 
 /** The sheet is a modal, so a copy without the clipboard API is made inside it. */

@@ -19,9 +19,9 @@
 
 'use strict';
 
-import { api, qs } from '../../api.js';
-import { addDays, copyText, fmtDay, modelName, renderMarkdown, todayISO } from '../../format.js';
-import { fmtMinutes } from '../../time-format.js';
+import { api, qs } from '../shared/api.js';
+import { addDays, copyText, fmtDay, modelName, renderMarkdown, todayISO } from '../shared/format.js';
+import { fmtMinutes } from '../time/time-format.js';
 
 // The server's window cap (src/tasks/digest.py MAX_WINDOW_DAYS).
 const MAX_DAYS = 92;

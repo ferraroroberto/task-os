@@ -5,11 +5,11 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { featureOn } from '../features.js';
-import { DEFAULT_FILTERS } from '../../filters.js';
-import { STATUSES } from '../../format.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { featureOn } from '../shared/features.js';
+import { DEFAULT_FILTERS } from '../filters/filters.js';
+import { STATUSES } from '../shared/format.js';
+import { toast } from '../ui/toast.js';
 
 /** Emit the taskos:// opener link of the task open in the drawer (a click on
  *  the same chip the drawer carries, so the one-time opener hint applies). */

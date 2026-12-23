@@ -3,13 +3,13 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { confirmDialog } from '../../confirm.js';
+import { confirmDialog } from '../ui/confirm.js';
 import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
-import { fmtCommentWhen, fmtTs, linkify, singleLink } from '../../format.js';
-import { keyHint } from '../../snooze.js';
-import { toast } from '../../toast.js';
+import { fmtCommentWhen, fmtTs, linkify, singleLink } from '../shared/format.js';
+import { keyHint } from '../ui/snooze.js';
+import { toast } from '../ui/toast.js';
 import { formButton, section } from './dom.js';
 import { screenThumbs, stageScreens } from './screens.js';
 

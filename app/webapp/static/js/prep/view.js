@@ -17,8 +17,8 @@
 'use strict';
 
 import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
 import { renderBoard } from './board.js';
 import { el } from './parts.js';
 import { renderSheet } from './sheet.js';

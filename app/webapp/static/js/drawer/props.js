@@ -15,16 +15,16 @@
 
 import { icon } from '../../_vendored/icons/icons.js';
 import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
-import { PRIORITIES, fmtDay, issueChip, linksNotInComments, relDue } from '../../format.js';
-import { withLabels } from '../../actions.js';
-import { api } from '../../api.js';
-import { openLabelPicker } from '../../labelpick.js';
-import { openParentPicker } from '../../parentpick.js';
-import { toast } from '../../toast.js';
+import { PRIORITIES, fmtDay, issueChip, linksNotInComments, relDue } from '../shared/format.js';
+import { withLabels } from '../actions/actions.js';
+import { api } from '../shared/api.js';
+import { openLabelPicker } from '../quickadd/labelpick.js';
+import { openParentPicker } from './parentpick.js';
+import { toast } from '../ui/toast.js';
 import { labelChip } from '../labels/chip.js';
 import * as labelStore from '../labels/store.js';
-import { RECURRENCES, anchorOptions } from '../../recurrence.js';
-import { keyHint } from '../../snooze.js';
+import { RECURRENCES, anchorOptions } from '../quickadd/recurrence.js';
+import { keyHint } from '../ui/snooze.js';
 import { anchorField, intervalField, memberName } from './fields.js';
 import { folderSection } from './folder.js';
 import { folderChip, linkChip, linksSection } from './links.js';

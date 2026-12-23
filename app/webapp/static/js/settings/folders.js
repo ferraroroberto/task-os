@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { codeEl, copyText, statusPart } from '../../format.js';
+import { codeEl, copyText, statusPart } from '../shared/format.js';
 
 export function renderOpener(ctx, op) {
   const dd = ctx.els.statusOpener;

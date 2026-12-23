@@ -17,7 +17,7 @@ import pytest
 
 from src.no_window import NO_WINDOW
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "today.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "today" / "today.js"
 NODE = shutil.which("node")
 
 # Reads [items, today] on stdin, buckets them, and prints the counts with the

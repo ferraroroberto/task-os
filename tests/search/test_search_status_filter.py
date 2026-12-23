@@ -12,7 +12,7 @@ from pathlib import Path
 
 from tests.fixtures.node_js import CALL_RUNNER, call_js, requires_node
 
-MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "filters.js"
+MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "js" / "filters" / "filters.js"
 OPEN = ["inbox", "todo", "standby"]
 STATES = OPEN + ["done", "cancelled"]
 EVERY_ROW = STATES + ["deferred", "blocked"]
@@ -166,7 +166,7 @@ def test_all_narrows_nothing_not_even_by_its_deferred_and_blocked_ticks() -> Non
 def test_the_dropdown_reports_picks_in_the_list_order_the_url_has_always_had() -> None:
     """#1029: picking done, then inbox, writes the same words the ticks wrote;
     a picked value the list does not hold is kept, not dropped unseen."""
-    pick = MODULE.parent / "js" / "filters" / "multipick.js"
+    pick = MODULE.parent / "multipick.js"
     options = [{"value": v} for v in ("inbox", "todo", "standby", "done", "cancelled", "deferred", "blocked")]
     assert call_js(pick, CALL_RUNNER, [
         ["inListOrder", [options, ["blocked", "done", "inbox"]]],

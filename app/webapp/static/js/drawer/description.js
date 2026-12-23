@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { renderMarkdown } from '../../format.js';
+import { renderMarkdown } from '../shared/format.js';
 import { section } from './dom.js';
 
 function notesEditor(ctx, t) {

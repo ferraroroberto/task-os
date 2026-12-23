@@ -4,7 +4,7 @@
 
 'use strict';
 
-import { escapeHtml } from '../../format.js';
+import { escapeHtml } from '../shared/format.js';
 
 /** `block` is the feature block that owns a kind (src/features.py `SEARCH_KINDS`):
  *  switched off, the tab does not name the kind at all. */

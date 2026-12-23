@@ -5,11 +5,11 @@
 
 import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { api, qs } from '../../api.js';
-import { confirmDialog } from '../../confirm.js';
-import { openEntryEditor } from '../../time-dialogs.js';
-import { dayLabel, entrySpan } from '../../time-format.js';
-import { toast } from '../../toast.js';
+import { api, qs } from '../shared/api.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { openEntryEditor } from './time-dialogs.js';
+import { dayLabel, entrySpan } from './time-format.js';
+import { toast } from '../ui/toast.js';
 import { avatar, el, titleText } from './dom.js';
 import { categoryById, nameOf, refreshLive, solo } from './data.js';
 import { startTimer } from './timer.js';

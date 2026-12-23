@@ -6,7 +6,7 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { toast } from '../../toast.js';
+import { toast } from '../ui/toast.js';
 
 /** Mirrors the server's per-comment cap (src/tasks/attachments.py). */
 const MAX_PER_COMMENT = 8;

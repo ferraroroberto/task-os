@@ -34,7 +34,7 @@ from tests.fixtures.whisper_fake import FakeWhisper, parse_multipart
 
 
 def wav_bytes(samples: int = 8000, rate: int = 16000) -> bytes:
-    """A silent 16 kHz mono PCM WAV — what ``static/voice.js`` uploads."""
+    """A silent 16 kHz mono PCM WAV — what ``static/js/voice/voice.js`` uploads."""
     data = b"\x00\x00" * samples
     return (
         b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVEfmt "
@@ -440,7 +440,7 @@ def test_a_partial_reports_a_failure_the_same_way_the_final_pass_does(
 def test_the_live_cadence_is_the_installs_number_not_the_pages(
     client: TestClient, whisper: FakeWhisper
 ) -> None:
-    """``static/voice.js`` reads the interval off ``/api/status`` instead of
+    """``static/js/voice/voice.js`` reads the interval off ``/api/status`` instead of
     hardcoding one, so the cadence is a single install-level fact."""
     client.app.state.voice = VoiceClient(config_for(whisper.url))
     assert client.get("/api/status").json()["voice"]["partial_interval_seconds"] == 1.5

@@ -6,9 +6,9 @@
 'use strict';
 
 import { buildReadoutText } from '../../_vendored/page-foot/page-foot.js';
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
-import { featureOn } from '../features.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
+import { featureOn } from '../shared/features.js';
 
 // ---------------------------------------------------------- build identity
 export async function fetchVersion(app) {

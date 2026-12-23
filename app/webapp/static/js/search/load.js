@@ -6,7 +6,7 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import { note, render, renderIdle } from './render.js';
 
 const DEBOUNCE_MS = 200;

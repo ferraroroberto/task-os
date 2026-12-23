@@ -3,7 +3,7 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { fmtDay } from '../../format.js';
+import { fmtDay } from '../shared/format.js';
 import { fieldWords } from '../drawer/activity.js';
 
 /** The chips, in the issue's order; `all` is no filter. */

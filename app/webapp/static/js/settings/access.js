@@ -4,8 +4,8 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
 
 function accessRow(label, ok, text) {
   const dt = document.createElement('dt');

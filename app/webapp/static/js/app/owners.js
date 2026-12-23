@@ -19,8 +19,8 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { modalCard, onceClosed } from '../../modal.js';
-import { pickedOwners, searchOwners, visibleOwners } from '../../filters.js';
+import { modalCard, onceClosed } from '../ui/modal.js';
+import { pickedOwners, searchOwners, visibleOwners } from '../filters/filters.js';
 
 const MORE = 'more';
 const EVERYONE = 'everyone';

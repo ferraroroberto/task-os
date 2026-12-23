@@ -11,8 +11,8 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { toast } from '../ui/toast.js';
 
 export const CLI = 'cli';
 //: The window every launcher open targets, so a second open reuses the first tab.

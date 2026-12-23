@@ -3,8 +3,8 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { collapsibleCard } from '../../collapsible.js';
-import { fmtTs } from '../../format.js';
+import { collapsibleCard } from '../ui/collapsible.js';
+import { fmtTs } from '../shared/format.js';
 import { memberName } from './fields.js';
 
 /** The issue sync's actor (src/issue_sync.py SYNC_ACTOR): its activity rows fold. */

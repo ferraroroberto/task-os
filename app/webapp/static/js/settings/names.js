@@ -8,9 +8,9 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { pickAndType } from '../../time-dialogs.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { pickAndType } from '../time/time-dialogs.js';
+import { toast } from '../ui/toast.js';
 
 const NO_NAME = '(no name)';
 

@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { fmtTsShort, folderChip, pct } from '../../format.js';
+import { fmtTsShort, folderChip, pct } from '../shared/format.js';
 import { shortFolder, shortenPaths } from './text.js';
 
 const STATE_WORDS = {

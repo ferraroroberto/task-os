@@ -17,7 +17,7 @@ from src.tasks.digest import digest, prompt
 from tests.fixtures.node_js import CALL_RUNNER, call_js, requires_node
 from tests.tasks._support import _at
 
-FORMAT_JS = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "format.js"
+FORMAT_JS = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "js" / "shared" / "format.js"
 
 WINDOW = {"day_from": "2026-08-17", "day_to": "2026-08-23"}
 

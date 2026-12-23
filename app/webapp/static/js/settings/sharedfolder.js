@@ -17,10 +17,10 @@
 
 import { icon } from '../../_vendored/icons/icons.js';
 import { startPoll } from '../../_vendored/poll/poll.js';
-import { api } from '../../api.js';
-import { confirmDialog } from '../../confirm.js';
-import { fmtTsShort, statusPart } from '../../format.js';
-import { toast } from '../../toast.js';
+import { api } from '../shared/api.js';
+import { confirmDialog } from '../ui/confirm.js';
+import { fmtTsShort, statusPart } from '../shared/format.js';
+import { toast } from '../ui/toast.js';
 
 const PATH = '/api/team-sync';
 //: The pause between two reads while a sync asked for by hand is still going.

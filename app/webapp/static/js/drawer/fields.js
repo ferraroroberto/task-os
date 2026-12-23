@@ -7,9 +7,9 @@
 'use strict';
 
 import { icon } from '../../_vendored/icons/icons.js';
-import { duePicker } from '../../dueinput.js';
-import { intervalUnit } from '../../recurrence.js';
-import { DUE_OPTIONS, dateChips, keyHint } from '../../snooze.js';
+import { duePicker } from '../quickadd/dueinput.js';
+import { intervalUnit } from '../quickadd/recurrence.js';
+import { DUE_OPTIONS, dateChips, keyHint } from '../ui/snooze.js';
 import { Status } from '../tasks/status.js';
 
 /** The statuses a task is moved between by hand, with the key each answers

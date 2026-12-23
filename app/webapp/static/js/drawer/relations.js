@@ -2,10 +2,10 @@
 
 'use strict';
 
-import { api } from '../../api.js';
+import { api } from '../shared/api.js';
 import { icon } from '../../_vendored/icons/icons.js';
-import { relDue, statusMark } from '../../format.js';
-import { toast } from '../../toast.js';
+import { relDue, statusMark } from '../shared/format.js';
+import { toast } from '../ui/toast.js';
 import { formButton, section } from './dom.js';
 
 /** "Blocked by": the open blockers as removable rows, a select

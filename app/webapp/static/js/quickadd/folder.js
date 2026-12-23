@@ -4,7 +4,7 @@
 
 'use strict';
 
-import { mountFolderPicker } from '../../folderpick.js';
+import { mountFolderPicker } from './folderpick.js';
 
 export function setPicker(ctx, open) {
   const { picker, pick, folder } = ctx.els;

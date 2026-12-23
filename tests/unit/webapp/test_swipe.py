@@ -15,7 +15,7 @@ import pytest
 
 from tests.fixtures.node_js import CALL_RUNNER, call_js, requires_node
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "swipe.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "rows" / "swipe.js"
 
 pytestmark = requires_node
 

@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { clockOf, fmtElapsed, fmtMinutes } from '../../time-format.js';
+import { clockOf, fmtElapsed, fmtMinutes } from './time-format.js';
 import { avatar, cardHead, el, titleText } from './dom.js';
 import { categoryById, serverNow, timerOf } from './data.js';
 

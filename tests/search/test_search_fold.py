@@ -19,7 +19,7 @@ import pytest
 from src.no_window import NO_WINDOW
 from tests.fixtures.node_js import call_js
 
-MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "search.js"
+MODULE = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "js" / "search" / "search.js"
 NODE = shutil.which("node")
 
 _RUNNER = """
@@ -71,7 +71,7 @@ const mod = await import(process.argv[1]);
 const without = (block) => mod.hintText(mod.KINDS.filter((k) => k.block !== block));
 process.stdout.write(JSON.stringify([mod.hintText(mod.KINDS), without('issues'), without('email')]));
 """
-    assert call_js(MODULE.parent / "js" / "search" / "text.js", runner, []) == [
+    assert call_js(MODULE.parent / "text.js", runner, []) == [
         "Searches your tasks, folders, emails and issues as you type.",
         "Searches your tasks, folders and emails as you type.",
         "Searches your tasks and issues as you type.",
@@ -84,7 +84,7 @@ const mod = await import(process.argv[1]);
 const without = (block) => mod.placeholderText(mod.KINDS.filter((k) => k.block !== block));
 process.stdout.write(JSON.stringify([mod.placeholderText(mod.KINDS), without('issues')]));
 """
-    assert call_js(MODULE.parent / "js" / "search" / "text.js", runner, []) == [
+    assert call_js(MODULE.parent / "text.js", runner, []) == [
         "Search tasks, folders, emails, issues…", "Search tasks, folders, emails…",
     ]
 

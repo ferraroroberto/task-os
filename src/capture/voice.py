@@ -24,7 +24,7 @@ what makes voice work off-PC at all.
 whisper.cpp's ``whisper-server`` answers a bare ``400 Invalid request``, and
 the hub answers ``400 audio conversion failed``. Probed live on 2026-09-07 —
 ``200`` for a 16 kHz WAV, ``400`` for both browser recording formats,
-webm/opus (Chrome) and mp4/aac (iOS Safari), against each endpoint. So ``static/voice.js`` decodes its own recording and
+webm/opus (Chrome) and mp4/aac (iOS Safari), against each endpoint. So ``static/js/voice/voice.js`` decodes its own recording and
 re-encodes it as 16 kHz mono PCM WAV *before* the upload, and this module is
 what the issue asked for and nothing more: a plain HTTP forward, no
 subprocess, no transcoding, no dependency. An endpoint that refuses the body

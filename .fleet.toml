@@ -371,8 +371,8 @@ rules    = ["untracked-control", "untracked-sheet", "dynamic-id", "usage-log-wir
 # A shared control factory is declared here; its callers pass `{ track: '<id>' }`, its own
 # body sets the attribute from that option.
 builders = [
-  "app/webapp/static/bulkbar.js:iconButton",
-  "app/webapp/static/dueinput.js:duePicker",
+  "app/webapp/static/js/rows/bulkbar.js:iconButton",
+  "app/webapp/static/js/quickadd/dueinput.js:duePicker",
   "app/webapp/static/js/archive/actions.js:verbButton",
   "app/webapp/static/js/archive/actions.js:actionButton",
   "app/webapp/static/js/drawer/dom.js:formButton",
@@ -408,7 +408,7 @@ paths    = ["app/webapp/static/**"]
 enabled        = true
 baseline       = ".ratchets/request-budget.json"
 handler_dirs   = ["app/webapp/routers"]
-# The client's one fetch wrapper (app/webapp/static/api.js), so a poll that calls it is read as reaching the server.
+# The client's one fetch wrapper (app/webapp/static/js/shared/api.js), so a poll that calls it is read as reaching the server.
 fetch_wrappers = ["api"]
 
 # The runtime check (tests/e2e/budget/_request_budget.py, run by story 01): API requests the

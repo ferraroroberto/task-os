@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { codeEl, fmtTsShort, statusPart } from '../../format.js';
+import { codeEl, fmtTsShort, statusPart } from '../shared/format.js';
 import { addressNodes, isHubUnknown, setWord } from './words.js';
 
 /** The whisper endpoint's half of `GET /api/status`. Unreachable

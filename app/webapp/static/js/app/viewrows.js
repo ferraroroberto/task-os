@@ -25,9 +25,9 @@
 
 import {
   RECENT_OWNERS_KEY, WHOSE_KEY, activeViewCount, bumpRecentOwner, describeViews, pickOwner, sheetRow, toggleOwner,
-} from '../../filters.js';
-import { mountScope } from '../../scope.js';
-import * as selection from '../../selection.js';
+} from '../filters/filters.js';
+import { mountScope } from '../filters/scope.js';
+import * as selection from '../rows/selection.js';
 import { mountOwners, openOwnerSheet } from './owners.js';
 
 /** A row whose control is a segmented group: the label above it. */

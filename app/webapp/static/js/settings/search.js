@@ -2,8 +2,8 @@
 
 'use strict';
 
-import { api } from '../../api.js';
-import { statusPart } from '../../format.js';
+import { api } from '../shared/api.js';
+import { statusPart } from '../shared/format.js';
 import { setWord } from './words.js';
 
 const SEARCH_KIND_ROWS = { tasks: 'statusSearchTasks', folders: 'statusSearchFolders', emails: 'statusSearchEmails', issues: 'statusSearchIssues' };

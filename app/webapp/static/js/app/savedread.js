@@ -6,9 +6,9 @@
 
 'use strict';
 
-import { listParams } from '../../filters.js';
-import { todayISO } from '../../format.js';
-import { flattenOpen } from '../../parentpick.js';
+import { listParams } from '../filters/filters.js';
+import { todayISO } from '../shared/format.js';
+import { flattenOpen } from '../drawer/parentpick.js';
 import { buildStamp, readSnapshot, saveSnapshot, snapshotKey } from './snapshot.js';
 
 const BUILD = buildStamp(import.meta.url);

@@ -17,7 +17,7 @@ import pytest
 
 from src.no_window import NO_WINDOW
 
-MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "rowprefs.js"
+MODULE = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "rows" / "rowprefs.js"
 NODE = shutil.which("node")
 
 _RUNNER = """
