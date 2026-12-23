@@ -569,7 +569,8 @@ function renderBoardPane() {
   }
   if (!els.boardHost.contains(board.el)) els.boardHost.replaceChildren(board.el);
   state.boardCounts = board.render(boardItems(), state.filters, Object.assign({
-    ai: state.ai, suggestions: state.aiSuggestions, triaging: state.triaging,
+    get ai() { return state.ai; },   // live: a mode switch redraws from these options
+    suggestions: state.aiSuggestions, triaging: state.triaging,
     assignees: assigneeNames(),
   }, selectOpts()));
   menus.board.endRender();
