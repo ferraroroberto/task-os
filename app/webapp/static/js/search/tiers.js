@@ -19,6 +19,7 @@ export function tierHeading(tier) {
   const li = document.createElement('li');
   li.className = 'search-tier overline';
   li.dataset.tier = TIERS[tier];
+  li.dataset.surface = 'search.weaker';
   li.setAttribute('role', 'presentation');
   li.textContent = TIER_LABELS[TIERS[tier]];
   return li;

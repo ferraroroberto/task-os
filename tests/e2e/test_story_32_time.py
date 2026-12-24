@@ -140,9 +140,11 @@ def _add_time_spent(page, base: str, shots: Path, dialog) -> None:
     # the kebab holds Edit first and Delete last
     moved.locator(".action-row-kebab").click()
     expect(page.locator(".time-menu [role=menuitem]")).to_have_text(["Edit", "Start again", "Delete"])
+    surface(page, "time.history-menu")
     page.keyboard.press("Escape")
     dismiss_toasts(page)
     shot(page, shots / "story-32-time-2-desktop.png")
+    surface(page, "time.history")
 
 
 def _totals_comparison(page, shots: Path) -> None:
@@ -174,6 +176,7 @@ def _time_categories(page, dialog):
     expect(page.locator("[data-settings-sheet='timeperson']")).to_have_count(0)   # no "Time tracking as" row
     menu_items = page.locator(".time-admin-menu [role=menuitem]")
     cats.get_by_role("button", name="Area actions: Home").click()
+    surface(page, "settings.time-menu")
     menu_items.filter(has_text="Add category").click()
     dialog.get_by_label("Name").fill("Made by mistake")
     dialog.get_by_label("Subtitle").fill("one to delete")
@@ -211,6 +214,25 @@ def _delete_unused_category(page, base: str, cats, menu_items) -> None:
     close_settings_sheet(page)
 
 
+def _person_picker(browser: Browser, base: str) -> None:
+    """A sign-in that is no member is asked who the time is for."""
+    context = browser.new_context(viewport=DESKTOP, color_scheme="light")
+    try:
+        page = context.new_page()
+
+        def nobody(route) -> None:
+            response = route.fetch()
+            route.fulfill(response=response, json={**response.json(), "you": None})
+
+        page.route("**/api/time/meta*", nobody)
+        page.goto(f"{base}/")
+        page.locator("nav.tabs .tab[data-tab='time']").click()
+        expect(page.locator("#timePicker .time-picker-card")).to_be_visible()
+        surface(page, "time.person-picker")
+    finally:
+        context.close()
+
+
 def test_track_time_and_compare_shares(authed_webapp: str, browser: Browser, shots: Path) -> None:
     base = authed_webapp
     context = browser.new_context(viewport=DESKTOP, color_scheme="light")
@@ -240,6 +262,7 @@ def test_track_time_and_compare_shares(authed_webapp: str, browser: Browser, sho
         _delete_unused_category(page, base, cats, menu_items)
     finally:
         context.close()
+    _person_picker(browser, base)
 
     # ---- the phone, signed in as the other person with their own token (dark)
     phone = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True,

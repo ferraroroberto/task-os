@@ -109,7 +109,9 @@ def _open_today(page: Page, base: str) -> None:
 
 def _open_calendar_card(page: Page):
     """Settings → Calendar: the row's sheet (#397), the card it replaced."""
-    return open_settings_sheet(page, "calendar")
+    card = open_settings_sheet(page, "calendar")
+    surface(page, "settings.calendar")
+    return card
 
 
 def _refused_address(page: Page, base: str, shots: Path):

@@ -321,6 +321,8 @@ def _drawer_parent_tools_on_phone(page: Page, base: str, shots: Path, blocker, b
     assert filt.bounding_box()["height"] >= 44
     assert_min_target(picker.locator(".parent-opt:visible"))
     assert_no_horizontal_overflow(page)
+    # the list scrolls, not the sheet, so the title, Close and the filter stay on screen (#1134)
+    assert picker.evaluate("d => d.scrollHeight - d.clientHeight") <= 1
     # with a parent, No parent heads the picker, one tap away
     expect(picker.locator(".parent-recent .parent-none")).to_be_visible()
     # the task itself and its child are not offered; the placeholder counts the tree

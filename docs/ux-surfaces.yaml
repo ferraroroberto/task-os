@@ -912,7 +912,8 @@ surfaces:
         the task itself, its descendants and closed tasks are not offered. Tap or Enter on the first
         match files it; No parent moves it to the top level (no confirm, no Undo); a cycle is
         refused with a toast. Reached from the breadcrumb or the Parent row; the one way to
-        re-parent.
+        re-parent. On the phone the list scrolls inside the sheet: the title, Close and the filter
+        stay on screen.
   - id: drawer.label-picker
     area: drawer
     title: Label picker
@@ -1056,7 +1057,9 @@ surfaces:
         start, minutes with 15/30/45/60/90/120 chips, note), **A timer is running** (the switch
         choice), text prompts and option pickers for categories and for Settings → Team members
         (add, rename, who takes over a leaving member's tasks, reassign a name, confirmed by typing
-        the member's name), and a plain info dialog. Closed by × or Escape.
+        the member's name), and a plain info dialog. Closed by × or Escape. Person is a segmented
+        control up to five members, its names wrapping onto a second line when they do not fit,
+        and a select past five.
   - id: time.person-picker
     area: time
     title: Person picker
@@ -1099,6 +1102,16 @@ surfaces:
       - to: row.item
       - to: drawer.panel
       - to: keys.help
+  - id: search.weaker
+    area: search
+    title: Weaker-match heading
+    root: data-surface
+    reach:
+      - a query with no exact hit in a kind, on the Search tab, in the folder picker or in the palette.
+    holds:
+      - >-
+        a quiet sub-heading over that tier's rows: *Partial matches*, *Similar matches* or
+        *Closest matches*.
   - id: search.palette
     area: search
     title: Command palette
@@ -1229,6 +1242,17 @@ surfaces:
     why: >-
       answers "where did my energy go, and did I follow the plan" with data any AI chat can read,
       or the local AI answers it in place.
+  - id: history.digest-summary
+    area: history
+    title: Digest summary
+    root: data-surface
+    reach:
+      - "**Summarize** on the period digest, where this machine has AI set up."
+    holds:
+      - >-
+        *Summary · from – to*, then the answer and the model that wrote it.
+    states:
+      - summarizing, the answer, or why it could not summarize.
   - id: history.kinds
     area: history
     title: Kind chips

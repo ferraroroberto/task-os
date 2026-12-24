@@ -13,6 +13,7 @@ from pathlib import Path
 from playwright.sync_api import Browser, Locator, Page, expect
 
 from tests.e2e._geometry import assert_no_horizontal_overflow
+from tests.e2e._surface import surface
 from tests.e2e.conftest import _get, dismiss_toasts, shot
 
 PHONE = {"width": 390, "height": 844}
@@ -47,6 +48,7 @@ def open_board(page: Page, base: str, label_id: int, total: int) -> Locator:
     page.goto(f"{base}/?labels={label_id}")
     prep = page.locator("#paneToday .filter-prep")
     expect(prep).to_be_visible()
+    surface(page, "strip.prep")
     prep.click()
     expect(page).to_have_url(re.compile(rf"#prep/{label_id}$"))
     board = page.locator("#panePrep .prep-board")
@@ -172,6 +174,7 @@ def phone_run_sheet(browser: Browser, base: str, shots: Path, label_id: int) -> 
         sheet = page.locator("#panePrep .prep-sheet")
         expect(sheet).to_be_visible()
         expect(sheet.locator(".prep-sheet-section .prep-column-name")).to_have_text(["Not sorted", "Now", "Later"])
+        surface(page, "prep.sheet")
         sheet.locator(".prep-sheet-task-head", has_text=moving["title"]).click()
         sheet.locator(".prep-sheet-panel button[aria-label='Move down']").click()
         expect(sheet.locator(".prep-sheet-section").last.locator("~ .prep-sheet-task").first).to_contain_text(moving["title"])

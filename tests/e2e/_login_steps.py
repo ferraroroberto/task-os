@@ -18,6 +18,7 @@ from urllib.parse import quote
 from playwright.sync_api import Browser, Page, expect
 
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow
+from tests.e2e._surface import surface
 from tests.e2e._ui import open_settings_sheet
 from tests.e2e.conftest import E2E_P2_TOKEN, E2E_TOKEN, shot
 
@@ -90,6 +91,7 @@ def _walk_desktop(base: str, browser: Browser, shots: Path) -> None:
         page.goto(f"{base}/login")
         expect(page.locator("#loginForm.card")).to_be_visible()
         shot(page, shots / "story-07-phone-8-desktop.png")
+        surface(page, "login.card")
     finally:
         context.close()
 

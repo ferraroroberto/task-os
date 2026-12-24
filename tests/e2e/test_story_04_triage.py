@@ -400,6 +400,7 @@ def _close_and_keymap_beside_it(page: Page, base: str, shots: Path, drawer, draw
     expect(drawer).to_be_hidden()
     expect(empty).to_be_visible()
     expect(empty).to_contain_text("Select a task to see its details")
+    surface(page, "today.detail-split")
     empty_box = empty.bounding_box()
     assert empty_box and abs(empty_box["x"] - drawer_box["x"]) <= 1, (empty_box, drawer_box)
     row = pane.locator(".today-list .trow").first
@@ -468,7 +469,6 @@ def _walk_today_split(page: Page, base: str, shots: Path) -> None:
     pane = page.locator("#paneToday")
     drawer = page.locator("#taskDrawer")
     drawer_box, empty, first, list_box = _first_due_task_fills_the_right(page, base, shots, drawer, pane)
-    surface(page, "today.detail-split")
     # The list scrolls in its own box beside the pane and the box runs to the window's bottom, above
     # the slim build line only: a row past its edge takes no tap, so a long list never stacks every
     # row's hit areas on one page, and no empty band is left under the box.
@@ -479,7 +479,6 @@ def _walk_today_split(page: Page, base: str, shots: Path) -> None:
     assert window_h - 60 <= box["y"] + box["height"] <= window_h
     assert page.evaluate("document.documentElement.scrollHeight") <= window_h
     _close_and_keymap_beside_it(page, base, shots, drawer, drawer_box, empty, first, list_box, pane)
-    surface(page, "today.detail-split")
     _cold_deep_link_and_other_tabs(page, base, shots, drawer, empty, pane)
     # 5. …and the task Today opened by itself stays on Today.
     page.click("nav.tabs .tab[data-tab='board']")
