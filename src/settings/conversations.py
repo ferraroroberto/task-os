@@ -111,6 +111,7 @@ def probe_launcher(port: int) -> str:
     # host is fixed here: the check proves something answers, not who it is.
     insecure = ssl.create_default_context()
     insecure.check_hostname = False
+    # security-exempt: the launcher on 127.0.0.1, whose certificate names the tailnet host
     insecure.verify_mode = ssl.CERT_NONE
     reasons: list[str] = []
     for scheme in ("https", "http"):

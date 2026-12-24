@@ -13,6 +13,7 @@ import { icon } from '../../_vendored/shell/icons/icons.js';
 import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { api } from './api.js';
 import { claudeSession, conversationItems, conversationSettings, launcherFor, menuOnCoarse, resolveConversation } from '../conversations/resume.js';
+import { safeUrl } from '../../_vendored/data/safe-link/safe-link.js';
 
 // The status words live in one declared module; callers that already import them from here keep working.
 export { STATUSES } from '../tasks/status.js';
@@ -160,6 +161,7 @@ function chipEl(kind, label, href, iconName) {
   const el = document.createElement(href ? 'a' : 'span');
   el.className = 'chip chip-' + kind;
   if (href) {
+    // security-exempt: callers pass a web or mail address matched by TOKEN_RE, or this app's own taskos:// opener link
     el.href = href;
     if (kind !== 'folder') {
       el.target = '_blank';
@@ -391,7 +393,7 @@ export function showFolderPopover(anchor, info, mode) {
   if (info.url) {
     const web = document.createElement('a');
     web.className = 'button-ghost';
-    web.href = info.url;
+    web.href = safeUrl(info.url);
     web.target = '_blank';
     web.rel = 'noopener';
     web.innerHTML = icon('globe') + ' Open web link';
@@ -477,6 +479,7 @@ export function showFolderPick(anchor, check, onPick) {
  *  per-PC opener this way without the page navigating away. */
 export function followLink(href) {
   const a = document.createElement('a');
+  // security-exempt: callers pass the address of a chip built above, this app's own taskos:// opener links included
   a.href = href;
   a.rel = 'noopener';
   a.hidden = true;
@@ -583,7 +586,7 @@ export function issueChip(ref) {
   const el = document.createElement('a');
   const state = ref.state === 'closed' ? 'closed' : (ref.state === 'open' ? 'open' : 'unknown');
   el.className = 'chip chip-issue chip-issue-' + state;
-  el.href = href;
+  el.href = safeUrl(href);
   el.target = '_blank';
   el.rel = 'noopener';
   el.innerHTML = icon(providerIcon(ref.provider));

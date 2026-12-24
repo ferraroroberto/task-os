@@ -51,7 +51,7 @@ The gate's one ratchet stage is the vendored `fleet_ratchets.run_ratchets`: it r
 - `[install_standard_ratchet]`: `docs/ratchets/machine/install-standard-ratchet.md`.
 - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`. This repo is published to other people: every rule is on and the baseline is empty. `LICENSE` alone is excluded and keeps its copyright holder's name, so never reword it.
 - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
-- `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep and pip-audit are isolated tools on `PATH`.
+- `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep, pip-audit and gitleaks are isolated tools on `PATH`.
 
 ## UX surface
 *The design-conformance gate the `/issue-{start,finish,yolo}` skills read (convention: `project-scaffolding#83`). Live, parseable block — the product is the FastAPI + static PWA under `app/webapp/`.*

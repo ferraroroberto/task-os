@@ -932,6 +932,7 @@ def migrate(conn: sqlite3.Connection) -> int:
             "COMMIT;"
         )
         try:
+            # security-exempt: the migration text and its number are constants of this repo
             conn.executescript(script)
         except sqlite3.Error:
             if conn.in_transaction:

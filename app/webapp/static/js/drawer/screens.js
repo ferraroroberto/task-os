@@ -7,6 +7,7 @@
 
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { toast } from '../ui/toast.js';
+import { safeUrl } from '../../_vendored/data/safe-link/safe-link.js';
 
 /** Mirrors the server's per-comment cap (src/tasks/attachments.py). */
 const MAX_PER_COMMENT = 8;
@@ -197,7 +198,7 @@ export function screenThumbs(taskId, c) {
     const url = screenUrl(taskId, c.id, s);
     const link = document.createElement('a');
     link.className = 'comment-screen';
-    link.href = url;
+    link.href = safeUrl(url);
     link.target = '_blank';
     link.rel = 'noopener';
     link.title = s.name + ' · ' + s.width + '×' + s.height;

@@ -24,6 +24,7 @@ import { featureOn } from '../shared/features.js';
 import { hitRow, taskHitRow } from './hits.js';
 import { KINDS, foldParts, hintText, hitWord, placeholderText } from './text.js';
 import { tierHeading, tierOf } from './tiers.js';
+import { safeUrl } from '../../_vendored/data/safe-link/safe-link.js';
 
 /** The kinds whose feature block is on — the only ones the tab names. */
 function kindsOn() {
@@ -59,7 +60,7 @@ function deepLink(href) {
   p.className = 'search-deep';
   const a = document.createElement('a');
   a.dataset.track = 'search.emails-deep-link';
-  a.href = href;
+  a.href = safeUrl(href);
   a.target = '_blank';
   a.rel = 'noopener';
   a.textContent = 'Search all mail in folder-explorer';

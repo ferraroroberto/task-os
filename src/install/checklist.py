@@ -90,6 +90,7 @@ def _healthz(port: int, https: bool, timeout: float) -> int:
         # loopback is the owner, and the served leaf names the tailnet host, never 127.0.0.1
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
+        # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
         ctx.verify_mode = ssl.CERT_NONE
         conn: http.client.HTTPConnection = http.client.HTTPSConnection("127.0.0.1", port, timeout=timeout, context=ctx)
     else:

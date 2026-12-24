@@ -56,6 +56,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from src.core import clock
+from src.safe_files.safe_export import safe_csv_writer
 from src.tasks_repo import NotFound, RepoError, ValidationError
 
 logger = logging.getLogger(__name__)
@@ -738,7 +739,7 @@ def entries_csv(conn: sqlite3.Connection, *, people: Collection[str], names: Map
     """The counted entries as CSV, oldest first, for analysis outside the app."""
     rows = _counted_entries(conn, people=people, from_day=from_day, to_day=to_day, area=area, person=person)
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = safe_csv_writer(out, lineterminator="\n")
     writer.writerow(CSV_COLUMNS)
     for r in reversed(rows):
         writer.writerow((
