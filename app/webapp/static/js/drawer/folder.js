@@ -2,7 +2,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { mountFolderPicker, resolveFolderRef, takeExplorerFolder } from '../quickadd/folderpick.js';
 import { formButton, section } from './dom.js';
 import { folderChip } from './links.js';

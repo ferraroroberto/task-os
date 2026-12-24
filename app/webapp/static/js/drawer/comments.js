@@ -4,9 +4,9 @@
 'use strict';
 
 import { api } from '../shared/api.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { confirmDialog } from '../ui/confirm.js';
-import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
+import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { fmtCommentWhen, fmtTs, linkify, singleLink } from '../shared/format.js';
 import { keyHint } from '../ui/snooze.js';
 import { toast } from '../ui/toast.js';

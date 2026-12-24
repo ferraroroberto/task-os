@@ -15,7 +15,7 @@
 'use strict';
 
 import { bucketKebab, columnTasks, dot, el, noteBox, prepHead, taskMeta, textButton } from './parts.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 
 function place(ctx, taskId, bucketId, index) {
   ctx.picked = null;

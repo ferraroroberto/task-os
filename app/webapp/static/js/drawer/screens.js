@@ -5,7 +5,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { toast } from '../ui/toast.js';
 
 /** Mirrors the server's per-comment cap (src/tasks/attachments.py). */

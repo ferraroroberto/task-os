@@ -3,8 +3,8 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
-import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
+import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { CLOSED_STATUSES, Status } from '../tasks/status.js';
 import { deleteCurrent } from './foot.js';
 import { pickParent } from './props.js';

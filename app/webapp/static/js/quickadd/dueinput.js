@@ -19,7 +19,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 
 /**
  * The calendar button + the hidden date input it opens.

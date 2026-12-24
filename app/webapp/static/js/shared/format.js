@@ -9,8 +9,8 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
-import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
+import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { api } from './api.js';
 import { claudeSession, conversationItems, conversationSettings, launcherFor, menuOnCoarse, resolveConversation } from '../conversations/resume.js';
 

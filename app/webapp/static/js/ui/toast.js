@@ -1,6 +1,6 @@
 /* task-os — toasts for user-initiated command results and errors.
  *
- * The fleet's vendored toast (_vendored/toast) draws them: one at a time,
+ * The fleet's vendored toast (_vendored/surfaces/toast) draws them: one at a time,
  * pinned above the nav, neutral unless it reports an error. This module keeps
  * the app's call shape, `toast(message, kind, action)`, for its callers.
  * Never used for passive/background status (design.md "Async data &
@@ -9,7 +9,7 @@
 
 'use strict';
 
-import { showToast } from '../../_vendored/toast/toast.js';
+import { showToast } from '../../_vendored/surfaces/toast/toast.js';
 
 // A toast carrying an action stays up long enough to notice an Undo, reach it
 // and use it. Exported because the keyboard undo buffer expires with its

@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { acceptItem, actionButton, retryItem, revertItem, runAction } from './actions.js';
 import { movePanel } from './movepanel.js';
 import { canMove, canRetry, isDecided, isFiled, isReverted, needsAnswer } from './state.js';

@@ -47,8 +47,8 @@
 'use strict';
 
 import { api } from '../shared/api.js';
-import { startPoll } from '../../_vendored/poll/poll.js';
-import { attachRecWave } from '../../_vendored/rec-wave/rec-wave.js';
+import { startPoll } from '../../_vendored/data/poll/poll.js';
+import { attachRecWave } from '../../_vendored/controls/rec-wave/rec-wave.js';
 
 /** What the models want, and what a phrase needs: mono speech, 16 kHz. */
 const TARGET_RATE = 16000;

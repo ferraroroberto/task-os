@@ -19,8 +19,8 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
-import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
+import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { api } from '../shared/api.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { pickOption, promptText } from '../time/time-dialogs.js';

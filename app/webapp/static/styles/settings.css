@@ -2,7 +2,7 @@
 
 /* ------------------------------------------------------------ settings */
 /* The page, its groups and rows are the vendored settings-group
-   (_vendored/settings-group); only task-os's own pieces live here. */
+   (_vendored/surfaces/settings-group); only task-os's own pieces live here. */
 
 /* The line naming what needs a hand (head.js): a footnote above the first
    group, gone when there is nothing to name, so that label sits under the

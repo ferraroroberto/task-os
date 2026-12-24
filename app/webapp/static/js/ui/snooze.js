@@ -30,7 +30,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { api, qs } from '../shared/api.js';
 import { duePicker } from '../quickadd/dueinput.js';
 import { fmtDay, todayISO } from '../shared/format.js';

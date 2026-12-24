@@ -3,8 +3,8 @@
 
 'use strict';
 
-import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { emptyStateEl } from '../../_vendored/surfaces/empty-state/empty-state.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { fmtDay, todayISO } from '../shared/format.js';
 import { dayLabel } from '../today/journal.js';
 import { opensTask } from '../tasks/openrow.js';

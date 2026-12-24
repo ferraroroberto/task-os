@@ -45,9 +45,9 @@
 
 'use strict';
 
-import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
-import { HEAD_MAX_PARTS } from '../../_vendored/home-head/home-head.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { emptyStateEl } from '../../_vendored/surfaces/empty-state/empty-state.js';
+import { HEAD_MAX_PARTS } from '../../_vendored/shell/home-head/home-head.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { queryCoversEveryStatus, showsClosed } from '../filters/filters.js';
 import { addDays, fmtDay, parseISO, todayISO } from '../shared/format.js';
 import { CLOSED, sortBoardItems, taskRow } from '../rows/rows.js';

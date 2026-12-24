@@ -39,7 +39,7 @@
 
 'use strict';
 
-import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
+import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { loadMeta } from './data.js';
 import { headText, hide, rerender, show, showView, wireViews } from './frame.js';
 import { addEntry, discardTimer, startTimer, stopTimer } from './timer.js';

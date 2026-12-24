@@ -38,30 +38,30 @@
   <!-- Vendored fleet components (project-scaffolding _vendored/, byte-for-byte;
        recorded in .fleet.toml [vendored]). home-head.css must load AFTER
        card.css — it overrides the card's padding for the 52px header row. -->
-  <link rel="stylesheet" href="/static/_vendored/color-scheme/color-scheme.css">
-  <link rel="stylesheet" href="/static/_vendored/card/card.css">
-  <link rel="stylesheet" href="/static/_vendored/home-head/home-head.css">
-  <link rel="stylesheet" href="/static/_vendored/disclosure/disclosure.css">
-  <link rel="stylesheet" href="/static/_vendored/nav/nav-tabs.css">
-  <link rel="stylesheet" href="/static/_vendored/button/button.css">
-  <link rel="stylesheet" href="/static/_vendored/icon-button/icon-button.css">
-  <link rel="stylesheet" href="/static/_vendored/modal/modal.css">
-  <link rel="stylesheet" href="/static/_vendored/data-structure/data-structure.css">
-  <link rel="stylesheet" href="/static/_vendored/empty-state/empty-state.css">
-  <link rel="stylesheet" href="/static/_vendored/select-native/select-native.css">
-  <link rel="stylesheet" href="/static/_vendored/switch/switch.css">
-  <link rel="stylesheet" href="/static/_vendored/note-field/note-field.css">
-  <link rel="stylesheet" href="/static/_vendored/settings-group/settings-group.css">
-  <link rel="stylesheet" href="/static/_vendored/security-settings/security-settings.css">
-  <link rel="stylesheet" href="/static/_vendored/text-size/text-size.css">
-  <link rel="stylesheet" href="/static/_vendored/fullscreen/fullscreen.css">
-  <link rel="stylesheet" href="/static/_vendored/page-foot/page-foot.css">
-  <link rel="stylesheet" href="/static/_vendored/page-foot/restart-sheet.css">
-  <link rel="stylesheet" href="/static/_vendored/auto-update/auto-update.css">
-  <link rel="stylesheet" href="/static/_vendored/action-row/action-row.css">
-  <link rel="stylesheet" href="/static/_vendored/row-menu/row-menu.css">
-  <link rel="stylesheet" href="/static/_vendored/segmented/segmented.css">
-  <link rel="stylesheet" href="/static/_vendored/rec-wave/rec-wave.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/color-scheme/color-scheme.css">
+  <link rel="stylesheet" href="/static/_vendored/surfaces/card/card.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/home-head/home-head.css">
+  <link rel="stylesheet" href="/static/_vendored/surfaces/disclosure/disclosure.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/nav/nav-tabs.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/button/button.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/icon-button/icon-button.css">
+  <link rel="stylesheet" href="/static/_vendored/surfaces/modal/modal.css">
+  <link rel="stylesheet" href="/static/_vendored/data/data-structure/data-structure.css">
+  <link rel="stylesheet" href="/static/_vendored/surfaces/empty-state/empty-state.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/select-native/select-native.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/switch/switch.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/note-field/note-field.css">
+  <link rel="stylesheet" href="/static/_vendored/surfaces/settings-group/settings-group.css">
+  <link rel="stylesheet" href="/static/_vendored/access/security-settings/security-settings.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/text-size/text-size.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/fullscreen/fullscreen.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/page-foot/page-foot.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/page-foot/restart-sheet.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/auto-update/auto-update.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/action-row/action-row.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/row-menu/row-menu.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/segmented/segmented.css">
+  <link rel="stylesheet" href="/static/_vendored/controls/rec-wave/rec-wave.css">
   <link rel="stylesheet" href="/static/styles/base.css">
   <link rel="stylesheet" href="/static/styles/settings.css">
   <link rel="stylesheet" href="/static/styles/components.css">
@@ -78,12 +78,12 @@
   <link rel="stylesheet" href="/static/styles/history.css">
   <link rel="stylesheet" href="/static/styles/labels.css">
   <link rel="stylesheet" href="/static/styles/prep.css">
-  <link rel="stylesheet" href="/static/_vendored/toast/toast.css">
-  <link rel="stylesheet" href="/static/_vendored/build-watch/build-watch.css">
+  <link rel="stylesheet" href="/static/_vendored/surfaces/toast/toast.css">
+  <link rel="stylesheet" href="/static/_vendored/shell/build-watch/build-watch.css">
   <title>task-os</title>
 </head>
 <body>
-  <!-- Lucide sprite — the per-app trim of _vendored/icons/icons-sprite.html.
+  <!-- Lucide sprite — the per-app trim of _vendored/shell/icons/icons-sprite.html.
        Inline (iOS Safari does not resolve external <use> references), hidden
        via the 0-size idiom, never display:none. Glyphs not in the scaffold
        sprite (list-checks, list-tree, square-check) are pasted from
@@ -411,7 +411,7 @@
     <path d="M10 12h4" />
   </symbol>
   <!-- Time tab glyphs, pasted verbatim from the scaffold sprite
-       (_vendored/icons/icons-sprite.html). -->
+       (_vendored/shell/icons/icons-sprite.html). -->
   <symbol id="i-history" viewBox="0 0 24 24" fill="none">
     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
     <path d="M3 3v5h5" />
@@ -450,7 +450,7 @@
 </svg>
 
   <!-- Body-level nav, sibling of <main class="app"> — never nested inside it
-       (_vendored/nav/README.md "Pinning the bar (iOS)"). Desktop: top
+       (_vendored/shell/nav/README.md "Pinning the bar (iOS)"). Desktop: top
        segmented control; phone: the floating bottom pill. -->
   <nav class="tabs" data-surface="chrome.nav" role="tablist" aria-label="Primary navigation" data-active-tab="today">
     <!-- Today is the first destination and the one the app opens on. -->
@@ -811,7 +811,7 @@
   <dialog data-track-view="filters" class="detail-dialog filter-dialog" id="filterSheet" data-surface="strip.filter-sheet" aria-labelledby="filterSheetTitle"></dialog>
 
   <!-- Toast: user-initiated command results / errors (design.md "Async data
-       & feedback"), the vendored _vendored/toast skeleton. -->
+       & feedback"), the vendored _vendored/surfaces/toast skeleton. -->
   <div id="toast" data-surface="chrome.toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="/static/app.js"></script>

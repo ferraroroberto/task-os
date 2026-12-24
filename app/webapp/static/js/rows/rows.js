@@ -29,7 +29,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import {
   blockedLabel, breadcrumbText, fmtDay, isBlocked, isDeferred, relDue, startsLabel, toneChip,
 } from '../shared/format.js';
@@ -136,7 +136,7 @@ function sentence(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 /**
  * Build the meta line on its budget: one quiet line that never loses a figure
  * to the ellipsis on a 390px phone. It is the vendored split meta
- * (`_vendored/action-row/README.md`, "The split meta"):
+ * (`_vendored/controls/action-row/README.md`, "The split meta"):
  *
  *   words      `.action-row-meta-text`, the only part that ellipsizes: ONE
  *              name, the project when the view does not group by it, else the

@@ -3,7 +3,7 @@
  *   [Mine] [Person] [Person] … [+N more] [Everyone]
  *
  * Whose tasks a Today or Board list shows, as the vendored segmented control
- * (`_vendored/segmented/`) the scope switch beside it also is: Mine first, the
+ * (`_vendored/controls/segmented/`) the scope switch beside it also is: Mine first, the
  * other members between, Everyone last, the raised segment the state. A tap
  * picks that one person. At most five segments fit, so an install with more
  * members keeps the picked and the recently picked ones in the row and puts the
@@ -18,7 +18,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { modalCard, onceClosed } from '../ui/modal.js';
 import { pickedOwners, searchOwners, visibleOwners } from '../filters/filters.js';
 

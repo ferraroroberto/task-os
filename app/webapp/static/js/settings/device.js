@@ -3,8 +3,8 @@
 
 'use strict';
 
-import { bindFullscreen } from '../../_vendored/fullscreen/fullscreen.js';
-import { bindTextSize } from '../../_vendored/text-size/text-size.js';
+import { bindFullscreen } from '../../_vendored/shell/fullscreen/fullscreen.js';
+import { bindTextSize } from '../../_vendored/shell/text-size/text-size.js';
 
 /** The palette's phone entry — the card only hosts the button. */
 export function wirePaletteOpen(ctx) {

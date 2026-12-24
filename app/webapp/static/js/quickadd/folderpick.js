@@ -32,7 +32,7 @@
 'use strict';
 
 import { api } from '../shared/api.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { tierHeading, tierOf } from '../search/tiers.js';
 import { toast } from '../ui/toast.js';
 

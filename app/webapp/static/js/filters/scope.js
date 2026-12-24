@@ -4,7 +4,7 @@
  *                                 (whose tasks is the other axis: the person
  *                                 row, js/app/owners.js)
  *
- * The vendored segmented control (`_vendored/segmented/`, project-scaffolding)
+ * The vendored segmented control (`_vendored/controls/segmented/`, project-scaffolding)
  * over the shared filter state's `scope` key (filters.js `SCOPES`). One builder
  * for every list that shows it. The raised segment is the state, so a switch
  * says what is on and nothing above it repeats that in words.

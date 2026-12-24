@@ -5,8 +5,8 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
-import { noteFieldEl } from '../../_vendored/note-field/note-field.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
+import { noteFieldEl } from '../../_vendored/controls/note-field/note-field.js';
 import { relDue } from '../shared/format.js';
 import { promptText } from '../time/time-dialogs.js';
 import { pickColour } from '../settings/labels.js';

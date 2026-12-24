@@ -3,7 +3,7 @@
 'use strict';
 
 import { api } from '../shared/api.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { relDue, statusMark } from '../shared/format.js';
 import { toast } from '../ui/toast.js';
 import { formButton, section } from './dom.js';

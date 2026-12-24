@@ -2,7 +2,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 
 export function section(name, title, iconName) {
   const s = document.createElement('section');
