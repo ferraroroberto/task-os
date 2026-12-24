@@ -11,7 +11,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 
 /**
  * @param {{cardClass: string, title: string, titleId: string, closeLabel: string,

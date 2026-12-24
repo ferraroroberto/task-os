@@ -172,7 +172,7 @@ button, input, select, textarea { font: inherit; }
   outline-offset: 2px;
 }
 
-/* Lucide sprite glyphs — the _vendored/icons required CSS contract, verbatim. */
+/* Lucide sprite glyphs — the _vendored/shell/icons required CSS contract, verbatim. */
 .icon {
   display: inline-block;
   width: 1em;

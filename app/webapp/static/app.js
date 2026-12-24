@@ -42,9 +42,9 @@
 
 'use strict';
 
-import { initNavTabs } from './_vendored/nav/nav-tabs.js';
-import { emptyStateEl } from './_vendored/empty-state/empty-state.js';
-import { initUsageLog } from './_vendored/usage-log/usage-log.js';
+import { initNavTabs } from './_vendored/shell/nav/nav-tabs.js';
+import { emptyStateEl } from './_vendored/surfaces/empty-state/empty-state.js';
+import { initUsageLog } from './_vendored/data/usage-log/usage-log.js';
 import { createActions } from './js/actions/actions.js';
 import { api, qs } from './js/shared/api.js';
 import { mountArchive } from './js/archive/archive.js';

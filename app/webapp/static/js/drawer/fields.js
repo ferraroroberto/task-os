@@ -6,7 +6,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { duePicker } from '../quickadd/dueinput.js';
 import { intervalUnit } from '../quickadd/recurrence.js';
 import { DUE_OPTIONS, dateChips, keyHint } from '../ui/snooze.js';

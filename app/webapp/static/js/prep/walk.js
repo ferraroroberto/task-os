@@ -8,7 +8,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { columnTasks, dot, el, noteBox, taskMeta, textButton } from './parts.js';

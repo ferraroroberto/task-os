@@ -8,7 +8,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { labelDot } from '../labels/chip.js';
 
 /** A list longer than this gets a search box. */

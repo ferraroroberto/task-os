@@ -36,7 +36,9 @@ process.stdout.write(JSON.stringify({
 }));
 """
 
-pytestmark = pytest.mark.skipif(NODE is None, reason="node is not on PATH — the JS side cannot be loaded")
+pytestmark = pytest.mark.skipif(
+    NODE is None, reason="node is not on PATH — the JS side cannot be loaded"
+)
 
 TODAY = "2026-10-10"
 
@@ -59,7 +61,10 @@ def _task(i: int, due: str | None, *, project: str | None = None, title: str | N
 def test_header_names_overdue_and_due_today_from_the_drawn_counts() -> None:
     out = _today([_task(1, "2026-10-08"), _task(2, "2026-10-10"), _task(3, "2026-10-10"),
                   _task(4, "2026-10-12"), _task(5, "2027-01-01"), _task(6, None)])
-    assert out["line"] == [{"text": "1 overdue", "tone": "attention"}, {"text": "2 due today", "tone": "accent"}]
+    assert out["line"] == [
+        {"text": "1 overdue", "tone": "attention"},
+        {"text": "2 due today", "tone": "accent"},
+    ]
     # the header's two numbers are exactly the rows of the due horizon
     assert out["counts"]["overdue"] + out["counts"]["today"] == out["rows"]["due"] == 3
     assert out["rows"] == {"due": 3, "week": 1, "later": 1, "nodate": 1}

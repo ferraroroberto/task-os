@@ -17,7 +17,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { api } from '../shared/api.js';
 import { breadcrumbText, statusMark } from '../shared/format.js';
 import { tierHeading, tierOf } from '../search/tiers.js';

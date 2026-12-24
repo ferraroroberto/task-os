@@ -5,7 +5,7 @@
 
 'use strict';
 
-import { buildReadoutText } from '../../_vendored/page-foot/page-foot.js';
+import { buildReadoutText } from '../../_vendored/shell/page-foot/page-foot.js';
 import { api } from '../shared/api.js';
 import { toast } from '../ui/toast.js';
 import { featureOn } from '../shared/features.js';

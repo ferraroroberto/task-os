@@ -28,7 +28,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { STATUSES } from '../shared/format.js';
 import * as selection from './selection.js';
 import { openDatePicker } from '../ui/snooze.js';

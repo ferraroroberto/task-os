@@ -2,7 +2,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { mountFolderPicker } from '../quickadd/folderpick.js';
 import { toast } from '../ui/toast.js';
 import { moveItem, runAction, verbButton } from './actions.js';

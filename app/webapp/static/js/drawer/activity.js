@@ -2,7 +2,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { collapsibleCard } from '../ui/collapsible.js';
 import { fmtTs } from '../shared/format.js';
 import { memberName } from './fields.js';

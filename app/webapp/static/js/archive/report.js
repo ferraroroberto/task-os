@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
+import { emptyStateEl } from '../../_vendored/surfaces/empty-state/empty-state.js';
 import { fmtTsShort } from '../shared/format.js';
 import { verbButton } from './actions.js';
 import {

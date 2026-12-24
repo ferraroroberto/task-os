@@ -3,7 +3,7 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { api } from '../shared/api.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { resolveFolderRef } from '../quickadd/folderpick.js';

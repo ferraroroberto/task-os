@@ -46,7 +46,7 @@
 
 'use strict';
 
-import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
+import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { refresh, refreshStatus, reload } from './load.js';
 import { startPolling } from './run.js';
 import { wireArchive } from './wire.js';

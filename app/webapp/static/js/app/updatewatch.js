@@ -4,11 +4,11 @@
 'use strict';
 
 import { api, postRestart } from '../shared/api.js';
-import { bindAutoUpdate } from '../../_vendored/auto-update/auto-update.js';
-import { initBuildWatch } from '../../_vendored/build-watch/build-watch.js';
-import { initRestartSheet, openRestartSheet } from '../../_vendored/page-foot/restart-sheet.js';
-import { initStartupUpdate } from '../../_vendored/page-foot/startup-update.js';
-import { bindSecuritySettings } from '../../_vendored/security-settings/security-settings.js';
+import { bindAutoUpdate } from '../../_vendored/shell/auto-update/auto-update.js';
+import { initBuildWatch } from '../../_vendored/shell/build-watch/build-watch.js';
+import { initRestartSheet, openRestartSheet } from '../../_vendored/shell/page-foot/restart-sheet.js';
+import { initStartupUpdate } from '../../_vendored/shell/page-foot/startup-update.js';
+import { bindSecuritySettings } from '../../_vendored/access/security-settings/security-settings.js';
 
 /** The build readout, the restart sheet and the three ways the page learns a newer build exists. */
 export function startUpdateWatch(app) {

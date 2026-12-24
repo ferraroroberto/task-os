@@ -27,14 +27,14 @@
 
 'use strict';
 
-import { createRowMenu } from '../../_vendored/row-menu/row-menu.js';
+import { createRowMenu } from '../../_vendored/controls/row-menu/row-menu.js';
 import { actionById } from '../actions/actions.js';
 import { followLink, issueUrl, openTaskFolder, providerIcon, writeClipboard } from '../shared/format.js';
 import { menuOrder, rowPrefs } from './rowprefs.js';
 import { askActionArg } from '../actions/ask.js';
 import { conversationItems } from '../conversations/resume.js';
 import { bindRowTouch } from './swipe.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { taskLink } from '../tasks/link.js';
 import { toast } from '../ui/toast.js';
 

@@ -8,7 +8,7 @@
 
 'use strict';
 
-import { setSwitch, switchEl } from '../../_vendored/switch/switch.js';
+import { setSwitch, switchEl } from '../../_vendored/controls/switch/switch.js';
 import { api } from '../shared/api.js';
 import { toast } from '../ui/toast.js';
 

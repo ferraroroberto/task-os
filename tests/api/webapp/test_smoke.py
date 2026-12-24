@@ -200,7 +200,7 @@ def test_static_js_is_import_stamped_and_immutable(client: TestClient) -> None:
     r = client.get("/static/app.js")
     assert r.status_code == 200
     assert "immutable" in r.headers["cache-control"]
-    assert "./_vendored/nav/nav-tabs.js?v=" in r.text
+    assert "./_vendored/shell/nav/nav-tabs.js?v=" in r.text
 
 
 def test_static_icons_are_present_and_day_cached(client: TestClient) -> None:

@@ -26,9 +26,9 @@
 
 'use strict';
 
-import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
-import { icon } from '../../_vendored/icons/icons.js';
-import { switchEl } from '../../_vendored/switch/switch.js';
+import { emptyStateEl } from '../../_vendored/surfaces/empty-state/empty-state.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
+import { switchEl } from '../../_vendored/controls/switch/switch.js';
 import { addDays, fmtDay, todayISO } from '../shared/format.js';
 import { Status } from '../tasks/status.js';
 import { rowList } from '../rows/rows.js';

@@ -4,7 +4,7 @@
 
 'use strict';
 
-import { HEAD_MAX_PARTS } from '../../_vendored/home-head/home-head.js';
+import { HEAD_MAX_PARTS } from '../../_vendored/shell/home-head/home-head.js';
 import { boardHeadParts } from '../board/board.js';
 import { statusCoverage } from '../filters/filters.js';
 import { todayHeadParts } from '../today/today.js';

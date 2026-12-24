@@ -5,7 +5,7 @@
 
 'use strict';
 
-import { singleFlight } from '../../_vendored/poll/poll.js';
+import { singleFlight } from '../../_vendored/data/poll/poll.js';
 
 /** A read this recent is not worth repeating. */
 const FRESH_MS = 3000;

@@ -8,7 +8,7 @@
 
 import { api } from '../shared/api.js';
 import { writeClipboard } from '../shared/format.js';
-import { initDataStructure } from '../../_vendored/data-structure/data-structure.js';
+import { initDataStructure } from '../../_vendored/data/data-structure/data-structure.js';
 
 /** The sheet is a modal, so a copy without the clipboard API is made inside it. */
 function copyInSheet(text) {

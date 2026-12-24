@@ -4,7 +4,7 @@
 'use strict';
 
 import { api } from '../shared/api.js';
-import { icon } from '../../_vendored/icons/icons.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
 import { aiChip, chipFor, showFolderPick } from '../shared/format.js';
 import { foldNote } from '../quickadd/folderpick.js';
 import { toast } from '../ui/toast.js';

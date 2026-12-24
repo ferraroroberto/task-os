@@ -30,7 +30,7 @@
 
 'use strict';
 
-import { emptyStateEl } from '../../_vendored/empty-state/empty-state.js';
+import { emptyStateEl } from '../../_vendored/surfaces/empty-state/empty-state.js';
 import { calendarLane } from './calendar.js';
 import { addDays, relDue, todayISO } from '../shared/format.js';
 import { CLOSED, rowList, sortBoardItems } from '../rows/rows.js';

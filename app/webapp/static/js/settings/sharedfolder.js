@@ -15,8 +15,8 @@
 
 'use strict';
 
-import { icon } from '../../_vendored/icons/icons.js';
-import { startPoll } from '../../_vendored/poll/poll.js';
+import { icon } from '../../_vendored/shell/icons/icons.js';
+import { startPoll } from '../../_vendored/data/poll/poll.js';
 import { api } from '../shared/api.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { fmtTsShort, statusPart } from '../shared/format.js';
