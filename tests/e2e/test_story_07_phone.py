@@ -98,7 +98,7 @@ from tests.e2e._geometry import (
 )
 from tests.e2e._history_steps import walk_history
 from tests.e2e._login_steps import walk_login
-from tests.e2e._sheet_fit import walk_sheets_fit
+from tests.e2e._sheet_fit import walk_other_sheets_fit, walk_sheets_fit
 from tests.e2e._ui import (
     HOLD_JS,
     SWIPE_JS,
@@ -611,11 +611,14 @@ def _available_features(base: str, playwright: Playwright, shots: Path) -> None:
 
 
 def _sheets_fit_short_phone(base: str, playwright: Playwright, shots: Path) -> None:
-    """Every sheet a phone can open fits a short screen (walk in `_sheet_fit.py`)."""
+    """Every sheet a phone can open fits a short screen (walks in `_sheet_fit.py`)."""
     wk = playwright.webkit.launch(headless=HEADLESS)
     try:
         context = _phone_context(wk, PHONE)
         walk_sheets_fit(context, base, shots)
+        context.close()
+        context = _phone_context(wk, PHONE)
+        walk_other_sheets_fit(context)
         context.close()
     finally:
         wk.close()
