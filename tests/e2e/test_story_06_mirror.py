@@ -34,6 +34,7 @@ from pathlib import Path
 from playwright.sync_api import Browser, expect
 
 from tests.e2e._port_pool import send_json
+from tests.e2e._surface import surface
 from tests.e2e._ui import close_settings_sheet, open_activity, open_settings_sheet
 from tests.e2e.conftest import _get, dismiss_toasts, shot
 
@@ -69,6 +70,7 @@ def _settings_then_file_edit_imported(page, base: str, shots: Path, inst, n_task
     expect(card.locator("#statusMirror")).to_contain_text(str(inst.mirror_dir))
     expect(card.locator("#statusMirror")).to_contain_text(f"{n_tasks} file(s)")
     expect(card.locator("#statusBackup .status-ok")).to_have_text("enabled")
+    surface(page, "settings.mirror")
     expect(page.locator("#mirrorCardMeta")).to_have_text("both on")   # the row's value (#397)
     shot(page, shots / "story-06-mirror-1-desktop.png")
 

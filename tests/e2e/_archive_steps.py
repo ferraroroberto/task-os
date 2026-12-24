@@ -18,6 +18,7 @@ from tests.e2e._geometry import (
     assert_no_overlap,
 )
 from tests.e2e._port_pool import post_status
+from tests.e2e._surface import surface
 from tests.e2e._ui import (
     assert_action_row_budget,
     board_mode,
@@ -126,6 +127,7 @@ def _menu(page: Page, row) -> list[str]:
     row.locator(".archive-kebab").click()
     items = page.locator(".row-menu .row-menu-item")
     expect(items.first).to_be_visible()
+    surface(page, "archive.row-menu")
     actions = items.evaluate_all("els => els.map(e => e.dataset.action)")
     page.keyboard.press("Escape")
     expect(page.locator(".row-menu")).to_have_count(0)
@@ -268,6 +270,7 @@ def _capture_into_inbox(page: Page, base: str, shots: Path) -> None:
     expect(page.locator("#captureCardMeta")).to_have_text("checked")
     expect(card.locator("#statusCaptureRun")).to_contain_text("2 flagged · 2 new")
     shot(page, shots / "story-24-archive-1-desktop.png")
+    surface(page, "settings.capture")
 
     # 2. …as Inbox tasks the capture made, each carrying the .msg its chip opens
     leave_settings(page)

@@ -568,7 +568,7 @@ def _all_statuses_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     expect(picked_chips(sheet, "status")).to_have_text(["All"])
     if scheme == "light":
         shot(p, shots / "story-10-search-16-phone.png")
-        surface(p, "strip.filter-picker-all")
+        surface(p, "strip.filter-picker")
     close_filter_sheet(p)
     expect(pill).to_have_text(["All"])
     for title in hidden:
@@ -651,7 +651,7 @@ def _issues_off_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     expect(p.locator(".search-group[data-kind='tasks'] .search-group-count")).to_have_text(re.compile(r"^\d+$"))
     if scheme == "light":
         shot(p, shots / "story-10-search-13-phone.png")
-        surface(p, "search.issues-off")
+        surface(p, "search.pane")
     box.fill("bikes")                                              # a cancelled task: hidden by the filters alone
     expect(p.locator(".search-fold")).to_contain_text("1 task hit hidden by the filters")
     expect(p.locator(".search-fold")).not_to_contain_text("scope")
@@ -666,7 +666,7 @@ def _issues_off_walk(base: str, shots: Path, p: Page, scheme: str) -> None:
     expect(sheet.locator(".scope-switch")).to_be_hidden()
     if scheme == "dark":
         shot(p, shots / "story-10-search-14-phone.png")
-        surface(p, "strip.filter-sheet-issues-off")
+        surface(p, "strip.filter-sheet")
     close_filter_sheet(p)
 
 

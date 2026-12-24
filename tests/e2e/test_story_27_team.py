@@ -154,6 +154,7 @@ def _rename_member(page: Page, member_id: str, old: str, new: str) -> None:
     """Settings -> Team members: the member's ⋮ -> Rename."""
     _sheet(page, "members")
     page.locator(f"#membersHost [data-member='{member_id}'] .action-row-kebab").click()
+    surface(page, "settings.members-menu")
     page.get_by_role("menuitem", name="Rename").click()
     dialog = page.locator("#timeDialog")
     expect(dialog).to_contain_text("keep the name they were written with")
@@ -268,6 +269,7 @@ def test_teammate_signs_in_picks_a_name_and_comments(
         open_settings_sheet(page, "access")
         expect(page.locator("#accessRows")).to_contain_text("you are Sam Rivera")
         expect(page.locator("#accessRows a")).to_have_attribute("href", "/login?step=name&next=%2F%23settings%2Faccess")
+        surface(page, "settings.access")
     finally:
         mate.close()
 

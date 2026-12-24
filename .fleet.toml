@@ -836,6 +836,9 @@ tab = "today"
 id = "parent-picker"
 clicks = ["#paneToday .trow .trow-main", "#taskDrawer .drawer-change-parent"]
 overlay = true
+# The picker has no footer action: Close is the control that must stay on screen. Left
+# undeclared, a task row titled "Add ..." is taken for the sheet's own button.
+primary = "#parentDialog .detail-close"
 
 [[design.review.extra_steps]]
 tab = "today"

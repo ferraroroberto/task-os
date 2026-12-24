@@ -196,8 +196,11 @@
     margin: 0;
     border-radius: 0;
   }
-  .parent-card { box-sizing: border-box; min-height: 100%; border-radius: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
-  .parent-list { flex: 1 1 auto; max-height: none; }
+  .parent-card { box-sizing: border-box; height: 100%; border-radius: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
+  /* The list scrolls, so the title, the close button and the filter stay on
+     screen; three rows is the least it shrinks to before the sheet scrolls. */
+  .parent-card > * { flex-shrink: 0; }
+  .parent-card > .parent-list { flex: 1 1 0; min-height: calc(3 * var(--row-sm)); max-height: none; }
 }
 
 .keys-lead { margin: 0 0 10px; font-size: var(--font-caption); }

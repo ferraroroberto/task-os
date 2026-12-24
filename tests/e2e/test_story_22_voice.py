@@ -49,6 +49,7 @@ import pytest
 from playwright.sync_api import Browser, Page, expect
 
 from tests.conftest import UNKNOWN_HUB_REASON, write_test_config
+from tests.e2e._surface import surface
 from tests.e2e._ui import board_mode, open_settings_sheet
 from tests.e2e.conftest import E2E_ANCHOR, _get, booted, e2e_workdir, shot
 from tests.fixtures.chat_fake import FakeChat
@@ -338,6 +339,7 @@ def _enter_makes_the_task(page: Page, ctx, base: str, shots: Path, dialog, due, 
     expect(card.locator("#statusVoice .status-ok")).to_have_text("reachable")
     expect(card.locator("#statusVoice")).to_contain_text("hub")
     expect(card.locator("#statusVoice")).to_contain_text("live every 0.3s")
+    surface(page, "settings.voice")
     ctx.close()
 
 

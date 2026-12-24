@@ -175,7 +175,11 @@ function personControl(people, current) {
     b.type = 'button';
     b.className = 'segmented-item';
     b.dataset.value = p.id;
-    b.textContent = p.name;
+    const label = document.createElement('span');
+    label.className = 'segmented-label';
+    label.textContent = p.name;
+    b.appendChild(label);
+    b.title = p.name;
     b.setAttribute('aria-pressed', p.id === current ? 'true' : 'false');
     b.addEventListener('click', function () {
       value = p.id;

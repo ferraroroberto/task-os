@@ -93,6 +93,7 @@ from tests.e2e._geometry import (
 )
 from tests.e2e._port_pool import post_json
 from tests.e2e._screens_steps import edit_screenshots, paste_a_screenshot, phone_attach
+from tests.e2e._surface import surface
 from tests.e2e._ui import copy_without_clipboard, leave_settings, open_links_editor
 from tests.e2e._uniform import (
     assert_code_off_canvas_subtle,
@@ -183,6 +184,7 @@ def _chip_and_first_click(page: Page, base: str, shots: Path, inst, kitchen):
     expect(pop.locator(".folder-pop-path")).to_have_text(inst.od_fwd + "/house/kitchen")
     assert page.evaluate("location.hash") == f"#task/{kitchen['id']}"       # the page stayed put
     shot(page, shots / "story-09-folders-2-desktop.png")
+    surface(page, "chip.folder-popover")
     # Escape closes the popover and nothing under it: the drawer stays (#339)
     page.keyboard.press("Escape")
     expect(pop).to_be_hidden()
@@ -492,6 +494,7 @@ def _ai_chip_from_the_board(page: Page, base: str, shots: Path, drawer, pop):
     expect(menu.locator(".row-menu-item").first).to_have_attribute("data-default", "true")
     assert menu.locator(".row-menu-item").first.locator(".row-menu-label").evaluate("e => getComputedStyle(e).fontWeight") == "700"
     shot(page, shots / "story-11-ai-links-2-desktop.png")
+    surface(page, "conversation.menu")
     menu.locator("[data-action='resume']").click()             # handed to the opener (intercepted here)
     assert page.evaluate("window.__taskosClicks")[-1] == "taskos://resume?session=session_01SeedExampleDriftFix000"
     assert len(page.evaluate("window.__taskosClicks")) == clicks_before + 1
@@ -540,6 +543,7 @@ def _resume_in_app_launcher(page: Page, base: str, shots: Path, task_id: int) ->
         expect(sheet.locator("#conversationsCard")).to_be_visible()
         expect(page.locator("#conversationsMeta")).to_have_text("CLI on this PC")
         expect(sheet.locator("#conversationsAddressField")).to_be_hidden()
+        surface(page, "settings.conversations")
         sheet.locator("#conversationsResumeIn").select_option("app-launcher")   # a launcher waits for Save
         status = sheet.locator("#conversationsStatus")
         expect(status).to_have_text("Save to check App Launcher and use it.")

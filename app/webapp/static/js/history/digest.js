@@ -196,6 +196,7 @@ function answerBlock(dg) {
   if (!a || a.from !== w.from || a.to !== w.to) return null;
   if (dg.data && a.sections !== dg.data.sections.join()) return null;
   const box = el('div', 'history-digest-answer');
+  box.dataset.surface = 'history.digest-summary';
   box.dataset.state = a.busy ? 'loading' : a.error ? 'error' : 'ok';
   box.setAttribute('aria-live', 'polite');
   box.appendChild(el('h4', 'overline history-digest-title', 'Summary · ' + fmtDay(a.from) + ' – ' + fmtDay(a.to)));

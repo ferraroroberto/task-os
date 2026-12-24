@@ -191,6 +191,7 @@ def test_ai_inbox_triage(ai_webapp: AIInstance, browser: Browser, shots: Path) -
     expect(page.locator("#aiCardMeta")).to_have_text("on")       # the row's word (#397)
     card = open_settings_sheet(page, "ai")
     expect(card.locator("#statusAI")).to_contain_text("reachable")
+    surface(page, "settings.ai-triage")
 
     # one comment of the owner's, so the digest has a commented task to list
     assert desktop.request.post(

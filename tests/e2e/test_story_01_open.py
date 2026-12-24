@@ -119,6 +119,33 @@ def test_story_01_open(
     _desktop_leg(webapp, browser, shots, sha)
     _phone_leg(webapp, playwright, shots, sha)
     _request_budget_leg(webapp, browser)
+    _update_notices_leg(webapp, browser)
+
+
+# -------------------------------------------------------- update notices leg
+
+def _update_notices_leg(webapp: str, browser: Browser) -> None:
+    """The two "newer build" notices, on answers only a real deploy would give."""
+    context = browser.new_context(viewport=DESKTOP, color_scheme="light")
+    try:
+        page = context.new_page()
+        page.route("**/api/restart/startup-check", lambda route: route.fulfill(json={"state": "behind"}))
+        page.goto(webapp)
+        expect(page.locator("#startupUpdatePrompt")).to_be_visible()
+        surface(page, "app.startup-update")
+        page.locator("#startupUpdatePrompt .build-prompt-dismiss").click()
+
+        def newer(route) -> None:
+            response = route.fetch()
+            route.fulfill(response=response, json={**response.json(), "asset_hash": "newer-build"})
+
+        page.route("**/api/version", newer)
+        # The watch reads on the return to the foreground: say the tab came back.
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        expect(page.locator("#buildPrompt")).to_be_visible()
+        surface(page, "app.update-banner")
+    finally:
+        context.close()
 
 
 # --------------------------------------------------------- request budget leg
@@ -315,6 +342,10 @@ def _assert_widths(page: Page) -> None:
     assert sheet_box
     assert sheet_box["width"] < MEASURE, sheet_box
     assert abs(sheet_box["x"] + sheet_box["width"] / 2 - DESKTOP["width"] / 2) <= 10, sheet_box
+    surface(page, "settings.issues")
+    close_settings_sheet(page)
+    open_settings_sheet(page, "search")
+    surface(page, "settings.search")
     close_settings_sheet(page)
     assert MEASURE - 1 <= _pane_width(page, "settings") <= MEASURE + 1
     # …but the Email archiving report (the Archive tab until then) is a

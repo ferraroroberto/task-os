@@ -303,10 +303,13 @@ a.chip:hover { text-decoration: underline; }
    and a row that still cannot hold them all wraps, the line gap keeping the two
    44px bands apart. Only a name wider than the whole row clips, its label (a
    span, so the segment's own band is not clipped) ending in an ellipsis and its
-   `title` holding the whole name. */
-.owner-switch { display: flex; flex-wrap: wrap; row-gap: calc(var(--row-sm) - var(--segmented-h)); }
-.owner-switch .segmented-item { flex: 1 1 0; min-width: auto; max-width: 100%; }
-.owner-switch .segmented-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+   `title` holding the whole name. The time dialog's person control wraps the
+   same way. */
+.owner-switch, .time-person-seg { display: flex; flex-wrap: wrap; row-gap: calc(var(--row-sm) - var(--segmented-h)); }
+:is(.owner-switch, .time-person-seg) .segmented-item { flex: 1 1 0; min-width: auto; max-width: 100%; }
+:is(.owner-switch, .time-person-seg) .segmented-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The time dialog's person row shares its line with its "Person" label. */
+.time-person-seg { flex: 1 1 0; }
 
 /* ------------------------------------------- the pane's top strip */
 /* Board / Today open with the filter reached for most — the
