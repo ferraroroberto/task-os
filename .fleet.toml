@@ -28,7 +28,7 @@ disclosure     = { src = "app/webapp/static/_vendored/surfaces/disclosure",    s
 empty-state    = { src = "app/webapp/static/_vendored/surfaces/empty-state",   sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
 select-native  = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
 switch         = { src = "app/webapp/static/_vendored/controls/switch",        sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/switch" }
-home-head      = { src = "app/webapp/static/_vendored/shell/home-head",     sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/home-head" }
+home-head      = { src = "app/webapp/static/_vendored/shell/home-head",     sha = "1d30f1d68b80920362182823b108a59ee73fe12e", dest = "app/webapp/static/_vendored/shell/home-head" }
 note-field     = { src = "app/webapp/static/_vendored/controls/note-field",    sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/note-field" }
 text-size      = { src = "app/webapp/static/_vendored/shell/text-size",      sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
 action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/action-row" }
