@@ -266,6 +266,8 @@ allow_refs = ["#36", "#12"]
 # unparseable file, an unknown shape) fails the gate. Procedure: project-scaffolding
 # docs/ratchets/code/structure-ratchet.md.
 [structure_ratchet]
+# Images only: the folder rules do not apply to them.
+asset_folders = ["docs/screenshots"]
 enabled  = true
 baseline = ".ratchets/structure.json"
 
