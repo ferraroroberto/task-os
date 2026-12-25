@@ -188,7 +188,7 @@
 
 **Steps.** An install with two members → Today on a 390×844 phone → Everyone → a task under a project with a long name, with a date and a comment.
 
-**Expected.** No row leads its title with a project pill. The meta line reads assignee, date, comment count, project; only the project name is cropped, and the assignee pill, date, comment count and ⋯ stay whole.
+**Expected.** No row leads its title with a project pill. The meta line reads assignee, date, comment count, project; only the project name is cropped, and the assignee pill, date, comment count and ⋯ stay whole. In a narrow desktop week lane with no room for a few letters of it, the name is not drawn.
 
 **Screenshot:** [phone](../screenshots/story-05-board-23-phone.png)
 

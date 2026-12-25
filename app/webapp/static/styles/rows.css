@@ -66,12 +66,13 @@
 /* A due + flag + count can be wider than the ~100px button a desktop six-lane
    Board leaves: the figures wrap among themselves instead of being squeezed
    past the button's edge, so only the rows that need the room grow. The words
-   take what is left beside them and never open a line of their own. */
+   take what is left beside them and never open a line of their own; too little
+   for a readable name, and they are not drawn at all. */
 @container lane (max-width: 259px) {
   /* The vendored tail never shrinks (`flex: none`), so its own wrap has no width to
      break at: here it may shrink to the line, and the figures drop onto the next one. */
   .trow .action-row-meta-tail { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; }
-  .trow .action-row-meta-text { flex: 1 1 0; }
+  .trow .action-row-meta-text { flex: 1 1 0; container: meta-words / inline-size; }
 }
 .trow.is-closed .trow-title { color: var(--muted); text-decoration: line-through; }
 /* The meta line: quiet text, one line, its parts joined by a middle dot.
@@ -94,6 +95,11 @@
    moves to the words that follow it. */
 .trow-meta > .action-row-meta-tail:first-child::before { content: none; }
 .trow-meta > .action-row-meta-tail + .action-row-meta-text::before { content: "·"; content: "·" / ""; margin-right: 6px; }
+/* The narrow lane's words slot (above) under a few letters wide: no lone ellipsis or dot. */
+@container meta-words (max-width: 3.5em) {
+  .trow-meta .action-row-meta-text > * { display: none; }
+  .trow-meta > .action-row-meta-tail + .action-row-meta-text::before { content: none; }
+}
 .action-row-meta-text > :not(:first-child)::before { content: "·"; margin: 0 4px 0 2px; }
 .action-row-meta-text > .trow-pill:not(:first-child)::before { content: none; }
 .action-row-meta-text > * + .trow-pill { margin-left: 4px; }
