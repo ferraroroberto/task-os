@@ -102,6 +102,7 @@ from tests.e2e._sheet_fit import walk_other_sheets_fit, walk_sheets_fit
 from tests.e2e._ui import (
     HOLD_JS,
     SWIPE_JS,
+    assert_bulk_status_reads_whole,
     assert_control_boundaries,
     assert_crumb_trail,
     assert_date_sheet,
@@ -453,6 +454,7 @@ def _walk_long_press(page: Page, base: str, shots: Path) -> None:
     expect(page.locator("#taskDrawer")).to_be_hidden()
     page.locator(f"#paneToday section.today .trow[data-id='{second}'] .trow-main").tap()
     expect(count).to_have_attribute("aria-label", "2 selected")
+    assert_bulk_status_reads_whole(page)
     shot(page, shots / "story-07-phone-26-phone.png")
     page.keyboard.press("Escape")
     expect(page.locator("#paneToday .trow.has-select")).to_have_count(0)

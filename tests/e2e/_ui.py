@@ -15,6 +15,7 @@ from datetime import date
 
 from playwright.sync_api import Locator, Page, expect
 
+from tests.e2e._geometry import assert_no_horizontal_overflow
 from tests.e2e.conftest import _get
 
 # WCAG 1.4.11's floor for a field boundary, and how /design-review's COLOR-03
@@ -439,3 +440,28 @@ def assert_open_row(page: Page, row: Locator) -> None:
     assert want != "rgba(0, 0, 0, 0)", want
     marked = page.locator(".is-open").evaluate_all("els => [...new Set(els.map(e => e.dataset.opens))]")
     assert marked == [row.get_attribute("data-opens")], marked
+
+
+def assert_bulk_status_reads_whole(page: Page) -> None:
+    """With every button on the bar, the status select's label fits (#1137),
+    on one row of 44px targets, at both common phone widths."""
+    before = page.viewport_size
+    for width in (390, 430):
+        page.set_viewport_size({"width": width, "height": before["height"]})
+        bar = page.locator("#todayBulk").evaluate("""bar => {
+          const s = bar.querySelector('.bulk-status'), cs = getComputedStyle(s);
+          const ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          return {
+            room: s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+            label: ctx.measureText(s.options[0].text).width,
+            boxes: [...bar.querySelectorAll('button, select:not(.bulk-owner-select), .bulk-owner')]
+              .map(e => { const r = e.getBoundingClientRect(); return [r.y, r.width, r.height]; }),
+          };
+        }""")
+        assert bar["room"] >= bar["label"], (width, bar)
+        assert len(bar["boxes"]) == 6, (width, bar)
+        assert len({round(y) for y, _, _ in bar["boxes"]}) == 1, (width, bar)
+        assert all(w >= 44 and h >= 44 for _, w, h in bar["boxes"]), (width, bar)
+        assert_no_horizontal_overflow(page)
+    page.set_viewport_size(before)

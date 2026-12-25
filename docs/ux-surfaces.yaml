@@ -584,7 +584,7 @@ surfaces:
       - >-
         every row becomes a tick target (drag and phone swipe off; one selection shared across Today
         and Planner). With one or more ticked the bar replaces the strip: *N selected* · **Move**
-        (date sheet, [date sheet](#the-task-row)) · **Set status…** (native select: inbox, todo,
+        (date sheet, [date sheet](#the-task-row)) · **Status…** (native select: inbox, todo,
         standby, complete, done, cancelled) · **Labels…** (the label picker over the selection) · **Set owner…** (two or more members) · **Delete**
         (confirm names the count, projects whose children go too, and synced issue tasks the next
         sync would bring back) · **Leave select mode**. Escape leaves. On a phone, before anything is ticked, the strip's **Done** leaves.
