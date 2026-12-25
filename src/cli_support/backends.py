@@ -76,6 +76,7 @@ def _tls_context(base: str) -> ssl.SSLContext | None:
         return None
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
+    # security-exempt: loopback only, checked above; the certificate names the tailnet host
     ctx.verify_mode = ssl.CERT_NONE
     return ctx
 

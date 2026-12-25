@@ -9,6 +9,7 @@ import { escapeHtml, folderChip } from '../shared/format.js';
 import { taskRow } from '../rows/rows.js';
 import { opensTask } from '../tasks/openrow.js';
 import { markHtml } from './text.js';
+import { safeUrl } from '../../_vendored/data/safe-link/safe-link.js';
 
 function snippetLine(h, title) {
   const snippet = h.snippet || '';
@@ -63,7 +64,7 @@ function hitLink(ctx, h, snippetIsTitle) {
   } else {
     link = document.createElement('a');
     link.className = 'search-hit-link';
-    link.href = h.url;
+    link.href = safeUrl(h.url);
     link.target = '_blank';
     link.rel = 'noopener';
     link.dataset.act = 'open';

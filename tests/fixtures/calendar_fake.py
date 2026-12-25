@@ -28,6 +28,7 @@ from typing import Any
 
 FIXTURES = Path(__file__).resolve().parent / "calendar"
 #: The part of the address that must never reach a status, an error or a log.
+# security-exempt: a made-up value of this test
 SECRET = "s3cr3t-7f9d2c41b8e0a6"
 PATH = f"/calendar/ical/{SECRET}/basic.ics"
 

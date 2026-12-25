@@ -12,6 +12,7 @@ import { keyHint } from '../ui/snooze.js';
 import { toast } from '../ui/toast.js';
 import { formButton, section } from './dom.js';
 import { screenThumbs, stageScreens } from './screens.js';
+import { safeUrl } from '../../_vendored/data/safe-link/safe-link.js';
 
 // One menu for the whole thread: at most one comment's menu is open at a time.
 const menu = createRowMenu({ className: 'comment-menu' });
@@ -189,7 +190,7 @@ function commentText(c) {
   if (one && one.rest) {
     const a = document.createElement('a');
     a.className = 'comment-link';
-    a.href = one.url;
+    a.href = safeUrl(one.url);
     a.target = '_blank';
     a.rel = 'noopener';
     a.title = one.url;
