@@ -540,9 +540,7 @@ function buildRow(t, handlers, opts) {
     swipe: week,
     // a lane has no width for a third square beside the circle and the kebab
     verb: false,
-    // the project leads the title as a pill (rows are no longer clustered by
-    // it); the assignee joins it in the Everyone view only, where it varies
-    pills: true,
+    // the assignee pill shows in the Everyone view only, where it varies
     assignee: o.assignees ? o.assignees[t.owner] : undefined,
   });
   if (o.selectable) return li;

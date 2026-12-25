@@ -348,8 +348,8 @@ def _parent_move_remove_and_cycle(
     assert [c["title"] for c in moved["breadcrumb"]] == ["Family admin"]
     assert moved["activity"][0]["field"] == "parent"
     expect(drawer.locator(".drawer-crumbs .crumb")).to_have_text(["Family admin"])
-    # …and the row says where it lives now (the project pill before the title)
-    expect(_trow(page, "renew passport", "#paneBoard").locator(".trow-pill-project")).to_have_text("Family admin")
+    # …and the row says where it lives now (the project name on the meta line)
+    expect(_trow(page, "renew passport", "#paneBoard").locator(".trow-project")).to_have_text("Family admin")
     shot(page, shots / "story-04-triage-7-desktop.png")
     # The Parent row opens the same picker, the parent just used under Recent and
     # No parent beside it: back to the top level in one tap, no confirmation

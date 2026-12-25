@@ -626,10 +626,9 @@ surfaces:
     root: data-surface
     holds:
       - >-
-        leading **project pill** (Today and Planner) · one-line title · one meta line (context name
-        and the task's **labels**, then due, exception chips, counts). Labels are neutral chips with a
-        colour dot, in label order, flush with the project pill: two then *+N* on a desktop row, one
-        then *+N* on the phone. Tapping anywhere opens the drawer; in Select mode, or on a
+        one-line title · one meta line (assignee pill, due, exception chips, counts, then the task's
+        **labels** and last the project name, the part an ellipsis crops). Labels are neutral chips
+        with a colour dot, in label order: two then *+N* on a desktop row, one then *+N* on the phone. Tapping anywhere opens the drawer; in Select mode, or on a
         Today or Planner row clicked with Ctrl, Cmd or Shift, it ticks the row instead.
     states:
       - >-

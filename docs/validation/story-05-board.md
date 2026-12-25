@@ -181,3 +181,17 @@
 **Test.** `test_story_05_board.py::test_desktop_board_day` (`_walk_link_writes`, `_walk_return_to_tab`) and `test_story_01_open.py::test_story_01_open` (request budget leg). No screenshot: the change is in what gets read, not in how anything looks.
 
 **Result.** Pass, 2026-12-22, headless Chromium on a disposable instance; both fail against the previous client code. **Not verified:** a real phone returning to the tab after a change from another device.
+
+## The project name ends the meta line (#1149)
+
+**Story.** The owner reads down a list and every title starts at the same place; the project is named under it.
+
+**Steps.** An install with two members → Today on a 390×844 phone → Everyone → a task under a project with a long name, with a date and a comment.
+
+**Expected.** No row leads its title with a project pill. The meta line reads assignee, date, comment count, project; only the project name is cropped, and the assignee pill, date, comment count and ⋯ stay whole. In a narrow desktop week lane with no room for a few letters of it, the name is not drawn.
+
+**Screenshot:** [phone](../screenshots/story-05-board-23-phone.png)
+
+**Test:** `tests/e2e/test_story_05_board.py` — `_long_project_name_crops_first` inside `_walk_second_member_phone`; no new test function.
+
+**Result.** Pass, 2026-12-25, headless Chromium and WebKit on a disposable synthetic instance; the screenshots were reviewed. **Not verified:** a headed walk and a physical phone.

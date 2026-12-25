@@ -38,6 +38,7 @@ one-column scroll-snap carousel — with the geometry checks:
     docs/screenshots/story-05-board-16-desktop.png          (§ #477 Everyone on the Board)
     docs/screenshots/story-05-board-{17,18}-phone.png       (§ #477 a second member's phone: Mine, Everyone)
     docs/screenshots/story-05-board-19-phone-dark.png       (§ #477 their Board, dark)
+    docs/screenshots/story-05-board-23-phone.png            (§ #1149 the project name crops first)
 
 § #81 (multi-select, folded into this story rather than a 15th e2e test, the
 way #77 rides inside story 09): Select mode across Board and Today over ONE
@@ -276,7 +277,7 @@ def _walk_whose_switch(page: Page, base: str, shots: Path, handed: int) -> None:
     expect(page).to_have_url(re.compile(r"[?&]whose=everyone"))
     assert page.evaluate(stored) == "everyone"
     expect(row).to_be_visible()
-    # Everyone names who each row is assigned to, as a pill after the project
+    # Everyone names who each row is assigned to, as a pill that leads the meta line
     expect(row.locator(".trow-pill-assignee")).to_have_text("Person 2")
     expect(switch.locator(".segmented-item")).to_have_text(["Mine", "Person 2", "Everyone"])
     _clear_toasts(page)
@@ -292,8 +293,8 @@ def _walk_whose_switch(page: Page, base: str, shots: Path, handed: int) -> None:
     board("/?whose=mine")
     expect(pressed).to_have_text("Mine")
     expect(row).to_have_count(0)
-    # Mine is always the viewer: its rows carry the project pill, never an assignee pill
-    expect(page.locator("#paneBoard .trow-pill-project").first).to_be_visible()
+    # Mine is always the viewer: its rows name their project, never an assignee pill
+    expect(page.locator("#paneBoard .trow-project").first).to_be_visible()
     expect(page.locator("#paneBoard .trow-pill-assignee")).to_have_count(0)
     assert page.evaluate(stored) == "everyone"
     # 5. …the journal follows: a closed task of the second member's is off it on
@@ -374,6 +375,7 @@ def _second_member_sees_their_own(context, base: str, shots: Path, owners, title
         assert owners(page) == {"p1", "p2"}
         close_filter_sheet(page)
         shot(page, shots / "story-05-board-18-phone.png")
+        _long_project_name_crops_first(page, base, shots)
         # a person is one tap too: Person 1 alone, then Everyone again for the steps below
         open_filter_sheet(page, "paneToday")
         people.locator(".segmented-item[data-owner='p1']").tap()
@@ -402,6 +404,50 @@ def _second_member_sees_their_own(context, base: str, shots: Path, owners, title
     finally:
         context.close()
     return page
+
+
+def _long_project_name_crops_first(page: Page, base: str, shots: Path) -> None:
+    """§ #1149 — at 390px a long project name is all an ellipsis takes: the
+    assignee pill, the date, the comment count and ⋯ stay whole, after it no
+    title moves. Makes its own two tasks and deletes them."""
+    def make(path: str, body: dict) -> dict:
+        res = page.request.post(path, data=json.dumps(body), headers=_JSON)
+        assert res.ok, res.status
+        return res.json()
+
+    project = make(f"{base}/api/tasks", {"title": "Renovate the whole upstairs bathroom and the hallway cupboards",
+                                  "owner": "p2"})
+    task = make(f"{base}/api/tasks", {"title": "Measure the tiles", "parent_id": project["id"], "owner": "p2",
+                               "due": (E2E_ANCHOR + timedelta(days=3)).isoformat()})
+    try:
+        make(f"{base}/api/tasks/{task['id']}/comments", {"body": "Tape is in the drawer."})
+        page.reload()
+        row = page.locator(f"#paneToday .trow[data-id='{task['id']}']")
+        expect(row.locator(".trow-project")).to_have_text(project["title"])
+        meta = row.locator(".trow-meta")
+        expect(meta.locator(".action-row-meta-tail > *")).to_have_count(3)
+        whole = meta.evaluate("""m => {
+          const tail = m.querySelector('.action-row-meta-tail'), words = m.querySelector('.action-row-meta-text');
+          const edge = m.getBoundingClientRect().right;
+          return {
+            order: [...tail.children].map(e => ['assignee', 'due', 'comments']
+              .find(k => e.className.includes(k))),
+            tail: [...tail.querySelectorAll('*'), tail].every(e => e.getBoundingClientRect().right <= edge + 0.5
+              && e.scrollWidth <= e.clientWidth + 1),
+            after: words.getBoundingClientRect().left >= tail.getBoundingClientRect().right,
+            cropped: words.scrollWidth > words.clientWidth }; }""")
+        assert whole == {"order": ["assignee", "due", "comments"], "tail": True, "after": True, "cropped": True}, whole
+        kebab = row.locator(".trow-kebab").bounding_box()
+        assert kebab and kebab["x"] + kebab["width"] <= PHONE["width"], kebab
+        starts = page.locator("#paneToday section.today .today-list .trow-title").evaluate_all(
+            "els => els.map(e => Math.round(e.getBoundingClientRect().x))")
+        assert len(set(starts)) == 1, starts
+        row.scroll_into_view_if_needed()
+        shot(page, shots / "story-05-board-23-phone.png")
+    finally:
+        page.request.delete(f"{base}/api/tasks/{project['id']}")
+        page.request.delete(f"{base}/api/tasks/{task['id']}")
+        page.reload()
 
 
 def _owner_phone_is_unaffected(page: Page, base: str, shots: Path, owners, phone) -> None:
@@ -746,9 +792,9 @@ def _walk_scope_switch(page: Page, base: str, shots: Path) -> None:
     expect(pressed).to_have_text("Issues")
     close_filter_sheet(page)
     expect(rows).to_have_count(len(issue_ids))
-    # no sub-header anywhere on Today: the row leads with its project's pill
+    # no sub-header anywhere on Today: the row names its project
     expect(pane.locator(".today-group-title")).to_have_count(0)
-    expect(rows.first.locator(".trow-pill-project")).to_be_visible()
+    expect(rows.first.locator(".trow-project")).to_be_visible()
     _clear_toasts(page)
     shot(page, shots / "story-31-today-horizons-3-desktop.png")
     # 4. All, then back to Mine, which drops the key again

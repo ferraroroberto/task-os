@@ -10,8 +10,8 @@
  *             closed one reopens; both through the shared action runner, so
  *             both come with Undo
  *   main      the title (one line, ellipsized) over ONE quiet meta line on a
- *             budget (`metaLine`): due · exception chips · one context
- *             name · at most two counts. Passive text: nothing on it is its
+ *             budget (`metaLine`): assignee · due · exception chips · at most
+ *             two counts · the project name. Passive text: nothing on it is its
  *             own tap target, so the whole line opens the task
  *   verb      Move — the one visible action, on a fine pointer: the
  *             date sheet, because re-dating is most of the owner's edits
@@ -136,26 +136,25 @@ function sentence(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 /**
  * Build the meta line on its budget: one quiet line that never loses a figure
  * to the ellipsis on a 390px phone. It is the vendored split meta
- * (`_vendored/controls/action-row/README.md`, "The split meta"):
+ * (`_vendored/controls/action-row/README.md`, "The split meta"), the whole
+ * part first so every title and meta line start at the same x:
  *
- *   words      `.action-row-meta-text`, the only part that ellipsizes: ONE
- *              name, the project when the view does not group by it, else the
- *              issue code (or the pill standing for it, the assignee pill, a
- *              quiet status word)
- *   figures    `.action-row-meta-tail`, never cut: the due (relative, the
- *              repeat glyph beside it when the task recurs), the exception
- *              chips only, in the status chip's tone map (Blocked or the day
- *              its start arrives, blocked wins; an Inbox / Standby status where
- *              the view does not already say it; High; no mark for medium or
- *              low, and no danger tone: priority is a mode, not an alarm), and
- *              at most two counts, child tasks and comments
+ *   figures    `.action-row-meta-tail`, never cut: the assignee pill (Everyone
+ *              views), the due (relative, the repeat glyph beside it when the
+ *              task recurs), the exception chips only, in the status chip's
+ *              tone map (Blocked or the day its start arrives, blocked wins; an
+ *              Inbox / Standby status where the view does not already say it;
+ *              High; no mark for medium or low, and no danger tone: priority
+ *              is a mode, not an alarm), and at most two counts, child tasks
+ *              and comments
+ *   words      `.action-row-meta-text`, the only part that ellipsizes, from
+ *              its end: a quiet status word, the labels, then ONE name last,
+ *              the project, or the issue code for a task with no project
  *
  * The link glyphs (folder, AI conversation, issue) and the person are not on
  * the row: the row menu opens each link, the drawer shows all of them.
  * @param {object} t
- * @param {{hideStatus?: boolean, pills?: boolean, assignee?: string}} [opts]
- *        pills: a title pill names the project, so a task with a project has no
- *        context name here (never its issue code in the project's place);
+ * @param {{hideStatus?: boolean, assignee?: string}} [opts]
  *        hideStatus: the view already says the status (the Board's columns);
  *        assignee: a neutral pill naming who the task is assigned to (Everyone views)
  */
@@ -163,13 +162,13 @@ export function metaLine(t, opts) {
   const o = opts || {};
   const meta = document.createElement('span');
   meta.className = 'trow-meta action-row-meta';
-  // always present, even empty: the vendored stylesheet drops the tail's
-  // leading dot after an empty one
+  // always present, even empty: the vendored split-meta rules key on it
   const words = document.createElement('span');
   words.className = 'action-row-meta-text';
-  meta.appendChild(words);
   const figures = document.createElement('span');
   figures.className = 'action-row-meta-tail';
+  // who the task is assigned to, where the view shows everyone's (the Board's Everyone scope)
+  if (o.assignee) figures.appendChild(pill('assignee', o.assignee, 'neutral', 'Assigned to ' + o.assignee));
   const recur = t.recurrence ? recurrenceLabel(t.recurrence, t.recurrence_anchor, t.recurrence_interval) : '';
   if (t.due) {
     const rel = relDue(t.due);
@@ -194,32 +193,22 @@ export function metaLine(t, opts) {
     words.appendChild(metaPart('state', null, t.status, 'Status ' + t.status));
   }
   if (t.priority === 'high') figures.appendChild(flagChip('prio', null, 'High', 'neutral', 'Priority high'));
-  const project = t.root && !o.pills ? t.root.title : '';
+  appendLabels(words, labelsOf(t));
   // the part names the root; its tooltip is the whole path (a journal row
   // three levels down reads "Home renovation › Kitchen" on hover)
-  if (project) words.appendChild(metaPart('project', null, project, breadcrumbText(t.breadcrumb) || project));
-  else if (t.code && !(o.pills && t.root)) words.appendChild(metaPart('code', null, t.code, 'Code ' + t.code));
-  // The project pill's twin: a lane too narrow to lead the title with it
-  // (styles/rows.css, `@container lane`) shows it here, in the words slot,
-  // where it can ellipsize without starving the title.
-  if (o.pills && t.root) {
-    const twin = projectPill(t);
-    twin.classList.replace('trow-pill-project', 'trow-pill-project-compact');
-    words.appendChild(twin);
-  }
-  // who the task is assigned to, where the view shows everyone's (the Board's Everyone scope)
-  if (o.assignee) words.appendChild(pill('assignee', o.assignee, 'neutral', 'Assigned to ' + o.assignee));
-  appendLabels(words, labelsOf(t));
+  if (t.root) words.appendChild(metaPart('project', null, t.root.title, breadcrumbText(t.breadcrumb) || t.root.title));
+  else if (t.code) words.appendChild(metaPart('code', null, t.code, 'Code ' + t.code));
   if (t.child_count) figures.appendChild(metaPart('kids trow-count', 'list-tree', String(t.child_count), t.child_count + (t.child_count === 1 ? ' child task' : ' child tasks')));
   if (t.comment_count) {
     figures.appendChild(metaPart('comments trow-count', 'message-square', String(t.comment_count),
       t.last_comment ? t.last_comment.author + ': ' + (t.last_comment.body || '') : t.comment_count + (t.comment_count === 1 ? ' comment' : ' comments')));
   }
   if (figures.firstChild) meta.appendChild(figures);
+  meta.appendChild(words);
   return meta;
 }
 
-/** The task's labels at the end of the words slot, in label order: every chip
+/** The task's labels in the words slot, before the name, in label order: every chip
  *  is drawn with its rank, and styles/labels.css shows two on a desktop row and
  *  one on the phone, each followed by its own "+N" naming the rest. */
 function appendLabels(words, labels) {
@@ -250,12 +239,6 @@ function pill(cls, text, tone, title) {
   el.appendChild(label);
   el.title = title;
   return el;
-}
-
-/** The project pill that leads a row's title where the view asks for it (the
- *  Board); null for a task with no project. */
-function projectPill(t) {
-  return t.root ? pill('project', t.root.title, 'accent', breadcrumbText(t.breadcrumb) || t.root.title) : null;
 }
 
 /**
@@ -355,9 +338,7 @@ function visibleIds(row) {
  * @param {{depth?: number, extra?: HTMLElement,
  *          hideStatus?: boolean, draggable?: boolean, tag?: string, selectable?: boolean,
  *          selected?: boolean, swipe?: boolean, verb?: boolean,
- *          pills?: boolean, assignee?: string}} [opts]
- *          pills      = true where the row leads its title with the project as a pill
- *                       (the Board; the project then leaves the meta line);
+ *          assignee?: string}} [opts]
  *          assignee   = the assigned person's name, a pill on the meta line — passed only
  *                       where the view shows everyone's tasks;
  *          extra      = a line that wraps under the row (a Search snippet);
@@ -423,16 +404,7 @@ export function taskRow(t, handlers, opts) {
   title.title = t.title;
   // the user's own words, no casing choice of the app: the casing measure skips them
   title.dataset.userContent = '';
-  const lead = o.pills ? projectPill(t) : null;
-  if (lead) {
-    // the project pill leads the title on one line; the title keeps the ellipsis
-    const head = document.createElement('span');
-    head.className = 'trow-head';
-    head.append(lead, title);
-    main.appendChild(head);
-  } else {
-    main.appendChild(title);
-  }
+  main.appendChild(title);
   const meta = metaLine(t, o);
   if (meta.childNodes.length) main.appendChild(meta);
   main.addEventListener('pointerdown', function (ev) { pressed = ev.pointerType; });

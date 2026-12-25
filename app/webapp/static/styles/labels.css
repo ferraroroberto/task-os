@@ -35,8 +35,8 @@
 .label-dot[data-colour="pink"] { background: var(--label-pink); }
 .chip.label-chip { background: var(--neutral-soft); color: var(--fg); gap: 5px; }
 
-/* ---- the row's meta line (rows.js `metaLine`): the labels close the words slot,
-   in label order. Two on a desktop row, one on the phone, then "+N" naming the
+/* ---- the row's meta line (rows.js `metaLine`): the labels sit in the words slot
+   before the project name, in label order. Two on a desktop row, one on the phone, then "+N" naming the
    rest; the drawer lists them all. */
 .trow-meta .label-chip[data-rank]:not([data-rank="1"]):not([data-rank="2"]) { display: none; }
 .trow-meta .label-more[data-for="phone"] { display: none; }
@@ -45,14 +45,6 @@
   .trow-meta .label-more[data-for="phone"] { display: inline-flex; }
   .trow-meta .label-more[data-for="desk"] { display: none; }
 }
-/* The hidden project twin (styles/rows.css) is the words slot's first child, so a
-   label after it would inherit the pill gap: start flush with the project pill
-   on the title line instead. Where the twin shows (a narrow lane) the gap is back. */
-.action-row-meta-text > .trow-pill-project-compact:first-child + .label-chip { margin-left: 0; }
-@container lane (min-width: 260px) and (max-width: 279px) {
-  .action-row-meta-text > .trow-pill-project-compact:first-child + .label-chip { margin-left: 4px; }
-}
-
 /* ---- the drawer's Labels row (js/drawer/props.js) */
 .prop-val.label-vals { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 
