@@ -10,6 +10,9 @@ One process, one log file: the tray and the webapp it spawns are two processes,
 and on Windows a rotating file rolls over by renaming it, which fails while the
 other process holds it open. The webapp (and every script) writes
 ``task-os.log``; the tray writes ``task-os-tray.log``.
+
+Under a test run both files are redirected to the run's temporary folder, here
+for a server a test starts and by ``tests/conftest.py`` for the test process.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import logging
 import sys
 from pathlib import Path
 
+from src.logfiles.log_isolation import follow_test_redirect
 from src.runtime import files as runtime_files
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +39,7 @@ def configure_logging(level: int = logging.INFO, log_file: Path | None = None) -
     root = logging.getLogger()
     if getattr(root, _CONFIGURED_FLAG, False):
         return
+    follow_test_redirect()  # nothing outside a test run
     setattr(root, _CONFIGURED_FLAG, True)
     root.setLevel(level)
     formatter = logging.Formatter(_FMT, _DATEFMT)

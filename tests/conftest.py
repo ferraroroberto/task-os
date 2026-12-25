@@ -32,6 +32,7 @@ from pathlib import Path
 import pytest
 
 from src.core import db as dbmod
+from src.logfiles.log_isolation import pytest_configure  # noqa: F401 -- log files leave the checkout for the run
 from tests.host._synthetic_host import synthetic_host  # noqa: F401 -- registers the fixture
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
