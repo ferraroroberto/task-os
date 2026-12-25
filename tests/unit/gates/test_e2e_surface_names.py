@@ -13,7 +13,7 @@ from pathlib import Path
 
 from fleet_ratchets.ux_surface_map import load
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SURFACE_MAP = REPO_ROOT / "docs" / "ux-surfaces.yaml"
 E2E_DIR = REPO_ROOT / "tests" / "e2e"
 _CALL_RE = re.compile(r"""(?<![\w.])surface\(\s*page\s*,\s*["']([^"']+)["']""")

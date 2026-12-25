@@ -14,7 +14,7 @@ from pathlib import Path
 
 from tests.e2e._shots_dir import SHOTS_DIR_ENV, resolve_shots_dir
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 GATE = REPO_ROOT / "scripts" / "verify-before-ship.ps1"
 
 

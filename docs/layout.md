@@ -118,7 +118,7 @@ Every offender that existed on adoption is recorded in `.ratchets/structure.json
 - A new endpoint: `app/webapp/routers/<concern>.py`, parsing the request and returning the response; the rule lives in `src/` (domain rules in `src/tasks/` — a read in `queries.py`, a task write in `mutations.py`, a comment / link / issue-ref / person write in `related.py`, a comment's pasted screenshots in `attachments.py`; callers import through the `src/tasks_repo.py` shim — time-tracker rules in `src/tasks/time_repo.py`).
 - A new view: its own stylesheet under `app/webapp/static/styles/` linked from both `index.html` and `login.html`, and its own script beside the other views' scripts. Never a new block in `base.css` or another view's sheet.
 - A new logic module: `src/` sits near its flat-directory cap (38 of 40), so a new module goes in a domain subpackage (`src/<domain>/`, as `src/search/`, `src/ai/` and `src/issues/` already are), not beside the flat ones.
-- A new test: `tests/` sits one module under its cap (39 of 40), so a new file goes in a subfolder named for its subject (`tests/gates/` for the gate's own tests, `tests/e2e/` for stories), with an `__init__.py`.
+- A new test: `tests/` sits one module under its cap (39 of 40), so a new file goes in a subfolder named for its subject (`tests/unit/gates/` for the gate's own tests, `tests/e2e/` for stories), with an `__init__.py`.
 - A new ops script: `scripts/`; a helper the app imports belongs in `src/`.
 
 ### Baselined offenders and their way out

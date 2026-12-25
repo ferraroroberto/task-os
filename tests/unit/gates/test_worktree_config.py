@@ -20,7 +20,7 @@ import pytest
 
 from src.settings import config as cfgmod
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 _PATH_NAME = re.compile(r"(^|_)(dir|folder|file|path|roots?)$")
 _PATH_VALUE = re.compile(r"\{onedrive\}|^[A-Za-z]:[\/]", re.IGNORECASE)

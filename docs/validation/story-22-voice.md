@@ -126,7 +126,7 @@ Nothing saved for `voice.transcribe_url`, `enrich.url` and `ai.base_url` means t
 
 | Check | Result |
 | --- | --- |
-| A machine file naming the stand-in, nothing saved: a transcription, an enrichment and an AI request all reach it; Settings shows each address as from `~/.fleet/endpoints.toml` | passed, walk and `tests/hub_address/test_hub_address.py` |
+| A machine file naming the stand-in, nothing saved: a transcription, an enrichment and an AI request all reach it; Settings shows each address as from `~/.fleet/endpoints.toml` | passed, walk and `tests/unit/hub_address/test_hub_address.py` |
 | Saved addresses over the same machine file: the saved stand-in gets all three, the file's gets none; Settings says saved in config | passed, walk and the same tests |
 | A machine file that names no `http` address: voice, wording and AI read *unknown* with the reason, no address | passed, walk; the unknown voice state also in `test_say_the_task` (`story-22-voice-7-desktop.png`) |
 | No machine file, nothing saved: the default address, source `default` | passed, walk (status only, no call sent) |

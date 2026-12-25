@@ -7,6 +7,6 @@
     {"key": "requirements.txt", "counts": {"avoided-word": 1}},
     {"key": "scripts/shot_determinism.py", "counts": {"avoided-word": 2}},
     {"key": "scripts/verify-before-ship.ps1", "counts": {"avoided-word": 1}},
-    {"key": "tests/gates/test_gate_result.py", "counts": {"avoided-word": 1}}
+    {"key": "tests/unit/gates/test_gate_result.py", "counts": {"avoided-word": 1}}
   ]
 }
