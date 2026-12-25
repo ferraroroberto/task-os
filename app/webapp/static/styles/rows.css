@@ -62,44 +62,17 @@
   white-space: nowrap;
 }
 .trow-title { font-size: var(--font-body); font-weight: 600; line-height: 1.5; color: var(--fg); }
-/* The Board's title line: the project as a vendored chip before the title. It
-   takes at most 45% of the line and ellipsizes inside it, so the title keeps the
-   rest; the chip holds its caption size in a tight box so the row keeps its height. */
-.trow-head { display: flex; align-items: center; gap: var(--space-xs); width: 100%; min-width: 0; }
-/* the head fills the main (a flex column that would otherwise centre it), the title starts at the edge */
-.trow-head > .trow-title { flex: 1 1 auto; min-width: 4em; text-align: start; }
 .trow-pill { padding: 0 var(--space-sm); line-height: 1.4; font-weight: 500; }
-.trow-head > .trow-pill-project { flex: 0 1 auto; min-width: 3.5em; max-width: 45%; }
-/* The twin on the meta line (rows.js `metaLine`) is for a lane too narrow to lead
-   the title with the pill: there the pill moves down to the context slot, where
-   it ellipsizes before anything else on the line and the title keeps its width. */
-.trow-pill-project-compact { display: none; }
-@container lane (max-width: 279px) {
-  .trow-head > .trow-pill-project { display: none; }
-  .trow-meta .trow-pill-project-compact { display: inline-flex; }
-}
-/* Below ~260px the row's main button is too narrow for the due, a count and a
-   pill's minimum width at once, and the count would be squeezed out of the box:
-   the figures win and the project is read in the drawer. */
+/* A due + flag + count can be wider than the ~100px button a desktop six-lane
+   Board leaves: the figures wrap among themselves instead of being squeezed
+   past the button's edge, so only the rows that need the room grow. The words
+   take what is left beside them and never open a line of their own. */
 @container lane (max-width: 259px) {
-  .trow-meta .trow-pill-project-compact { display: none; }
-  /* Even without the pill, a due + flag + count can be wider than the ~100px button a
-     desktop six-lane Board leaves: the figures wrap onto a second line instead of being
-     squeezed past the button's edge, so only the rows that need the room grow. */
-  .trow .trow-meta.action-row-meta { flex-wrap: wrap; row-gap: 0; }
   /* The vendored tail never shrinks (`flex: none`), so its own wrap has no width to
      break at: here it may shrink to the line, and the figures drop onto the next one. */
   .trow .action-row-meta-tail { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; }
+  .trow .action-row-meta-text { flex: 1 1 0; }
 }
-/* While the twin is hidden the words slot holds nothing visible, so it takes no
-   room and the tail needs no leading dot (the vendored rule only knows `:empty`). */
-.action-row-meta-text:has(> .trow-pill-project-compact:only-child) { display: none; }
-.action-row-meta-text:has(> .trow-pill-project-compact:only-child) + .action-row-meta-tail::before { content: none; }
-@container lane (min-width: 260px) and (max-width: 279px) {
-  .action-row-meta-text:has(> .trow-pill-project-compact:only-child) { display: block; }
-  .action-row-meta-text:has(> .trow-pill-project-compact:only-child) + .action-row-meta-tail::before { content: "·"; content: "·" / ""; }
-}
-.trow-meta .trow-pill-project-compact { padding: 0 5px; font-size: inherit; line-height: 1.35; }
 .trow.is-closed .trow-title { color: var(--muted); text-decoration: line-through; }
 /* The meta line: quiet text, one line, its parts joined by a middle dot.
    Nothing on it is a target — the whole line belongs to the row's open. */
@@ -108,11 +81,19 @@
 .trow-meta > span:not(:last-child)::after { content: "·"; margin: 0 6px; color: var(--muted); }
 .trow-meta .icon { width: var(--icon-inline); height: var(--icon-inline); vertical-align: -3px; }
 /* A task row's meta line on its budget (rows.js `metaLine`) is the vendored
-   split meta: the words (one context name) truncate in `.action-row-meta-text`,
-   the figures (due, exception chips, at most two counts) sit whole in the
-   non-shrinking `.action-row-meta-tail`. The Search tab's folder / email / issue
-   hits keep the plain dotted line above. */
+   split meta: the figures (assignee, due, exception chips, at most two counts)
+   sit whole in the non-shrinking `.action-row-meta-tail`, then the words
+   truncate in `.action-row-meta-text`, the project name last so it is cropped
+   first. The Search tab's folder / email / issue hits keep the plain dotted
+   line above. */
 .trow-meta.action-row-meta > span::after { content: none; }
+/* One centre line for the figures and the words: the vendored baseline alignment
+   reads a tail that holds only a count from its icon and sets it off the name. */
+.trow-meta.action-row-meta:has(> .action-row-meta-text) { align-items: center; }
+/* The vendored separator leads a tail; here the tail opens the line, so the dot
+   moves to the words that follow it. */
+.trow-meta > .action-row-meta-tail:first-child::before { content: none; }
+.trow-meta > .action-row-meta-tail + .action-row-meta-text::before { content: "·"; content: "·" / ""; margin-right: 6px; }
 .action-row-meta-text > :not(:first-child)::before { content: "·"; margin: 0 4px 0 2px; }
 .action-row-meta-text > .trow-pill:not(:first-child)::before { content: none; }
 .action-row-meta-text > * + .trow-pill { margin-left: 4px; }
@@ -127,7 +108,7 @@
    chip's caption size, and a tighter box so the 60px row keeps its height. */
 .trow-meta .trow-flag { padding: 0 5px; font-size: inherit; line-height: 1.35; gap: 2px; }
 .trow-meta .trow-flag .icon { flex: none; vertical-align: 0; }
-/* The assignee pill (the Everyone scope): the words slot, so it ellipsizes before any figure and takes no leading dot. */
+/* The assignee pill (the Everyone scope) leads the figures and stays whole. */
 .trow-meta .trow-pill-assignee { padding: 0 5px; font-size: inherit; line-height: 1.35; }
 /* a squeezed pill keeps an initial and its ellipsis instead of shrinking to a blank chip */
 .action-row-meta-text > .trow-pill { max-width: 100%; min-width: 2.4em; vertical-align: baseline; }

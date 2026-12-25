@@ -344,7 +344,7 @@ def _status_columns(page: Page, base: str, shots: Path) -> dict:
     # and the person are not on it: the row menu opens each link.
     quotes = _card(page, "Get three quotes")
     expect(quotes).to_have_attribute("data-status", "todo")
-    expect(quotes.locator(".trow-pill-project")).to_have_text("Home renovation")
+    expect(quotes.locator(".trow-project")).to_have_text("Home renovation")
     expect(quotes.locator(".trow-person")).to_have_count(0)
     kitchen = _card(page, "Kitchen")
     expect(kitchen.locator(".trow-meta .trow-folder")).to_have_count(0)
@@ -576,33 +576,35 @@ def _today_due_list(page: Page, base: str, shots: Path) -> tuple:
         "placeholder", f"Filter {open_rows} tasks…")
     # no project sub-headers: the due rows are one flat list in the Board's
     # order (due day, no project first, project A-Z, title A-Z) and the
-    # project is each row's leading pill
+    # project ends each row's meta line
     expect(page.locator("#paneToday .today-group-title")).to_have_count(0)
     due_rows = page.locator("#paneToday section.today .today-list .trow[data-id]")
     keys = due_rows.evaluate_all(
         "els => els.map(e => [e.querySelector('.trow-due').dataset.due,"
-        " (e.querySelector('.trow-pill-project') || {textContent: ''}).textContent,"
+        " (e.querySelector('.trow-project') || {textContent: ''}).textContent,"
         " e.querySelector('.trow-title').textContent])")
     assert keys == sorted(keys, key=lambda k: (k[0], k[1].casefold(), k[2].casefold())), keys
     assert keys[0][0] < E2E_ANCHOR.isoformat()                     # overdue leads
-    expect(due_rows.first.locator(".trow-pill-project")).to_be_visible()
+    expect(due_rows.first.locator(".trow-project")).to_be_visible()
     # both Family admin tasks are due today: the title breaks the tie, and
     # the recurring "Dentist check-up" keeps its repeat glyph
     fam_titles = [k[2] for k in keys if k[1] == "Family admin"]
     assert fam_titles == ["Dentist check-up", "School enrolment forms"]
     expect(_today_row(page, "Dentist check-up").locator(".trow-recur")).to_be_visible()
     # the ONE row here too (#46): the circle and kebab on every row, no
-    # snooze clock (#311); the project leads as a pill, never repeated on
-    # the meta line
+    # snooze clock (#311); the project is on the meta line, never before
+    # the title, so every title starts at the same x
     school = _today_row(page, "School enrolment forms")
     expect(school).to_be_visible()
-    expect(school.locator(".trow-pill-project")).to_have_text("Family admin")
+    expect(school.locator(".trow-project")).to_have_text("Family admin")
     expect(school).to_have_attribute("data-status", "todo")
     expect(school.locator(".trow-done")).to_have_attribute("aria-pressed", "false")
     expect(school.locator(".trow-kebab")).to_be_visible()
     expect(page.locator("#paneToday section.today .trow .snooze-summary")).to_have_count(0)
     expect(school.locator(".trow-person")).to_have_count(0)     # the drawer's field (#392)
-    expect(page.locator("#paneToday .trow-project")).to_have_count(0)
+    starts = page.locator("#paneToday section.today .today-list .trow-title").evaluate_all(
+        "els => els.map(e => Math.round(e.getBoundingClientRect().x))")
+    assert len(set(starts)) == 1, starts
     expect(school.locator(".trow-pill-assignee")).to_have_count(0)   # Mine: the assignee varies nowhere
     soon = page.locator(".today-soon")
     expect(soon.locator(".today-horizon-head")).to_be_visible()   # always open: a plain section, nothing to fold

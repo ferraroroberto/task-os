@@ -164,12 +164,12 @@ function horizon(cls, title, items, n, handlers, o) {
   return section;
 }
 
-/** One horizon's rows as one flat list. The project and (Everyone view) the
- *  assignee are the row's leading pills, the Board's own row options. */
+/** One horizon's rows as one flat list. The assignee pill (Everyone view) is
+ *  the Board's own row option. */
 function appendRows(host, items, handlers, o) {
   if (!items.length) return;
   const list = rowList(items, handlers, {
-    pills: true, assignees: o.assignees,
+    assignees: o.assignees,
     selectable: !!o.selectable, isSelected: o.isSelected,
   });
   list.classList.add('today-list');
