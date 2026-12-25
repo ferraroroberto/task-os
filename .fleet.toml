@@ -196,7 +196,7 @@ start   = ["tray.bat"]
 
 # What the fleet worktree helper takes out of a worktree's copy of config/config.json, so an app started
 # there never acts on this PC's real folders, mail or outside services. Naming a list turns off the helper's
-# own guess at what is a path, so every such key belongs here; tests/gates/test_worktree_config.py holds both
+# own guess at what is a path, so every such key belongs here; tests/unit/gates/test_worktree_config.py holds both
 # lists. `blank_config_keys` empties strings and lists only, and only keys the file has. An absent
 # search.folder_explorer_url would mean this PC's folder-explorer, so src/settings/config.py reads it as blank in a
 # linked worktree's own config. A switch cannot be emptied: `secret_config_keys` removes it instead (not

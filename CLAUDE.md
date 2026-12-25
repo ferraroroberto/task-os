@@ -35,7 +35,7 @@ The gate's one ratchet stage is the vendored `fleet_ratchets.run_ratchets`: it r
 - `[static_ratchet]`: `docs/ratchets/code/static-ratchet.md`. `jscpd` runs through `npx`, so Node is a prerequisite.
 - `[comment_ratchet]`: `docs/ratchets/code/comment-ratchet.md`. The baseline is empty.
 - `[docs_ratchet]`: `docs/ratchets/writing/docs-ratchet.md`. The validation record (`docs/operations/validation.md`, `docs/validation/**`) is dated by contract and excluded.
-- `[structure_ratchet]`: `docs/ratchets/code/structure-ratchet.md`. Shape `webapp-tray`, no `extra_roots`; `tests/` sits one module under its cap, so a new test goes in a domain subfolder (`tests/tasks/`, `tests/gates/` …) and a new `src/` module in a domain subpackage (`docs/layout.md`).
+- `[structure_ratchet]`: `docs/ratchets/code/structure-ratchet.md`. Shape `webapp-tray`, no `extra_roots`; `tests/` sits one module under its cap, so a new test goes in a domain subfolder (`tests/tasks/`, `tests/unit/gates/` …) and a new `src/` module in a domain subpackage (`docs/layout.md`).
 - `[instruction_ratchet]`: `docs/ratchets/writing/instruction-ratchet.md`.
 - `[doc_refs_ratchet]`: `docs/ratchets/writing/doc-refs-ratchet.md`. The hub and whisper ports the docs name on purpose are in `allow_refs`.
 - `[dead_code_ratchet]`: `docs/ratchets/code/dead-code-ratchet.md`.
