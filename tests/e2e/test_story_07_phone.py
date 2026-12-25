@@ -427,6 +427,31 @@ def _walk_row_tap_targets(page: Page, base: str, shots: Path) -> None:
         page.request.delete(f"{base}/api/tasks/{blocker['id']}")
 
 
+def _bulk_status_reads_whole(page: Page) -> None:
+    """With every button on the bar, the status select's label fits (#1137),
+    on one row of 44px targets, at both common phone widths."""
+    before = page.viewport_size
+    for width in (390, 430):
+        page.set_viewport_size({"width": width, "height": before["height"]})
+        bar = page.locator("#todayBulk").evaluate("""bar => {
+          const s = bar.querySelector('.bulk-status'), cs = getComputedStyle(s);
+          const ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          return {
+            room: s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+            label: ctx.measureText(s.options[0].text).width,
+            boxes: [...bar.querySelectorAll('button, select:not(.bulk-owner-select), .bulk-owner')]
+              .map(e => { const r = e.getBoundingClientRect(); return [r.y, r.width, r.height]; }),
+          };
+        }""")
+        assert bar["room"] >= bar["label"], (width, bar)
+        assert len(bar["boxes"]) == 6, (width, bar)
+        assert len({round(y) for y, _, _ in bar["boxes"]}) == 1, (width, bar)
+        assert all(w >= 44 and h >= 44 for _, w, h in bar["boxes"]), (width, bar)
+        assert_no_horizontal_overflow(page)
+    page.set_viewport_size(before)
+
+
 def _walk_long_press(page: Page, base: str, shots: Path) -> None:
     """A long-press on a row enters Select mode with it ticked (#1133), in Today
     (a swipeable row) and on the Board (a row with no swipe)."""
@@ -453,6 +478,7 @@ def _walk_long_press(page: Page, base: str, shots: Path) -> None:
     expect(page.locator("#taskDrawer")).to_be_hidden()
     page.locator(f"#paneToday section.today .trow[data-id='{second}'] .trow-main").tap()
     expect(count).to_have_attribute("aria-label", "2 selected")
+    _bulk_status_reads_whole(page)
     shot(page, shots / "story-07-phone-26-phone.png")
     page.keyboard.press("Escape")
     expect(page.locator("#paneToday .trow.has-select")).to_have_count(0)

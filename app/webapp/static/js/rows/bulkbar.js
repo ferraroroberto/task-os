@@ -5,7 +5,7 @@
  * stacking a third row above the board: the pane keeps its height, and on the
  * phone nothing lands near the floating bottom-nav pill.
  *
- *   ☑ 3 selected   📅 Move   [Set status…▾]   👤 Set owner…   🗑   ✕
+ *   ☑ 3 selected   📅 Move   [Status…▾]   👤 Set owner…   🗑   ✕
  *
  * One line, and every control the same square height as the strip's own
  * buttons. Two edits, both applying the moment they are given a value — the
@@ -65,7 +65,7 @@ function countEl() {
   return count;
 }
 
-/** Set status…: the placeholder, then every status, `complete` included. */
+/** Status…: the placeholder, then every status, `complete` included. */
 function statusSelect() {
   const status = document.createElement('select');
   status.dataset.track = 'bulk.status';
@@ -73,7 +73,7 @@ function statusSelect() {
   status.setAttribute('aria-label', 'Set status of the selected tasks');
   const placeholder = document.createElement('option');
   placeholder.value = STATUS_PLACEHOLDER;
-  placeholder.textContent = 'Set status…';
+  placeholder.textContent = 'Status…';
   status.appendChild(placeholder);
   STATUSES.forEach(function (s) {
     // `complete` sits where it sits on a recurring row: right before `done`

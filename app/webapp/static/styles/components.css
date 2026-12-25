@@ -416,15 +416,18 @@ a.chip:hover { text-decoration: underline; }
 .bulk-owner:has(.bulk-owner-select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bulk-owner:has(.bulk-owner-select:disabled) { color: var(--line); }
 /* The owner square costs the status select its width on a phone: there the
-   WORD goes so "Set status…" stays readable — the count stays, as below. */
+   gaps tighten and the count keeps only its number, so "Status…" reads whole. */
 @media (max-width: 520px) {
-  .bulk-bar:has(.bulk-owner:not([hidden])) .bulk-word { display: none; }
+  .bulk-bar:has(.bulk-owner:not([hidden])) { gap: var(--space-xs); }
+  .bulk-bar:has(.bulk-owner:not([hidden])) :is(.bulk-word, .bulk-count .icon) { display: none; }
 }
 @media (max-width: 360px) {
   /* the narrowest phones: drop the WORD so the select keeps a readable width
      and the row still never wraps — the count itself always stays, it is what
      says how much the next click changes */
   .bulk-word { display: none; }
+  /* with every button, the squares touch: each carries its own inner space */
+  .bulk-bar:has(.bulk-owner:not([hidden])) { gap: 0; }
 }
 
 /* Read by assistive tech, not drawn: a heading that names a region whose
