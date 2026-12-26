@@ -49,7 +49,9 @@ def resolve_work_root() -> Path:
     inherited = os.environ.get(RUN_ROOT_ENV)
     if inherited:
         return Path(inherited)
-    root = E2E_SHARED_ROOT / f"run-{secrets.token_hex(4)}"
+    # Digits only: design-review masks digit runs in the labels it captures, so a
+    # path on screen reads the same on every run. Hex letters would not.
+    root = E2E_SHARED_ROOT / f"run-{secrets.randbelow(10**8):08d}"
     os.environ[RUN_ROOT_ENV] = str(root)
     return root
 
