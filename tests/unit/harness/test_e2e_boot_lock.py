@@ -95,7 +95,7 @@ def test_each_run_names_a_work_root_of_its_own() -> None:
     ]
     assert roots[0] != roots[1]
     for root in roots:
-        assert re.fullmatch(r"run-[0-9a-f]{8}", Path(root).name), root
+        assert re.fullmatch(r"run-[0-9]{8}", Path(root).name), root
         assert Path(root).parent.name == "taskos-e2e"
 
 
