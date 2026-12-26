@@ -23,6 +23,9 @@ from src.sharing.address import Discovery, discover
 
 logger = logging.getLogger(__name__)
 
+#: How long :meth:`AddressPublisher.wait` gives a publish in flight; a dead share must not hold the app open.
+WAIT_SECONDS = 5.0
+
 PUBLISHED, UNCHANGED, UNAVAILABLE, FAILED, OFF, PENDING = (
     "published", "unchanged", "unavailable", "failed", "off", "pending",
 )
@@ -145,6 +148,15 @@ class AddressPublisher:
         if wait > 0:
             thread.join(wait)
         return self._outcome or _outcome(PENDING)
+
+    def wait(self) -> None:
+        """Wait, up to :data:`WAIT_SECONDS`, for a publish in flight, so shutdown never leaves it logging."""
+        thread = self._thread
+        if thread is None:
+            return
+        thread.join(WAIT_SECONDS)
+        if thread.is_alive():
+            logger.info("ℹ️ address publish: still running after %.0f s — going on without it", WAIT_SECONDS)
 
     def _work(self, path_text: str) -> None:
         outcome = publish(path_text, discover_address=self._discover)
