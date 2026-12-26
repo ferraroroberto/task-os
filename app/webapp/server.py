@@ -337,6 +337,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.issues.stop()
         app.state.capture.stop()
         stop_team_sync(app)
+        app.state.publisher.wait()
         # Not a poller to stop — this waits for an archiving run that is mid-
         # flight, so shutdown never lands between a mail's files and its move.
         app.state.archive.stop()
