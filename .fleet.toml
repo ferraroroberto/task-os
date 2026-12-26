@@ -549,6 +549,49 @@ samples      = "config"
 unit         = ["tests", "--ignore=tests/e2e"]
 e2e          = ["tests/e2e"]
 
+# The gate on another machine (project-scaffolding docs/testing/remote-gate-hosts.md). These commands are
+# scripts/verify-before-ship.ps1's stages without PowerShell, with the full e2e tier whatever the diff;
+# tests/unit/gates/test_remote_gate.py fails when an enabled ratchet or a gate step is in neither
+# `commands` nor `not_run`. The shots go to the host's temp folder: the run must leave the tree as sent.
+[ci.remote_gate]
+python       = "3.14"
+requirements = ["requirements.txt"]
+samples      = "config"
+browsers     = ["chromium", "webkit"]
+timeout_s    = 1500
+commands     = [
+    ["python", "-m", "compileall", "-q", "app", "src", "scripts", "tests", "assets"],
+    ["python", "-m", "ruff", "check", "."],
+    ["python", "-m", "fleet_ratchets.static_ratchet"],
+    ["python", "-m", "fleet_ratchets.comment_ratchet"],
+    ["python", "-m", "fleet_ratchets.docs_ratchet"],
+    ["python", "-m", "fleet_ratchets.structure_ratchet"],
+    ["python", "-m", "fleet_ratchets.instruction_ratchet"],
+    ["python", "-m", "fleet_ratchets.doc_refs_ratchet"],
+    ["python", "-m", "fleet_ratchets.dead_code_ratchet"],
+    ["python", "-m", "fleet_ratchets.conventions_ratchet"],
+    ["python", "-m", "fleet_ratchets.runtime_write_ratchet"],
+    ["python", "-m", "fleet_ratchets.usage_track_ratchet"],
+    ["python", "-m", "fleet_ratchets.ux_surface_ratchet"],
+    ["python", "-m", "fleet_ratchets.request_budget_ratchet"],
+    ["python", "-m", "fleet_ratchets.windows_only_ratchet"],
+    ["python", "-m", "fleet_ratchets.probe_fake_ratchet"],
+    ["python", "-m", "fleet_ratchets.port_host_ratchet"],
+    ["python", "-m", "fleet_ratchets.install_standard_ratchet"],
+    ["python", "-m", "fleet_ratchets.glossary_ratchet"],
+    ["bash", "-c", "python -m fleet_ratchets.runtime_write_ratchet --snapshot $TMPDIR/runtime-write.json"],
+    ["python", "-m", "pytest", "--ignore=tests/e2e", "-m", "not windows_only"],
+    ["bash", "-c", "TASKOS_SHOTS_DIR=$TMPDIR/shots python -m pytest tests/e2e -m 'not windows_only' -n 4 --dist loadfile"],
+    ["bash", "-c", "TASKOS_SHOTS_DIR=$TMPDIR/webkit-shots python scripts/tools/webkit_budget_check.py"],
+    ["bash", "-c", "python -m fleet_ratchets.runtime_write_ratchet --probe $TMPDIR/runtime-write.json"],
+]
+not_run      = [
+    "fleet_ratchets.personal_data_ratchet: its list of private terms never leaves the PC",
+    "fleet_ratchets.security_ratchet: its scanners are not on a host by default",
+    "fleet_ratchets.design_lint_ratchet: its linter and the design spec are in fleet-config, which a host does not have",
+    "scripts/shot_determinism.py: the committed screenshots are the PC's rendering",
+]
+
 # Diff-proportionate e2e routing (project-scaffolding#180): the gate's browser
 # phase is classified by scripts/classify_e2e.py against these rules, first
 # match wins; an unmatched path, a mixed diff, or an empty diff fails safe to
