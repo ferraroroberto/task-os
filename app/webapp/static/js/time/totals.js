@@ -1,5 +1,5 @@
-/* task-os — the Time tab's Totals view: the period / area / whose-time
- * controls, the sums and the CSV link; the cards are cards.js's. */
+/* task-os — the Time tab's Totals view: the period switch
+ * and filter button, the sums and the CSV link; the cards are cards.js's. */
 
 'use strict';
 
@@ -8,12 +8,13 @@ import { icon } from '../../_vendored/shell/icons/icons.js';
 import { api, qs } from '../shared/api.js';
 import { fmtMinutes } from './time-format.js';
 import { categoryCard, compareCard, guessCard } from './cards.js';
-import { PERIODS, PERIOD_LABELS, nameOf, nameYou, solo } from './data.js';
+import { PERIODS, PERIOD_LABELS, isCompare, nameOf, nameYou, solo } from './data.js';
 import { avatar, cardHead, el, segmented, titleText } from './dom.js';
+import { totalsFilterButton } from './totals-filters.js';
 
 function totalsQuery(ctx) {
   const t = ctx.st.totals;
-  const compare = !solo(ctx) && t.area && t.area === ctx.st.meta.compare_area;
+  const compare = isCompare(ctx);
   return {
     period: t.period, area: t.area,
     person: compare || solo(ctx) || t.who === 'all' ? '' : ctx.st.person,
@@ -21,32 +22,14 @@ function totalsQuery(ctx) {
   };
 }
 
-function totalsControls(ctx, q) {
+/** The one visible scope control (Period) and the button to the other filters. */
+function totalsControls(ctx) {
   const st = ctx.st;
   const bar = el('div', 'time-controls');
   bar.appendChild(segmented('Period', PERIODS.map(function (pair) {
     return { value: pair[0], label: pair[1], track: 'time-period' };
   }), st.totals.period, function (v) { st.totals.period = v; loadTotals(ctx); }, 'time-period'));
-  const area = el('select', 'select-native time-area');
-  area.setAttribute('aria-label', 'Area');
-  area.dataset.track = 'time-area';
-  const all = el('option', '', 'All areas');
-  all.value = '';
-  area.appendChild(all);
-  st.meta.areas.forEach(function (a) {
-    const o = el('option', '', a.name + (a.archived ? ' (archived)' : ''));
-    o.value = a.slug;
-    area.appendChild(o);
-  });
-  area.value = st.totals.area;
-  area.addEventListener('change', function () { st.totals.area = area.value; loadTotals(ctx); });
-  bar.appendChild(area);
-  if (!solo(ctx) && !q.compare) {
-    bar.appendChild(segmented('Whose time', [
-      { value: 'me', label: 'Me', track: 'time-who' },
-      { value: 'all', label: 'Everyone', track: 'time-who' },
-    ], st.totals.who, function (v) { st.totals.who = v; loadTotals(ctx); }, 'time-who'));
-  }
+  bar.appendChild(totalsFilterButton(ctx));
   return bar;
 }
 
@@ -60,7 +43,7 @@ export async function loadTotals(ctx) {
       q.compare ? api('/api/time/guesses/' + encodeURIComponent(ctx.st.person)) : Promise.resolve(null),
     ]);
   } catch (_) {
-    ctx.els.totals.replaceChildren(totalsControls(ctx, q), emptyStateEl('triangle-alert', 'Could not read the totals', {
+    ctx.els.totals.replaceChildren(totalsControls(ctx), emptyStateEl('triangle-alert', 'Could not read the totals', {
       actionLabel: 'Retry', onAction: function () { loadTotals(ctx); },
     }));
     return;
@@ -100,7 +83,7 @@ function sumCard(ctx, q, s, people) {
 }
 
 function renderTotals(ctx, q, s, guesses) {
-  const parts = [totalsControls(ctx, q)];
+  const parts = [totalsControls(ctx)];
   const people = Object.keys(s.by_person);
   // the comparison and the guess card stand with nothing logged (a guess can come first)
   if (q.compare) parts.push(compareCard(ctx, s, people), guessCard(ctx, s, people, guesses));

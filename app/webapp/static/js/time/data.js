@@ -15,6 +15,12 @@ function dropStalePerson() {
   try { localStorage.removeItem(STALE_PERSON_KEY); } catch (_) { /* private mode */ }
 }
 
+/** Where Totals opens: the household comparison at 30 days when there is one, else everything at 7. */
+export function defaultTotals(meta) {
+  const compare = meta.people.length > 1 && meta.areas.some(function (a) { return a.slug === meta.compare_area; });
+  return compare ? { area: meta.compare_area, period: '30' } : { area: '', period: '7' };
+}
+
 export function loadMeta(ctx, force) {
   const st = ctx.st;
   if (st.metaLoad && !force) return st.metaLoad;
@@ -26,12 +32,7 @@ export function loadMeta(ctx, force) {
     const ids = meta.people.map(function (p) { return p.id; });
     dropStalePerson();
     st.person = ids.length === 1 ? ids[0] : (ids.indexOf(meta.you) >= 0 ? meta.you : st.person);
-    if (st.totals.area === null) {
-      // first read: the household comparison at 30 days when there is one, else everything at 7
-      const compare = ids.length > 1 && meta.areas.some(function (a) { return a.slug === meta.compare_area; });
-      st.totals.area = compare ? meta.compare_area : '';
-      st.totals.period = compare ? '30' : '7';
-    }
+    if (st.totals.area === null) Object.assign(st.totals, defaultTotals(meta));
     if (st.totals.area && !meta.areas.some(function (a) { return a.slug === st.totals.area; })) st.totals.area = '';
     ctx.settings.render();
     return meta;
@@ -48,6 +49,12 @@ export function nameYou(ctx, id) {
 }
 
 export function solo(ctx) { return !ctx.st.meta || ctx.st.meta.people.length < 2; }
+
+/** Totals' area is the household comparison: the compare area with two or more people. */
+export function isCompare(ctx) {
+  const area = ctx.st.totals.area;
+  return !solo(ctx) && !!area && area === ctx.st.meta.compare_area;
+}
 
 export function nameOf(ctx, id) {
   const p = ctx.st.meta && ctx.st.meta.people.find(function (x) { return x.id === id; });
