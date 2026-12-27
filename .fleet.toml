@@ -744,6 +744,9 @@ tier = "none"
 path = ".ratchets/install-standard.json"
 [[e2e.rule]]
 tier = "none"
+path = ".ratchets/clean-tree.json"
+[[e2e.rule]]
+tier = "none"
 path = ".ratchets/comment.json"
 [[e2e.rule]]
 tier = "none"

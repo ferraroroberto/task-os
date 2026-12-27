@@ -24,7 +24,7 @@ FLEET = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
 STAGES = (
     "static", "comment", "docs", "structure", "instruction", "doc_refs", "dead_code", "conventions",
     "runtime_write", "usage_track", "ux_surface", "design_lint", "request_budget", "windows_only",
-    "probe_fake", "port_host", "install_standard", "personal_data", "glossary", "security",
+    "probe_fake", "port_host", "install_standard", "clean_tree", "personal_data", "glossary", "security",
 )
 
 
