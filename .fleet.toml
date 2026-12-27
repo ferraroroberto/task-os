@@ -16,6 +16,11 @@ shape       = "webapp-tray"
 # apps for the modules the scaffold does not ship yet). sha = the source repo
 # commit the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
+unit_ledger = { src = "scripts/ledger/unit_ledger.py", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/unit_ledger.py" }
+spawn_probe = { src = "scripts/ledger/spawn_probe", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/spawn_probe" }
+unit_ledger_pytest = { src = "scripts/ledger/unit_ledger_pytest.py", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/unit_ledger_pytest.py" }
+weekly_burst = { src = "scripts/ledger/weekly_burst.py", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/weekly_burst.py" }
+test_value_ratchet_doc = { src = "docs/ratchets/testing/test-value-ratchet.md", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "docs/ratchets/testing/test-value-ratchet.md" }
 security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
 clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "b26d8e6", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/design-lint-ratchet.md" }
@@ -592,6 +597,8 @@ not_run      = [
     "fleet_ratchets.security_ratchet: its scanners are not on a host by default",
     "fleet_ratchets.design_lint_ratchet: its linter and the design spec are in fleet-config, which a host does not have",
     "scripts/shot_determinism.py: the committed screenshots are the PC's rendering",
+    "scripts/unit_ledger.py: the run ledger is the PC's history; the unit tests run here unrecorded",
+    "fleet_ratchets.test_value_ratchet: it reads that ledger and the PC's weekly coverage map",
 ]
 
 # Diff-proportionate e2e routing (project-scaffolding#180): the gate's browser
@@ -1073,3 +1080,19 @@ forge      = "github"
 remote     = "origin"
 base       = "main"
 gate       = ["{python}", "-m", "pytest", "-q", "tests", "--ignore=tests/e2e"]
+
+# Test value ratchet and weekly burst: a new test module shows its value before it merges.
+# scripts/verify-before-ship.ps1 records the non-e2e pytest stage with scripts/unit_ledger.py and runs
+# fleet_ratchets.test_value_ratchet on that run; the browser suite stays out of the ledger (it is
+# diff-routed, so its modules would drop out of the baseline). scripts/run-weekly-burst.bat is the
+# weekly job: fresh-clone gate, coverage map, open flakes. Ledger, map and burst results sit under
+# runtime_data_dir("task-os")/test-value, never in the tree. The gate runs `new-test-value` alone;
+# the other rules are report-only. tests/unit/gates/test_test_value_adoption.py fails on a test module
+# with no baseline entry. Keys and steps: docs/ratchets/testing/test-value-ratchet.md.
+[test_value_ratchet]
+enabled     = true
+unit_runner = ["-m", "pytest", "-q", "-p", "scripts.unit_ledger_pytest"]
+
+[test_value_burst]
+enabled = true
+gate    = ["-m", "pytest", "-q", "-p", "scripts.unit_ledger_pytest", "--ignore=tests/e2e"]
