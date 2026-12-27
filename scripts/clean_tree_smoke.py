@@ -2,7 +2,7 @@
 
 The ratchet records ``git status``, runs this as ``--port {port} --data-dir
 {data_dir}``, waits for ``/healthz``, stops it and compares. The app starts
-over a database and a temp copy of the sample config in the run's own data
+over a database, log folder and copy of the sample config in the run's own data
 dir, with every external service blank or off, so it never touches the live
 instance, its data, the real config or another app. What the start writes
 into the checkout is what the ratchet counts.
@@ -38,6 +38,8 @@ def main() -> int:
         TASKOS_CONFIG_PATH=str(write_test_config(data / "config.json")),
         TASKOS_CLAUDE_PROJECTS=str(data / "claude-projects"),
         TASKOS_ISSUE_PROVIDER="none",
+        # The app's log file is under the checkout, where a live instance also writes.
+        FLEET_TEST_LOG_DIR=str(data / "logs"),
         # The bundle build downloads esbuild; the update check fetches the remote.
         TASKOS_JS_BUNDLE="off",
         TASKOS_STARTUP_UPDATE_CHECK="off",

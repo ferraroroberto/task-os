@@ -17,6 +17,7 @@ shape       = "webapp-tray"
 # commit the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
 security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "b26d8e6", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 nav            = { src = "app/webapp/static/_vendored/shell/nav",           sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/nav" }
 color-scheme   = { src = "app/webapp/static/_vendored/shell/color-scheme", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/color-scheme" }
