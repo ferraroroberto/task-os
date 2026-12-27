@@ -701,24 +701,33 @@ def test_the_state_is_unknown_before_a_folder_is_set(
 
 
 def test_a_tap_never_waits_on_a_slow_share(service: Callable[..., tuple[Copy, TeamSyncService]]) -> None:
-    calls: list[float] = []
+    """A tap is made while each share call is still out, and must end before that call does.
 
-    def slow() -> None:
-        calls.append(time.monotonic())
-        time.sleep(0.5)
+    No stopwatch on the tap itself: a busy machine writes slowly, which says nothing about the share.
+    """
+    armed = threading.Event()
+    waited: list[bool] = []
 
-    a, svc = service(touch=slow)
-    _wait(lambda: len(calls) >= 2)
-    slowest = 0.0
-    for n in range(20):
-        started = time.monotonic()
-        repo.create_task(a.conn, f"Task {n}")
-        svc.status()
-        svc.check()
-        slowest = max(slowest, time.monotonic() - started)
-        time.sleep(0.1)
-    assert len(calls) > 2, "the share was in use meanwhile"
-    assert slowest < 0.45, f"a tap took {slowest:.2f} s"
+    def during_a_share_call() -> None:
+        if not armed.is_set() or len(waited) >= 12 or any(waited):
+            return
+        tapped, title = threading.Event(), f"Task {len(waited)}"
+
+        def tap() -> None:
+            repo.create_task(a.conn, title)
+            svc.status()
+            svc.check()
+            tapped.set()
+
+        threading.Thread(target=tap, daemon=True).start()
+        waited.append(not tapped.wait(10.0))  # under the 30 s a write waits for SQLite's lock
+
+    a, svc = service(touch=during_a_share_call)
+    _wait(lambda: svc.status()["state"] == CONNECTED)
+    armed.set()
+    a.make("Kitchen")  # something to send, so the calls that write to the share are held too
+    _wait(lambda: any(waited) or len(waited) >= 12, 60.0)
+    assert not any(waited), f"tap {len(waited)} waited for the share"
 
 
 def test_a_share_that_answers_after_the_switch_off_changes_nothing(make: Callable[..., Copy]) -> None:
