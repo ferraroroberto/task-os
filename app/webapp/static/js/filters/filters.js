@@ -524,7 +524,7 @@ function sheetControls(body, f, options, hidden, set, afterSort, statusDefaults)
  *  sticky `detail-actions` bar: on a phone the sheet scrolls, and a bar
  *  pinned over the last rows overlapped their selects' tap areas (TOUCH-02
  *  on the live walk) — closing never needs to be pinned, the × is. */
-function sheetActions(clearHidden, onClear, onDone) {
+export function sheetActions(clearHidden, onClear, onDone) {
   const actions = document.createElement('div');
   actions.className = 'filter-actions';
   const clear = document.createElement('button');
@@ -546,7 +546,7 @@ function sheetActions(clearHidden, onClear, onDone) {
 }
 
 /** The strip's filter button: the glyph and its (empty) count badge. */
-function filterButton() {
+export function filterButton() {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'icon-button filter-open';
@@ -642,7 +642,7 @@ function textPlaceholder(count, countLabel) {
 }
 
 /** The sheet's editor-modal card; its × closes the dialog. */
-function filterCard(dialog) {
+export function filterCard(dialog) {
   return modalCard({
     cardClass: 'filter-card', title: 'Filters & sort', titleId: 'filterSheetTitle',
     closeLabel: 'Close filters & sort', onClose: function () { dialog.close(); },
@@ -651,14 +651,14 @@ function filterCard(dialog) {
 
 /** The card's rows region, appended to *card*: its own scroll area, so the
  *  footer below it stays on screen on a phone. */
-function sheetBody(card) {
+export function sheetBody(card) {
   const body = document.createElement('div');
   body.className = 'filter-body';
   card.appendChild(body);
   return body;
 }
 
-function focusClose(dialog) {
+export function focusClose(dialog) {
   const c = dialog.querySelector('.detail-close');
   if (c) c.focus();
 }

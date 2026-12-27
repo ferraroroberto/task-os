@@ -151,7 +151,7 @@ def _totals_comparison(page, shots: Path) -> None:
     """Totals on Home at 30 days: the comparison, then a guess."""
     # ---- Totals opens on Home at 30 days (#463): the comparison, then a guess that reveals the other
     page.locator("#timeViews [data-view='totals']").click()
-    expect(page.locator(".time-area")).to_have_value("home")
+    _totals_filter_sheet(page)
     expect(page.locator(".time-period .segmented-item[aria-pressed='true']")).to_have_text("30 days")
     compare = page.locator("#timeTotals .time-compare")
     expect(compare).to_be_visible()
@@ -167,6 +167,56 @@ def _totals_comparison(page, shots: Path) -> None:
     expect(csv).to_have_attribute("href", "/api/time/entries.csv?period=30&area=home")
     dismiss_toasts(page)
     shot(page, shots / "story-32-time-3-desktop.png", full_page=True)
+
+
+def _totals_filter_sheet(page) -> None:
+    """Area and Whose time live in the Filters & sort sheet; the badge counts what is off default."""
+    button = page.locator("#timeTotals .filter-open")
+    badge = button.locator(".filter-count")
+    expect(button).to_have_count(1)
+    expect(badge).to_be_hidden()                                   # it opens on its defaults
+    button.click()
+    sheet = page.locator("#filterSheet")
+    area, who = sheet.locator(".time-area"), sheet.locator(".filter-sheet-row[data-name='who']")
+    expect(area).to_have_value("home")
+    expect(who).to_be_hidden()                                     # the comparison has no Me · Everyone
+    surface(page, "strip.filter-sheet")
+    area.select_option("")
+    expect(who).to_be_visible()
+    who.locator(".segmented-item", has_text="Everyone").click()
+    expect(badge).to_have_text("2")
+    sheet.locator(".filter-done").click()
+    expect(button).to_be_focused()
+    button.click()                                                 # the picks are still there
+    expect(area).to_have_value("")
+    expect(who.locator("[aria-pressed='true']")).to_have_text("Everyone")
+    sheet.locator(".filter-clear").click()
+    expect(area).to_have_value("home")
+    expect(badge).to_be_hidden()
+    sheet.locator(".filter-done").click()
+
+
+def _totals_sheet_on_phone(page, shots: Path) -> None:
+    """The sheet fits a short and a tall phone, in both themes."""
+    page.locator("#timeViews [data-view='totals']").tap()
+    button = page.locator("#timeTotals .filter-open")
+    expect(button).to_be_visible()
+    assert_min_target(button)
+    expect(page.locator("#timeTotals .time-compare")).to_be_visible()
+    assert_no_horizontal_overflow(page)
+    page.evaluate("window.scrollTo(0, 0)")
+    shot(page, shots / "story-32-time-5-phone.png")               # Period and one filter button
+    button.tap()
+    sheet = page.locator("#filterSheet")
+    for height in (664, 844):
+        page.set_viewport_size({"width": PHONE["width"], "height": height})
+        for scheme in ("light", "dark"):
+            page.emulate_media(color_scheme=scheme)
+            box = sheet.bounding_box()
+            assert box and box["y"] >= 0 and box["y"] + box["height"] <= height, (height, scheme, box)
+            expect(sheet.locator(".filter-done")).to_be_in_viewport()
+    shot(page, shots / "story-32-time-6-phone.png")
+    sheet.locator(".filter-done").tap()
 
 
 def _time_categories(page, dialog):
@@ -291,5 +341,6 @@ def test_track_time_and_compare_shares(authed_webapp: str, browser: Browser, sho
         dismiss_toasts(page)
         page.evaluate("window.scrollTo(0, 0)")   # the tap on a start row scrolled the page; frame the top
         shot(page, shots / "story-32-time-4-phone.png")
+        _totals_sheet_on_phone(page, shots)
     finally:
         phone.close()

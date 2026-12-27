@@ -13,7 +13,7 @@ app: task-os
 notes: |
   The checklist of everything a person can see and do in task-os: every pane, drill-in, menu, sheet, dialog, gesture and key, with how it is reached, what is on it, what each control does and the decision behind it where one exists. [Views](views.md) tells the story of the main views in prose; this page is the exhaustive index, so a layout change can check every surface and not only the ones a reviewer happens to open. Behaviour that a surface only links to lives in its own doc (linked per entry).
 
-  **Keeping it true.** A change that adds, removes, renames or reshapes a user-visible surface (a pane, tab, sheet, dialog, popover, menu, menu item, Settings row, gesture or key) updates its entry in `docs/ux-surfaces.yaml` in the same change, with the entry's *why* when the choice was deliberate. This page is generated from that file with `python scripts/ux_surface_map.py`: it is never edited by hand and never committed. The rule is in `CLAUDE.md`.
+  **Keeping it true.** A change that adds, removes, renames or reshapes a user-visible surface (a pane, tab, sheet, dialog, popover, menu, menu item, Settings row, gesture or key) updates its entry in `docs/ux-surfaces.yaml` in the same change, with the entry's *why* when the choice was deliberate. Each entry's `walk` says how a script opens it (a `trigger` to click, a named `state` to start from, or `none` with the reason). This page is generated from that file with `python scripts/ux_surface_map.py`: it is never edited by hand and never committed. The rule is in `CLAUDE.md`.
 
   **Ids.** `<area>.<surface>`, lowercase words joined by `.` or `-`, the same form the e2e `surface(page, "<id>")` hook takes. An id never changes when a title is reworded or entries are reordered, and one id names one surface even when it is drawn two ways (the date popover and the phone's date sheet are both `row.date`). The surface's root element carries the same id as `data-surface`; the vendored row menu builds its own element, so its call sites stamp the id on what `attach` returns. `scripts/ux_surface_ratchet.py` fails a surface root without an id, an id without an entry, an entry no element carries, an id on two roots, a link to an id with no entry, a map the page cannot be generated from and a committed page. It reads markup and JS, so the entries marked `none` and every screen or state with no root of its own are held by this map and the e2e walk alone.
 
@@ -201,6 +201,8 @@ surfaces:
     area: chrome
     title: Header
     root: data-surface
+    walk:
+      state: initial
     reach:
       - "always on screen, above every pane."
     holds:
@@ -224,6 +226,8 @@ surfaces:
     area: chrome
     title: Nav
     root: data-surface
+    walk:
+      state: initial
     reach:
       - always.
     holds:
@@ -247,6 +251,8 @@ surfaces:
     area: chrome
     title: Footer
     root: data-surface
+    walk:
+      state: initial
     holds:
       - >-
         build line (identity of the running build), last child of the page, outside every card.
@@ -254,6 +260,9 @@ surfaces:
     area: chrome
     title: Toast
     root: data-surface
+    walk:
+      from: row.menu
+      trigger: ".row-menu [data-action='copy-link']"
     reach:
       - after a user-initiated write or an error; passive status renders inline instead.
     holds:
@@ -269,6 +278,8 @@ surfaces:
     area: chrome
     title: New-version notice
     root: data-surface
+    walk:
+      state: update-pending
     holds:
       - (stamped by the vendored build-watch component itself).
       - >-
@@ -279,6 +290,8 @@ surfaces:
     area: chrome
     title: Startup update notice
     root: data-surface
+    walk:
+      state: startup-update-available
     reach:
       - "once after the app starts, when its checkout is behind the remote."
     holds:
@@ -294,6 +307,8 @@ surfaces:
     title: Install shell
     root:
       none: "the manifest and the standalone display, with no element of their own."
+    walk:
+      none: the manifest and the standalone display draw no surface a selector can open
     holds:
       - >-
         the page is an installable app (manifest, standalone display); the installed app adds a
@@ -304,6 +319,8 @@ surfaces:
     area: today
     title: List
     root: data-surface
+    walk:
+      state: initial
     holds:
       - >-
         the [top strip](#shared-strip-above-every-list), then the calendar lane and four horizons.
@@ -333,6 +350,8 @@ surfaces:
     title: Nothing due
     root:
       none: "a state of the list: the due rows are absent, so there is no element of its own."
+    walk:
+      state: nothing-due
     reach:
       - "Today with no task due today or overdue, and no text filter."
     holds:
@@ -341,6 +360,8 @@ surfaces:
     area: today
     title: Detail split
     root: data-surface
+    walk:
+      trigger: "#taskDrawer [data-track='drawer.close']"
     phone: the drawer is a full-screen sheet.
     desktop: >-
       (1024px and up): the right half is the [drawer](#task-drawer), never empty while a task is
@@ -350,6 +371,8 @@ surfaces:
     area: today
     title: Calendar lane
     root: data-surface
+    walk:
+      state: calendar-configured
     reach:
       - above the horizons when the calendar block and an ICS address are configured.
     holds:
@@ -370,6 +393,8 @@ surfaces:
     area: board
     title: Planner
     root: data-surface
+    walk:
+      trigger: "#tabBoard"
     reach:
       - nav.
     holds:
@@ -390,6 +415,9 @@ surfaces:
     area: board
     title: Week lanes
     root: data-surface
+    walk:
+      state: initial
+      from: board.pane
     holds:
       - >-
         **Today** (overdue included) · **Tomorrow** · **This week** · **This weekend** · **Next
@@ -409,6 +437,9 @@ surfaces:
     area: board
     title: Status columns
     root: data-surface
+    walk:
+      from: board.pane
+      trigger: ["#paneBoard .filter-open", "#filterSheet .board-modes [data-mode='status']", "#filterSheet .filter-done"]
     holds:
       - >-
         **Inbox · Todo · Standby · Done today**; drag a row to change its status; ticking statuses
@@ -427,6 +458,9 @@ surfaces:
     title: AI suggestion strip
     root:
       none: a line the row builder adds under an Inbox row.
+    walk:
+      state: triage-suggestions-staged
+      from: board.status-columns
     reach:
       - under an Inbox row after Triage staged a suggestion.
     holds:
@@ -439,6 +473,9 @@ surfaces:
     title: Row panel
     root:
       none: "the task drawer ([`drawer.panel`](#task-drawer)) placed beside the lanes."
+    walk:
+      from: board.pane
+      trigger: "#paneBoard .trow .trow-main"
     phone: full-screen sheet.
     desktop: opening a card shows the drawer as a 440px side panel beside the lanes.
 
@@ -449,6 +486,8 @@ surfaces:
     root:
       none: >-
         one strip sits in each of Today, Planner and the journal, so no single element carries it.
+    walk:
+      state: initial
     holds:
       - >-
         on one line, and nothing under it: the live **text filter** (placeholder carries the
@@ -467,9 +506,15 @@ surfaces:
     area: strip
     title: Filters & sort sheet
     root: data-surface
+    walk:
+      trigger: "#paneToday .filter-open"
     reach:
       - filter button.
+      - "**Time → Totals**' filter button."
     holds:
+      - >-
+        from Time → Totals only: **Area**, **Whose time** (*Me · Everyone*, with several people and
+        outside the comparison), **Clear** (only while something is off its default), **Done**.
       - >-
         **sort** (Due · Priority · Modified · Created · Title); on Today and Planner the view
         toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Planner only), **AI triage** (Planner, Status
@@ -504,6 +549,9 @@ surfaces:
     area: strip
     title: Multi-pick dropdown
     root: data-surface
+    walk:
+      from: strip.filter-sheet
+      trigger: "#filterSheet [data-track='filters.dropdown']"
     reach:
       - the closed **status**, **person** or **labels** control on **strip.filter-sheet**.
     holds:
@@ -524,6 +572,9 @@ surfaces:
     area: strip
     title: Scope switch
     root: data-surface
+    walk:
+      state: issue-sync-on
+      from: strip.filter-sheet
     reach:
       - the **Kind of task** row of the Today and Planner Filters & sort sheet; under the box on Search.
     holds:
@@ -538,6 +589,9 @@ surfaces:
     area: strip
     title: Person row
     root: data-surface
+    walk:
+      state: initial
+      from: strip.filter-sheet
     reach:
       - two or more members; the **Whose tasks** row of the Today and Planner Filters & sort sheet.
     holds:
@@ -557,6 +611,10 @@ surfaces:
     area: strip
     title: People sheet
     root: data-surface
+    walk:
+      state: five-members
+      from: strip.filter-sheet
+      trigger: "#filterSheet [data-track='owners.more']"
     reach:
       - "**+N more**."
     holds:
@@ -575,6 +633,9 @@ surfaces:
     area: strip
     title: Select mode and bulk bar
     root: data-surface
+    walk:
+      from: strip.filter-sheet
+      trigger: ["#filterSheet .filter-select-tasks", "#paneToday .trow .trow-main"]
     reach:
       - >-
         **Select tasks** in the Filters & sort sheet; on a wide screen **Select** on the strip. With a
@@ -597,6 +658,8 @@ surfaces:
     area: strip
     title: Quick-add dialog
     root: data-surface
+    walk:
+      trigger: "#paneToday .quick-add-btn"
     reach:
       - "**+** · palette *New task* · no-tasks button."
     holds:
@@ -624,6 +687,8 @@ surfaces:
     area: row
     title: Row
     root: data-surface
+    walk:
+      state: initial
     holds:
       - >-
         one-line title · one meta line (assignee pill, due, exception chips, counts, then the task's
@@ -656,6 +721,9 @@ surfaces:
       none: >-
         a control on the row. *Mouse only.* Completes an open task (a recurring one rolls) or
         reopens a closed one, with Undo.
+    walk:
+      state: initial
+      from: today.list
   - id: row.move
     area: row
     title: Move verb
@@ -663,11 +731,16 @@ surfaces:
       none: >-
         a control on the row. *Mouse only, open rows outside Planner lanes.* A calendar glyph button;
         opens the date popover.
+    walk:
+      state: initial
+      from: today.list
     why: re-dating is most of what is done to a task.
   - id: row.menu
     area: row
     title: Row menu (⋯)
     root: data-surface
+    walk:
+      trigger: "#paneToday .trow .trow-kebab"
     reach:
       - "kebab · right-click · `.` · the menu key on a focused row."
     holds:
@@ -687,6 +760,9 @@ surfaces:
     area: row
     title: Date sheet / popover
     root: data-surface
+    walk:
+      from: row.menu
+      trigger: ".row-menu [data-action='change-date']"
     reach:
       - >-
         the Move verb, a swipe left, the menu's Move…, `d`, Select mode's Move. The drawer's Due
@@ -708,6 +784,8 @@ surfaces:
       none: >-
         a gesture, with no element of its own. *Touch only, open rows in a vertical list.* Right
         completes, left opens the date sheet by default; both are configurable.
+    walk:
+      none: a gesture, which no click makes
     holds:
       - >-
         Starts away from the screen edge, locks sideways, commits past 96px or a quick flick, never
@@ -720,6 +798,8 @@ surfaces:
         a gesture, with no element of its own. *Touch only, Today and Planner rows, open or closed,
         outside Select mode.* Held half a second without moving, it enters Select mode with that row
         ticked.
+    walk:
+      none: a long press on a touch screen, which no click makes
     holds:
       - >-
         A scroll, a swipe or a tap is not a long-press, and a press on a link, a field or the kebab
@@ -731,6 +811,8 @@ surfaces:
     area: drawer
     title: Task drawer
     root: data-surface
+    walk:
+      trigger: "#paneToday .trow .trow-main"
     reach:
       - >-
         a row tap or Enter · menu *Open details* · `#task/<id>` (what the menu's *Copy link* copies) · Today's auto-opened first task.
@@ -780,6 +862,9 @@ surfaces:
     title: Head
     root:
       none: a block inside the drawer panel.
+    walk:
+      state: initial
+      from: drawer.panel
     holds:
       - >-
         the breadcrumb as one button (opens the [parent picker](#task-drawer)), an *Inbox* tag on a
@@ -795,6 +880,9 @@ surfaces:
     title: Title
     root:
       none: a block inside the drawer panel.
+    walk:
+      state: initial
+      from: drawer.panel
     holds:
       - an editable field in heading-md with a visible underline; Enter saves, Escape reverts.
   - id: drawer.due
@@ -802,6 +890,9 @@ surfaces:
     title: Due chips
     root:
       none: a block inside the drawer panel.
+    walk:
+      state: initial
+      from: drawer.panel
     holds:
       - >-
         the date sheet's chip grid — *Today · Tomorrow · This Fri · Weekend · Next week ·
@@ -812,6 +903,9 @@ surfaces:
     title: Status and the property list
     root:
       none: a block inside the drawer panel.
+    walk:
+      state: initial
+      from: drawer.panel
     holds:
       - >-
         **Status** as a segmented control (*To do · Standby · Cancelled · Done*; an Inbox task
@@ -832,6 +926,9 @@ surfaces:
     title: Links
     root:
       none: a row of the drawer's property list.
+    walk:
+      state: initial
+      from: drawer.panel
     holds:
       - >-
         pills for the folder, the issue and every link no comment already shows (a stored link whose
@@ -858,6 +955,9 @@ surfaces:
     title: Notes
     root:
       none: a block inside the drawer panel.
+    walk:
+      state: initial
+      from: drawer.panel
     holds:
       - >-
         the task's markdown description. A tap on the text edits it in place; leaving the field
@@ -867,6 +967,9 @@ surfaces:
     title: Comments
     root:
       none: a block inside the drawer panel.
+    walk:
+      state: initial
+      from: drawer.panel
     holds:
       - >-
         newest first, the latest three then *Show N older*. The comment field and **Send** (the
@@ -894,6 +997,9 @@ surfaces:
     title: Activity
     root:
       none: a block inside the drawer panel.
+    walk:
+      from: drawer.panel
+      trigger: "#taskDrawer details.drawer-activity > summary"
     holds:
       - >-
         a disclosure closed by default, its count in the summary (*6 changes*), open or closed for the
@@ -903,6 +1009,9 @@ surfaces:
     area: drawer
     title: Parent picker
     root: data-surface
+    walk:
+      from: drawer.panel
+      trigger: "#taskDrawer .drawer-change-parent"
     holds:
       - >-
         a centred card on desktop, full screen on the phone: a filter field (*Filter N open tasks*),
@@ -917,6 +1026,9 @@ surfaces:
     area: drawer
     title: Label picker
     root: data-surface
+    walk:
+      from: drawer.panel
+      trigger: "#taskDrawer [data-track='drawer.prop-labels']"
     reach:
       - the drawer's Labels row · the row menu's *Labels…* · key `g` · the bulk bar's Labels…
     holds:
@@ -933,6 +1045,9 @@ surfaces:
     title: More fields
     root:
       none: a block inside the drawer panel.
+    walk:
+      from: drawer.panel
+      trigger: "#taskDrawer details.drawer-more > summary"
     holds:
       - >-
         a disclosure closed by default whose summary names what is set (*starts in 3d · CODE-1 · 1
@@ -944,6 +1059,9 @@ surfaces:
     title: Issue panel
     root:
       none: a block inside the drawer panel.
+    walk:
+      state: issue-sync-on
+      from: drawer.more
     holds:
       - >-
         a linked issue shows its provider glyph, `repo#N`, state, labels, last-synced time, **Sync
@@ -955,6 +1073,9 @@ surfaces:
     title: Delete task
     root:
       none: "it opens [`confirm.dialog`](#overlay-catalog)."
+    walk:
+      from: drawer.panel
+      trigger: "#taskDrawer .drawer-task-more"
     holds:
       - >-
         the last item of the head's **···**, after a divider. A confirm names the task and its
@@ -964,6 +1085,9 @@ surfaces:
     area: drawer
     title: Folder picker
     root: data-surface
+    walk:
+      from: strip.quick-add
+      trigger: "#quickAdd .quick-add-pick"
     holds:
       - >-
         a search-as-you-type list over the folder index with **Find in folder index** as its opener;
@@ -985,6 +1109,8 @@ surfaces:
     area: time
     title: Time
     root: data-surface
+    walk:
+      trigger: "#tabTime"
     reach:
       - nav.
     holds:
@@ -1002,6 +1128,9 @@ surfaces:
     area: time
     title: Log
     root: data-surface
+    walk:
+      from: time.pane
+      trigger: "#timeViews [data-view='log']"
     holds:
       - >-
         *Today so far* (per person, with each person's running state), **Start a timer** (Recent
@@ -1020,17 +1149,25 @@ surfaces:
     area: time
     title: Totals
     root: data-surface
+    walk:
+      from: time.pane
+      trigger: "#timeViews [data-view='totals']"
     holds:
       - >-
-        **Today · 7 days · 30 days · All**, an **Area** filter, **Me · Everyone** when there are
-        several people, a total, per-category bars, and on the compare area with two or more people
+        **Today · 7 days · 30 days · All**, a filter button whose sheet holds **Area** and, with
+        several people, **Me · Everyone** (the button counts what is off its default), a total, per-category bars, and on the compare area with two or more people
         the head-to-head, the split bar, days logged per person, a **How the comparison works** info
         dialog and **Guess your share** (**Lock in**; the other guess stays hidden until yours is
         locked), **Download CSV**. People differ by initials and fill, never by colour.
+    links:
+      - to: strip.filter-sheet
   - id: time.history
     area: time
     title: History
     root: data-surface
+    walk:
+      from: time.pane
+      trigger: "#timeViews [data-view='history']"
     holds:
       - >-
         every entry by day with its clock range or, for an imported entry, its duration; each row's
@@ -1042,6 +1179,10 @@ surfaces:
     area: time
     title: History row menu (⋮)
     root: data-surface
+    walk:
+      state: time-entries
+      from: time.history
+      trigger: "#timeHistory .action-row-kebab"
     reach:
       - "a history row's **More actions**."
     holds:
@@ -1050,6 +1191,9 @@ surfaces:
     area: time
     title: Time dialogs
     root: data-surface
+    walk:
+      from: time.pane
+      trigger: "#paneTime .time-add"
     holds:
       - >-
         **Add time already spent / Edit entry** (person, category, day with Today and Yesterday,
@@ -1063,6 +1207,8 @@ surfaces:
     area: time
     title: Person picker
     root: data-surface
+    walk:
+      state: team-sign-in-without-a-person
     holds:
       - >-
         on first visit when a team sign-in names nobody in the install, a one-time question of who
@@ -1073,6 +1219,8 @@ surfaces:
     area: search
     title: Search tab
     root: data-surface
+    walk:
+      trigger: "#tabSearch"
     reach:
       - "nav · `#search` · Go to Search."
     holds:
@@ -1105,6 +1253,9 @@ surfaces:
     area: search
     title: Weaker-match heading
     root: data-surface
+    walk:
+      state: query-with-no-exact-hit
+      from: search.pane
     reach:
       - a query with no exact hit in a kind, on the Search tab, in the folder picker or in the palette.
     holds:
@@ -1115,6 +1266,9 @@ surfaces:
     area: search
     title: Command palette
     root: data-surface
+    walk:
+      from: settings.palette
+      trigger: "#paletteOpen"
     reach:
       - >-
         Ctrl+K or Cmd+K from any tab · Settings → Command palette → **Open command palette** (the
@@ -1138,6 +1292,9 @@ surfaces:
     area: search
     title: Keyboard shortcuts sheet
     root: data-surface
+    walk:
+      from: search.palette
+      trigger: "#palette .palette-item:nth-child(22)"
     reach:
       - >-
         `?`. A list of every key (below), including the ones the palette shows with their key.
@@ -1147,6 +1304,8 @@ surfaces:
     area: history
     title: History
     root: data-surface
+    walk:
+      trigger: "#tabHistory"
     reach:
       - nav · palette *Go to History*.
     holds:
@@ -1175,6 +1334,9 @@ surfaces:
     area: history
     title: Period digest
     root: data-surface
+    walk:
+      state: initial
+      from: history.pane
     reach:
       - the top of History, above the kind chips.
     holds:
@@ -1245,6 +1407,10 @@ surfaces:
     area: history
     title: Digest summary
     root: data-surface
+    walk:
+      state: local-ai-configured
+      from: history.pane
+      trigger: "#historyDigest [data-track='history.digest-summarize']"
     reach:
       - "**Summarize** on the period digest, where this machine has AI set up."
     holds:
@@ -1256,6 +1422,9 @@ surfaces:
     area: history
     title: Kind chips
     root: data-surface
+    walk:
+      state: initial
+      from: history.pane
     reach:
       - the top of History.
     holds:
@@ -1272,6 +1441,9 @@ surfaces:
     area: journal
     title: Journal
     root: data-surface
+    walk:
+      from: search.palette
+      trigger: "#palette .palette-item:nth-child(9)"
     reach:
       - >-
         the Planner's Done column head (**journal**) · palette *Journal* · `#journal`,
@@ -1296,6 +1468,8 @@ surfaces:
     area: strip
     title: Prep button
     root: data-surface
+    walk:
+      state: one-label-filter
     reach:
       - the top strip of Today, Planner or the journal while the filter holds exactly one label, from 521px up (the phone's strip keeps its room for the filter field; there Settings → Labels → ⋮ → Prep board is the way in).
     does:
@@ -1307,6 +1481,10 @@ surfaces:
     area: prep
     title: Prep pane
     root: data-surface
+    walk:
+      state: a-label-exists
+      from: settings.labels
+      trigger: ["#labelsHost [data-track='settings.label-menu']", "[data-surface='settings.label-menu'] button:first-of-type"]
     reach:
       - >-
         **Prep** on a one-label list · Settings → Labels → ⋮ → *Prep board* · `#prep/<label id>`,
@@ -1321,6 +1499,9 @@ surfaces:
     area: prep
     title: Prep board
     root: data-surface
+    walk:
+      state: a-label-exists
+      from: prep.pane
     reach:
       - "`#prep/<label id>` from 521px up."
     holds:
@@ -1346,6 +1527,10 @@ surfaces:
     area: prep
     title: Bucket menu (⋮)
     root: data-surface
+    walk:
+      state: prep-with-a-bucket
+      from: prep.pane
+      trigger: "#prepHost [data-track='prep.bucket-menu']"
     reach:
       - the ⋮ on a bucket's column (board) or section header (run sheet).
     holds:
@@ -1356,6 +1541,9 @@ surfaces:
     area: prep
     title: Run sheet
     root: data-surface
+    walk:
+      state: a-label-exists
+      from: prep.pane
     reach:
       - "`#prep/<label id>` on the phone (up to 520px)."
     holds:
@@ -1373,6 +1561,9 @@ surfaces:
     area: prep
     title: Walk-through
     root: data-surface
+    walk:
+      from: prep.pane
+      trigger: "#prepHost [data-track='prep.walk-start']"
     reach:
       - "**Walk through** on the board or run sheet · `#prep/<label id>/walk`."
     holds:
@@ -1395,6 +1586,8 @@ surfaces:
     area: settings
     title: Settings
     root: data-surface
+    walk:
+      trigger: "#settingsBtn"
     reach:
       - >-
         the header gear · palette *Go to Settings* · `#settings`. The fleet's full Settings page
@@ -1413,6 +1606,9 @@ surfaces:
     area: settings
     title: Settings sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='rows']"
     reach:
       - "any Settings row that opens something · `#settings/<row>`."
     holds:
@@ -1450,24 +1646,36 @@ surfaces:
     area: settings
     title: Row actions sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='rows']"
     reach:
       - "Settings → Row actions · `#settings/rows`."
   - id: settings.palette
     area: settings
     title: Command palette sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='palette']"
     reach:
       - "Settings → Command palette · `#settings/palette`."
   - id: settings.access
     area: settings
     title: Phone access sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='access']"
     reach:
       - "Settings → Security → Phone access · `#settings/access`."
   - id: shared.security
     area: settings
     title: Security group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - "Settings → Security."
     holds:
@@ -1481,6 +1689,9 @@ surfaces:
     area: settings
     title: Set password sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings [data-surface='shared.security'] .settings-row:not([data-settings-sheet])"
     reach:
       - "Settings → Security → Password."
     holds:
@@ -1498,6 +1709,10 @@ surfaces:
     area: settings
     title: Issues as tasks sheet
     root: data-surface
+    walk:
+      state: issue-sync-on
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='issues']"
     reach:
       - "Settings → Issues as tasks · `#settings/issues`."
     states:
@@ -1506,6 +1721,9 @@ surfaces:
     area: settings
     title: Calendar sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='calendar']"
     reach:
       - "Settings → Calendar · `#settings/calendar`."
     states:
@@ -1514,6 +1732,9 @@ surfaces:
     area: settings
     title: Capture into Inbox sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='capture']"
     reach:
       - "Settings → Capture into Inbox · `#settings/capture`."
     states:
@@ -1522,6 +1743,9 @@ surfaces:
     area: settings
     title: Email archiving sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='archive']"
     reach:
       - "Settings → Email archiving · `#settings/archive`."
     holds:
@@ -1534,6 +1758,9 @@ surfaces:
     area: settings
     title: Time categories sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='timecats']"
     reach:
       - "Settings → Time categories · `#settings/timecats`."
     states:
@@ -1546,6 +1773,9 @@ surfaces:
     area: settings
     title: Labels sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='labels']"
     reach:
       - "Settings → Labels · `#settings/labels`."
     holds:
@@ -1562,6 +1792,9 @@ surfaces:
     area: settings
     title: Search sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='search']"
     reach:
       - "Settings → Search · `#settings/search`."
     states:
@@ -1572,6 +1805,9 @@ surfaces:
     area: settings
     title: Folder opener sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='opener']"
     reach:
       - "Settings → Folder opener · `#settings/opener`."
     does:
@@ -1580,6 +1816,9 @@ surfaces:
     area: settings
     title: Voice quick-add sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='voice']"
     reach:
       - "Settings → Voice quick-add · `#settings/voice`."
     holds:
@@ -1593,6 +1832,9 @@ surfaces:
     area: settings
     title: AI Inbox triage sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='ai']"
     reach:
       - "Settings → AI Inbox triage · `#settings/ai`."
     holds:
@@ -1604,6 +1846,9 @@ surfaces:
     area: settings
     title: Conversations sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='conversations']"
     reach:
       - "Settings → Conversations · `#settings/conversations`."
     holds:
@@ -1621,6 +1866,9 @@ surfaces:
     area: settings
     title: Team members sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='members']"
     reach:
       - "Settings → Team members · `#settings/members`."
     holds:
@@ -1645,6 +1893,9 @@ surfaces:
     area: settings
     title: Team members menu (⋮)
     root: data-surface
+    walk:
+      from: settings.members
+      trigger: "#settingsSheet [data-sheet='members'] .action-row-kebab"
     reach:
       - the ⋮ beside a member in the Team members sheet.
     holds:
@@ -1653,6 +1904,9 @@ surfaces:
     area: settings
     title: You are sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='yourname']"
     reach:
       - "Settings → You are · `#settings/yourname`."
     holds:
@@ -1663,6 +1917,10 @@ surfaces:
     area: settings
     title: Folder and sync sheet
     root: data-surface
+    walk:
+      state: shared-folder-on
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='sharedfolder']"
     reach:
       - "Settings → Folder and sync · `#settings/sharedfolder`."
     holds:
@@ -1681,6 +1939,10 @@ surfaces:
     area: settings
     title: Conflicts sheet
     root: data-surface
+    walk:
+      state: shared-folder-on
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='sharedconflicts']"
     reach:
       - "Settings → Conflicts · `#settings/sharedconflicts`."
     holds:
@@ -1694,12 +1956,18 @@ surfaces:
     area: settings
     title: Database sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='install']"
     reach:
       - "Settings → Database · `#settings/install`."
   - id: settings.mirror
     area: settings
     title: Mirror and backup sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings:has(.data-structure-row:enabled) [data-settings-sheet='mirror']"
     reach:
       - "Settings → Mirror and backup · `#settings/mirror`."
     states:
@@ -1708,6 +1976,9 @@ surfaces:
     area: settings
     title: Period digest group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - "Settings → Period digest, above Available features."
     holds:
@@ -1733,6 +2004,9 @@ surfaces:
     area: settings
     title: Data structure group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - "Settings → Data structure, the last group."
     holds:
@@ -1753,6 +2027,9 @@ surfaces:
     area: settings
     title: Data structure sheet
     root: data-surface
+    walk:
+      from: settings.pane
+      trigger: "#paneSettings #dataStructure .data-structure-row"
     reach:
       - "Settings → Data structure → a database."
     holds:
@@ -1771,6 +2048,9 @@ surfaces:
     area: settings
     title: Time categories menu (⋮)
     root: data-surface
+    walk:
+      from: settings.time-categories
+      trigger: "#timeCatsHost .action-row-kebab"
     reach:
       - the ⋮ beside an area or a category in the Time categories sheet.
     holds:
@@ -1781,6 +2061,10 @@ surfaces:
     area: settings
     title: Label menu (⋮)
     root: data-surface
+    walk:
+      state: a-label-exists
+      from: settings.labels
+      trigger: "#labelsHost [data-track='settings.label-menu']"
     reach:
       - the ⋮ beside a label in the Labels sheet.
     holds:
@@ -1793,6 +2077,9 @@ surfaces:
     area: settings
     title: Email archiving report
     root: data-surface
+    walk:
+      state: initial
+      from: settings.archive
     reach:
       - "Settings → Email archiving · palette *Go to Archive*."
     states:
@@ -1819,6 +2106,10 @@ surfaces:
     area: settings
     title: Report row menu (⋮)
     root: data-surface
+    walk:
+      state: archive-run-with-rows
+      from: archive.report
+      trigger: "#archiveHost [data-track='archive.row-menu']"
     reach:
       - the ⋮ on a desktop report row.
     holds:
@@ -1829,6 +2120,8 @@ surfaces:
     area: login
     title: Sign-in
     root: data-surface
+    walk:
+      state: signed-out
     reach:
       - "(`/login`, public)"
     holds:
@@ -1844,6 +2137,8 @@ surfaces:
     area: login
     title: Name picker
     root: data-surface
+    walk:
+      state: team-sign-in-awaiting-a-name
     holds:
       - >-
         *Who are you?* with one button per member (initials and name, the first focused). It sets a
@@ -1857,6 +2152,9 @@ surfaces:
     area: overlays
     title: Confirm dialog
     root: data-surface
+    walk:
+      from: drawer.delete
+      trigger: ".drawer-task-menu [data-action='delete']"
     reach:
       - >-
         every delete (a task from the drawer, a selection from the bulk bar, a time entry), an
@@ -1870,6 +2168,10 @@ surfaces:
     area: overlays
     title: Conversation menu (⋯ style)
     root: data-surface
+    walk:
+      state: task-with-a-conversation-link
+      from: today.list
+      trigger: ["#paneToday .trow .trow-main", "#taskDrawer .chip-ai"]
     reach:
       - >-
         an AI-conversation chip in the drawer; on a phone only for a Claude Code session while a
@@ -1894,6 +2196,9 @@ surfaces:
     area: overlays
     title: Folder popover
     root: data-surface
+    walk:
+      from: today.list
+      trigger: ["#paneToday .trow[data-id='20'] .trow-main", "#taskDrawer .drawer-folder-chip"]
     reach:
       - >-
         a folder chip on a fine pointer; on a phone a folder with no web address shows the path to
