@@ -180,7 +180,7 @@ def _totals_filter_sheet(page) -> None:
     area, who = sheet.locator(".time-area"), sheet.locator(".filter-sheet-row[data-name='who']")
     expect(area).to_have_value("home")
     expect(who).to_be_hidden()                                     # the comparison has no Me · Everyone
-    surface(page, "time.filter-sheet")
+    surface(page, "strip.filter-sheet")
     area.select_option("")
     expect(who).to_be_visible()
     who.locator(".segmented-item", has_text="Everyone").click()
