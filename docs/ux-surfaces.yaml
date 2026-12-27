@@ -469,7 +469,11 @@ surfaces:
     root: data-surface
     reach:
       - filter button.
+      - "**Time → Totals**' filter button."
     holds:
+      - >-
+        from Time → Totals only: **Area**, **Whose time** (*Me · Everyone*, with several people and
+        outside the comparison), **Clear** (only while something is off its default), **Done**.
       - >-
         **sort** (Due · Priority · Modified · Created · Title); on Today and Planner the view
         toggles under it: **Select tasks** (enters Select mode and closes the sheet), **Layout** (Week · Status, Planner only), **AI triage** (Planner, Status
@@ -1022,11 +1026,13 @@ surfaces:
     root: data-surface
     holds:
       - >-
-        **Today · 7 days · 30 days · All**, an **Area** filter, **Me · Everyone** when there are
-        several people, a total, per-category bars, and on the compare area with two or more people
+        **Today · 7 days · 30 days · All**, a filter button whose sheet holds **Area** and, with
+        several people, **Me · Everyone** (the button counts what is off its default), a total, per-category bars, and on the compare area with two or more people
         the head-to-head, the split bar, days logged per person, a **How the comparison works** info
         dialog and **Guess your share** (**Lock in**; the other guess stays hidden until yours is
         locked), **Download CSV**. People differ by initials and fill, never by colour.
+    links:
+      - to: strip.filter-sheet
   - id: time.history
     area: time
     title: History
