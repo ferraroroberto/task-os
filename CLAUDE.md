@@ -49,6 +49,7 @@ The gate's one ratchet stage is the vendored `fleet_ratchets.run_ratchets`: it r
 - `[probe_fake_ratchet]`: `docs/ratchets/testing/probe-fake-ratchet.md`. Probe tests live in `tests/unit/runtime/`; the run's `MAC_NIGHTLY: unverified` line is reported as unverified, never as part of the pass.
 - `[port_host_ratchet]`: `docs/ratchets/machine/port-host-ratchet.md`. A hub client asks `src/hub_endpoint.py` (`src/settings/hub.py::hub_target`).
 - `[install_standard_ratchet]`: `docs/ratchets/machine/install-standard-ratchet.md`.
+- `[clean_tree_ratchet]`: `docs/ratchets/machine/clean-tree-ratchet.md`. The start smoke is `scripts/clean_tree_smoke.py`; the baseline is empty.
 - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`. This repo is published to other people: every rule is on and the baseline is empty. `LICENSE` alone is excluded and keeps its copyright holder's name, so never reword it.
 - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
 - `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep, pip-audit and gitleaks are isolated tools on `PATH`.

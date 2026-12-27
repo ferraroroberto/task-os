@@ -17,6 +17,7 @@ shape       = "webapp-tray"
 # commit the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
 security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "b26d8e6", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 nav            = { src = "app/webapp/static/_vendored/shell/nav",           sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/nav" }
 color-scheme   = { src = "app/webapp/static/_vendored/shell/color-scheme", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/color-scheme" }
@@ -577,6 +578,7 @@ commands     = [
     ["python", "-m", "fleet_ratchets.windows_only_ratchet"],
     ["python", "-m", "fleet_ratchets.probe_fake_ratchet"],
     ["python", "-m", "fleet_ratchets.port_host_ratchet"],
+    ["python", "-m", "fleet_ratchets.clean_tree_ratchet"],
     ["python", "-m", "fleet_ratchets.install_standard_ratchet"],
     ["python", "-m", "fleet_ratchets.glossary_ratchet"],
     ["bash", "-c", "python -m fleet_ratchets.runtime_write_ratchet --snapshot $TMPDIR/runtime-write.json"],
@@ -740,6 +742,9 @@ path = ".ratchets/probe-fake.json"
 [[e2e.rule]]
 tier = "none"
 path = ".ratchets/install-standard.json"
+[[e2e.rule]]
+tier = "none"
+path = ".ratchets/clean-tree.json"
 [[e2e.rule]]
 tier = "none"
 path = ".ratchets/comment.json"
@@ -1016,6 +1021,16 @@ baseline = ".ratchets/glossary.json"
 [port_host_ratchet]
 enabled  = true
 baseline = ".ratchets/port-host.json"
+
+# [clean_tree_ratchet] -- fleet_ratchets.clean_tree_ratchet fails when a start writes into the work tree
+# (`git status` changes) beyond .ratchets/clean-tree.json. The smoke is scripts/clean_tree_smoke.py: the
+# real webapp entry point on a free loopback port over a scratch database and a blanked sample config.
+# Mechanism + limits: project-scaffolding docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled    = true
+baseline   = ".ratchets/clean-tree.json"
+smoke      = ["{python}", "scripts/clean_tree_smoke.py", "--port", "{port}", "--data-dir", "{data_dir}"]
+ready_path = "/healthz"
 
 [design_lint_ratchet]
 enabled = true
