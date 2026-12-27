@@ -577,6 +577,7 @@ commands     = [
     ["python", "-m", "fleet_ratchets.windows_only_ratchet"],
     ["python", "-m", "fleet_ratchets.probe_fake_ratchet"],
     ["python", "-m", "fleet_ratchets.port_host_ratchet"],
+    ["python", "-m", "fleet_ratchets.clean_tree_ratchet"],
     ["python", "-m", "fleet_ratchets.install_standard_ratchet"],
     ["python", "-m", "fleet_ratchets.glossary_ratchet"],
     ["bash", "-c", "python -m fleet_ratchets.runtime_write_ratchet --snapshot $TMPDIR/runtime-write.json"],
@@ -1016,6 +1017,16 @@ baseline = ".ratchets/glossary.json"
 [port_host_ratchet]
 enabled  = true
 baseline = ".ratchets/port-host.json"
+
+# [clean_tree_ratchet] -- fleet_ratchets.clean_tree_ratchet fails when a start writes into the work tree
+# (`git status` changes) beyond .ratchets/clean-tree.json. The smoke is scripts/clean_tree_smoke.py: the
+# real webapp entry point on a free loopback port over a scratch database and a blanked sample config.
+# Mechanism + limits: project-scaffolding docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled    = true
+baseline   = ".ratchets/clean-tree.json"
+smoke      = ["{python}", "scripts/clean_tree_smoke.py", "--port", "{port}", "--data-dir", "{data_dir}"]
+ready_path = "/healthz"
 
 [design_lint_ratchet]
 enabled = true
