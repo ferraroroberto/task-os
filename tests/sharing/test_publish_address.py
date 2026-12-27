@@ -270,6 +270,8 @@ def make_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Cal
         client = TestClient(create_app(), client=LOOPBACK)
         client.__enter__()
         clients.append(client)
+        # The boot's publish logs from its own thread; pytest's capture breaks if it writes mid-read.
+        client.app.state.publisher.wait()
         return client
 
     yield _make
@@ -372,3 +374,21 @@ def test_an_unavailable_address_shows_its_reason_on_the_row(
     client.app.state.publisher._thread.join(5)
     row = _row(client)
     assert row["detail"] == "Unavailable: no route" and row["attention"] is True
+
+
+def test_closing_the_app_leaves_no_publish_thread_behind(
+    make_client: Callable[..., TestClient], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A publish still in flight at shutdown would otherwise log into whatever runs next."""
+    client = make_client(features={PUBLISH_ADDRESS: True}, host_ip_file=str(tmp_path / "host.txt"))
+    publisher = client.app.state.publisher
+
+    def slow(_path: str) -> Discovery:
+        time.sleep(0.5)
+        return Discovery(ADDRESS)
+
+    monkeypatch.setattr(publisher, "_discover", slow)
+    publisher.run()
+    client.__exit__(None, None, None)
+
+    assert not publisher._thread.is_alive()  # type: ignore[union-attr]

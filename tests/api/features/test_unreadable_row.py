@@ -42,6 +42,8 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
     from app.webapp.server import create_app
 
     with TestClient(create_app(), client=LOOPBACK) as made:
+        # The boot's publish logs from its own thread; pytest's capture breaks if it writes mid-read.
+        made.app.state.publisher.wait()
         yield made
 
 
