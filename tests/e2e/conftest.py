@@ -787,9 +787,10 @@ def scroll_to_top(page: Page, scrollers: str | None = None) -> None:
     settle(page)
 
 
-#: Chromium switches every capture needs. Only Chromium: WebKit and Firefox
-#: reject unknown switches at launch.
-_CHROMIUM_CAPTURE_ARGS = ("--disable-partial-raster",)
+#: Chromium switches every story needs. Only Chromium: WebKit and Firefox
+#: reject unknown switches at launch. The dummy audio output keeps an
+#: AudioContext's clock running on a machine that renders no audio.
+_CHROMIUM_CAPTURE_ARGS = ("--disable-partial-raster", "--disable-audio-output")
 
 
 @pytest.fixture(scope="session")
