@@ -16,6 +16,11 @@
                              and fails, never a pass or a skip.
       4. pytest (unit)    — hermetic suite, tests/e2e excluded; a runtime write
                              --snapshot is taken first
+                             The run is recorded in the unit ledger, and the
+                             test value ratchet reads it right after: a new test
+                             module with no sign of value fails; exit 3 = NOT
+                             CONFIRMED, a failure
+                             (docs/ratchets/testing/test-value-ratchet.md).
       5. pytest (e2e)      — diff-proportionate: the browser slice is routed by
                              scripts/classify_e2e.py against .fleet.toml [e2e]
                              (skip / static / full), fail-safe to full. The
@@ -109,7 +114,19 @@ Invoke-Stage "ratchets"                { & $py -m fleet_ratchets.run_ratchets }
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
 Invoke-Stage "runtime write probe (snapshot)" { & $py -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot }
-Invoke-Stage "pytest (unit, non-e2e)"  { & $py -m pytest --ignore=tests/e2e }
+# The unit run is recorded in the run ledger, which the test value ratchet reads right after.
+# The ledger is this machine's history, shared by every worktree, so it sits outside the tree.
+$tvState = & $py -c "from src.runtime_data import runtime_data_dir; print(runtime_data_dir('task-os') / 'test-value')"
+if ($LASTEXITCODE -ne 0 -or -not $tvState) {
+    Write-Host "[FAIL] the test value state folder could not be resolved (src/runtime_data.py)" -ForegroundColor Red
+    Complete-Gate 1
+}
+$tvLedger = Join-Path $tvState "gate-unit-ledger.jsonl"
+$tvMap = Join-Path $tvState "test-value-coverage-map.json"
+$tvRun = [guid]::NewGuid().ToString("N")
+Invoke-Stage "pytest (unit, non-e2e)"  { & $py -m scripts.unit_ledger run --ledger $tvLedger --label gate --run-id $tvRun -- $py -m pytest -p scripts.unit_ledger_pytest --ignore=tests/e2e }
+# new-test-value alone gates: spawn and flake counts measure cost and noise, so they are read weekly.
+Invoke-Stage "test value ratchet"      { & $py -m fleet_ratchets.test_value_ratchet --rules new-test-value --ledger $tvLedger --run-id $tvRun --coverage-map $tvMap --probe-dir "scripts/spawn_probe" }
 
 # ---------------------------------------------------------------- e2e routing
 $tier = "full"; $e2eTarget = "tests/e2e"; $e2eBrowsers = ""; $routeReason = ""
