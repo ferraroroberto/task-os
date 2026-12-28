@@ -124,7 +124,7 @@ if ($LASTEXITCODE -ne 0 -or -not $tvState) {
 $tvLedger = Join-Path $tvState "gate-unit-ledger.jsonl"
 $tvMap = Join-Path $tvState "test-value-coverage-map.json"
 $tvRun = [guid]::NewGuid().ToString("N")
-Invoke-Stage "pytest (unit, non-e2e)"  { & $py "scripts/unit_ledger.py" run --ledger $tvLedger --label gate --run-id $tvRun -- $py -m pytest -p scripts.unit_ledger_pytest --ignore=tests/e2e }
+Invoke-Stage "pytest (unit, non-e2e)"  { & $py -m scripts.unit_ledger run --ledger $tvLedger --label gate --run-id $tvRun -- $py -m pytest -p scripts.unit_ledger_pytest --ignore=tests/e2e }
 # new-test-value alone gates: spawn and flake counts measure cost and noise, so they are read weekly.
 Invoke-Stage "test value ratchet"      { & $py -m fleet_ratchets.test_value_ratchet --rules new-test-value --ledger $tvLedger --run-id $tvRun --coverage-map $tvMap --probe-dir "scripts/spawn_probe" }
 
