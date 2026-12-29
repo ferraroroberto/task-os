@@ -338,6 +338,7 @@ export async function copyText(text, btn) {
     if (btn) {
       const prev = btn.innerHTML;
       btn.innerHTML = icon('check') + ' Copied';
+      // security-exempt: restores this button's own markup, read just before it was replaced
       setTimeout(function () { btn.innerHTML = prev; }, 1200);
     }
   } catch (err) {
