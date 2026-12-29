@@ -80,13 +80,10 @@
 .check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ------------------------------------------------------------- chips */
-/* ONE pill app-wide: every chip (a reference, a tag, a calendar
-   event) and every status pill is this shape — pill radius, hairline, the
-   caption step, one padding — and only its colours say what it is. The
-   reference pill (folder, AI conversation, issue, link: an <a>) is the AI
-   pill's look, accent-text on the accent tint; anything that is not a link
-   is the neutral chip; a status chip wears its tone (below). No
-   context resizes it into a box. */
+/* ONE pill app-wide: every tag, calendar event and status chip is this shape
+   (pill radius, hairline, the caption step, one padding) and only its colours
+   say what it is. What opens something (folder, AI conversation, issue, link:
+   an <a>) is not a pill: it is the link a comment shows, below. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -107,14 +104,14 @@
 }
 .chip .icon { width: var(--icon-inline); height: var(--icon-inline); }
 .chip-label { overflow: hidden; text-overflow: ellipsis; }
-/* Text on the accent tint is accent-text (design.md): the base accent drops
-   under 4.5:1 on its own 16% tint in both themes. */
-a.chip { color: var(--accent-text); border-color: var(--accent-border-soft); background: var(--accent-soft); }
+/* A link reads as one inside a comment: accent text at the size of the words
+   around it, its glyph kept, underlined on hover only. accent-text, because
+   the base accent drops under 4.5:1 in dark on a filled row. */
+a.chip { padding: 0; border: 0; border-radius: 0; background: none; color: var(--accent-text); font-size: inherit; line-height: inherit; vertical-align: top; }
 a.chip:hover { text-decoration: underline; }
-.chip-parent { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border-soft); }
-/* `a.chip` above is (0,1,1), so a bare `.chip-missing` would lose to it on a
-   link chip - the unresolvable-folder chip is one. Both selectors. */
-.chip-missing, a.chip.chip-missing { color: var(--deficit); background: var(--deficit-soft); border-color: var(--deficit-border-soft); }
+.chip-missing { color: var(--deficit); background: var(--deficit-soft); border-color: var(--deficit-border-soft); }
+/* `a.chip` is (0,1,1), so the warning tone names both classes. */
+a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
 /* No muted chip text: fg-muted on the neutral-soft fill is under 4.5:1 in both
    themes (design.md chip — the fill is what makes it quiet). */
 
@@ -155,9 +152,8 @@ a.chip:hover { text-decoration: underline; }
   text-decoration: none;
 }
 
-/* A folder folder-explorer could not follow to one place: the chip says so in
-   the deficit tone, and its tap opens the pick (format.js showFolderPick). */
-.chip-moved, a.chip.chip-moved { color: var(--deficit); background: var(--deficit-soft); border-color: var(--deficit-border-soft); }
+/* A folder folder-explorer could not follow to one place: the link says so in
+   the danger tone, and its tap opens the pick (format.js showFolderPick). */
 .chip-moved-note { font-weight: 600; }
 .folder-pop-candidate {
   display: grid;
@@ -171,33 +167,11 @@ a.chip:hover { text-decoration: underline; }
 }
 .folder-pop-candidate-ref { grid-column: 2; font-size: var(--font-caption); overflow-wrap: anywhere; }
 
-/* Drawer: Folder section — chip + delete, then ref editor + folder-index picker */
+/* Drawer: Folder section — the folder in force, the ref row, then the search. */
 .drawer-folder { display: grid; gap: var(--space-sm); }
-/* Two lines, never more: [chip + delete] then [ref + Change + Pick].
-   Line 1 mirrors line 2's grid — same gutter, same trailing auto column — so
-   the delete button's right edge lands on the picker's and the chip's left
-   edge on the input's. The resolved path is not repeated here: it is the
-   chip's own title, and the phone reads it from the chip's copy popover. */
-.folder-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
-/* The chip is the one reference pill, the AI pill's twin on the Links
-   rows below — never a control-height box. It starts on the input's left
-   edge and a long ref ellipsizes on one line rather than wrapping: the full
-   ref is on the chip's title, in the input, and in the copy popover. */
-.folder-current .chip { justify-self: start; min-width: 0; }
-/* The delete glyph sits in the same 44px box as the picker glyphs on line 2, so
-   both icons centre on one axis; the negative block margin keeps line 1 at the
-   height it had when the delete box was the 28px default. */
-.folder-current .icon-button { --icon-btn-box: var(--row-sm); margin-block: calc((28px - var(--row-sm)) / 2); }
-.folder-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; }
-.folder-form .input-native { min-width: 0; }
-.folder-form .button-surface, .folder-pick { white-space: nowrap; }
-.folder-pick { display: inline-flex; align-items: center; gap: var(--space-xs); }
-/* The Explorer-window pick is a glyph at every width: the drawer is ~440px on a
-   desktop, and a second labelled button would squeeze the ref input to nothing. The
-   aria-label and title still say "From Explorer window". */
-.folder-explorer-pick .folder-pick-label { display: none; }
-.folder-explorer-note { grid-column: 1 / -1; margin: 0; font-size: var(--font-caption); overflow-wrap: anywhere; }
-.folder-explorer-pick { width: var(--row-sm); padding: 0; justify-content: center; border-color: transparent; }
+.folder-current > .chip { margin-right: auto; min-width: 0; }
+.folder-pick { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.folder-explorer-note { margin: 0; padding: 0 var(--space-md) var(--space-sm); font-size: var(--font-caption); overflow-wrap: anywhere; }
 .folder-pick .icon { width: var(--icon-inline); height: var(--icon-inline); }
 .folder-picker { display: grid; gap: 6px; padding: var(--space-sm); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--card-off); }
 .folder-picker-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; display: grid; gap: 2px; }

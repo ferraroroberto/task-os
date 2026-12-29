@@ -354,6 +354,28 @@ def open_links_editor(drawer: Locator) -> Locator:
     return editor
 
 
+_BOXED_FIELDS = """(root) => {
+  const probe = document.createElement('i');
+  probe.style.color = 'var(--muted)';
+  root.appendChild(probe);
+  const muted = getComputedStyle(probe).color;
+  probe.remove();
+  const fields = [...root.querySelectorAll('.settings-row :is(input:not([type=date]), select)')].filter((e) => e.offsetWidth);
+  return { seen: fields.length, bad: fields.filter((e) => {
+    const s = getComputedStyle(e);
+    return parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.color !== muted;
+  }).map((e) => e.getAttribute('aria-label')), outside: [...root.querySelectorAll('input:not([type=file]), select')]
+    .filter((e) => e.offsetWidth && !e.closest('.settings-row, .folder-picker, .due-date, .drawer-due')).map((e) => e.outerHTML.slice(0, 90)) };
+}"""
+
+
+def assert_borderless_rows(drawer: Locator) -> None:
+    """Every field the drawer shows sits in a row with no box, its value in the
+    muted value colour (#1176)."""
+    found = drawer.evaluate(_BOXED_FIELDS)
+    assert found["seen"] and not found["bad"] and not found["outside"], found
+
+
 def pick_prop(page: Page, drawer: Locator, field: str, label: str) -> None:
     """Set a property-list row (Owner, Person, Repeat, Priority) through its
     row menu: the row, then the value's item."""

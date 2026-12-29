@@ -277,10 +277,11 @@
    one above without overlapping it. Sideways the band reaches 4px, and the
    10px column gap leaves 2px clear between two neighbours' bands. */
 .folder-chips .chip { position: relative; margin: 11px 0; }
+.folder-chips a.chip { min-height: 22px; }
 .folder-chips .chip::before { content: ""; position: absolute; inset: -11px -4px; }
 /* hidden by default — the calendar button opens it (showPicker() or the
-   coarse-pointer fallback in dueinput.js). The drawer's Due/Starts rows wear
-   it too, revealed at their own control height (.field-due-row below). */
+   coarse-pointer fallback in dueinput.js). The drawer's Starts row lays
+   it over the whole row instead (row-control.css). */
 .due-date { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .due-date.is-visible { position: static; width: auto; height: 30px; opacity: 1; pointer-events: auto; }
 

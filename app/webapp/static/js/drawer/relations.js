@@ -6,14 +6,16 @@ import { api } from '../shared/api.js';
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { relDue, statusMark } from '../shared/format.js';
 import { toast } from '../ui/toast.js';
-import { formButton, section } from './dom.js';
+import { section } from './dom.js';
+import { openBlockerPicker } from './parentpick.js';
+import { addButtonRow, addInputRow, rowGroup } from './rows.js';
 
-/** "Blocked by": the open blockers as removable rows, a select
- *  to add one — the server's cycle guard answers a bad pick, same as it
- *  answers a bad re-parent from Change parent. */
+/** "Blocked by": the open blockers as removable rows, then "+ Add blocker",
+ *  which opens the task picker; the server's cycle guard answers a bad pick,
+ *  as it answers a bad re-parent. */
 function blockerRow(ctx, t, b) {
   const row = document.createElement('div');
-  row.className = 'blocker-row';
+  row.className = 'settings-row blocker-row';
   const link = document.createElement('button');
   link.dataset.track = 'drawer.blocker-open';
   link.type = 'button';
@@ -39,53 +41,30 @@ function blockerRow(ctx, t, b) {
   return row;
 }
 
-function blockerForm(ctx, t, blockers) {
-  const form = document.createElement('form');
-  form.className = 'blocker-form';
-  const sel = document.createElement('select');
-  sel.dataset.track = 'drawer.blocker-add';
-  sel.className = 'select-native field-control';
-  sel.setAttribute('aria-label', 'Add a blocker');
+/** Pick any other open task that does not block this one yet. */
+function pickBlocker(ctx, t, blockers) {
   const taken = new Set(blockers.map(function (b) { return b.id; }));
-  const optDefault = document.createElement('option');
-  optDefault.value = '';
-  optDefault.textContent = 'pick a task…';
-  sel.appendChild(optDefault);
-  (ctx.opts.allTasks ? ctx.opts.allTasks() : []).forEach(function (p) {
-    if (p.id === t.id || taken.has(p.id)) return;
-    const o = document.createElement('option');
-    o.value = String(p.id);
-    o.textContent = (p.depth ? ' '.repeat(p.depth) : '') + p.title;
-    sel.appendChild(o);
+  const offered = (ctx.opts.allTasks ? ctx.opts.allTasks() : []).filter(function (p) {
+    return p.id !== t.id && !taken.has(p.id);
   });
-  form.append(sel, formButton(form, 'button-surface', 'Add blocker', { track: 'drawer.blocker-submit' }));
-  form.addEventListener('submit', async function (ev) {
-    ev.preventDefault();
-    const v = sel.value;
-    if (!v) return;
+  openBlockerPicker(t, offered, async function (id) {
     try {
-      await api('/api/tasks/' + t.id + '/blockers', { method: 'POST', body: { blocker_id: Number(v) } });
+      await api('/api/tasks/' + t.id + '/blockers', { method: 'POST', body: { blocker_id: id } });
       await ctx.refresh();
       ctx.opts.onChanged();
     } catch (err) { toast(err.message || 'Add blocker failed', 'error'); }
   });
-  return form;
 }
 
 export function blockedBySection(ctx, t) {
   const sec = section('blocked', 'Blocked by', 'lock');
-  const list = document.createElement('div');
-  list.className = 'drawer-blockers';
+  const list = rowGroup('div', 'drawer-blockers');
   const blockers = t.blocked_by || [];
   blockers.forEach(function (b) { list.appendChild(blockerRow(ctx, t, b)); });
-  if (!blockers.length) {
-    const none = document.createElement('p');
-    none.className = 'muted drawer-none';
-    none.textContent = 'Not blocked by anything.';
-    list.appendChild(none);
-  }
+  list.appendChild(addButtonRow({
+    label: 'Add blocker', track: 'drawer.blocker-add', onTap: function () { pickBlocker(ctx, t, blockers); },
+  }));
   sec.appendChild(list);
-  sec.appendChild(blockerForm(ctx, t, blockers));
   return sec;
 }
 
@@ -93,7 +72,7 @@ function childRow(ctx, c) {
   const b = document.createElement('button');
   b.dataset.track = 'drawer.child-open';
   b.type = 'button';
-  b.className = 'child-row';
+  b.className = 'settings-row row-control child-row';
   const ct = document.createElement('span');
   ct.className = 'child-title';
   ct.textContent = c.title;
@@ -113,28 +92,18 @@ function childRow(ctx, c) {
 
 export function childrenSection(ctx, t) {
   const children = section('children', 'Children', 'corner-down-right');
-  const kids = document.createElement('div');
-  kids.className = 'children-list';
+  const kids = rowGroup('div', 'children-list');
   (t.children || []).forEach(function (c) { kids.appendChild(childRow(ctx, c)); });
+  kids.appendChild(addInputRow({
+    label: 'Add child task', className: 'child-add', track: 'drawer.child-add',
+    onAdd: async function (title) {
+      try {
+        await api('/api/tasks', { method: 'POST', body: { title: title, parent_id: t.id } });
+        await ctx.refresh();
+        ctx.opts.onChanged();
+      } catch (err) { toast(err.message, 'error'); }
+    },
+  }));
   children.appendChild(kids);
-  const addChild = document.createElement('form');
-  addChild.className = 'child-add';
-  const ci = document.createElement('input');
-  ci.type = 'text';
-  ci.className = 'input-native';
-  ci.placeholder = 'Add child task…';
-  ci.setAttribute('aria-label', 'Add child task');
-  addChild.append(ci, formButton(addChild, 'button-surface', 'Add child', { track: 'drawer.child-add' }));
-  addChild.addEventListener('submit', async function (ev) {
-    ev.preventDefault();
-    const v = ci.value.trim();
-    if (!v) return;
-    try {
-      await api('/api/tasks', { method: 'POST', body: { title: v, parent_id: t.id } });
-      await ctx.refresh();
-      ctx.opts.onChanged();
-    } catch (err) { toast(err.message, 'error'); }
-  });
-  children.appendChild(addChild);
   return children;
 }

@@ -67,6 +67,7 @@
   <link rel="stylesheet" href="/static/styles/components.css">
   <link rel="stylesheet" href="/static/styles/sheets.css">
   <link rel="stylesheet" href="/static/styles/rows.css">
+  <link rel="stylesheet" href="/static/styles/row-control.css">
   <link rel="stylesheet" href="/static/styles/drawer.css">
   <link rel="stylesheet" href="/static/styles/board.css">
   <link rel="stylesheet" href="/static/styles/today.css">
@@ -652,7 +653,7 @@
     <!-- Task drawer: a right-hand side panel on desktop (>= 1024px, fixed,
          the content shrinks so it never covers the list); a full-screen sheet
          on the phone. Deep-linkable as #task/<id>. Body built by drawer.js. -->
-    <aside id="taskDrawer" data-surface="drawer.panel" class="drawer card" role="dialog" aria-modal="false"
+    <aside id="taskDrawer" data-surface="drawer.panel" data-row-surface="edit" class="drawer card" role="dialog" aria-modal="false"
            aria-labelledby="drawerTitle" hidden></aside>
     <!-- Today's split view: on desktop the right half is always the
          detail pane. While no task is open this is what sits there; styles/drawer.css

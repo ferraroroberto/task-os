@@ -46,7 +46,7 @@
   .trow-meta .label-more[data-for="desk"] { display: none; }
 }
 /* ---- the drawer's Labels row (js/drawer/props.js) */
-.prop-val.label-vals { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.prop-val.label-vals { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; min-width: 0; padding-block: var(--space-xs); }
 
 /* ---- the picker (labelpick.js) and the filter ticks */
 .label-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--hit-min); padding: 6px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }

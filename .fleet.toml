@@ -384,6 +384,10 @@ rules    = ["untracked-control", "untracked-sheet", "dynamic-id", "usage-log-wir
 builders = [
   "app/webapp/static/js/rows/bulkbar.js:iconButton",
   "app/webapp/static/js/quickadd/dueinput.js:duePicker",
+  "app/webapp/static/js/drawer/rows.js:addInputRow",
+  "app/webapp/static/js/drawer/rows.js:addButtonRow",
+  "app/webapp/static/js/drawer/rows.js:submitRow",
+  "app/webapp/static/js/drawer/folder.js:pickButton",
   "app/webapp/static/js/archive/actions.js:verbButton",
   "app/webapp/static/js/archive/actions.js:actionButton",
   "app/webapp/static/js/drawer/dom.js:formButton",

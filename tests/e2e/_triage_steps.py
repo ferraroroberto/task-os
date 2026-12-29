@@ -483,8 +483,8 @@ def _walk_recurrence_interval(page: Page, base: str, shots: Path) -> None:
     page.goto(f"{base}/#task/{review['id']}")
     drawer = page.locator("#taskDrawer")
     every = drawer.locator("input[data-field='recurrence_interval']")
-    expect(every).to_have_value("")
-    expect(drawer.locator(".field-unit")).to_have_text("weeks")
+    expect(every).to_have_value("1")
+    expect(drawer.locator(".settings-row-unit")).to_have_text("weeks")
 
     def patched(r) -> bool:  # noqa: ANN001 — a Playwright Response
         return r.request.method == "PATCH" and r.url.endswith(f"/api/tasks/{review['id']}")

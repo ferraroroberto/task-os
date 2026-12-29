@@ -73,6 +73,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from playwright.sync_api import Browser, Page, Playwright, expect
 
+from tests.e2e import _row_control_steps as row_steps
 from tests.e2e._drawer_key_steps import (
     walk_drawer_composer_widths,
     walk_drawer_e_opens_folder,
@@ -178,6 +179,7 @@ def test_desktop_triage(seeded_webapp: str, browser: Browser, playwright: Playwr
 
         # ---------------------------------- `e` opens the folder (#766) ----
         walk_drawer_e_opens_folder(page, base)
+        row_steps.walk_row_controls(page, base)
 
         # --------------------- the comment field at every width (#944) ----
         walk_drawer_composer_widths(browser, base)
@@ -355,7 +357,7 @@ def _walk_hash_open_loads_once(page: Page, base: str) -> None:
     # means the PATCH came back and the drawer redrew from the response.
     # Asserting on the input alone would pass on the local edit and let the
     # API read below race the write.
-    expect(drawer.locator(".field-starts .field-label")).to_have_text("Starts")
+    expect(drawer.locator(".field-starts .settings-row-label")).to_have_text("Starts")
     assert _get(base, f"/api/tasks/{lib_id}")["starts"] is None
 
 
@@ -751,7 +753,7 @@ def _drawer_edits_starts(page: Page, base: str, task_id, today) -> None:
     # nothing about the write. A bare "Starts" label is the re-render signal
     # (`dateField` appends " · <caption>" only while a value is set): the PATCH
     # came back and the drawer redrew from it, so the API read below cannot race.
-    expect(drawer.locator(".field-starts .field-label")).to_have_text("Starts")
+    expect(drawer.locator(".field-starts .settings-row-label")).to_have_text("Starts")
     assert _get(base, f"/api/tasks/{task_id}")["starts"] is None
 
 
@@ -952,11 +954,10 @@ def _phone_sleeping_marker(page: Page, base: str, shots: Path, drawer, menu) -> 
     every = drawer.locator("input[data-field='recurrence_interval']")
     expect(every).to_have_value("7")
     expect(every).to_have_attribute("inputmode", "numeric")
-    expect(drawer.locator(".field-unit")).to_have_text("weeks")
-    assert_min_target(every)
     assert_no_overlap(drawer.locator(".prop-row[data-field='recurrence'], "
                                      "input[data-field='recurrence_interval'], "
                                      "select[data-field='recurrence_anchor']"))
+    row_steps.number_row_refuses_out_of_range(page, base, drawer, review['id'])
     every.scroll_into_view_if_needed()
     assert_no_horizontal_overflow(page)
     shot(page, shots / "story-25-recurrence-interval-2-phone.png")

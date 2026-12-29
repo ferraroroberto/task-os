@@ -338,14 +338,12 @@ def _drawer_parent_tools_on_phone(page: Page, base: str, shots: Path, blocker, b
     expect(picker).to_be_hidden()
     expect(drawer.locator(".drawer-crumbs .crumb")).to_have_text(["Order the sensor cable"])
     assert page.request.get(f"{base}/api/tasks/{task['id']}").json()["parent_id"] == blocker["id"]
-    # the name column is as wide as its longest name, and every value starts on
-    # one line, at most --space-md after that name (#1033)
+    # every value ends on one line, whether a chevron, a clear button or
+    # nothing follows it (#1033, #1176)
     column = drawer.locator(".prop-list").evaluate(
-        "list => { const q = s => [...list.querySelectorAll(s)].map(e => { const r = document.createRange();"
-        " r.selectNodeContents(e); return [e.getBoundingClientRect().left, r.getBoundingClientRect().right]; });"
-        " const lefts = q('.prop-val, .prop-input').map(b => Math.round(b[0]));"
-        " return {lefts: [...new Set(lefts)], gap: Math.min(...lefts) - Math.max(...q('.prop-key').map(b => b[1]))}; }")
-    assert len(column["lefts"]) == 1 and 0 < column["gap"] <= 17, column
+        "list => [...new Set([...list.querySelectorAll('.prop-val, .row-control-input, .settings-row-number, .prop-links .chip')]"
+        ".map(e => Math.round(e.getBoundingClientRect().right)))]")
+    assert len(column) == 1, column
     # No parent, from the Parent row: two taps, no confirmation
     drawer.locator(".prop-row[data-field='parent']").tap()
     picker.locator(".parent-none").tap()

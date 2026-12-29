@@ -5,9 +5,10 @@
 
 import { collapsibleCard } from '../ui/collapsible.js';
 import { isDeferred, relDue } from '../shared/format.js';
-import { dateField, textField } from './fields.js';
+import { dateRow, textRow } from './fields.js';
 import { renderIssuePanel } from './issue.js';
 import { blockedBySection, childrenSection } from './relations.js';
+import { rowGroup } from './rows.js';
 
 // More fields stays as the owner left it for the page's life, across every
 // task and every re-render a write causes; a reload closes it again.
@@ -25,13 +26,12 @@ function moreHint(t) {
   return parts.join(' · ');
 }
 
-/** The single-field editors at the top of More fields. */
+/** The single-field rows at the top of More fields. */
 function moreFields(ctx, t) {
-  const fields = document.createElement('div');
-  fields.className = 'drawer-fields';
-  fields.appendChild(dateField(ctx, t, 'starts', 'Starts',
-    isDeferred(t) ? relDue(t.starts).text : 'passed'));
-  fields.appendChild(textField(ctx, 'Code', 'code', t.code, 'optional'));
+  const fields = rowGroup('div', 'drawer-fields');
+  fields.append(
+    dateRow(ctx, t, 'starts', 'Starts', isDeferred(t) ? relDue(t.starts).text : 'passed'),
+    textRow(ctx, 'tag', 'Code', 'code', t.code, 'optional'));
   return fields;
 }
 

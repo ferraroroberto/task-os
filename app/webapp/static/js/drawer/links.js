@@ -8,7 +8,8 @@ import { icon } from '../../_vendored/shell/icons/icons.js';
 import { aiChip, chipFor, showFolderPick } from '../shared/format.js';
 import { foldNote } from '../quickadd/folderpick.js';
 import { toast } from '../ui/toast.js';
-import { formButton, section } from './dom.js';
+import { section } from './dom.js';
+import { inputRow, rowGroup, submitRow } from './rows.js';
 
 /** The folder ref as its opener chip. An unresolvable ref keeps its warning
  *  ON the chip: a placeholder this server does not know is a config fault,
@@ -68,19 +69,13 @@ function markMoved(chip) {
   chip.insertAdjacentHTML('beforeend', icon('triangle-alert') + '<span class="chip-moved-note">moved, pick</span>');
 }
 
-/** The two fields a link has, for the add form and a row's editor alike. */
+/** The two rows a link has, for the add form and a row's editor alike. */
 function linkInputs() {
-  const url = document.createElement('input');
-  url.type = 'text';
-  url.className = 'input-native link-url-input';
-  url.placeholder = 'https://…  or  {onedrive}/folder';
-  url.setAttribute('aria-label', 'Link URL or folder');
-  const label = document.createElement('input');
-  label.type = 'text';
-  label.className = 'input-native link-label-input';
-  label.placeholder = 'label (optional)';
-  label.setAttribute('aria-label', 'Link label');
-  return { url: url, label: label };
+  const url = inputRow({ glyph: 'link', label: 'Link', name: 'Link URL or folder', placeholder: 'https://… or {onedrive}/folder' });
+  url.input.classList.add('link-url-input');
+  const label = inputRow({ glyph: 'tag', label: 'Label', name: 'Link label', placeholder: 'optional' });
+  label.input.classList.add('link-label-input');
+  return { url: url.input, label: label.input, rows: [url.row, label.row] };
 }
 
 /** The inline editor of one link row, URL and label pre-filled. Enter, or
@@ -88,10 +83,10 @@ function linkInputs() {
 function linkEditor(ctx, t, l) {
   const box = document.createElement('div');
   box.className = 'link-edit';
-  const { url, label } = linkInputs();
+  const { url, label, rows } = linkInputs();
   url.value = l.url;
   label.value = l.label || '';
-  box.append(url, label);
+  box.append(...rows);
   let done = false;   // the re-render drops the focused field, which fires focusout again
   const finish = async function (save) {
     if (done) return;
@@ -130,14 +125,13 @@ function linkEditor(ctx, t, l) {
  *  edited — its editor alone. */
 function linkRow(ctx, t, l) {
   const row = document.createElement('div');
-  row.className = 'link-row';
+  row.className = 'settings-row link-row';
   if (ctx.editingLinkId === l.id) {
+    row.classList.add('is-editing');
     row.appendChild(linkEditor(ctx, t, l));
     return row;
   }
   row.appendChild(linkChip(l, ctx, (t.link_checks || {})[l.url]));
-  const actions = document.createElement('div');
-  actions.className = 'link-actions';
   const edit = document.createElement('button');
   edit.dataset.track = 'drawer.link-edit';
   edit.type = 'button';
@@ -145,7 +139,6 @@ function linkRow(ctx, t, l) {
   edit.setAttribute('aria-label', 'Edit link ' + (l.label || l.url));
   edit.innerHTML = icon('pencil');
   edit.addEventListener('click', function () { ctx.editingLinkId = l.id; ctx.render(); });
-  actions.appendChild(edit);
   const rm = document.createElement('button');
   rm.dataset.track = 'drawer.link-remove';
   rm.type = 'button';
@@ -159,16 +152,14 @@ function linkRow(ctx, t, l) {
       ctx.opts.onChanged();
     } catch (err) { toast(err.message, 'error'); }
   });
-  actions.appendChild(rm);
-  row.appendChild(actions);
+  row.append(edit, rm);
   return row;
 }
 
 function linkAddForm(ctx, t) {
-  const linkForm = document.createElement('form');
-  linkForm.className = 'link-form';
-  const { url, label } = linkInputs();
-  linkForm.append(url, label, formButton(linkForm, 'button-surface', 'Add link', { track: 'drawer.link-add' }));
+  const linkForm = rowGroup('form', 'link-form');
+  const { url, label, rows } = linkInputs();
+  linkForm.append(...rows, submitRow(linkForm, { glyph: 'plus', label: 'Add link', track: 'drawer.link-add' }));
   linkForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     const u = url.value.trim();
@@ -185,19 +176,14 @@ function linkAddForm(ctx, t) {
 }
 
 /** The link editor the Links row's + unfolds: each link with its edit
- *  and remove, then the add form. The row's pills only open them. */
+ *  and remove, then the add form. The row's links only open them. */
 export function linksSection(ctx, t) {
   const links = section('links', 'Edit links', 'link');
-  const linkList = document.createElement('div');
-  linkList.className = 'drawer-links';
-  (t.links || []).forEach(function (l) { linkList.appendChild(linkRow(ctx, t, l)); });
-  if (!(t.links || []).length) {
-    const none = document.createElement('p');
-    none.className = 'muted drawer-none';
-    none.textContent = 'No links.';
-    linkList.appendChild(none);
+  if ((t.links || []).length) {
+    const linkList = rowGroup('div', 'drawer-link-list');
+    t.links.forEach(function (l) { linkList.appendChild(linkRow(ctx, t, l)); });
+    links.appendChild(linkList);
   }
-  links.appendChild(linkList);
   links.appendChild(linkAddForm(ctx, t));
   return links;
 }
