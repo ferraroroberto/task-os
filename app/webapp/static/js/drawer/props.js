@@ -129,7 +129,7 @@ function linksRow(ctx, t) {
     chip.setAttribute('aria-keyshortcuts', 'E');
     const group = document.createElement('span');
     group.className = 'drawer-folder-group';     // the hint never wraps away from its chip
-    group.append(chip, keyHint('E'));
+    group.append(keyHint('E'), chip);   // the link, not its hint, ends on the value line
     pills.appendChild(group);
   }
   let issueHref = null;

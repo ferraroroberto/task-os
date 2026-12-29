@@ -200,13 +200,12 @@
 /* Repeat's every-N and fixed day: rows of their own, set in under Repeat. */
 .prop-sub { padding-left: calc(var(--settings-pad, 16px) + var(--icon-title) + 12px); }
 .settings-row + .prop-sub::before { left: calc(var(--settings-pad, 16px) + var(--icon-title) + 12px); }
-/* Links: one per line. The stack ends where the values end and its links share
-   one left edge. Each paints 32px and its band adds 6px above and below, so
+/* Links: one per line, each ending where every other row's value ends. Each paints 32px and its band adds 6px above and below, so
    neighbouring 44px targets touch and never overlap. */
-.prop-links > .drawer-pill-row { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; margin-left: auto; }
+.prop-links > .drawer-pill-row { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; margin-left: auto; }
 .prop-links .folder-chips .chip { min-height: 32px; margin: 6px 0; }
 .prop-links .folder-chips .chip::before { inset: -6px -4px; }
-/* The folder link and its key: one line, the link giving way (truncating). */
+/* The folder link and its key before it: one line, the link giving way (truncating). */
 .drawer-folder-group { display: flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .prop-links .folder-chips .drawer-folder-group > .chip { min-width: 0; }
 .drawer-folder-group > .key-hint { flex: none; }

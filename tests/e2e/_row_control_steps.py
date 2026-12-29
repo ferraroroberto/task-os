@@ -79,6 +79,9 @@ def walk_row_controls(page: Page, base: str) -> None:
     notes.press("Escape")
 
     row_link = drawer.locator(".prop-links a.chip").first
+    ends = drawer.locator(".prop-list").evaluate(
+        "l => [...l.querySelectorAll('.prop-links .chip, .prop-val, .row-control-input')].map(e => Math.round(e.getBoundingClientRect().right))")
+    assert len(set(ends)) == 1, ends                # links end where every other value does
     assert row_link.evaluate(_LINK) == drawer.locator("a.comment-link").first.evaluate(_LINK)
     assert row_link.evaluate(_LINK)[2:] == ["rgba(0, 0, 0, 0)", "0px", "0px", "none"]
 

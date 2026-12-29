@@ -39,24 +39,25 @@ _MEASURE_LONG_FOLDER = """() => {
   const label = chip.querySelector('.chip-label');
   label.textContent = 'a-folder-name-long-enough-to-truncate-in-a-narrow-window';
   const c = chip.getBoundingClientRect();
-  const h = chip.nextElementSibling.getBoundingClientRect();
+  const h = chip.previousElementSibling.getBoundingClientRect();
   return {
     truncated: label.scrollWidth > label.clientWidth, hintWidth: h.width,
-    gap: h.left - c.right, centreOff: (h.top + h.height / 2) - (c.top + c.height / 2),
-    lefts: Array.from(row.querySelectorAll('.drawer-pill-row .chip'), (e) => Math.round(e.getBoundingClientRect().left)),
+    gap: c.left - h.right, centreOff: (h.top + h.height / 2) - (c.top + c.height / 2),
+    rights: Array.from(document.querySelectorAll('#taskDrawer .prop-links .chip, #taskDrawer .prop-list .prop-val'),
+      (e) => Math.round(e.getBoundingClientRect().right)),
   };
 }"""
 
 
 def _assert_folder_key_beside_chip(page: Page) -> None:
     """A folder name long enough to truncate, in a narrow window: the `E` hint
-    stays on the pill's line, right of it, and the pills share one left edge."""
+    stays on the link's line, left of it, and every link ends on the value line."""
     size = page.viewport_size
     page.set_viewport_size({"width": 390, "height": _PHONE_H})
     m = page.evaluate(_MEASURE_LONG_FOLDER)
     assert m["truncated"] and m["hintWidth"] > 0, m
     assert m["gap"] >= 0 and abs(m["centreOff"]) <= 2, m
-    assert len(set(m["lefts"])) == 1, m
+    assert len(set(m["rights"])) == 1, m
     page.set_viewport_size(size)
 
 

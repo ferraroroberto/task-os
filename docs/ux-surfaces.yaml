@@ -935,7 +935,7 @@ surfaces:
         URL sits in a comment is left out here, since the thread shows it; nothing stored changes, and
         the link editor below still lists them all), each opening on one click; an
         AI-conversation URL wears the bot glyph; a folder chip is a `taskos://` link opened by the
-        per-PC opener (the phone shows the path to copy). They stack one per line from one left edge, each a 44px target; with a mouse or trackpad the folder link carries its `E` key hint on its right, and a long folder name truncates. **+** (or `l`) unfolds the **Folder**
+        per-PC opener (the phone shows the path to copy). They stack one per line, each ending where the other rows' values end and each a 44px target; with a mouse or trackpad the folder link carries its `E` key hint on its left, and a long folder name truncates. **+** (or `l`) unfolds the **Folder**
         editor (a typed path with **Find in folder index** beside it, on the PC itself **From Explorer window** too, then **Set folder**)
         and the link editor (edit, remove, **Add link**) under the group. The pencil swaps a link's
         row for its URL and label, both pre-filled: Enter or leaving the two fields saves, Escape

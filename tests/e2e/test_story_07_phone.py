@@ -341,7 +341,7 @@ def _drawer_parent_tools_on_phone(page: Page, base: str, shots: Path, blocker, b
     # every value ends on one line, whether a chevron, a clear button or
     # nothing follows it (#1033, #1176)
     column = drawer.locator(".prop-list").evaluate(
-        "list => [...new Set([...list.querySelectorAll('.prop-val, .row-control-input, .settings-row-number')]"
+        "list => [...new Set([...list.querySelectorAll('.prop-val, .row-control-input, .settings-row-number, .prop-links .chip')]"
         ".map(e => Math.round(e.getBoundingClientRect().right)))]")
     assert len(column) == 1, column
     # No parent, from the Parent row: two taps, no confirmation
