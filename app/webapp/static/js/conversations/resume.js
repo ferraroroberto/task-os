@@ -113,7 +113,7 @@ export function menuOnCoarse(url) {
 
 /**
  * The conversation's three actions as vendored row-menu items, the default
- * first and marked `data-default` (drawn bold): Open conversation, Resume in
+ * first and marked `data-default`: Open conversation, Resume in
  * the launcher, Resume in CLI on this PC. A link that is not a Claude Code
  * session has only the first; a phone has no CLI. Each is re-read on every
  * open, so a changed setting reorders the next menu.
