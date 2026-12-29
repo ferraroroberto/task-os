@@ -24,7 +24,7 @@ One line each; the full reference for a feature is the page it links to.
 | [Inbox](docs/tasks/inbox.md) | New arrivals land in Inbox by themselves (flagged emails, marked messages); one-press AI triage through the local LLM hub |
 | [Archive the Inbox](docs/tasks/inbox-archive.md) | Settings → Email archiving files the whole Outlook Inbox through folder-explorer's archive verbs and reports each row for review |
 | [Voice quick-add](docs/integrations/voice.md) | Dictate a task from the add dialog; transcription goes browser → task-os → local LLM hub, nothing leaves the house |
-| [Voice capabilities](docs/integrations/voice-capabilities.md) | The `tasks` domain of the fleet voice connector: list, read, add, reschedule, edit, close, cancel, comment and link by voice, with no delete |
+| [Voice capabilities](docs/integrations/voice-capabilities.md) | The `tasks` domain of the fleet voice connector: list, read, add, reschedule, edit, assign, close, cancel, comment and link by voice, with no delete |
 | [Time tracking](docs/tasks/time-tracking.md) | The Time tab: a per-person timer and a household comparison of who spends time on what |
 | [Issues as tasks](docs/tasks/issues-as-tasks.md) | GitHub/GitLab issues assigned to you sync in as coding tasks; the sync is read-mostly |
 | [Folders](docs/tasks/folders.md) | Folder links stored as portable refs and opened on any PC by the `taskos://` opener, healed through folder-explorer when the folder moves; screenshots pasted into a comment are filed in the task's folder |

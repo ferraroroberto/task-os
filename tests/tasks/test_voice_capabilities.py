@@ -8,6 +8,7 @@ import re
 import sqlite3
 import tomllib
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,7 @@ from fastapi.testclient import TestClient
 from app.webapp.routers.inbound.capabilities import ACTOR, CAPABILITIES, DOMAIN
 from src import tasks_repo as repo
 from src.core import db as dbmod
+from src.settings.config import Person
 from tests.fixtures.seed import seed
 from tests.tasks._support import ANCHOR, _at
 
@@ -205,3 +207,29 @@ def test_comment_and_link_are_attached(voice) -> None:
     _post(client, "link", {"task": ids["inbox2"], "url": "https://example.com/bakery", "label": "Menu"})
     links = repo.get_task(conn, ids["inbox2"])["links"]
     assert links[-1]["url"] == "https://example.com/bakery" and links[-1]["kind"] == "web"
+
+
+def test_assign_takes_me_a_name_or_an_id_and_never_guesses(voice) -> None:
+    client, conn, ids = voice
+    people = (Person("p1", "First Member"), Person("p2", "Second Member"), Person("p3", "p1"))
+    config = client.app.state.config
+    client.app.state.config = replace(config, people=people, you="p2")
+    repo.set_members([p.id for p in people], you="p2")
+    task_id = ids["library"]
+    contact = repo.get_task(conn, task_id)["person_id"]
+    for said, owner in (("me", "p2"), ("  first   MEMBER ", "p1"), ("P2", "p2")):
+        body = _post(client, "assign", {"task": "library books", "owner": said})
+        task = repo.get_task(conn, task_id)
+        assert (task["owner"], task["person_id"]) == (owner, contact), said
+        assert body["summary"].startswith("Assigned") and body["summary"].endswith(f"to {dict((p.id, p.name) for p in people)[owner]}.")
+    assert any(a["actor"] == ACTOR and a["field"] == "owner" and a["new_value"] == "p1" for a in task["activity"])
+
+    before = repo.get_task(conn, task_id)
+    body = _post(client, "assign", {"task": task_id, "owner": "second member"})
+    assert "already assigned to Second Member" in body["summary"]
+    # one member's id is another's name ("p1"), and a stranger: both list the members
+    for said, status in (("p1", 409), ("nobody", 404)):
+        resp = client.post("/api/voice/tasks/assign", json={"task": task_id, "owner": said})
+        assert resp.status_code == status and "First Member, Second Member" in resp.json()["detail"], said
+    after = repo.get_task(conn, task_id)
+    assert (after["owner"], after["updated_at"], after["activity"]) == ("p2", before["updated_at"], before["activity"])

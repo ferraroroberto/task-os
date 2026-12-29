@@ -14,6 +14,7 @@ The `.fleet.toml` `[capabilities]` table (`domain = "tasks"`, a one-line `summar
 | `add` | write | A new task: `title`, and optionally `due`, `priority`, `parent`, `description` |
 | `set_dates` | write | Move or clear the `due` and `starts` dates |
 | `edit` | write | A new `title`, `priority` or open `status` (`inbox` · `todo` · `standby`) |
+| `assign` | write | Change who owns a task: `owner` is `me` (the caller's member), a member's name or a member id, in any case. An unknown or ambiguous one lists the members and writes nothing; the current owner is a no-op that says so. The owner is a member, never the person the task is about |
 | `done` | write | Close a task; a repeating one moves on to its next date instead |
 | `cancel` | write | The spoken "remove": the task is cancelled, never deleted, and can be reopened |
 | `comment` | write | Add a comment |
