@@ -47,6 +47,7 @@ def save_text(path: Path | str, text: str, *, newline: str | None = None) -> Pat
     """Write ``text`` to ``path`` as UTF-8."""
     target = checked(path)
     # runtime-write-exempt: checked() above refuses any path under a code folder
+    # security-exempt: the app's own configured folder; the guard above refuses a code folder
     target.write_text(text, encoding="utf-8", newline=newline)
     return target
 
