@@ -63,8 +63,9 @@ def walk_row_controls(page: Page, base: str) -> None:
     code = drawer.locator(".field-code")
     assert not code.evaluate(_FILL)["filled"]
     drawer.locator("input[data-field='starts']").focus()
-    page.keyboard.press("Tab")                      # the row's calendar button
     page.keyboard.press("Tab")
+    if page.evaluate("document.activeElement.tagName") == "BUTTON":
+        page.keyboard.press("Tab")                  # Chromium stops at the row's calendar button, WebKit skips buttons
     expect(drawer.locator("input[data-field='code']")).to_be_focused()
     assert code.evaluate(_FILL) == {"filled": True, "ring": False}
 
