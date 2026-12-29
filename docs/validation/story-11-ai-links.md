@@ -9,7 +9,7 @@ Not a numbered build step — a feature issue validated story-style. The automat
 | # | Step | Expected | Shot |
 | --- | --- | --- | --- |
 | 1 | Seeded Planner, `status:todo` — the garden-bot task carries an `ai` link | The row's meta line shows the **bot glyph**, and its ⋯ menu offers **Open AI conversation** and **Resume in CLI** | [1-desktop](../screenshots/story-11-ai-links-1-desktop.png) |
-| 2 | Click the chip (fine pointer) | No navigation, no drawer — the conversation menu (#1106): **Resume in CLI on this PC** first and bold (a fresh install's Settings → Conversations choice), then **Open conversation** and **Resume in App Launcher** | [2-desktop](../screenshots/story-11-ai-links-2-desktop.png) |
+| 2 | Click the chip (fine pointer) | No navigation, no drawer — the conversation menu (#1106): **Resume in CLI on this PC** first (a fresh install's Settings → Conversations choice), then **Open conversation** and **Resume in App Launcher** | [2-desktop](../screenshots/story-11-ai-links-2-desktop.png) |
 | 3 | Click *Resume in CLI* | The `taskos://resume?session=…` URL is handed to the OS (intercepted in the test; live hand-off proven below); the menu closes | — |
 | 3a | Settings → Conversations: pick App Launcher, type a port where nothing answers, Save | *Save to check App Launcher and use it.*, then *nothing answers as a launcher on port N of this PC* in the danger tone; the saved choice is still the CLI | [5-desktop](../screenshots/story-11-ai-links-5-desktop.png) |
 | 3b | Save the address of a stand-in launcher | *App Launcher answers.*; the row reads App Launcher; the chip's menu now leads with **Resume in App Launcher**, which opens `<address>/#resume/<conversation id>` in the window named `task-os-launcher` | — |
@@ -63,3 +63,8 @@ Walked on this PC with this branch's build serving a **copy** of the live databa
 The id lookup on the real transcript store (about 28k transcripts) answered in 0.57 s cold and at once from the cache.
 
 Result: **verified** (e2e + unit + real walk against the live launcher). App Launcher Lite: the option and its port are in place, but its own `#resume/` link is still open upstream, so it is **not verified**. Date: 2026-12-20.
+
+## One weight in the menus (2026-12-29, #1177)
+
+The default choice keeps its place at the top and is no longer drawn bold. `tests/e2e/test_story_09_folders.py` reads the computed weight of every label in the row's ⋯ menu and in the conversation menu, light and dark (desktop): one weight each. Before the fix the row menu failed it with two weights. The phone row menu at 390×844 was walked once by hand with the same check and passed.
+

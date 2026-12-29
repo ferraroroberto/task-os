@@ -338,6 +338,7 @@ export async function copyText(text, btn) {
     if (btn) {
       const prev = btn.innerHTML;
       btn.innerHTML = icon('check') + ' Copied';
+      // security-exempt: restores this button's own markup, read just before it was replaced
       setTimeout(function () { btn.innerHTML = prev; }, 1200);
     }
   } catch (err) {
@@ -528,7 +529,7 @@ export function openTaskFolder(t, anchor) {
 // split. A tap opens the conversation's menu (js/conversations/resume.js):
 // Open conversation, and for a Claude Code session Resume in App Launcher (or
 // Lite) and Resume in CLI on this PC, the Settings → Conversations choice
-// first and bold. On a phone, where there is no CLI, the tap opens the web
+// first. On a phone, where there is no CLI, the tap opens the web
 // page unless a launcher is the default.
 export const AI_URL_RE = /^https?:\/\/(?:www\.)?(?:claude\.ai\/|chatgpt\.com\/|chat\.openai\.com\/|gemini\.google\.com\/|copilot\.microsoft\.com\/|github\.com\/copilot(?:\/|$))/i;
 

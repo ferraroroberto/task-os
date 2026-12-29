@@ -59,13 +59,13 @@ per-PC opener, kept inside the <15-test budget): the AI-conversation chip —
 bot glyph on the row and its ⋯ menu's Open / Resume, the drawer chip's
 conversation menu (#1106) with "Resume in CLI on this PC" (taskos://resume?session=…),
 "Open conversation" and "Resume in App Launcher" — the Settings → Conversations
-choice first and bold, a wrong launcher port refused there, and the launcher open
+choice first, a wrong launcher port refused there, and the launcher open
 as `<launcher>/#resume/<id>` in one named window — kind inferred when an
 AI URL is pasted, the link row's unshaded icon buttons (#357), and the phone tap
 that opens the conversation directly:
 
     docs/screenshots/story-11-ai-links-1-desktop.png  Board: the bot glyph on the row, its ⋯ menu
-    docs/screenshots/story-11-ai-links-2-desktop.png  the conversation menu: CLI first and bold
+    docs/screenshots/story-11-ai-links-2-desktop.png  the conversation menu: CLI first
     docs/screenshots/story-11-ai-links-5-desktop.png  Settings → Conversations: App Launcher picked, Save to check it
     docs/screenshots/story-11-ai-links-3-desktop.png  drawer: ai link rows + inferred kind
     docs/screenshots/story-11-ai-links-4-phone.png    phone drawer: the tap opens the web page
@@ -449,6 +449,17 @@ def _quick_add_explorer_pick(page: Page, base: str, shots: Path, browser: Browse
     phone.close()
 
 
+def _assert_one_menu_weight(page: Page, menu) -> None:
+    """Every item of an open row menu is drawn at one weight, light and dark."""
+    theme = page.evaluate("document.documentElement.dataset.theme")
+    for mode in ("light", "dark"):
+        page.evaluate("t => { document.documentElement.dataset.theme = t; }", mode)
+        weights = menu.locator(".row-menu-label").evaluate_all(
+            "els => els.map(e => getComputedStyle(e).fontWeight)")
+        assert len(weights) > 1 and len(set(weights)) == 1, (mode, weights)
+    page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
+
+
 def _ai_chip_from_the_board(page: Page, base: str, shots: Path, drawer, pop):
     """Step 8: the AI-conversation chip, from the Board's row menu to the drawer."""
     # 8. (issue #77) the AI-conversation chip — one kind for every provider,
@@ -475,6 +486,7 @@ def _ai_chip_from_the_board(page: Page, base: str, shots: Path, drawer, pop):
     menu = page.locator(".row-menu")
     expect(menu.locator("[data-action='ai']")).to_be_visible()
     expect(menu.locator("[data-action='resume']")).to_be_visible()
+    _assert_one_menu_weight(page, menu)
     shot(page, shots / "story-11-ai-links-1-desktop.png")
     page.keyboard.press("Escape")
     expect(menu).to_have_count(0)
@@ -488,11 +500,11 @@ def _ai_chip_from_the_board(page: Page, base: str, shots: Path, drawer, pop):
     ai_chip.click()                                            # fine pointer → the conversation menu, no navigation
     menu = page.locator(".row-menu.ai-menu")
     expect(menu).to_be_visible()
-    # #1106: the three actions, Settings → Conversations' choice first and bold (CLI on a fresh install)
+    # #1106: the three actions, Settings → Conversations' choice first (CLI on a fresh install)
     expect(menu.locator(".row-menu-item")).to_have_text(
         ["Resume in CLI on this PC", "Open conversation", "Resume in App Launcher"])
     expect(menu.locator(".row-menu-item").first).to_have_attribute("data-default", "true")
-    assert menu.locator(".row-menu-item").first.locator(".row-menu-label").evaluate("e => getComputedStyle(e).fontWeight") == "700"
+    _assert_one_menu_weight(page, menu)
     shot(page, shots / "story-11-ai-links-2-desktop.png")
     surface(page, "conversation.menu")
     menu.locator("[data-action='resume']").click()             # handed to the opener (intercepted here)
