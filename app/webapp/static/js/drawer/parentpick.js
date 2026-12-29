@@ -1,5 +1,5 @@
-/* task-os — the parent picker: where the drawer's breadcrumb and Parent row
- * land a task.
+/* task-os — the task picker: where the drawer's breadcrumb and Parent row
+ * land a task, and what its Add blocker row picks from.
  *
  * `openParentPicker(t, targets, onPick)` builds one modal sheet per ask into
  * the `<dialog id="parentDialog">` shell in index.html — the same vendored
@@ -133,10 +133,34 @@ function recentGroup(targets, currentId, choose) {
  *        cancel; null is "No parent (top level)"
  */
 export function openParentPicker(t, targets, onPick) {
+  const currentId = t.parent_id == null ? null : t.parent_id;
+  openTaskPicker(t, targets, {
+    title: 'Parent', filterName: 'Filter tasks to file ' + t.title + ' under',
+    none: 'There is no other open task to file this under', currentId: currentId,
+    recent: function (choose) { return recentGroup(targets, currentId, choose); },
+    onPick: function (id) {
+      if (id != null) rememberParent(id);
+      onPick(id);
+    },
+  });
+}
+
+/** The same sheet over the open tasks that may block `t`; it has no top level
+ *  to offer and no recent parents. */
+export function openBlockerPicker(t, targets, onPick) {
+  openTaskPicker(t, targets, {
+    title: 'Add blocker', filterName: 'Filter tasks that block ' + t.title,
+    none: 'There is no other open task to pick', currentId: null,
+    recent: function (choose) { return recentGroup([], null, choose); },
+    onPick: onPick,
+  });
+}
+
+function openTaskPicker(t, targets, o) {
   const dialog = document.getElementById('parentDialog');
   if (!dialog) return;
   const shell = modalCard({
-    cardClass: 'parent-card', title: 'Parent', titleId: 'parentDialogTitle',
+    cardClass: 'parent-card', title: o.title, titleId: 'parentDialogTitle',
     closeLabel: 'Cancel', onClose: function () { dialog.close(); },
   });
   const card = shell.card;
@@ -149,7 +173,7 @@ export function openParentPicker(t, targets, onPick) {
   filter.type = 'search';
   filter.className = 'parent-filter';
   filter.placeholder = 'Filter ' + targets.length + ' open ' + (targets.length === 1 ? 'task' : 'tasks');
-  filter.setAttribute('aria-label', 'Filter tasks to file ' + t.title + ' under');
+  filter.setAttribute('aria-label', o.filterName);
   filter.autocomplete = 'off';
 
   const list = document.createElement('div');
@@ -161,9 +185,9 @@ export function openParentPicker(t, targets, onPick) {
 
   let picked;   // undefined = nothing picked; null is a pick (the top level)
   const choose = function (id) { picked = id; dialog.close(); };
-  const currentId = t.parent_id == null ? null : t.parent_id;
+  const currentId = o.currentId;
 
-  const recent = recentGroup(targets, currentId, choose);
+  const recent = o.recent(choose);
   const recentList = recent.querySelector('.parent-recent-list');
   const allLabel = document.createElement('div');
   allLabel.className = 'parent-group-label';
@@ -172,7 +196,7 @@ export function openParentPicker(t, targets, onPick) {
   const rows = targets.map(function (p) {
     const b = optionButton(p, currentId, choose);
     list.appendChild(b);
-    return { el: b, hay: (p.title + ' ' + p.path).toLowerCase() };
+    return { el: b, hay: (p.title + ' ' + (p.path || '')).toLowerCase() };
   });
 
   function refilter() {
@@ -187,7 +211,7 @@ export function openParentPicker(t, targets, onPick) {
       if (hit) shown += 1;
     });
     empty.hidden = shown !== 0;
-    empty.textContent = targets.length ? 'No open task matches' : 'There is no other open task to file this under';
+    empty.textContent = targets.length ? 'No open task matches' : o.none;
   }
   filter.addEventListener('input', refilter);
   filter.addEventListener('keydown', function (ev) {
@@ -202,8 +226,7 @@ export function openParentPicker(t, targets, onPick) {
 
   onceClosed(dialog, function () {
     if (picked === undefined || picked === currentId) return;
-    if (picked != null) rememberParent(picked);
-    onPick(picked);
+    o.onPick(picked);
   });
   dialog.replaceChildren(card);
   dialog.showModal();

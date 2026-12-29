@@ -7,7 +7,8 @@ import { api } from '../shared/api.js';
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { fmtTs, issueChip, providerIcon, toneChip } from '../shared/format.js';
 import { toast } from '../ui/toast.js';
-import { formButton, section } from './dom.js';
+import { section } from './dom.js';
+import { inputRow, rowGroup, submitRow } from './rows.js';
 
 /** The "Sync now" tool in the section title; off while no provider is configured. */
 function syncTools(ctx, st, configured) {
@@ -88,13 +89,10 @@ function linkedIssue(ctx, t, ib) {
 
 /** Create an issue from this task. */
 function createIssueForm(ctx, t, st, configured) {
-  const createForm = document.createElement('form');
-  createForm.className = 'issue-form issue-create';
-  const repoInput = document.createElement('input');
-  repoInput.type = 'text';
-  repoInput.className = 'input-native';
-  repoInput.placeholder = 'owner/repo';
-  repoInput.setAttribute('aria-label', 'Repository for the new issue');
+  const createForm = rowGroup('form', 'issue-create');
+  const { row, input: repoInput } = inputRow({
+    glyph: 'git-branch', label: 'Repository', name: 'Repository for the new issue', placeholder: 'owner/repo',
+  });
   repoInput.setAttribute('list', 'issueRepos');
   const repos = (st && st.repos) || [];
   let dl = document.getElementById('issueRepos');
@@ -102,10 +100,10 @@ function createIssueForm(ctx, t, st, configured) {
   dl.replaceChildren();
   repos.forEach(function (r) { const o = document.createElement('option'); o.value = r; dl.appendChild(o); });
   if (repos.length === 1) repoInput.value = repos[0];
-  const createBtn = formButton(createForm, 'button-surface', icon('plus') + ' Create issue', { track: 'drawer.issue-create' });
+  const createBtn = submitRow(createForm, { glyph: 'plus', label: 'Create issue', track: 'drawer.issue-create' });
   createBtn.disabled = !configured;
   createBtn.title = configured ? "Open an issue with this task's title and description, then link it" : 'Issue provider not configured';
-  createForm.append(repoInput, createBtn);
+  createForm.append(row, createBtn);
   createForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     const r = repoInput.value.trim();
@@ -127,14 +125,11 @@ function createIssueForm(ctx, t, st, configured) {
 
 /** Link an existing issue by `owner/repo#N` or its URL. */
 function linkIssueForm(ctx, t, st, configured) {
-  const linkForm = document.createElement('form');
-  linkForm.className = 'issue-form issue-link';
-  const refInput = document.createElement('input');
-  refInput.type = 'text';
-  refInput.className = 'input-native';
-  refInput.placeholder = 'link existing: owner/repo#12 or its URL';
-  refInput.setAttribute('aria-label', 'Existing issue reference');
-  linkForm.append(refInput, formButton(linkForm, 'button-surface', icon('link') + ' Link', { track: 'drawer.issue-link' }));
+  const linkForm = rowGroup('form', 'issue-link');
+  const { row, input: refInput } = inputRow({
+    glyph: 'link', label: 'Existing issue', name: 'Existing issue reference', placeholder: 'owner/repo#12 or its URL',
+  });
+  linkForm.append(row, submitRow(linkForm, { glyph: 'plus', label: 'Link issue', track: 'drawer.issue-link' }));
   linkForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     const v = refInput.value.trim();

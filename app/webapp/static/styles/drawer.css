@@ -190,71 +190,26 @@
 .drawer-due .due-date.is-visible { width: 100%; height: var(--control-h); margin-top: var(--space-sm); }
 
 /* ------------------------------------------------- the property list
-   One inset group (the card-2 lift, as the fleet's inset lists): a 44px row
-   per property, its glyph and name, the value, then the chevron of a row that
-   opens a choice. The list is one grid and each row its subgrid, so the name
-   column is as wide as the longest name and every value starts on one line.
-   Priority closes it, lower and quieter. */
+   One group of the shared row control (row-control.css): a 44px row per
+   property, its glyph and name, then the muted value and the chevron of a row
+   that opens a choice. The group sits on the drawer's own surface inside a
+   hairline, so the row fill (card-2) shows on it. Priority closes it, quieter. */
 .drawer-props { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
-.prop-list {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  column-gap: var(--space-sm);
-  padding: 0 var(--space-md);
-  border-radius: var(--radius);
-  background: var(--card-2);
-}
-.prop-row {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  width: 100%;
-  min-height: var(--row-sm);
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--line-muted);
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  font-size: var(--font-body);
-  text-align: left;
-}
-.prop-row:first-child { border-top: 0; }
-.prop-row > .icon { color: var(--muted); }
-.prop-row > .icon:last-child { justify-self: end; }
-button.prop-row { cursor: pointer; }
-button.prop-row:hover .prop-val { color: var(--accent-text); }
-.prop-key { display: inline-flex; align-items: center; gap: var(--space-xs); padding-right: var(--space-sm); color: var(--muted); font-size: var(--font-label); font-weight: 600; }
-/* Dark: fg-muted on the card-2 lift falls under AA, so the name steps toward
-   fg, as a hovered row's meta does. */
-[data-theme="dark"] .prop-key { color: color-mix(in srgb, var(--fg) 12%, #7d8590); }
-.prop-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.prop-low { min-height: var(--row-sm); }
-.prop-low .prop-val { font-size: var(--font-body-sm); }
+[data-row-surface="edit"] .prop-low .settings-row-value { font-size: var(--font-body-sm); }
 .prop-none { color: var(--muted); }
-/* Due typed in place: a field like any other, with its boundary at rest
-   (COLOR-03), in a row that keeps a hairline of air around it. */
-.prop-row.field-due { padding: var(--space-xs) 0; }
-.prop-input.input-native { width: 100%; min-width: 0; font-size: var(--font-body); }
-/* With nothing to clear the field runs to the row's end. */
-.prop-input.input-native:last-child { grid-column: 3 / -1; }
-/* Links: one pill per line, so every pill starts on one left edge. */
-.prop-links { padding: var(--space-xs) 0; }
-.prop-links > .prop-val { display: flex; flex-direction: column; align-items: flex-start; white-space: normal; overflow: visible; }
-/* Stacked pills read as one group: the pill paints 34px here, so its 44px
-   target needs only 6px above and below and lines sit 12px apart. The margin
-   equals the ::before reach, so neighbouring targets never overlap. */
-.prop-links .folder-chips .chip { min-height: 34px; margin: 6px 0; }
-.prop-links .folder-chips .chip::before { inset: -6px -2px; }
-/* The folder pill and its key: one line, the pill giving way (truncating). */
-.drawer-folder-group { display: flex; align-items: center; gap: calc(var(--space-xs) / 2); max-width: 100%; }
+/* Repeat's every-N and fixed day: rows of their own, set in under Repeat. */
+.prop-sub { padding-left: calc(var(--settings-pad, 16px) + var(--icon-title) + 12px); }
+.settings-row + .prop-sub::before { left: calc(var(--settings-pad, 16px) + var(--icon-title) + 12px); }
+/* Links: one per line. The stack ends where the values end and its links share
+   one left edge. Each paints 32px and its band adds 6px above and below, so
+   neighbouring 44px targets touch and never overlap. */
+.prop-links > .drawer-pill-row { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; margin-left: auto; }
+.prop-links .folder-chips .chip { min-height: 32px; margin: 6px 0; }
+.prop-links .folder-chips .chip::before { inset: -6px -4px; }
+/* The folder link and its key: one line, the link giving way (truncating). */
+.drawer-folder-group { display: flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .prop-links .folder-chips .drawer-folder-group > .chip { min-width: 0; }
 .drawer-folder-group > .key-hint { flex: none; }
-/* Repeat's every-N and fixed day: a row each, the label in the name column. */
-.prop-sub .field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: var(--space-sm); align-items: center; }
-.prop-sub .field-label { grid-column: 2; }
-.prop-sub .field-control, .prop-sub .field-interval-row { grid-column: 3 / -1; }
 .drawer-links-editor { display: flex; flex-direction: column; }
 /* The keys that act on the open task, under the list — only where a
    keyboard is likely. */
@@ -265,23 +220,10 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .field-label { color: var(--muted); font-size: var(--font-body-sm); font-weight: 600; }
 .field-control { width: 100%; min-width: 0; }
-/* Due: text input + a calendar button that opens the native date picker
-   (the picker input itself is visually hidden; it only supplies the dialog). */
-/* The gap is the calendar icon button's own expansion (half of
-   --icon-btn-gap), so its 44px target reaches the text input and never
-   covers it (design.md "Touch targets"). */
-.field-due-row { position: relative; display: flex; align-items: center; gap: calc(var(--icon-btn-gap) / 2); min-width: 0; }
-.field-due-row .field-control { flex: 1 1 auto; }
 .drawer .button-surface, .drawer .button-ghost { min-height: var(--hit-min); }
-.field-due-row .due-date.is-visible { height: var(--control-h); }
-/* Every: the interval input + its unit ("weeks"), read as one phrase. */
-.field-interval-row { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
-.field-interval-row .field-control { flex: 1 1 auto; }
-.field-unit { color: var(--muted); font-size: var(--font-body-sm); white-space: nowrap; }
 /* Section headings: the app's title font (vendored card-title metrics) with
    the section glyph — never uppercase. */
 .drawer-section { padding: 14px 0 6px; }
-.drawer-section + .drawer-section { border-top: 1px solid var(--line-muted); }
 .drawer-section-title {
   display: flex;
   align-items: center;
@@ -320,44 +262,26 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 }
 /* Notes are read text: the body role, a tap opens the editor in place. */
 .drawer-desc-view { border-radius: var(--radius-sm); cursor: text; }
-.drawer-desc-view:hover { background: color-mix(in srgb, var(--muted) 8%, transparent); }
+.drawer-desc-view:is(:hover, :focus-visible) { background: var(--card-2); outline: none; }
 .drawer-tools { margin-left: auto; font-size: var(--font-body-sm); font-weight: 600; }
 .drawer-tools .button-ghost { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 28px; padding: 2px var(--space-sm); }
 .drawer-none { margin: 0; font-size: var(--font-body-sm); }
-.drawer-desc-edit { width: 100%; height: auto; padding: var(--space-sm) 10px; resize: vertical; font-family: inherit; }
+/* Being edited, the text keeps the row fill: a field with no box. */
+.drawer-desc-edit { display: block; width: 100%; height: auto; padding: var(--space-sm) 10px; border: 0; border-radius: var(--radius-sm); background: var(--card-2); color: var(--fg); font: inherit; font-size: var(--font-body); resize: vertical; }
+.drawer-desc-edit:focus-visible { outline: none; }
+.drawer-desc-edit::placeholder { color: var(--muted); opacity: 1; }
 .markdown { font-size: var(--font-body); line-height: 1.5; }
 .markdown p, .markdown ul, .markdown ol, .markdown pre { margin: 0 0 6px; }
 .markdown h3, .markdown h4, .markdown h5 { margin: var(--space-sm) 0 var(--space-xs); font-size: var(--font-body); }
 .markdown pre { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-sm) 10px; overflow-x: auto; }
 .markdown pre code { background: transparent; padding: 0; }
-.markdown a { color: var(--accent); }
+.markdown a { color: var(--accent-text); }
 .markdown hr { border: 0; border-top: 1px solid var(--line); margin: var(--space-sm) 0; }
-/* A link row's edit and delete are the one icon button (first drawn
-   here because a bordered square dwarfed the link pill). Its ::before
-   carries the 44px hit rect, so the ROW floor is one --row-sm pitch less the
-   10px gap = 34px, and the expanded rects of stacked rows never overlap
-   (design.md "Touch targets"). Written as that subtraction rather than a bare
-   34px: design.md's list-row wants the rows scale "via var(--row-*) or a
-   calc() derivation, never an ad hoc literal", and the pitch is the whole
-   reason for the number. */
-.drawer-links { display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--space-sm); }
-.link-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: calc(var(--row-sm) - 10px); }
-.link-actions { display: flex; align-items: center; gap: var(--icon-btn-gap); flex: none; }
-/* Add-link: ONE line — url · label · Add — on every width. */
-.link-form, .child-add { display: flex; gap: 6px; flex-wrap: nowrap; }
-.link-url-input, .child-add .input-native { flex: 1 1 auto; min-width: 0; }
-.link-label-input { flex: 0 1 30%; min-width: 0; }
-/* A link's editor holds text to be read back: where url and label cannot both
-   fit, each takes its own line rather than cutting the other off. */
-.link-edit { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.link-edit .link-url-input { flex: 3 1 16rem; }
-.link-edit .link-label-input { flex: 1 1 10rem; }
-.link-form .button-surface, .child-add .button-surface { white-space: nowrap; flex: none; }
-/* Blocked by — same row/form shape as Links: a flat list of removable
-   rows, then a Move-to-style picker to add one, down to the same --row-sm-less-
-   the-gap floor. */
-.drawer-blockers { display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--space-sm); }
-.blocker-row { display: flex; align-items: center; gap: var(--space-sm); min-height: calc(var(--row-sm) - 10px); }
+/* The editors' groups: each link, then the add form; a link being edited is its
+   two rows in the place of its one. */
+.drawer-link-list { margin-bottom: var(--space-sm); }
+.link-row > .chip { margin-right: auto; min-width: 0; }
+[data-row-surface="edit"] .link-row.is-editing { display: block; padding: 0; }
 .blocker-title {
   flex: 1 1 auto;
   min-width: 0;
@@ -366,16 +290,13 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
   white-space: nowrap;
   border: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font: inherit;
-  font-size: var(--font-label);
   text-align: left;
   cursor: pointer;
   padding: 0;
+  min-height: var(--hit-min);
 }
-.blocker-form { display: flex; gap: 6px; flex-wrap: nowrap; }
-.blocker-form .select-native { flex: 1 1 auto; min-width: 0; }
-.blocker-form .button-surface { white-space: nowrap; flex: none; }
 .comment-composer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-sm); margin-bottom: var(--space-sm); }
 /* Screenshots waiting to be sent: a row of small thumbnails above the field, each
    with its own remove. Hidden (and so absent from the layout) until one is staged. */
@@ -481,7 +402,6 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
   cursor: pointer;
 }
 .comment.is-open .comment-body { display: block; -webkit-line-clamp: unset; }
-.comment-body .chip { white-space: nowrap; margin: 1px 0; }
 /* A one-link comment: its words are the link, the open-in-new mark follows. */
 .comment-link { color: var(--accent-text); text-decoration: none; }
 .comment-link:hover { text-decoration: underline; }
@@ -511,26 +431,8 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
    count slot, so a closed disclosure never hides that a field holds a value. */
 .drawer-more > .collapse-summary .collapse-main, .drawer-activity > .collapse-summary .collapse-main { align-items: center; overflow: hidden; }
 .drawer-more-hint, .drawer-activity-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--font-body-sm); }
-.drawer-more > .collapse-body > .drawer-fields { border-top: 0; padding-top: var(--space-xs); }
-.children-list { display: flex; flex-direction: column; margin-bottom: var(--space-sm); }
-.child-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  min-height: var(--row-sm);
-  padding: var(--space-xs) 6px;
-  border: 0;
-  border-top: 1px solid var(--line-muted);
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  font-size: var(--font-label);
-  text-align: left;
-  cursor: pointer;
-}
-.child-row:first-child { border-top: 0; }
-.child-row:hover { background: var(--card-2); }
+/* The groups' outer hairline is theirs, so the first block needs only air. */
+.drawer-more > .collapse-body > .drawer-fields { margin-top: var(--space-xs); }
 .child-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .child-due { color: var(--muted); font-size: var(--font-body-sm); }
 /* ------------------------------------------------------- issue panel */
@@ -543,13 +445,9 @@ button.prop-row:hover .prop-val { color: var(--accent-text); }
 .issue-meta { font-size: var(--font-body-sm); }
 .issue-actions { display: flex; gap: 6px; }
 .issue-actions .button-ghost, .issue-sync { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 28px; padding: 2px var(--space-sm); }
-.issue-form { display: flex; gap: 6px; }
-.issue-form .input-native { flex: 1 1 auto; min-width: 0; }
-.issue-form .button-surface { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: var(--space-xs); }
-a.chip.chip-issue-closed { color: var(--muted); background: var(--card-off); border-color: var(--line); }
+a.chip.chip-issue-closed { color: var(--muted); }
 .chip-issue-closed .chip-label { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
 .chip-issue .chip-state { width: var(--icon-inline); height: var(--icon-inline); color: var(--success); }
-.chip-issue-unknown { border-style: dashed; }
 .card-actions { display: flex; gap: 6px; margin-top: var(--space-sm); }
 .card-actions .button-surface { display: inline-flex; align-items: center; gap: var(--space-xs); }
 /* Every Settings button is pressed on its own in a sheet body, never in a
@@ -565,12 +463,12 @@ a.chip.chip-issue-closed { color: var(--muted); background: var(--card-off); bor
 /* ------------------------------------------------- 44px targets on touch */
 @media (pointer: coarse) {
   .quick-add-input, .strip-square, .bulk-status, .filter-select, .filter-q,
-  .drawer .select-native, .drawer .input-native, .drawer .button-surface, .drawer .button-ghost,
+  .drawer .input-native, .drawer .button-surface, .drawer .button-ghost,
   .settings-sheet-body .select-native, .settings-sheet-body .input-native,
   .drawer-tools .button-ghost, .filter-clear, .crumb {
     min-height: var(--row-sm);
   }
-  .filter-select, .drawer .select-native, .drawer .input-native,
+  .filter-select, .drawer .input-native,
   .settings-sheet-body .select-native, .settings-sheet-body .input-native,
   .bulk-status { height: var(--row-sm); }
   /* the drawer's text areas grow with their text; 44px is their floor */
@@ -584,10 +482,8 @@ a.chip.chip-issue-closed { color: var(--muted); background: var(--card-off); bor
   .strip-square::before, .filter-clear::before { inset: 0; }
   /* (the native controls beside them are 44px painted too, with no inset
      band: the touch block under the native-control recipe above) */
-  .drawer-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
-  .drawer-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Folder line 2 stays ONE line at 390px: the picker drops to its
      glyph. aria-label + title still say "Find in folder index". A glyph
      alone is an icon button, so it loses the ghost hairline too. */

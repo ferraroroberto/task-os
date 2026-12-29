@@ -265,34 +265,31 @@ def _drawer_folder_editor(page: Page, base: str, shots: Path, inst, kitchen):
     expect(drawer).to_be_visible()
     open_links_editor(drawer)         # the Folder editor unfolds under the Links row
     expect(drawer.locator(".drawer-folder a.chip-folder")).to_have_attribute("href", "taskos://open?ref=%7Bonedrive%7D%2Fhouse%2Fkitchen")
-    # #74: the section is exactly TWO lines - [chip + delete] then
-    # [ref + Change + Pick]. The resolved path is the chip's own tooltip, not a
-    # third line, and the drawer's "Copy path" is gone (the phone still reaches
+    # the section is three rows (#1176): the link and its delete, the ref with
+    # its two picks, then the save. The resolved path is the link's own tooltip,
+    # not a row (#74), and the drawer's "Copy path" is gone (the phone still reaches
     # the path through the chip's popover, asserted in step 7).
     fchip = drawer.locator(".drawer-folder a.chip-folder")
     assert (fchip.get_attribute("title") or "").startswith(inst.od_fwd + "/house/kitchen")
     expect(drawer.locator(".folder-resolved")).to_have_count(0)
     expect(drawer.locator(".folder-copy")).to_have_count(0)
-    expect(drawer.locator("div.drawer-folder > *:not([hidden])")).to_have_count(2)
+    expect(drawer.locator(".drawer-folder .settings-row")).to_have_count(3)
     trash = drawer.locator(".folder-current .icon-button")
     expect(trash).to_be_visible()
     _centers_align(fchip, trash)                      # delete is ON the chip's line, centred on it
     _centers_align(
         drawer.locator("#drawerFolder"),
-        drawer.locator(".folder-form .button-surface"),
-        drawer.locator("button.folder-pick:not(.folder-explorer-pick)"),
-        drawer.locator("button.folder-explorer-pick"),
+        drawer.locator("button.drawer-folder-find"),
+        drawer.locator("button.drawer-folder-explorer"),
     )
-    # Line 1 starts on the input's left edge and ends on the last button's right
-    # edge (the File Explorer pick, on the PC). The chip is the reference pill every other reference wears (#357,
-    # the AI pill's look, compared in step 8), never a control-height box, and
-    # a long ref still ellipsizes on one line rather than wrapping.
+    # The delete ends on the last pick's right edge. The folder is the link every
+    # other reference is (compared in step 8), and a long ref ellipsizes on one
+    # line rather than wrapping.
     align = drawer.locator("div.drawer-folder").evaluate(
         "el => { const q = s => { const r = el.querySelector(s).getBoundingClientRect();"
         " return [Math.round(r.left), Math.round(r.right), Math.round(r.height)]; };"
         " return { chip: q('a.chip-folder'), trash: q('.folder-current .icon-button'),"
-        "  input: q('#drawerFolder'), pick: q('button.folder-explorer-pick') }; }")
-    assert align["chip"][0] == align["input"][0], align
+        "  input: q('#drawerFolder'), pick: q('button.drawer-folder-explorer') }; }")
     assert align["trash"][1] == align["pick"][1], align
     assert align["chip"][2] < align["input"][2], align
     assert drawer.locator(".folder-current a.chip-folder .chip-label").evaluate(
@@ -318,7 +315,7 @@ def _drawer_folder_editor(page: Page, base: str, shots: Path, inst, kitchen):
 def _unknown_placeholder_and_picker(page: Page, base: str, shots: Path, drawer, field, inst, kitchen) -> None:
     """An unknown placeholder warns on the chip; step 5: the folder-index picker."""
     # #74 removed the resolved-path line, so a placeholder this server does not
-    # know has to warn ON the chip instead - deficit tint (which has to beat
+    # know has to warn ON the chip instead - the danger tone (which has to beat
     # `a.chip`'s accent) plus the reason in the tooltip. Never a silent chip.
     good_color = drawer.locator(".drawer-folder a.chip-folder").evaluate("el => getComputedStyle(el).color")
     field.fill("{nowhere}/lost")
@@ -335,7 +332,7 @@ def _unknown_placeholder_and_picker(page: Page, base: str, shots: Path, drawer, 
     assert "chip-missing" not in (back.get_attribute("class") or "")
 
     # 5. the folder-index picker: search-as-you-type, Enter attaches the first hit
-    pick = drawer.locator("button.folder-pick:not(.folder-explorer-pick)")
+    pick = drawer.locator("button.drawer-folder-find")
     expect(pick).to_have_attribute("aria-label", "Find in folder index")   # #424: Find is the mapped verb
     expect(pick).to_have_attribute("title", "Find in folder index")
     pick.click()
@@ -372,7 +369,7 @@ def _unknown_placeholder_and_picker(page: Page, base: str, shots: Path, drawer, 
 def _explorer_window_pick(page: Page, base: str, shots: Path, drawer, inst, kitchen) -> None:
     """The Folder field's From Explorer window: fills the field in full, saves only on Set folder, says why when it can't."""
     plans = "{onedrive}/house/kitchen/plans"
-    win = drawer.locator("button.folder-explorer-pick")
+    win = drawer.locator("button.drawer-folder-explorer")
     expect(win).to_have_attribute("aria-label", "From Explorer window")
     field = drawer.locator("#drawerFolder")
     # a window in front: its folder fills the field, shown in full, and nothing is saved yet
@@ -397,7 +394,7 @@ def _explorer_window_pick(page: Page, base: str, shots: Path, drawer, inst, kitc
     # back to the folder the later steps expect, through the same pick
     back = str(inst.od / "house" / "kitchen" / "plans")
     inst.fe.explorer = ("ok", back)
-    drawer.locator("button.folder-explorer-pick").click()
+    drawer.locator("button.drawer-folder-explorer").click()
     expect(drawer.locator("#drawerFolder")).to_have_value(back)
     drawer.locator("#drawerFolder").press("Enter")
     expect(drawer.locator(".drawer-folder a.chip-folder")).to_have_attribute("data-ref", plans)
@@ -613,8 +610,8 @@ def _ai_pill_dark_and_phone(page: Page, ctx, browser: Browser, base: str, shots:
     # one reference pill: the folder chip IS the AI pill's look (#357)
     assert pill_style(ai_row.locator("a.chip-ai")) == folder_pill
     # pasting an AI conversation URL infers kind=ai — no manual kind anywhere
-    drawer.locator(".link-form .input-native").first.fill("https://chatgpt.com/c/synthetic-e2e")
-    drawer.locator(".link-form .button-surface").click()
+    drawer.locator(".link-form .link-url-input").fill("https://chatgpt.com/c/synthetic-e2e")
+    drawer.locator(".link-form [data-track='drawer.link-add']").click()
     expect(drawer.locator(".link-row a.chip-ai")).to_have_count(2)
     links = _get(base, f"/api/tasks/{watering['id']}/links")["items"]
     assert next(x for x in links if x["url"].startswith("https://chatgpt.com/"))["kind"] == "ai"
@@ -647,12 +644,9 @@ def _ai_pill_dark_and_phone(page: Page, ctx, browser: Browser, base: str, shots:
     expect(pop).to_have_attribute("data-mode", "copy")
     expect(pop.locator(".folder-pop-path")).to_have_text(inst.od_fwd + "/house/kitchen/plans")
     expect(pop.locator("button.folder-pop-copy")).to_be_visible()
-    # #74: still exactly two lines at 390 - the picker button drops to its
-    # glyph so [ref + Change + Pick] stays on one line without side-scroll.
-    expect(d.locator("div.drawer-folder > *:not([hidden])")).to_have_count(2)
-    for label in d.locator(".folder-pick-label").all():
-        expect(label).to_be_hidden()
-    expect(d.locator("button.folder-explorer-pick")).to_be_visible()        # the glyph stays reachable at 390
+    # the same three rows at 390, without side-scroll
+    expect(d.locator(".drawer-folder .settings-row")).to_have_count(3)
+    expect(d.locator("button.drawer-folder-explorer")).to_be_visible()        # the glyph stays reachable at 390
     assert_no_horizontal_overflow(p)
     assert p.evaluate("document.querySelector('#taskDrawer a.chip-folder').getAttribute('href')").startswith("taskos://open?ref=")
     shot(p, shots / "story-09-folders-7-phone.png")

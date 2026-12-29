@@ -8,7 +8,7 @@ import { section } from './dom.js';
 
 function notesEditor(ctx, t) {
   const ta = document.createElement('textarea');
-  ta.className = 'input-native drawer-desc-edit';
+  ta.className = 'drawer-desc-edit';
   ta.value = t.description || '';
   ta.rows = 6;
   ta.placeholder = 'Markdown: **bold**, - lists, `code`, links…';

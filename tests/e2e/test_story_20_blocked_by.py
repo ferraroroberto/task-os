@@ -179,17 +179,15 @@ def _cycle_guard_in_the_ui(page, base: str, shots: Path, drawer) -> None:
     expect(drawer).to_be_visible()
     open_more_fields(drawer)
     blocked_sec = drawer.locator(".drawer-blocked")
-    expect(blocked_sec.locator(".drawer-none")).to_have_text("Not blocked by anything.")
-    sel_a = blocked_sec.locator(".blocker-form select")
-    # The picker offers open tasks only (#309): a done blocker gates nothing,
-    # so the boot no longer ships the closed tasks to offer.
-    offered = [o.strip() for o in sel_a.locator("option").all_inner_texts()]
+    expect(blocked_sec.locator(".blocker-row")).to_have_count(0)
+    # "+ Add blocker" opens the task picker. It offers open tasks only (#309):
+    # a done blocker gates nothing, so the boot no longer ships the closed ones.
+    picker = page.locator("#parentDialog")
+    blocked_sec.get_by_role("button", name="Add blocker").click()
+    offered = picker.locator(".parent-opt-title").all_inner_texts()
     assert "Cycle B" in offered and "Release v0.2" in offered, offered
-    assert offered[0] == "pick a task…", offered
-    assert not {"Order sensor", "Collect photos", "Buy a birthday gift"} & set(offered), offered
-    sel_a.select_option(label="Cycle B")
-    expect(sel_a).to_have_value(str(b_id))
-    blocked_sec.locator(".blocker-form button").click()
+    assert not {"Cycle A", "Order sensor", "Collect photos", "Buy a birthday gift"} & set(offered), offered
+    picker.locator(f".parent-opt[data-id='{b_id}']").click()
     expect(blocked_sec.locator(".blocker-row .blocker-title")).to_have_text("Cycle B")
     assert _get(base, f"/api/tasks/{a_id}")["blocked"] is True
 
@@ -197,11 +195,11 @@ def _cycle_guard_in_the_ui(page, base: str, shots: Path, drawer) -> None:
     expect(drawer).to_be_visible()
     open_more_fields(drawer)
     blocked_sec = drawer.locator(".drawer-blocked")
-    sel_b = blocked_sec.locator(".blocker-form select")
-    sel_b.select_option(label="Cycle A")
-    expect(sel_b).to_have_value(str(a_id))
+    blocked_sec.get_by_role("button", name="Add blocker").click()
+    option = picker.locator(f".parent-opt[data-id='{a_id}']")
+    expect(option).to_be_visible()
     shot(page, shots / "story-20-blocked-by-5-desktop.png")
-    blocked_sec.locator(".blocker-form button").click()
+    option.click()
     expect(page.locator("#toast.error")).to_contain_text("cycle")
     assert _get(base, f"/api/tasks/{b_id}")["blocked"] is False
     assert _get(base, f"/api/tasks/{b_id}")["blocked_by"] == []
@@ -211,7 +209,7 @@ def _cycle_guard_in_the_ui(page, base: str, shots: Path, drawer) -> None:
     expect(drawer).to_be_visible()
     open_more_fields(drawer)
     drawer.locator(".drawer-blocked .blocker-row .icon-button").click()
-    expect(drawer.locator(".drawer-blocked .drawer-none")).to_have_text("Not blocked by anything.")
+    expect(drawer.locator(".drawer-blocked .blocker-row")).to_have_count(0)
     assert _get(base, f"/api/tasks/{a_id}")["blocked"] is False
 
 

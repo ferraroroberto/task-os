@@ -12,7 +12,7 @@ import re
 from playwright.sync_api import Browser, Page, expect
 
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow, assert_no_overlap
-from tests.e2e._ui import assert_date_sheet, open_more_fields
+from tests.e2e._ui import assert_borderless_rows, assert_date_sheet, open_more_fields
 from tests.e2e.conftest import _get
 
 #: The phone the story's phone leg runs on.
@@ -43,7 +43,7 @@ _MEASURE_LONG_FOLDER = """() => {
   return {
     truncated: label.scrollWidth > label.clientWidth, hintWidth: h.width,
     gap: h.left - c.right, centreOff: (h.top + h.height / 2) - (c.top + c.height / 2),
-    lefts: Array.from(row.querySelectorAll('.prop-val .chip'), (e) => Math.round(e.getBoundingClientRect().left)),
+    lefts: Array.from(row.querySelectorAll('.drawer-pill-row .chip'), (e) => Math.round(e.getBoundingClientRect().left)),
   };
 }"""
 
@@ -177,7 +177,8 @@ def walk_phone_drawer_rows(page: Page, drawer) -> None:
     last = rows.last.bounding_box()
     assert last and last["y"] + last["height"] <= composer.bounding_box()["y"] + 0.5, (last, composer.bounding_box())
     open_more_fields(drawer)
-    assert_min_target(drawer.locator(".field-control"))
+    assert_min_target(drawer.locator(".drawer-more .row-control"))
+    assert_borderless_rows(drawer)
     assert_no_horizontal_overflow(page)
 
 

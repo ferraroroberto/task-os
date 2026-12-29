@@ -192,7 +192,7 @@ def _walk_link_writes(page: Page, drawer) -> None:
     editor = open_links_editor(drawer)
     editor.locator(".link-url-input").fill("https://example.com/permit")
     with page.expect_response(_lists_reread):
-        editor.locator(".link-form .button-surface").click()
+        editor.locator(".link-form [data-track='drawer.link-add']").click()
     drawer.get_by_role("button", name="Edit link https://example.com/permit").click()
     field = drawer.locator(".link-edit .link-label-input")
     field.fill("Permit page")

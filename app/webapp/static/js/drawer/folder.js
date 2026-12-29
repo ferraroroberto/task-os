@@ -4,8 +4,9 @@
 
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { mountFolderPicker, resolveFolderRef, takeExplorerFolder } from '../quickadd/folderpick.js';
-import { formButton, section } from './dom.js';
+import { section } from './dom.js';
 import { folderChip } from './links.js';
+import { inputRow, rowGroup, submitRow } from './rows.js';
 
 /** The ref the task stores (folderpick.js folds an absolute path onto the
  *  placeholders; `undefined` means the fold failed and already said so). */
@@ -16,44 +17,47 @@ async function commitFolder(ctx, value) {
   await ctx.patch({ folder_ref: ref });
 }
 
-/** Line 2's ref form: the input, Change / Set folder, the picker toggle and,
- *  on the PC itself, the pick from the front File Explorer window. */
+function pickButton(o) {
+  const b = document.createElement('button');
+  b.dataset.track = o.track;
+  b.type = 'button';
+  b.className = 'icon-button ' + o.className;
+  b.innerHTML = icon(o.glyph);
+  b.setAttribute('aria-label', o.name);
+  b.title = o.name;
+  return b;
+}
+
+/** The ref form: the typed ref with the folder-index search beside it and, on
+ *  the PC itself, the pick from the front File Explorer window; then the row
+ *  that saves. */
 function folderForm(ctx, t) {
-  const form = document.createElement('form');
-  form.className = 'folder-form';
-  const input = document.createElement('input');
-  input.type = 'text';
+  const form = rowGroup('form', 'folder-form');
+  const { row, input } = inputRow({
+    glyph: 'folder', label: 'Path', name: 'Folder ref', value: t.folder_ref,
+    placeholder: '{onedrive}/folder or a full path',
+  });
   input.id = 'drawerFolder';
-  input.className = 'input-native';
-  input.value = t.folder_ref || '';
-  input.placeholder = '{onedrive}/folder  — or paste an absolute path';
-  input.setAttribute('aria-label', 'Folder ref');
-  const save = formButton(form, 'button-surface', t.folder_ref ? 'Change' : 'Set folder', { track: 'drawer.folder-set' });
-  const pick = document.createElement('button');
-  pick.dataset.track = 'drawer.folder-pick';
-  pick.type = 'button';
-  pick.className = 'button-ghost folder-pick';
-  // label span, not a bare text node: the phone drops it to keep line 2 on
-  // one line (styles/drawer.css) - the accessible name lives on aria-label either way
-  pick.innerHTML = icon('search') + '<span class="folder-pick-label">Find in folder index</span>';
-  pick.setAttribute('aria-label', 'Find in folder index');
-  pick.title = 'Find in folder index';
+  const pick = pickButton({
+    glyph: 'search', name: 'Find in folder index', track: 'drawer.folder-pick', className: 'drawer-folder-find',
+  });
   pick.setAttribute('aria-expanded', String(ctx.pickerOpen));
-  form.append(input, save, pick);
+  row.appendChild(pick);
+  form.appendChild(row);
+  const note = document.createElement('p');
+  note.className = 'muted folder-explorer-note';
+  note.hidden = true;
   if (ctx.opts.onPc && ctx.opts.onPc()) {
-    const win = document.createElement('button');
-    win.dataset.track = 'drawer.folder-explorer';
-    win.type = 'button';
-    win.className = 'button-ghost folder-pick folder-explorer-pick';
-    win.innerHTML = icon('folder') + '<span class="folder-pick-label">From Explorer window</span>';
-    win.setAttribute('aria-label', 'From Explorer window');
+    const win = pickButton({
+      glyph: 'folder', name: 'From Explorer window', track: 'drawer.folder-explorer', className: 'drawer-folder-explorer',
+    });
     win.title = 'Use the folder open in the front File Explorer window';
-    const note = document.createElement('p');
-    note.className = 'muted folder-explorer-note';
-    note.hidden = true;
     win.addEventListener('click', function () { takeExplorerFolder(input, win, note); });
-    form.append(win, note);
+    row.appendChild(win);
   }
+  form.append(submitRow(form, {
+    glyph: 'check', label: t.folder_ref ? 'Change folder' : 'Set folder', track: 'drawer.folder-set',
+  }), note);
   form.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     const v = input.value.trim();
@@ -66,7 +70,7 @@ function folderForm(ctx, t) {
   return { form, pick };
 }
 
-// ---- folder section: two lines — [chip + delete] / [ref + Change + Pick]
+// ---- folder section: the folder in force with its remove, then the ref form.
 // The resolved path is NOT repeated as a third line: it is already the chip's
 // own `title` (format.js), and the phone reaches it through the chip's copy
 // popover.
@@ -74,9 +78,10 @@ export function folderSection(ctx, t) {
   const sec = section('folder', 'Folder', 'folder');
   const body = document.createElement('div');
   body.className = 'drawer-folder';
+  const { form, pick } = folderForm(ctx, t);
   if (t.folder_ref) {
     const cur = document.createElement('div');
-    cur.className = 'folder-current';
+    cur.className = 'settings-row folder-current';
     cur.appendChild(folderChip(t, ctx));
     const remove = document.createElement('button');
     remove.dataset.track = 'drawer.folder-remove';
@@ -86,9 +91,8 @@ export function folderSection(ctx, t) {
     remove.innerHTML = icon('trash-2');
     remove.addEventListener('click', function () { commitFolder(ctx, ''); });
     cur.appendChild(remove);
-    body.appendChild(cur);
+    form.prepend(cur);
   }
-  const { form, pick } = folderForm(ctx, t);
   body.appendChild(form);
   const picker = document.createElement('div');
   picker.className = 'folder-picker';

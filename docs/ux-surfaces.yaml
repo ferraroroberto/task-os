@@ -910,10 +910,10 @@ surfaces:
       - >-
         **Status** as a segmented control (*To do · Standby · Cancelled · Done*; an Inbox task
         raises none). **Done closes the drawer** with an Undo toast; a recurring task's Done rolls
-        it. Then one inset group of 44px rows: **Links** (see below), **Due** typed in place (× clears
+        it. Then one group of borderless 44px rows, the label left and the muted value right: **Links** (see below), **Due** typed in place (× clears
         it), **Owner** (only with two or more members; an `owner old → new` activity row names who),
         **Person**, **Parent** (the parent picker), **Labels** (every label as a chip, or *None*; the
-        label picker), **Repeat** (with *Every N* and the fixed day once there is a cadence) and, last
+        label picker), **Repeat** (with *Every N*, typed, and the fixed day once there is a cadence; a number outside 1 to 999 stays with its reason under the row, unsaved) and, last
         and smaller, **Priority**. Owner, Person, Repeat and Priority each open a row menu of their
         values.
     links:
@@ -931,12 +931,12 @@ surfaces:
       from: drawer.panel
     holds:
       - >-
-        pills for the folder, the issue and every link no comment already shows (a stored link whose
+        text links, drawn as a link inside a comment, for the folder, the issue and every link no comment already shows (a stored link whose
         URL sits in a comment is left out here, since the thread shows it; nothing stored changes, and
         the link editor below still lists them all), each opening on one click; an
-        AI-conversation URL wears the bot chip; a folder chip is a `taskos://` link opened by the
-        per-PC opener (the phone shows the path to copy). Pills stack one per line from one left edge, taller here than elsewhere for 44px targets; with a mouse or trackpad the folder pill carries its `E` key hint on its right, and a long folder name truncates. **+** (or `l`) unfolds the **Folder**
-        editor (typed ref, **Find in folder index**, or on the PC itself **From Explorer window**)
+        AI-conversation URL wears the bot glyph; a folder chip is a `taskos://` link opened by the
+        per-PC opener (the phone shows the path to copy). They stack one per line from one left edge, each a 44px target; with a mouse or trackpad the folder link carries its `E` key hint on its right, and a long folder name truncates. **+** (or `l`) unfolds the **Folder**
+        editor (a typed path with **Find in folder index** beside it, on the PC itself **From Explorer window** too, then **Set folder**)
         and the link editor (edit, remove, **Add link**) under the group. The pencil swaps a link's
         row for its URL and label, both pre-filled: Enter or leaving the two fields saves, Escape
         restores both. A file or folder path added or edited as a link is stored as a folder ref (the
@@ -960,7 +960,7 @@ surfaces:
       from: drawer.panel
     holds:
       - >-
-        the task's markdown description. A tap on the text edits it in place; leaving the field
+        the task's markdown description. A tap on the text edits it in place, with no box; leaving the field
         saves, Escape cancels.
   - id: drawer.comments
     area: drawer
@@ -1020,7 +1020,8 @@ surfaces:
         the task itself, its descendants and closed tasks are not offered. Tap or Enter on the first
         match files it; No parent moves it to the top level (no confirm, no Undo); a cycle is
         refused with a toast. Reached from the breadcrumb or the Parent row; the one way to
-        re-parent. On the phone the list scrolls inside the sheet: the title, Close and the filter
+        re-parent. More fields' **+ Add blocker** opens the same sheet, titled *Add blocker*, over
+        every open task that does not block this one yet, with no Recent and no top level. On the phone the list scrolls inside the sheet: the title, Close and the filter
         stay on screen.
   - id: drawer.label-picker
     area: drawer
@@ -1051,9 +1052,14 @@ surfaces:
     holds:
       - >-
         a disclosure closed by default whose summary names what is set (*starts in 3d · CODE-1 · 1
-        blocker*); once opened it stays open for the page's life. Inside: **Starts** (a date; the
-        only place the start date is edited), **Code**, **Blocked by** (**Add blocker**),
-        **Children** (click to navigate, **Add child**), and the **Issue panel**.
+        blocker*); once opened it stays open for the page's life. Inside: **Starts** (a date
+        row: a click or tap anywhere on it opens the calendar, the keyboard types a date; the only
+        place the start date is edited), **Code**, **Blocked by** (**+ Add blocker** opens the
+        [task picker](#task-drawer)), **Children** (click to navigate; **+ Add child task** is typed
+        in place, Enter adds), and the **Issue panel**.
+    links:
+      - to: drawer.parent-picker
+        via: Add blocker
   - id: drawer.issue
     area: drawer
     title: Issue panel

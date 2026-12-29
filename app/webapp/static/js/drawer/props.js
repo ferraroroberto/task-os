@@ -2,12 +2,13 @@
  * the owner reaches for them (Links, Due, Owner, Person, Parent, Repeat, then
  * Priority, last and smaller because it is rarely changed).
  *
- * A row that picks one value from a short list (Owner, Person, Repeat,
- * Priority) is one button opening the vendored row menu: two taps, where a
+ * Every row is a borderless row control (rows.js): the label left, the muted
+ * value right. A row that picks one value from a short list (Owner, Person,
+ * Repeat, Priority) is one button opening the vendored row menu: two taps, where a
  * native select takes three on the phone. Parent opens the parent picker, Labels
  * the label picker. Due
  * takes a typed date in place (`src/dates.py` reads it). The Links row shows
- * the folder and every link as pills that open on one click; its + unfolds the
+ * the folder and every link as text links that open on one click; its + unfolds the
  * folder and link editors under the group.
  */
 
@@ -25,9 +26,12 @@ import { labelChip } from '../labels/chip.js';
 import * as labelStore from '../labels/store.js';
 import { RECURRENCES, anchorOptions } from '../quickadd/recurrence.js';
 import { keyHint } from '../ui/snooze.js';
-import { anchorField, intervalField, memberName } from './fields.js';
+import { anchorRow, intervalRow, memberName } from './fields.js';
 import { folderSection } from './folder.js';
 import { folderChip, linkChip, linksSection } from './links.js';
+import { commitKeys, inputRow, rowChevron, rowGroup, rowHead, rowValue } from './rows.js';
+
+const PICK = 'settings-row row-control prop-row prop-pick';
 
 // One menu for every row: at most one is open, and only one drawer exists.
 const propMenu = createRowMenu({ className: 'prop-menu' });
@@ -38,16 +42,6 @@ export function pickParent(ctx, t) {
   openParentPicker(t, opts.parentTargets ? opts.parentTargets(t.id) : [], function (parentId) {
     opts.onMove(t.id, parentId);   // toasts + refreshes; a cycle comes back as a toast
   });
-}
-
-/** A row's leading glyph and name. */
-function rowKey(row, glyph, label, key) {
-  row.insertAdjacentHTML('beforeend', icon(glyph));
-  const k = document.createElement('span');
-  k.className = 'prop-key';
-  k.textContent = label;
-  if (key) k.appendChild(keyHint(key));
-  row.appendChild(k);
 }
 
 /**
@@ -65,16 +59,13 @@ function rowKey(row, glyph, label, key) {
 function menuRow(ctx, field, glyph, label, values, value, name, onPick, o) {
   const row = document.createElement('button');
   row.type = 'button';
-  row.className = 'prop-row prop-pick' + (o.low ? ' prop-low' : '');
+  row.className = PICK + (o.low ? ' prop-low' : '');
   row.dataset.field = field;
   row.dataset.value = value == null ? '' : String(value);
   row.dataset.track = o.track;
-  rowKey(row, glyph, label, o.key);
-  const v = document.createElement('span');
-  v.className = 'prop-val';
-  v.textContent = name(value);
-  row.appendChild(v);
-  row.insertAdjacentHTML('beforeend', icon('chevron-down'));
+  rowHead(row, glyph, label, o.key);
+  rowValue(row, name(value));
+  rowChevron(row);
   row.setAttribute('aria-label', label + ': ' + name(value));
   if (o.key) row.setAttribute('aria-keyshortcuts', o.key);
   const same = function (a) { return String(a == null ? '' : a) === String(value == null ? '' : value); };
@@ -94,30 +85,21 @@ function menuRow(ctx, field, glyph, label, values, value, name, onPick, o) {
  *  chips above are the one-tap moves; this row is for any other day, and for
  *  clearing it. */
 function dueRow(ctx, t) {
-  const row = document.createElement('div');
-  row.className = 'prop-row field-due';
-  rowKey(row, 'calendar-days', 'Due');
   const shown = t.due ? fmtDay(t.due) + ' · ' + relDue(t.due).text : '';
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.className = 'input-native prop-input';
+  const { row, input } = inputRow({
+    glyph: 'calendar-days', label: 'Due', name: 'Due date', value: shown,
+    placeholder: 'No date · type fri, tomorrow', className: 'prop-row field-due',
+  });
   input.dataset.field = 'due';
   input.dataset.date = t.due || '';
-  input.value = shown;
-  input.placeholder = 'No date · type fri, tomorrow';
-  input.setAttribute('aria-label', 'Due date');
   input.addEventListener('focus', function () { input.select(); });
-  input.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
-    if (ev.key === 'Escape') { input.value = shown; input.blur(); }
-  });
+  commitKeys(input, shown);
   input.addEventListener('blur', function () {
     const v = input.value.trim();
     if (v === shown) return;
     if (v === '' && !t.due) return;
     ctx.patch({ due: v === '' ? null : v });
   });
-  row.appendChild(input);
   if (t.due) {
     const clear = document.createElement('button');
     clear.type = 'button';
@@ -133,14 +115,14 @@ function dueRow(ctx, t) {
 }
 
 /** Links: the folder, the linked issue and every link no comment already
- *  shows, as pills that open on one click (one home per fact), then + for
+ *  shows, as text links that open on one click (one home per fact), then + for
  *  the editors, which list every stored link. */
 function linksRow(ctx, t) {
   const row = document.createElement('div');
-  row.className = 'prop-row prop-links';
-  rowKey(row, 'link', 'Links', 'L');
+  row.className = 'settings-row prop-row prop-links';
+  rowHead(row, 'link', 'Links', 'L');
   const pills = document.createElement('div');
-  pills.className = 'prop-val drawer-pill-row folder-chips';
+  pills.className = 'drawer-pill-row folder-chips';
   if (t.folder_ref) {
     const chip = folderChip(t, ctx);
     chip.classList.add('drawer-folder-chip');   // the one the `e` key follows
@@ -186,15 +168,10 @@ function linksRow(ctx, t) {
 /** Repeat's every-N and fixed day, as two more rows once there is a cadence. */
 function repeatDetail(ctx, t) {
   const rows = [];
-  if (t.recurrence) rows.push(intervalField(ctx, t));
+  if (t.recurrence) rows.push(intervalRow(ctx, t));
   const anchorGroups = anchorOptions(t.recurrence);
-  if (anchorGroups.length) rows.push(anchorField(ctx, t, anchorGroups));
-  return rows.map(function (field) {
-    const row = document.createElement('div');
-    row.className = 'prop-row prop-sub';
-    row.appendChild(field);
-    return row;
-  });
+  if (anchorGroups.length) rows.push(anchorRow(ctx, t, anchorGroups));
+  return rows;
 }
 
 /** Labels: every label the task carries as a chip; the row opens the picker,
@@ -202,17 +179,15 @@ function repeatDetail(ctx, t) {
 function labelsRow(ctx, t) {
   const row = document.createElement('button');
   row.type = 'button';
-  row.className = 'prop-row prop-pick';
+  row.className = PICK;
   row.dataset.field = 'labels';
   row.dataset.track = 'drawer.prop-labels';
-  rowKey(row, 'tag', 'Labels', 'G');
-  const val = document.createElement('span');
-  val.className = 'prop-val label-vals';
+  rowHead(row, 'tag', 'Labels', 'G');
+  const val = rowValue(row, null, 'label-vals');
   const mine = labelStore.ofTask(t);
   if (mine.length) mine.forEach(function (l) { val.appendChild(labelChip(l)); });
   else val.textContent = 'None';
-  row.appendChild(val);
-  row.insertAdjacentHTML('beforeend', icon('chevron-down'));
+  rowChevron(row);
   row.setAttribute('aria-label', 'Labels: ' + (mine.length ? mine.map(function (l) { return l.name; }).join(', ') : 'none'));
   row.addEventListener('click', function () { pickLabels(ctx, t); });
   return row;
@@ -258,8 +233,7 @@ function keyLegend() {
 export function propsSection(ctx, t) {
   const wrap = document.createElement('div');
   wrap.className = 'drawer-props';
-  const list = document.createElement('div');
-  list.className = 'prop-list';
+  const list = rowGroup('div', 'prop-list');
   list.appendChild(linksRow(ctx, t));
   list.appendChild(dueRow(ctx, t));
   // Whose task it is. One member has nobody to hand it to, so no row.
@@ -280,17 +254,14 @@ export function propsSection(ctx, t) {
     { track: 'drawer.prop-person' }));
   const parent = document.createElement('button');
   parent.type = 'button';
-  parent.className = 'prop-row prop-pick';
+  parent.className = PICK;
   parent.dataset.field = 'parent';
   parent.dataset.track = 'drawer.prop-parent';
-  rowKey(parent, 'corner-down-right', 'Parent');
-  const pv = document.createElement('span');
-  pv.className = 'prop-val';
-  pv.textContent = (t.breadcrumb || []).length
+  rowHead(parent, 'corner-down-right', 'Parent');
+  const pv = rowValue(parent, (t.breadcrumb || []).length
     ? t.breadcrumb.map(function (c) { return c.title; }).join(' › ')
-    : 'None (top level)';
-  parent.appendChild(pv);
-  parent.insertAdjacentHTML('beforeend', icon('chevron-down'));
+    : 'None (top level)');
+  rowChevron(parent);
   parent.setAttribute('aria-label', 'Parent: ' + pv.textContent);
   parent.addEventListener('click', function () { pickParent(ctx, t); });
   list.appendChild(parent);
