@@ -35,7 +35,7 @@ function folderForm(ctx, t) {
   const form = rowGroup('form', 'folder-form');
   const { row, input } = inputRow({
     glyph: 'folder', label: 'Path', name: 'Folder ref', value: t.folder_ref,
-    placeholder: '{onedrive}/folder or a full path',
+    placeholder: '{onedrive}/folder',
   });
   input.id = 'drawerFolder';
   const pick = pickButton({

@@ -127,7 +127,7 @@ function createIssueForm(ctx, t, st, configured) {
 function linkIssueForm(ctx, t, st, configured) {
   const linkForm = rowGroup('form', 'issue-link');
   const { row, input: refInput } = inputRow({
-    glyph: 'link', label: 'Existing issue', name: 'Existing issue reference', placeholder: 'owner/repo#12 or its URL',
+    glyph: 'link', label: 'Issue', name: 'Existing issue reference', placeholder: 'owner/repo#12 or URL',
   });
   linkForm.append(row, submitRow(linkForm, { glyph: 'plus', label: 'Link issue', track: 'drawer.issue-link' }));
   linkForm.addEventListener('submit', async function (ev) {
