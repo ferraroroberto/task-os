@@ -2,7 +2,7 @@
 
     GET  /api/capabilities              → {"contract": 1, "domain": "tasks", "capabilities": [...]}
     GET  /api/voice/tasks/list|today|get    reads: arguments in the query
-    POST /api/voice/tasks/add|set_dates|edit|done|cancel|comment|link
+    POST /api/voice/tasks/add|set_dates|edit|assign|done|cancel|comment|link
                                          writes: arguments as the JSON body
 
 The contract is project-scaffolding's architecture decision "Apps publish a
@@ -23,7 +23,7 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
@@ -31,6 +31,7 @@ from src import tasks_repo as repo
 from src.core.dates import DateParseError, parse_date
 from src.core.db import get_db
 from src.core.schema import TASK_PRIORITIES, TaskStatus
+from src.settings.config import Person
 
 router = APIRouter(tags=["capabilities"])
 
@@ -84,6 +85,10 @@ CAPABILITIES: list[dict[str, Any]] = [
      "args": _args({"task": _TASK_ARG, "title": {"type": "string", "minLength": 1},
                     "priority": {"type": "string", "enum": list(TASK_PRIORITIES)},
                     "status": {"type": "string", "enum": list(OPEN_STATUSES)}}, ("task",))},
+    {"id": "assign", "kind": "write", "description": "Assign a task to a member: change who owns it, not the person it is about.",
+     "args": _args({"task": _TASK_ARG,
+                    "owner": {"type": "string", "minLength": 1,
+                              "description": "The member: me, or their name or id."}}, ("task", "owner"))},
     {"id": "done", "kind": "write", "description": "Mark a task done; a repeating task moves on to its next date instead.",
      "args": _args({"task": _TASK_ARG}, ("task",))},
     {"id": "cancel", "kind": "write", "description": "Remove a task from the list by cancelling it; nothing is deleted and it can be reopened.",
@@ -144,6 +149,22 @@ def _phrase(value: str | None) -> str | None:
     """A spoken date → ISO, ``None`` for "no date"."""
     d = parse_date(value)
     return d.isoformat() if d else None
+
+
+def _spoken_member(ref: str, people: tuple[Person, ...], me: str) -> Person:
+    """A spoken member → one of ``people``: ``me``, a display name or an id, in
+    any case. No match or several name the members, so nobody is guessed."""
+    said = " ".join(ref.split()).casefold()
+    if said == "me":
+        hits = [p for p in people if p.id == me]
+    else:
+        hits = [p for p in people if said in (p.id.casefold(), " ".join(p.name.split()).casefold())]
+    if len(hits) == 1:
+        return hits[0]
+    members = f"the members are {', '.join(p.name for p in people)}"
+    if hits:
+        raise repo.AmbiguousMatch(f"{len(hits)} members match {ref!r}: {members}")
+    raise repo.NotFound(f"no member is called {ref!r}: {members}")
 
 
 # ------------------------------------------------------------------ reads
@@ -242,6 +263,11 @@ class TaskBody(_Body):
     task: int | str
 
 
+class AssignBody(_Body):
+    task: int | str
+    owner: str
+
+
 class CommentBody(_Body):
     task: int | str
     text: str
@@ -297,6 +323,23 @@ def edit(body: EditBody, db: sqlite3.Connection = Depends(get_db)) -> Any:
         t = repo.update_task(db, repo.resolve_task_ref(db, body.task), actor=ACTOR, **changes)
         said = ", ".join(f"{k} {t[k]}" for k in changes if k != "title")
         return _written(t, "Updated" + (f" {said} on" if said else ""))
+
+    return _answer(run)
+
+
+@router.post(f"{PREFIX}/assign")
+def assign(body: AssignBody, request: Request, db: sqlite3.Connection = Depends(get_db)) -> Any:
+    def run() -> dict[str, Any]:
+        config = request.app.state.config
+        viewer = getattr(request.state, "viewer", None)
+        me = viewer.id if viewer is not None and viewer.id else config.acting.id
+        task_id = repo.resolve_task_ref(db, body.task)
+        member = _spoken_member(body.owner, config.people, me)
+        t = repo.get_task(db, task_id)
+        if t["owner"] == member.id:
+            return {"task": _brief(t), "summary": f"{_name(t)} is already assigned to {member.name}."}
+        t = repo.update_task(db, task_id, actor=ACTOR, owner=member.id)
+        return {"task": _brief(t), "summary": f"Assigned {_name(t)} to {member.name}."}
 
     return _answer(run)
 
