@@ -215,6 +215,7 @@ def test_assign_takes_me_a_name_or_an_id_and_never_guesses(voice) -> None:
     config = client.app.state.config
     client.app.state.config = replace(config, people=people, you="p2")
     repo.set_members([p.id for p in people], you="p2")
+    assert next(c for c in CAPABILITIES if c["id"] == "assign")["kind"] == "write"  # what makes the connector hold it
     task_id = ids["library"]
     contact = repo.get_task(conn, task_id)["person_id"]
     for said, owner in (("me", "p2"), ("  first   MEMBER ", "p1"), ("P2", "p2")):
