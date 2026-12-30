@@ -40,9 +40,12 @@ export function commentComposer(ctx, t, pinned) {
   send.setAttribute('aria-label', 'Send comment');
   send.title = 'Send (Ctrl+Enter)';
   const screens = stageScreens(composer, ta, t, { attachButton: pinned });
-  composer.append(ta);
-  if (screens.button) composer.append(screens.button);
-  composer.append(send);
+  // the attach button sits inside the field, at its right edge
+  const field = document.createElement('div');
+  field.className = 'comment-field';
+  field.append(ta);
+  if (screens.button) field.append(screens.button);
+  composer.append(field, send);
   composer.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     const bodyText = ta.value.trim();

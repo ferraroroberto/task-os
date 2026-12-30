@@ -54,7 +54,7 @@ from tests.e2e.conftest import REPO_ROOT, shot
 # #350, the Archive tab into Settings → Email archiving in #397, Time arrived
 # third in #457 and History fourth in #858. Today leads, and is where a first
 # visit opens (#319).
-TABS = ["Today", "Planner", "Time", "History", "Search"]   # Settings is the header gear (#281)
+TABS = ["List", "Planner", "Time", "History", "Search"]   # Settings is the header gear (#281)
 VIEWS = ["today", "board", "time", "history", "search"]  # the tabs' data-tab ids, in TABS order
 HEADINGS = dict(zip(VIEWS, TABS, strict=True))             # what the header names each view (#339)
 DESKTOP = {"width": 1440, "height": 900}
@@ -254,10 +254,11 @@ def _desktop_leg(webapp: str, browser: Browser, shots: Path, sha: str) -> None:
         expect(page.locator("#paneSettings")).to_be_hidden()
         expect(page.locator("nav.tabs .tab.active")).to_have_attribute("data-tab", "board")
         expect(gear).not_to_have_attribute("aria-current", "page")
-        # The header keeps the spec's two trailing icon buttons (#301): the theme
-        # toggle and the gear. Issue sync lives on the Settings card (story 08)
+        # The header's trailing icon buttons on a task tab: the theme toggle, New
+        # task and the gear (#1182). Issue sync lives on the Settings card (story 08)
         # and the command palette is Ctrl+K alone (stories 05 / 10 press it).
-        expect(page.locator(".home-head .home-toggle")).to_have_count(2)
+        expect(page.locator(".home-head .home-toggle:visible")).to_have_count(3)
+        expect(page.locator(".home-head #quickAddBtn")).to_be_visible()
         expect(page.locator("#paletteBtn, #issuesSync")).to_have_count(0)
 
         page.click("#themeToggle")

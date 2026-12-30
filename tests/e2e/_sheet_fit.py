@@ -73,7 +73,7 @@ def _filters(page: Page, shots: Path, scheme: str, cell: str, short: bool) -> No
 
 def _quick_add(page: Page, shots: Path, scheme: str, cell: str, short: bool) -> None:
     quick_add = page.locator("#quickAdd")
-    page.locator("#paneToday .quick-add-btn").tap()
+    page.locator("#quickAddBtn").tap()
     expect(quick_add).to_be_visible()
     settle(page)
     assert_sheet_fits(page, "#quickAdd", "#quickAdd .quick-add-submit", f"quick-add {cell}")

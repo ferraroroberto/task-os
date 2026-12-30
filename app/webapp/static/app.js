@@ -55,6 +55,7 @@ import {
   filtersFromSearch, filtersToSearch, listParams, matchesScope, showsClosed,
   mountFilters, ownerOf, showsAssignees, storedRecentOwners, storedWhose, TODO_ONLY,
 } from './js/filters/filters.js';
+import { searchTabBar } from './js/filters/searchbar.js';
 import { todayISO } from './js/shared/format.js';
 import { mountKeys } from './js/ui/keys.js';
 import { flattenOpen, parentTargets } from './js/drawer/parentpick.js';
@@ -105,7 +106,7 @@ const els = {
   homeTitleText: document.getElementById('homeTitleText'),
   homeTitleIcon: document.getElementById('homeTitleIcon'),
   settingsSite: document.getElementById('settingsSite'),
-  searchBox: document.getElementById('searchBox'),
+  searchBox: searchTabBar(document.getElementById('searchBox')),
   searchHost: document.getElementById('searchHost'),
   palette: document.getElementById('palette'),
   quickAdd: document.getElementById('quickAdd'),
@@ -490,7 +491,7 @@ function renderAll() {
 
 // ------------------------------------------------------------- selection
 /** Select mode's chrome: the toggles' pressed state, the bulk bars, and
- *  which half of the top strip is showing — the strip's filter text and `+`
+ *  which half of the top strip is showing — the search bar and the header's `+`
  *  step aside for the bar rather than stacking a third row above the board. */
 function renderSelectMode() {
   const active = selection.isActive();

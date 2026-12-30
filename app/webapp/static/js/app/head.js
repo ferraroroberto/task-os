@@ -84,7 +84,12 @@ function paintParts(el, parts) {
   if (!parts.length) { el.textContent = ''; delete el.dataset.tone; return; }
   el.replaceChildren();
   parts.forEach(function (part, i) {
-    if (i) el.append(' · ');
+    if (i) {
+      const sep = document.createElement('span');
+      sep.className = 'head-sep';
+      sep.textContent = ' · ';
+      el.appendChild(sep);
+    }
     const span = document.createElement('span');
     span.className = 'head-exception';
     span.dataset.tone = part.tone;

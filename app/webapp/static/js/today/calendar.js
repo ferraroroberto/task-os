@@ -71,7 +71,7 @@ export function calendarLane(cal) {
 
   if (!cal) {
     meta.textContent = 'unknown';
-    lane.appendChild(notice('Calendar unknown', 'Today’s data did not load, so neither did the calendar.'));
+    lane.appendChild(notice('Calendar unknown', 'The list’s data did not load, so neither did the calendar.'));
     return lane;
   }
   lane.dataset.state = cal.state;

@@ -88,7 +88,8 @@
        Inline (iOS Safari does not resolve external <use> references), hidden
        via the 0-size idiom, never display:none. Glyphs not in the scaffold
        sprite (list-checks, list-tree, square-check) are pasted from
-       lucide-static verbatim, same id/viewBox/fill contract. -->
+       lucide-static verbatim, same id/viewBox/fill contract. checkbox-list is
+       this app's own (no Lucide glyph draws rows of ticked boxes). -->
 <svg width="0" height="0" aria-hidden="true" focusable="false"
      style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
   <symbol id="i-list-checks" viewBox="0 0 24 24" fill="none">
@@ -97,6 +98,14 @@
     <path d="M13 6h8" />
     <path d="M13 12h8" />
     <path d="M13 18h8" />
+  </symbol>
+  <symbol id="i-checkbox-list" viewBox="0 0 24 24" fill="none">
+    <rect width="7" height="7" x="3" y="3" rx="1" />
+    <path d="m5 6.5 1.25 1.25L8.5 5.5" />
+    <rect width="7" height="7" x="3" y="14" rx="1" />
+    <path d="m5 17.5 1.25 1.25 2.25-2.25" />
+    <path d="M14 6.5h7" />
+    <path d="M14 17.5h7" />
   </symbol>
   <symbol id="i-square-kanban" viewBox="0 0 24 24" fill="none">
     <rect width="18" height="18" x="3" y="3" rx="2" />
@@ -457,8 +466,8 @@
     <!-- Today is the first destination and the one the app opens on. -->
     <button id="tabToday" type="button" class="tab active" data-tab="today"
             role="tab" aria-selected="true" aria-controls="paneToday">
-      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="#i-calendar-days"></use></svg>
-      <span class="tab-label">Today</span>
+      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="#i-checkbox-list"></use></svg>
+      <span class="tab-label">List</span>
     </button>
     <button id="tabBoard" type="button" class="tab" data-tab="board"
             role="tab" aria-selected="false" aria-controls="paneBoard" tabindex="-1">
@@ -501,17 +510,23 @@
          the ACTION (moon in light, sun in dark). -->
     <div class="card home-head" data-surface="chrome.header">
       <h1 class="home-title">
-        <svg class="icon" aria-hidden="true" focusable="false"><use id="homeTitleIcon" href="#i-calendar-days"></use></svg>
-        <span id="homeTitleText">Today</span>
+        <svg class="icon" aria-hidden="true" focusable="false"><use id="homeTitleIcon" href="#i-checkbox-list"></use></svg>
+        <span id="homeTitleText">List</span>
       </h1>
       <span id="homeHeadStatus" class="status"></span>
-      <!-- The header keeps the spec's two trailing icon buttons: the
-           theme toggle and the Settings gear. The issue sync lives on its
+      <!-- The trailing icon buttons: the theme toggle, New task on the task
+           tabs, and the Settings gear. The issue sync lives on its
            Settings card ("Sync now"); the command palette is Ctrl+K / ⌘K. -->
       <button type="button" id="themeToggle" data-track="theme" class="icon-button home-toggle hit-target"
               title="Toggle theme" aria-label="Toggle dark mode">
         <svg class="icon theme-icon-moon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
         <svg class="icon theme-icon-sun" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg>
+      </button>
+      <!-- New task: opens the quick-add dialog. Shown on List and the Planner
+           (styles/components.css). -->
+      <button type="button" id="quickAddBtn" data-quick-add data-track="quick-add" class="icon-button home-toggle hit-target quick-add-btn"
+              title="Add task" aria-label="Add task" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
       </button>
       <!-- Settings: the header gear, not a sixth tab; it opens the Settings
            page (a modal dialog) over the tab, which its close returns to. -->
@@ -526,10 +541,9 @@
          a stack container pinned to minmax(0, 1fr) (design.md Layout). -->
     <section id="paneBoard" data-surface="board.pane" class="pane" role="tabpanel" aria-labelledby="tabBoard" aria-label="Planner" hidden>
       <div class="pane-body">
-        <!-- Top strip: the live text filter with the filter
-             button beside it (the active-filter count; it opens the filter
-             sheet), the Select toggle and the + that opens the
-             quick-add dialog. While tasks are ticked the bulk bar takes this
+        <!-- Top strip: the search bar (the live text filter, with the filter
+             button and its active-filter count inside it) and the Select
+             toggle. While tasks are ticked the bulk bar takes this
              strip over — see bulkbar.js. -->
         <div class="pane-top">
           <div class="filter-text" id="boardFilterText" hidden></div>
@@ -538,10 +552,6 @@
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-list-checks"></use></svg>
             <span class="strip-label">Select</span>
           </button>
-          <button type="button" class="icon-button quick-add-btn" data-quick-add data-track="quick-add"
-                  title="Add task" aria-label="Add task" aria-haspopup="dialog">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
-          </button>
           <div class="bulk-bar" id="boardBulk" hidden></div>
         </div>
         <!-- Week lanes or the status columns (board.js): side by side on a
@@ -549,23 +559,18 @@
         <div id="boardHost" data-empty="tasks"></div>
       </div>
     </section>
-    <section id="paneToday" data-surface="today.list" class="pane" role="tabpanel" aria-labelledby="tabToday" aria-label="Today">
+    <section id="paneToday" data-surface="today.list" class="pane" role="tabpanel" aria-labelledby="tabToday" aria-label="List">
       <div class="pane-body">
         <!-- The pane's own heading, always at its top: the list starts with an
              unheaded group, so its first heading would be a section far down. -->
         <h2 class="visually-hidden">Due today</h2>
-        <!-- Top strip: the text filter with the filter button
-             beside it, the Select toggle and the +. -->
+        <!-- Top strip: the search bar and the Select toggle. -->
         <div class="pane-top">
           <div class="filter-text" id="todayFilterText" hidden></div>
           <button type="button" class="button-surface select-toggle strip-square has-label hit-target" data-select-toggle data-track="select"
                   title="Select tasks" aria-label="Select tasks" aria-pressed="false">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-list-checks"></use></svg>
             <span class="strip-label">Select</span>
-          </button>
-          <button type="button" class="icon-button quick-add-btn" data-quick-add data-track="quick-add"
-                  title="Add task" aria-label="Add task" aria-haspopup="dialog">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
           </button>
           <div class="bulk-bar" id="todayBulk" hidden></div>
         </div>
@@ -606,18 +611,12 @@
     </section>
     <section id="paneSearch" data-surface="search.pane" class="pane" role="tabpanel" aria-labelledby="tabSearch" aria-label="Search" hidden>
       <div class="pane-body">
-        <!-- One box, four indexes: tasks_fts · folder-explorer's folders · its
+        <!-- One box (js/filters/searchbar.js builds it), four indexes: tasks_fts · folder-explorer's folders · its
              emails · the issue cache. The box carries the clear and filter
              buttons, the scope switch is the line under it, and the results
              render below: a group per kind that has hits, the rest folded into
              one line (search.js); ?q= keeps the query. -->
-        <div class="card search-box" id="searchBox">
-          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
-          <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false"
-                 placeholder="Search tasks, folders, emails, issues…" aria-label="Search everything">
-          <button id="searchClear" class="icon-button search-clear" type="button" data-track="search.clear" aria-label="Clear search" title="Clear search" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
-          <span id="searchMeta" class="search-meta muted" aria-live="polite"></span>
-        </div>
+        <div id="searchBox"></div>
         <div class="scope-host" id="searchScope" data-feature="issues" hidden></div>
         <div id="searchHost" class="search-host"></div>
       </div>

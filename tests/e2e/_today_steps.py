@@ -128,7 +128,7 @@ def _open_empty_due(browser: Browser, base: str, **context_args):
 
 
 def _plus_opens_quick_add(page) -> None:
-    page.locator("#paneToday .quick-add-btn").click()
+    page.locator("#quickAddBtn").click()
     expect(page.locator("#quickAdd")).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.locator("#quickAdd")).to_be_hidden()

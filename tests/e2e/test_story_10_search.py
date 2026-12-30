@@ -272,7 +272,7 @@ def _palette_and_commands(page: Page, ctx, browser: Browser, base: str, shots: P
     # 4. Ctrl+K → type → Enter opens the task
     page.keyboard.press("Escape")                                   # close the drawer
     expect(drawer).to_be_hidden()
-    page.get_by_role("tab", name="Today").click()
+    page.get_by_role("tab", name="List").click()
     page.keyboard.press("Control+k")
     palette = page.locator("#palette")
     expect(palette).to_be_visible()
@@ -294,9 +294,9 @@ def _palette_and_commands(page: Page, ctx, browser: Browser, base: str, shots: P
     expect(palette).to_be_visible()
     pin.fill(">go to")
     cmds = page.locator("#paletteList .palette-item[data-kind='command']")
-    expect(cmds.first).to_contain_text("Go to Today")   # nav order: Today leads (#319)
+    expect(cmds.first).to_contain_text("Go to List")   # nav order: List leads (#319)
     # one per nav destination plus Archive and Settings — Time joined in #457, History in #858
-    expect(cmds).to_have_text([re.compile(rf"^Go to {name}") for name in ("Today", "Planner", "Time", "History", "Archive", "Search", "Settings")])
+    expect(cmds).to_have_text([re.compile(rf"^Go to {name}") for name in ("List", "Planner", "Time", "History", "Archive", "Search", "Settings")])
     shot(page, shots / "story-10-search-5-desktop.png")
     pin.fill(">go to planner")
     expect(cmds.first).to_contain_text("Go to Planner")
@@ -457,14 +457,15 @@ def _cleared_status_searches_every_task(base: str, p: Page) -> None:
 
 
 def _on_one_line(page: Page, pane: str) -> None:
-    """The pane's strip is one line: field, filter button and + share a row, inside the screen (#789)."""
-    boxes = [page.locator(f"#{pane} {sel}").bounding_box() for sel in (".filter-field", ".filter-open", ".quick-add-btn")]
-    field, button, plus = boxes
-    assert field and button and plus, boxes
+    """The pane's search bar is one line: the field and the filter button share a row inside the box (#789, #1182)."""
+    boxes = [page.locator(f"#{pane} {sel}").bounding_box() for sel in (".search-box", ".filter-q", ".filter-open")]
+    bar, field, button = boxes
+    assert bar and field and button, boxes
     centres = [b["y"] + b["height"] / 2 for b in boxes]
-    assert max(centres) - min(centres) < 6, f"the strip wrapped onto two lines: {boxes}"
-    assert plus["x"] + plus["width"] <= PHONE["width"] and field["x"] >= 0, boxes
+    assert max(centres) - min(centres) < 6, f"the bar wrapped onto two lines: {boxes}"
+    assert bar["x"] >= 0 and bar["x"] + bar["width"] <= PHONE["width"], boxes
     assert field["x"] + field["width"] <= button["x"] + 1, f"the field runs under the filter button: {boxes}"
+    assert button["x"] + button["width"] <= bar["x"] + bar["width"], f"the filter button is outside the bar: {boxes}"
     widths = page.evaluate("({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth})")
     assert widths["scroll"] <= widths["client"], f"the page scrolls sideways: {widths}"
 

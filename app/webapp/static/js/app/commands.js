@@ -54,7 +54,7 @@ export function paletteCommands(app) {
     // they are still listed (that is the discovery), just under the places
     // you can actually go right now.
     ...(app.keys && app.keys.hasTarget() ? app.keys.commands() : []),
-    { id: 'go-today', label: 'Go to Today', icon: 'calendar-days', run: go('today') },
+    { id: 'go-today', label: 'Go to List', icon: 'checkbox-list', run: go('today') },
     { id: 'go-board', label: 'Go to Planner', icon: 'square-kanban', run: go('board') },
     { id: 'go-time', label: 'Go to Time', icon: 'timer', run: go('time') },
     { id: 'go-history', label: 'Go to History', hint: 'what I changed, by day', icon: 'history', run: go('history') },

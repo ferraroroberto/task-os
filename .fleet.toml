@@ -877,14 +877,14 @@ overlay = true
 [[design.review.extra_steps]]
 tab = "today"
 id = "quick-add"
-click = "#paneToday .quick-add-btn"
+click = "#quickAddBtn"
 overlay = true
 primary = "#quickAdd .quick-add-submit"
 
 [[design.review.extra_steps]]
 tab = "today"
 id = "quick-add-picker"
-clicks = ["#paneToday .quick-add-btn", "#quickAdd .quick-add-pick"]
+clicks = ["#quickAddBtn", "#quickAdd .quick-add-pick"]
 overlay = true
 primary = "#quickAdd .quick-add-submit"
 

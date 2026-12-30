@@ -4,7 +4,7 @@ The PWA is plain files under `app/webapp/static/`, served by `CachingStaticFiles
 
 ## One module request
 
-A browser finds an ES module's imports only once the module has arrived, so the app's graph (`app.js` and the 140-odd modules under it, five imports deep) cost five round trips before the last file was even requested; on the phone profile that depth, not the bytes, set when Today drew. The server writes the whole graph into the page in one go, through the vendored `src/js_bundle.py`:
+A browser finds an ES module's imports only once the module has arrived, so the app's graph (`app.js` and the 140-odd modules under it, five imports deep) cost five round trips before the last file was even requested; on the phone profile that depth, not the bytes, set when List drew. The server writes the whole graph into the page in one go, through the vendored `src/js_bundle.py`:
 
 - `index.html` carries the marker line `<!-- @modulepreload app.js -->` in its head; `/` expands it to one `<link rel="modulepreload">` per file the entry needs.
 - At start a background thread bundles `app.js` with a pinned `npx esbuild` into one minified entry file (the app has no `import()`, so there is no lazy chunk) with a source map, cached under `js-bundle/` beside the database and keyed on the fleet hash. Until it lands, `/` names the source modules, so even that page asks for its whole graph at once. The shell's entry script and preload links then name `/static/js-bundle/<file>`, which `GET /static/js-bundle/{name}` serves from memory with the same year-long `immutable` header; `BuildInfo.stamp_html` puts the fleet hash on them like every other asset.
@@ -33,7 +33,7 @@ A warm relaunch has its page ready in well under a quarter second, then waits fo
 A saved read is drawn only when it answers the question the page is asking now, and is otherwise ignored:
 
 - the same build: the entry carries the `?v=` fleet hash stamped on the module's own URL, so a changed row shape is never drawn by new code (an unstamped dev server uses an empty stamp);
-- the same day and the same `/api/tasks` parameters (filters, scope, whose tasks), because Today's horizons and "done today" are relative to the day;
+- the same day and the same `/api/tasks` parameters (filters, scope, whose tasks), because List's horizons and "done today" are relative to the day;
 - at least one task: an empty install has nothing worth drawing.
 
 It is dropped on sign-out and on a 401 (`api.js`), so a device someone else signs in on never paints the previous person's tasks, and it is not kept past 1.5 million characters or when the quota refuses it. `tests/runtime/test_boot_snapshot_js.py` pins the rules under node; the walk in `tests/e2e/_today_steps.py` reloads with every boot read held and sees the rows. It adds no request, so the request budget is unchanged.

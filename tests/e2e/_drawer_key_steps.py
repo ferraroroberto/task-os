@@ -163,6 +163,16 @@ def walk_phone_drawer_top(page: Page, base: str, drawer) -> None:
     expect(drawer.locator(".comment-send")).to_have_text(re.compile(r"Send"))
     assert abs((send_box["y"] + send_box["height"]) - (field_box["y"] + field_box["height"])) <= 1, (send_box, field_box)
     assert_min_target(drawer.locator(".comment-send"))
+    # the attach icon sits in the field: left padding, the glyph's right inset and the gap to Send are one measure
+    attach = drawer.locator(".comment-attach")
+    assert_min_target(attach)
+    glyph_box, attach_box = attach.locator(".icon").bounding_box(), attach.bounding_box()
+    left, text_right = drawer.locator(".comment-input").evaluate(
+        "el => [parseFloat(getComputedStyle(el).paddingLeft), el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).paddingRight)]")
+    inset = field_box["x"] + field_box["width"] - 1 - (glyph_box["x"] + glyph_box["width"])
+    gap = send_box["x"] - (field_box["x"] + field_box["width"])
+    assert abs(inset - left) <= 0.5 and abs(gap - left) <= 0.5, (left, inset, gap)
+    assert text_right <= attach_box["x"] + 1.5, (text_right, attach_box)
     expect(drawer.locator(".button-primary")).to_have_count(1)
     assert_no_horizontal_overflow(page)
 

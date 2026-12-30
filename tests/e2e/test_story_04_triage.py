@@ -502,7 +502,7 @@ def _quick_add_with_both_dates(page: Page, base: str, shots: Path, due, starts) 
     #    fields, so nothing about the task is a mystery before it exists.
     page.goto(f"{base}/")
     page.click("nav.tabs .tab[data-tab='today']")
-    page.locator("#paneToday .quick-add-btn").click()
+    page.locator("#quickAddBtn").click()
     quick_add = page.locator("#quickAdd")
     expect(quick_add).to_be_visible()
     quick_add.locator(".quick-add-input").fill("renew insurance due in 60 days starts in 30 days")
@@ -787,13 +787,13 @@ def _phone_board_rows(page: Page, shots: Path, rows, watering) -> None:
     expect(watering).to_have_attribute("data-status", "todo")
     expect(rows.locator(".trow-status")).to_have_count(0)
     assert_no_horizontal_overflow(page)
-    # the top strip: the text filter, the filter button and the + sit side by
-    # side on one line, all at the touch floor, with effective rectangles that
+    # the top strip: the text filter and the filter button sit side by side
+    # inside the search bar, at the touch floor, with effective rectangles that
     # never overlap; Select is no longer on it, it is a row of the Filters & sort
     # sheet, and once on the toggle reappears as Done, in accent-text on the
     # accent tint, 4.5:1 (WCAG 1.4.3): a word, not a glyph's 3:1
     expect(page.locator("#paneBoard [data-select-toggle]")).to_be_hidden()
-    strip = page.locator("#paneBoard .filter-q, #paneBoard .filter-open, #paneBoard .quick-add-btn")
+    strip = page.locator("#paneBoard .filter-q, #paneBoard .filter-open")
     tops = strip.evaluate_all("els => els.map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))")
     assert max(tops) - min(tops) <= 2, tops                         # one line
     assert_min_target(strip)
@@ -804,7 +804,7 @@ def _phone_board_rows(page: Page, shots: Path, rows, watering) -> None:
     assert text_contrast(pressed) >= 4.5, text_contrast(pressed)
     page.locator("#paneBoard [data-select-toggle]").tap()
     expect(page.locator("#paneBoard [data-select-toggle]")).to_be_hidden()
-    page.locator("#paneBoard .quick-add-btn").tap()
+    page.locator("#quickAddBtn").tap()
     expect(page.locator("#quickAdd")).to_be_visible()
     assert_min_target(page.locator("#quickAdd .quick-add-input"))
     page.keyboard.press("Escape")

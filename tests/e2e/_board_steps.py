@@ -414,7 +414,7 @@ def _top_strip(page: Page, base: str) -> None:
     expect(page.locator("#quickAdd")).to_be_hidden()
     q.fill("")
     expect(page).to_have_url(f"{base}/")
-    page.locator("#paneBoard .quick-add-btn").click()
+    page.locator("#quickAddBtn").click()
     quick_add = page.locator("#quickAdd")
     expect(quick_add).to_be_visible()
     quick_add.locator(".quick-add-input").fill("Order fence paint tomorrow")
@@ -446,7 +446,7 @@ def _project_filter(page: Page, base: str, shots: Path, api: dict) -> None:
     assert shown and set(shown) <= allowed
     shot(page, shots / "story-05-board-2-desktop.png")
     # a task added from a filtered view starts under that project
-    page.locator("#paneBoard .quick-add-btn").click()
+    page.locator("#quickAddBtn").click()
     expect(page.locator("#quickAdd .quick-add-project")).to_have_value(str(home["id"]))
     page.keyboard.press("Escape")
     expect(page.locator("#quickAdd")).to_be_hidden()
@@ -784,7 +784,7 @@ def _select_three_cards(page: Page, base: str, shots: Path) -> list[int]:
     expect(bar.locator(".bulk-count")).to_have_attribute("aria-label", "3 selected")
     expect(bar.locator(".bulk-n")).to_have_text("3")
     # the bar takes the strip over rather than stacking a third row on it
-    expect(page.locator("#paneBoard [data-quick-add]")).to_be_hidden()
+    expect(page.locator("#quickAddBtn")).to_be_hidden()
     # one line, one height — asserted on the desktop leg too, because the
     # mismatch that shipped here was fine-pointer only: the squares took
     # .icon-button's 34px against the select's 36px. The select is measured by
@@ -889,4 +889,4 @@ def _bulk_move_and_partial_failure(page: Page, base: str, shots: Path, ids: list
     page.click("#paneBoard [data-select-toggle]")
     expect(page.locator("#paneBoard [data-select-toggle]")).to_have_attribute("aria-pressed", "false")
     expect(page.locator("#paneBoard .trow-check")).to_have_count(0)
-    expect(page.locator("#paneBoard [data-quick-add]")).to_be_visible()
+    expect(page.locator("#quickAddBtn")).to_be_visible()

@@ -5,7 +5,7 @@
 
 **How a user reaches it**
 
-- From the `today` tab, click `#paneToday .quick-add-btn`.
+- From the `today` tab, click `#quickAddBtn`.
 
 | Sub-feature | Surface name | Driving test node(s) |
 | --- | --- | --- |

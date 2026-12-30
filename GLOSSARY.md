@@ -15,5 +15,7 @@ _Avoid_: sync node, sync replica
 **Batch**: A file of one copy's changes on the shared folder; it never changes once written.\
 _Avoid_: sync segment
 
+**List**: This app's first tab: every open task by when it is due. Its internal ids and route stay `today`; "today" in user-facing text means the date.
+
 **Planner**: This app's own task view: a week planner, with the status columns behind a segment.\
 _Avoid_: task board, board tab, board view
