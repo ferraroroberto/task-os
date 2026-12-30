@@ -66,12 +66,12 @@ git rev-parse --short HEAD
 ## 5. Add a first task
 
 ```powershell
-.\tasks.bat add "First task" --due today
-.\tasks.bat ls
+.\scripts\tasks.bat add "First task" --due today
+.\scripts\tasks.bat ls
 ```
 
 - **Check:** the first command prints `added` with the new task's number and title, the second lists it, and it shows under List in the app. Then pick your name in Settings, You are.
-- **If it fails:** run `.\tasks.bat -v ls`, which says whether it talked to the running app or opened the database directly, and read `data\logs\task-os.log`.
+- **If it fails:** run `.\scripts\tasks.bat -v ls`, which says whether it talked to the running app or opened the database directly, and read `data\logs\task-os.log`.
 
 ## 6. Optional: GitHub issue sync (human)
 
@@ -79,7 +79,7 @@ Open issues assigned to you come in as tasks. Install the [GitHub CLI](https://c
 
 ```powershell
 gh auth login
-.\tasks.bat issues status
+.\scripts\tasks.bat issues status
 ```
 
 - **Check:** the status line names `github` with its sync interval, not `not configured`.
@@ -94,7 +94,7 @@ gh auth login
 Choose **Restart webapp** on the tray menu, then:
 
 ```powershell
-.\tasks.bat folders status
+.\scripts\tasks.bat folders status
 ```
 
 - **Check:** for mail and folders, the line reads `searched in folder-explorer at` an address and a search in the Search tab shows folder and email results with no error; for the calendar, Settings, Calendar shows your calendar's host.

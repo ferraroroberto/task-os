@@ -124,7 +124,7 @@ Moving to **another PC** is not this section: the old folder has to be reachable
 
 Nothing needs a signature or a policy override, `AllSigned` included:
 
-- **`.bat` files** (`setup.bat`, `tray.bat`, `tasks.bat`) run in cmd.exe, which no execution policy covers.
+- **`.bat` files** (`setup.bat`, `tray.bat`, `scripts\tasks.bat`) run in cmd.exe, which no execution policy covers.
 - **`tray.bat`** starts the shared tray helper through `src\ps_script.py`, which loads it as a ScriptBlock under `AllSigned` or `Restricted`.
 - **The gate** loads its one sibling script the same way. To start the gate itself under `AllSigned`, run `& .\.venv\Scripts\python.exe -m src.ps_script scripts\verify-before-ship.ps1`.
 

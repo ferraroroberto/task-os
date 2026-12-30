@@ -56,7 +56,7 @@ Left-click the tray icon to open the app. A fresh install opens on an empty List
 - Phone access: `scripts\gen_tailscale_cert.py`, `scripts\gen_token.py`, `python -m src.password set` — see [Phone access, sign-in and team mode](../reference/access.md).
 - The folder opener for `taskos://` links: `setup.bat` registers it when this user has none (a per-user handler and an `opener.env` of this machine's placeholders); Settings → Folder opener holds the same install command for a PC without the checkout.
 - Starting the tray at sign-in: `setup.bat -Startup`.
-- The `tasks` CLI: put `tasks.bat` on `PATH`.
+- The `tasks` CLI: put its `scripts\` folder on `PATH`, or call `scripts\tasks.bat` by its full path.
 
 **Update**
 
