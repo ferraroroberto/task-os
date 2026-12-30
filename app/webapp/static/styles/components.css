@@ -234,7 +234,7 @@ a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
 /* ------------------------------------------ section headers */
 /* A list's section header that only separates (Today's horizons): design.md's
    `overline` role, in sentence case, with its count beside it in the
-   same quiet caption. Numbers are never transformed, so the count is its own
+   same size. Numbers are never transformed, so the count is its own
    element. The Journal's day sub-headers stay in the label role (.today-group-title). */
 .overline {
   font-size: var(--font-body-sm);
@@ -242,7 +242,7 @@ a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
   line-height: 1.1;
   color: var(--muted);
 }
-.section-count { color: var(--muted); font-size: var(--font-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
+.section-count { color: var(--muted); font-size: var(--font-body-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* The vendored `.overline` carries an uneven 4px / 6px block margin that centring in
    a group header turns into a 1px lift of the name above its count: Today's horizons
    and the Board's lanes share one header, so they share this one rule. */
