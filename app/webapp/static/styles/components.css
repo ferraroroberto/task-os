@@ -290,6 +290,17 @@ a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
    where there is nothing to filter and the text box is hidden with the card. */
 .pane-top { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); }
 .filter-text { flex: 1 1 auto; min-width: 0; }
+.filter-text > .search-box { flex: 1 1 auto; min-width: 0; }
+/* an empty install hides everything on the strip: it then takes no gap either */
+.pane-top:not(:has(> :not([hidden]))) { display: none; }
+/* New task sits in the header card on the two task tabs only */
+.app:not(:has(> :is(#paneToday, #paneBoard):not([hidden]))) .home-head .quick-add-btn { display: none; }
+/* A phone's task-tab header has three buttons, so its status parts stack, one a
+   line inside the same row, rather than losing a figure to an ellipsis. */
+@media (max-width: 520px) {
+  .app:has(> :is(#paneToday, #paneBoard):not([hidden])) .home-head .status { display: flex; flex-direction: column; line-height: 1.25; }
+  .app:has(> :is(#paneToday, #paneBoard):not([hidden])) .home-head .head-sep { display: none; }
+}
 /* The top strip's icon buttons — the quick-add +, the bulk bar's date,
    delete and ✕ — are the one icon button on the strip's own box: the
    control height, so their 4px of invisible expansion meets the Select
