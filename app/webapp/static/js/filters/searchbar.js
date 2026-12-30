@@ -11,7 +11,7 @@ import { icon } from '../../_vendored/shell/icons/icons.js';
  * Fill *box* with the bar: the magnifier, the text input and its clear ×
  * (hidden until there is something to clear). What a caller adds goes before
  * the input (the status pills) or after the × (the count line, the filter
- * button), all inside the one card. The caller puts its own usage id on the ×.
+ * button), all inside the one card. The × is logged as `search.clear` unless the caller renames it.
  * @param {HTMLElement} box
  * @param {{label: string, placeholder?: string,
  *          inputId?: string, inputClass?: string, clearId?: string}} opts
@@ -34,6 +34,7 @@ export function searchBar(box, opts) {
   clear.type = 'button';
   clear.className = 'icon-button search-clear';
   if (opts.clearId) clear.id = opts.clearId;
+  clear.dataset.track = 'search.clear';
   clear.setAttribute('aria-label', 'Clear search');
   clear.title = 'Clear search';
   clear.hidden = true;
@@ -50,7 +51,6 @@ export function searchTabBar(box) {
     label: 'Search everything', placeholder: 'Search tasks, folders, emails, issues…',
     inputId: 'searchInput', clearId: 'searchClear',
   });
-  bar.clear.dataset.track = 'search.clear';
   const meta = document.createElement('span');
   meta.id = 'searchMeta';
   meta.className = 'search-meta muted';
