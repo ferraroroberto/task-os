@@ -40,7 +40,7 @@ text-size      = { src = "app/webapp/static/_vendored/shell/text-size",      sha
 action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
 segmented      = { src = "app/webapp/static/_vendored/controls/segmented",     sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
 row-menu       = { src = "app/webapp/static/_vendored/controls/row-menu",      sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/row-menu" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "4d0e2252ad764dd3ea8aee649dc12c067a23cac0", dest = "app/webapp/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/shell/page-foot" }
 icon-button    = { src = "app/webapp/static/_vendored/controls/icon-button",   sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
 rec-wave       = { src = "app/webapp/static/_vendored/controls/rec-wave",      sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/rec-wave" }
 usage-log      = { src = "app/webapp/static/_vendored/data/usage-log",     sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
@@ -62,7 +62,7 @@ synthetic_host = { src = "tests/host/_synthetic_host.py", sha = "160b54e2e0bcf76
 # gen_tailscale_cert.py is copy-to-adapt, not vendor-verbatim (project-scaffolding#232) —
 # it is not in the scaffold's [components] catalog, so no [vendored] entry here either.
 webapp_serve = { src = "app/webapp/serve.py", sha = "0b042f2c679a234c62b96f005e62dae5d3075a73", dest = "app/webapp/serve.py" }
-toast = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/toast" }
+toast = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "b3bdc293d8213b48cd8d551fc7ef9a3bbb760e27", dest = "app/webapp/static/_vendored/surfaces/toast" }
 build-watch = { src = "app/webapp/static/_vendored/shell/build-watch", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/build-watch" }
 fullscreen = { src = "app/webapp/static/_vendored/shell/fullscreen", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/fullscreen" }
 poll = { src = "app/webapp/static/_vendored/data/poll", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/data/poll" }
