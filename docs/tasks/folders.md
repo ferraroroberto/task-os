@@ -40,7 +40,7 @@ Limits are folder-explorer's: a move shows after the next scan, only for a folde
 
 ## Screenshots in comments
 
-A task's folder is also where its screenshots live. Paste an image (Ctrl+V) into the drawer's comment field, or on the phone tap **Attach a screenshot** beside Send: it waits as a thumbnail above the field, and Send files it with the comment. One comment can carry text and several screenshots, or screenshots alone.
+A task's folder is also where its screenshots live. Paste an image (Ctrl+V) into the drawer's comment field, or on the phone tap **Attach a screenshot**, the icon inside the field: it waits as a thumbnail above the field, and Send files it with the comment. One comment can carry text and several screenshots, or screenshots alone.
 
 - **Where it goes.** `<the task's folder>/screens/`, made on first use, named for the minute it was filed (`2026-12-11_1945.png`, a `_2`, `_3` … suffix when two share a minute). The extension is the image's own format; the bytes are decoded, so a file that is not a PNG, JPEG, GIF or WebP is refused. Anyone browsing the folder, or an agent reading it, finds the screenshot without the app.
 - **Editing a comment.** ··· → **Edit** takes screenshots the same way (paste, or the phone's attach button, which sits at the end of the thumbnail row) and puts an **×** on every saved one. One **Save** applies the text, the removals and the additions together: a removed screenshot's file goes to the Recycle Bin and its row goes, the comment and its other screenshots stay. **Cancel** or Escape changes nothing, and what was pasted is dropped. A comment can lose its text if it keeps a screenshot, never both. If the bin refuses a file, the save is not applied.
