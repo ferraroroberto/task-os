@@ -6,7 +6,9 @@
 # --- runtime ---------------------------------------------------------------
 fastapi>=0.115
 uvicorn[standard]>=0.30
-hypercorn>=0.18
+# Below 0.19: it never ends an HTTP/2 connection whose client left without a
+# GOAWAY (project-scaffolding tests/api/serving/test_serve.py).
+hypercorn>=0.18,<0.19
 pystray>=0.19
 # CVE-2026-137940 (Pillow) is accepted in the security baseline because ImageMath, the affected module, is not used
 # here. Remove this note and that one entry once Pillow ships a fixed release.
