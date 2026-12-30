@@ -56,7 +56,7 @@ FEATURES: tuple[Feature, ...] = (
     ),
     Feature(
         "calendar", "Calendar lane",
-        "The calendar beside Today, read from a private ICS address.",
+        "The calendar beside List, read from a private ICS address.",
     ),
     Feature(
         "issues", "Issue sync",

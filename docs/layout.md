@@ -30,7 +30,7 @@ app/webapp/static/        the PWA: index.html, login.html, styles/ (fleet tokens
                           confirm.js + modal.js (the editor-modal card shell and backdrop close), folderpick.js, dueinput.js, voice.js + voice-worklet.js (the mic → 16 kHz mono WAV),
                           js/prep/ (a label's prep — `#prep/<id>`, a pane without a tab: view.js the composer, then board.js · sheet.js (the phone's run sheet) · walk.js (the walk-through) · parts.js, each taking the view's `ctx` first; js/app/prep.js routes it),
                           archive.js (Settings → Email archiving: the batch run + its report, retry a refused move — the composer; each part is a `js/archive/<part>.js` taking `ctx` first), js/tasks/openrow.js (the mark on the row of the task the drawer shows) · js/tasks/status.js (the task status words — the mirror of `TaskStatus`; docs/tasks/task-status.md) · js/shared/busy.js (the one writer of the in-flight `busy` flag) · js/shared/poll.js (the one repeating read: single-flight, silent while the tab is hidden, one catch-up on return), js/app/panes.js (only the open tab's list is drawn; a hidden one is drawn on its next visit), js/app/snapshot.js + js/app/savedread.js (the last good boot read kept in `localStorage` and drawn before the network answers: the storage rules, then the glue to the app's state; docs/reference/static-assets.md), settings.js (the Settings page's composer — the header gear, no tab: the vendored settings-group page and its row sheets — each card is a `js/settings/<part>.js` taking `ctx` first, and the row sheets' markup, which fills the empty `#settingsSheet` shell, is `js/settings/markup.js`),
-                          calendar.js (the calendar lane beside Today),
+                          calendar.js (the calendar lane beside List),
                           recurrence.js (the recurrence vocabulary — the picker's mirror of src/core/dates.py),
                           palette.js (Ctrl+K), format.js, api.js, toast.js, collapsible.js (the runtime disclosure cards),
                           manifest, icons/, _vendored/
@@ -56,7 +56,7 @@ src/                      schema.py (versioned migrations) · db.py (get_db, WAL
                           archive_store.py (the run / item / correction rows — no subprocess, no service state)
                           archive_renumber.py (heals stored .msg paths from the archiver's renumber map)
                           archive_rank.py (the local model picks the folder among the candidates + the correction memory)
-                          calendar_lane.py (the Today calendar lane: bounded ICS fetch, last good copy kept) · ics.py (just enough iCalendar
+                          calendar_lane.py (the calendar lane: bounded ICS fetch, last good copy kept) · ics.py (just enough iCalendar
                           to say what is on today) · pooled_http.py (keep-alive outbound HTTP client, vendored verbatim)
                           imports/ (one-shot importers over an export file: sharepoint.py — `python -m src.imports.sharepoint`, `scripts\import_sharepoint.bat`)
                           settings/ (config blocks parsed into classes: hub.py — voice, enrichment, AI triage and archiving, what reaches the local hub, and `hub_target`, the one place an empty address becomes the hub's · digest.py — the period digest's sections and their switches · conversations.py — where a conversation link resumes and the launcher's loopback check)

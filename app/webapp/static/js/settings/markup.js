@@ -65,7 +65,7 @@ const CARD_HTML = `
         </div>
       </section>
       <section class="settings-sheet-section" id="calendarCard" data-sheet="calendar" data-surface="settings.calendar" hidden>
-        <p class="card-meta">Today shows your real calendar beside the task list, read-only, from a private ICS address in <code>calendar.ics_url</code> (Google's secret iCal address or Outlook's published calendar link). Nothing is ever written to the calendar. The copy is refreshed every few minutes; recurring events the app cannot expand are counted, never dropped.</p>
+        <p class="card-meta">List shows your real calendar beside the task list, read-only, from a private ICS address in <code>calendar.ics_url</code> (Google's secret iCal address or Outlook's published calendar link). Nothing is ever written to the calendar. The copy is refreshed every few minutes; recurring events the app cannot expand are counted, never dropped.</p>
         <dl class="status-rows" id="calendarStatus" aria-live="polite">
           <div class="status-row"><dt>Calendar</dt><dd id="statusCalendar" class="muted">Loading…</dd></div>
           <div class="status-row"><dt>Source</dt><dd id="statusCalendarSource" class="muted">–</dd></div>

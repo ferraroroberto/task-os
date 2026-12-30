@@ -51,7 +51,7 @@ Both refuse an id that is not a member, and the owner's id (whose token is the p
 
 **3. Sign in and install.** On the phone open `https://<your-host>.ts.net:8448` (or the PC's address, after Proceed) → the sign-in card → paste the token or type the password → this device stays signed in for **90 days** (HttpOnly cookie, `Secure` over HTTPS). Then:
 
-- **iOS (Safari):** Share → **Add to Home Screen** — the app launches full-screen (`display: standalone`), lands on **Today**, keeps the bottom pill above the home indicator.
+- **iOS (Safari):** Share → **Add to Home Screen** — the app launches full-screen (`display: standalone`), lands on **List**, keeps the bottom pill above the home indicator.
 - **Android (Chrome):** page menu → **Install app**.
 
 Settings → **Security** → **Phone access** shows what this connection is (`this PC` · `signed in`), **Signed in as <name>** once the install has two or more members, the **Remote access** state above, whether HTTPS (and which certificate) and the token are on, and a **Sign out on this device** button when signed in with the cookie.

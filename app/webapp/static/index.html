@@ -88,7 +88,8 @@
        Inline (iOS Safari does not resolve external <use> references), hidden
        via the 0-size idiom, never display:none. Glyphs not in the scaffold
        sprite (list-checks, list-tree, square-check) are pasted from
-       lucide-static verbatim, same id/viewBox/fill contract. -->
+       lucide-static verbatim, same id/viewBox/fill contract. checkbox-list is
+       this app's own (no Lucide glyph draws rows of ticked boxes). -->
 <svg width="0" height="0" aria-hidden="true" focusable="false"
      style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
   <symbol id="i-list-checks" viewBox="0 0 24 24" fill="none">
@@ -97,6 +98,14 @@
     <path d="M13 6h8" />
     <path d="M13 12h8" />
     <path d="M13 18h8" />
+  </symbol>
+  <symbol id="i-checkbox-list" viewBox="0 0 24 24" fill="none">
+    <rect width="7" height="7" x="3" y="3" rx="1" />
+    <path d="m5 6.5 1.25 1.25L8.5 5.5" />
+    <rect width="7" height="7" x="3" y="14" rx="1" />
+    <path d="m5 17.5 1.25 1.25 2.25-2.25" />
+    <path d="M14 6.5h7" />
+    <path d="M14 17.5h7" />
   </symbol>
   <symbol id="i-square-kanban" viewBox="0 0 24 24" fill="none">
     <rect width="18" height="18" x="3" y="3" rx="2" />
@@ -457,8 +466,8 @@
     <!-- Today is the first destination and the one the app opens on. -->
     <button id="tabToday" type="button" class="tab active" data-tab="today"
             role="tab" aria-selected="true" aria-controls="paneToday">
-      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="#i-calendar-days"></use></svg>
-      <span class="tab-label">Today</span>
+      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="#i-checkbox-list"></use></svg>
+      <span class="tab-label">List</span>
     </button>
     <button id="tabBoard" type="button" class="tab" data-tab="board"
             role="tab" aria-selected="false" aria-controls="paneBoard" tabindex="-1">
@@ -501,8 +510,8 @@
          the ACTION (moon in light, sun in dark). -->
     <div class="card home-head" data-surface="chrome.header">
       <h1 class="home-title">
-        <svg class="icon" aria-hidden="true" focusable="false"><use id="homeTitleIcon" href="#i-calendar-days"></use></svg>
-        <span id="homeTitleText">Today</span>
+        <svg class="icon" aria-hidden="true" focusable="false"><use id="homeTitleIcon" href="#i-checkbox-list"></use></svg>
+        <span id="homeTitleText">List</span>
       </h1>
       <span id="homeHeadStatus" class="status"></span>
       <!-- The trailing icon buttons: the theme toggle, New task on the task
@@ -513,7 +522,7 @@
         <svg class="icon theme-icon-moon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
         <svg class="icon theme-icon-sun" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg>
       </button>
-      <!-- New task: opens the quick-add dialog. Shown on Today and the Planner
+      <!-- New task: opens the quick-add dialog. Shown on List and the Planner
            (styles/components.css). -->
       <button type="button" id="quickAddBtn" data-quick-add data-track="quick-add" class="icon-button home-toggle hit-target quick-add-btn"
               title="Add task" aria-label="Add task" aria-haspopup="dialog">
@@ -550,7 +559,7 @@
         <div id="boardHost" data-empty="tasks"></div>
       </div>
     </section>
-    <section id="paneToday" data-surface="today.list" class="pane" role="tabpanel" aria-labelledby="tabToday" aria-label="Today">
+    <section id="paneToday" data-surface="today.list" class="pane" role="tabpanel" aria-labelledby="tabToday" aria-label="List">
       <div class="pane-body">
         <!-- The pane's own heading, always at its top: the list starts with an
              unheaded group, so its first heading would be a section far down. -->
