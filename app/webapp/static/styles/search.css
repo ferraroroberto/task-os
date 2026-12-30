@@ -72,7 +72,8 @@
 .search-hit-link:hover { text-decoration: underline; }
 .search-hit-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-block !important; max-width: 100%; }
 .search-hit-snippet { font-size: var(--font-body-sm); overflow-wrap: anywhere; }
-.search-hit mark { background: color-mix(in srgb, var(--attention) 30%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+/* radius-role-exempt: a highlight one line of text high, too small for any token */
+.search-hit mark { background: color-mix(in srgb, var(--attention) 16%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 /* The hint, the folded line, the error and a hit's snippet are what a person
    reads: the 14px body-sm role, never the caption (TYPE-01). */
 .search-hint, .search-fold, .search-err { margin: 0; padding: 10px var(--space-xs); font-size: var(--font-body-sm); }

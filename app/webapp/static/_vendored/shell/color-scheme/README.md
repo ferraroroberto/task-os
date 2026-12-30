@@ -12,7 +12,7 @@ Why it exists: native UI (a `<select>`'s option list, date and time pickers, scr
 
 ## Which one an app links
 
-- **The app vendors [`base/`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/shell/base)** → nothing to add. `base.css` carries these three rules byte for byte; `tests/vendored/test_color_scheme_source.py` fails the scaffold's gate if the two ever differ.
+- **The app vendors [`base/`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/shell/base)** → nothing to add. `base.css` carries these three rules byte for byte; `tests/unit/styles/test_color_scheme_source.py` fails the scaffold's gate if the two ever differ.
 - **The app does not vendor `base`** → vendor this folder. Copy `color-scheme/` **verbatim** into `app/webapp/static/_vendored/shell/color-scheme/` and link it in `<head>`:
   ```html
   <link rel="stylesheet" href="/static/_vendored/shell/color-scheme/color-scheme.css">

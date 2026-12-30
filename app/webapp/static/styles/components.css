@@ -215,12 +215,12 @@ a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
 .chip[data-tone="attention"] {
   background: color-mix(in srgb, var(--attention) 16%, transparent);
   color: var(--attention-text);
-  border-color: color-mix(in srgb, var(--attention) 30%, transparent);
+  border-color: color-mix(in srgb, var(--attention) 28%, transparent);
 }
 .chip[data-tone="danger"] {
   background: color-mix(in srgb, var(--danger) 16%, transparent);
   color: var(--danger-text);
-  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
 }
 .status-word { color: var(--muted); font-size: var(--font-label); white-space: nowrap; }
 .status-word.is-cancelled { text-decoration: line-through; }
@@ -233,15 +233,13 @@ a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
 
 /* ------------------------------------------ section headers */
 /* A list's section header that only separates (Today's horizons): design.md's
-   `overline` role, the one legal caps use, with its count beside it in the
+   `overline` role, in sentence case, with its count beside it in the
    same quiet caption. Numbers are never transformed, so the count is its own
    element. The Journal's day sub-headers stay in the label role (.today-group-title). */
 .overline {
-  font-size: var(--font-caption);
+  font-size: var(--font-body-sm);
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 .section-count { color: var(--muted); font-size: var(--font-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
