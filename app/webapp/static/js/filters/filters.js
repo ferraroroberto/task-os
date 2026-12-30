@@ -616,7 +616,8 @@ function statusPill(status, onRemove) {
  *  once from the clear ×. `show()` brings the × up to date with the value. */
 function textBar(host, onValue) {
   const box = document.createElement('div');
-  const bar = searchBar(box, { label: 'Filter text', inputClass: 'filter-q', clearTrack: 'filters.clear-text' });
+  const bar = searchBar(box, { label: 'Filter text', inputClass: 'filter-q' });
+  bar.clear.dataset.track = 'filters.clear-text';
   const input = bar.input;
   let timer = 0;
   function show() { bar.clear.hidden = !input.value; }
