@@ -754,7 +754,7 @@ def main(argv: list[str] | None = None, backend: HttpBackend | LocalBackend | No
     return 0
 
 
-if __name__ == "__main__":  # pragma: no cover — exercised via tasks.bat / tests call main()
+if __name__ == "__main__":  # pragma: no cover — exercised via scripts/tasks.bat / tests call main()
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]

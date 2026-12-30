@@ -31,7 +31,7 @@ One line each; the full reference for a feature is the page it links to.
 | [AI conversation links](docs/integrations/ai-conversation-links.md) | A pasted AI-session URL becomes a bot chip on the row; its menu opens it on the web, or resumes it in App Launcher or a terminal; an agent attaches one with `tasks link` |
 | [Search](docs/tasks/search.md) | One box over tasks, folders, emails and issues, grouped by kind |
 | [Markdown mirror and backups](docs/operations/mirror-and-backups.md) | One `.md` file per task for editors and LLMs, a nightly database backup, the usage log |
-| [CLI](docs/reference/cli.md) | `tasks.bat`: the whole app from a terminal, over HTTP when the app is up and directly on the database when it is not |
+| [CLI](docs/reference/cli.md) | `scripts\tasks.bat`: the whole app from a terminal, over HTTP when the app is up and directly on the database when it is not |
 | [API](docs/reference/api.md) | The JSON API under `/api/`, one error envelope everywhere |
 | [Phone access, sign-in and team mode](docs/reference/access.md) | remote access on by default (HTTPS by the PC's address, self-signed or Tailscale certificate), token / password sign-in, the installable PWA, and a shared install for a small team |
 | [Shared folder](docs/integrations/team-sync.md) | Opt-in: several people share tasks, comments and links through a network folder, each on their own database, with no server |

@@ -8,7 +8,7 @@ task-os is a personal task manager on your own PC: a tray icon owns a local web 
 |---|---|---|
 | Tray | `.\tray.bat`, or at log on after `.\setup.bat -Startup` | Icon and menu (open, copy URL, restart webapp, status, quit). Starts the web app, or adopts one already listening on the port, and respawns it if it dies. A second `.\tray.bat` is a no-op |
 | Web app | The tray; `scripts\webapp.bat` runs it in the foreground without a tray | Serves the pages and the JSON API, and runs the background work: mirror, backups, issue sync, flagged-mail capture and the shared folder, each only when configured and switched on |
-| CLI | You: `.\tasks.bat` | Talks to the web app over HTTP; when nothing answers, opens the database directly |
+| CLI | You: `.\scripts\tasks.bat` | Talks to the web app over HTTP; when nothing answers, opens the database directly |
 | Folder opener | A click on a folder chip (`taskos://`) | Opens the folder on the PC you clicked on |
 
 ## Ports
