@@ -60,7 +60,7 @@ git rev-parse --short HEAD
 
 `tray.bat` puts an icon in the notification area, and that tray starts the web app. Use your own port if you changed it.
 
-- **Check:** the `git_sha` in the answer equals the last command's output. Left-click the tray icon: the app opens on an empty Today.
+- **Check:** the `git_sha` in the answer equals the last command's output. Left-click the tray icon: the app opens on an empty List.
 - **If it fails:** wait a few seconds and ask again. Then read `webapp\webapp.log` (what the web app printed while starting) and `data\logs\task-os-tray.log`. A different `git_sha`, or an answer from something else, means another program holds the port: change `port`, quit the tray from its menu and run `.\tray.bat` again. A note that the shared tray helper is not found is not an error.
 
 ## 5. Add a first task
@@ -70,7 +70,7 @@ git rev-parse --short HEAD
 .\tasks.bat ls
 ```
 
-- **Check:** the first command prints `added` with the new task's number and title, the second lists it, and it shows under Today in the app. Then pick your name in Settings, You are.
+- **Check:** the first command prints `added` with the new task's number and title, the second lists it, and it shows under List in the app. Then pick your name in Settings, You are.
 - **If it fails:** run `.\tasks.bat -v ls`, which says whether it talked to the running app or opened the database directly, and read `data\logs\task-os.log`.
 
 ## 6. Optional: GitHub issue sync (human)

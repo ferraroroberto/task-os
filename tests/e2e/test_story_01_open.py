@@ -54,7 +54,7 @@ from tests.e2e.conftest import REPO_ROOT, shot
 # #350, the Archive tab into Settings → Email archiving in #397, Time arrived
 # third in #457 and History fourth in #858. Today leads, and is where a first
 # visit opens (#319).
-TABS = ["Today", "Planner", "Time", "History", "Search"]   # Settings is the header gear (#281)
+TABS = ["List", "Planner", "Time", "History", "Search"]   # Settings is the header gear (#281)
 VIEWS = ["today", "board", "time", "history", "search"]  # the tabs' data-tab ids, in TABS order
 HEADINGS = dict(zip(VIEWS, TABS, strict=True))             # what the header names each view (#339)
 DESKTOP = {"width": 1440, "height": 900}

@@ -49,7 +49,7 @@ The keys are the blocks in [Available features](#available-features); only an ex
 tray.bat                      # tray icon owning the webapp on the configured port
 ```
 
-Left-click the tray icon to open the app. A fresh install opens on an empty Today. `scripts/webapp.bat` runs the same server in the foreground instead. On a machine without the other fleet repos, `tray.bat` prints a note and starts the tray on its own; only `tray.bat --restart` needs the shared helper (see Update).
+Left-click the tray icon to open the app. A fresh install opens on an empty List. `scripts/webapp.bat` runs the same server in the foreground instead. On a machine without the other fleet repos, `tray.bat` prints a note and starts the tray on its own; only `tray.bat --restart` needs the shared helper (see Update).
 
 **Optional, per machine**
 
@@ -106,7 +106,7 @@ Stop the app on the old machine first (tray menu → Quit), so the database is c
 **Check that the copy worked**
 
 1. `tray.bat` starts, and `GET /api/version` shows the current `git_sha` and a `schema_version`.
-2. Today and Planner show your tasks; the task count matches the old machine.
+2. List and Planner show your tasks; the task count matches the old machine.
 3. Settings: the mirror and backup rows say `on` (or `off` with the reason you expect), and every block in Available features is as you intended.
 4. `tasks mirror status` and `tasks issues status` report what Settings reports.
 5. On a phone, the Settings → Phone access row reads `https` and signed in.
@@ -118,7 +118,7 @@ Settings → Available features lists the coarse blocks of the app that sit on o
 | Block | Covers |
 | --- | --- |
 | Time tracker | The Time tab and its Settings rows; `/api/time/*`. |
-| Calendar lane | The calendar beside Today and its refresh; no feed is fetched. |
+| Calendar lane | The calendar beside List and its refresh; no feed is fetched. |
 | Issue sync | The forge sync poller, the drawer's issue panel, the issues group of Search; the Sync commands. |
 | Email and folders | Everything that reads through folder-explorer: the folders and emails groups of Search, the folder picker's search, the flagged-mail capture poller and Inbox archiving. |
 | Local AI | Everything that reads through the local model hub: voice quick-add, spoken-line enrichment, AI Inbox triage and History's period summary. |

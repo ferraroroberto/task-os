@@ -9,7 +9,7 @@ The `.fleet.toml` `[capabilities]` table (`domain = "tasks"`, a one-line `summar
 | id | kind | what it does |
 |---|---|---|
 | `list` | read | Open tasks, filtered by `project` (title words), `person` (name), `status`, `priority`, `due` (`today` · `week` · `overdue`) or `q` (search words); 10 by default, at most 25, with the total |
-| `today` | read | Overdue, due today and later this week, as the Today tab counts them |
+| `today` | read | Overdue, due today and later this week, as the List tab counts them |
 | `get` | read | One task: status, dates, description, subtasks, comments and links |
 | `add` | write | A new task: `title`, and optionally `due`, `priority`, `parent`, `description` |
 | `set_dates` | write | Move or clear the `due` and `starts` dates |
