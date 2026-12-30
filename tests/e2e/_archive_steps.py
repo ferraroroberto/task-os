@@ -290,6 +290,8 @@ def _capture_into_inbox(page: Page, base: str, shots: Path) -> None:
         "href",
         "taskos://open?ref=%7Bonedrive%7D%2Fmail%2Fhouse%2F2026-08-10%20Kitchen%20quotes.msg",
     )
+    # The capture's toast lives on a wall-clock timer, and while alive it changes how the text is drawn.
+    dismiss_toasts(page)
     shot(page, shots / "story-24-archive-2-desktop.png")
     page.keyboard.press("Escape")
     expect(drawer).to_be_hidden()
@@ -307,6 +309,8 @@ def _archive_sheet_before_run(page: Page, inst: ArchiveInstance, shots: Path) ->
     expect(pane.locator("#archiveLimit")).to_have_value("")
     expect(pane.locator("#archiveRun")).to_be_enabled()
     expect(pane.locator("#archiveHost .empty-state-message")).to_contain_text("No run yet")
+    # The capture's toast lives on a wall-clock timer, and while alive it changes how the text is drawn.
+    dismiss_toasts(page)
     shot(page, shots / "story-24-archive-3-desktop.png")
     return pane
 

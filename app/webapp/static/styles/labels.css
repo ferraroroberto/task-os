@@ -2,27 +2,22 @@
  *
  * A label is a neutral chip with one colour dot before its name (js/labels/chip.js).
  * The dot is a non-text mark, so each hue is chosen for at least 3:1 against the
- * chip fill in its own theme (WCAG 1.4.11); the dark theme gets lighter twins. */
+ * chip fill in its own theme (WCAG 1.4.11). Six are palette roles, which follow the
+ * theme by themselves; teal and pink carry their own dark twin. */
 
 :root {
-  --label-blue: #2563eb;
-  --label-green: #16a34a;
-  --label-amber: #d97706;
-  --label-red: #dc2626;
-  --label-purple: #7c3aed;
-  --label-teal: #0d9488;
-  --label-pink: #db2777;
-  --label-grey: #64748b;
+  --label-blue: var(--accent);
+  --label-green: var(--success);
+  --label-amber: var(--attention);
+  --label-red: var(--danger);
+  --label-purple: var(--tile-purple);
+  --label-teal: #0d9488; /* palette-role-exempt: the palette has no such hue, and a person's eight labels need eight */
+  --label-pink: #db2777; /* palette-role-exempt: the palette has no such hue, and a person's eight labels need eight */
+  --label-grey: var(--muted);
 }
 [data-theme="dark"] {
-  --label-blue: #60a5fa;
-  --label-green: #4ade80;
-  --label-amber: #fbbf24;
-  --label-red: #f87171;
-  --label-purple: #a78bfa;
-  --label-teal: #2dd4bf;
-  --label-pink: #f472b6;
-  --label-grey: #94a3b8;
+  --label-teal: #2dd4bf; /* palette-role-exempt: the palette has no such hue, and a person's eight labels need eight */
+  --label-pink: #f472b6; /* palette-role-exempt: the palette has no such hue, and a person's eight labels need eight */
 }
 
 .label-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--label-grey); }

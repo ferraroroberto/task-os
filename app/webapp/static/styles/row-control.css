@@ -132,7 +132,7 @@ button.row-control:focus-visible { outline: none; background: var(--card-2); }
 
 /* Dark: the muted text drops under 4.5:1 on the fill, so it steps toward the
    ink while the row is filled. */
-[data-theme="dark"] .row-control:is(:hover, :active, :focus-within) { --muted: color-mix(in srgb, var(--fg) 12%, #7d8590); }
+[data-theme="dark"] .row-control:is(:hover, :active, :focus-within) { --muted: var(--muted-lift); }
 
 /* ------------------------------------------------------ dense edit surface */
 
