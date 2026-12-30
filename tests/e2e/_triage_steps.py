@@ -261,7 +261,7 @@ def _quick_add_fill(page: Page, shots: Path) -> tuple:
     #    and the rest of the first-moment fields are right there — no second
     #    trip through the drawer to set a description, a status, a folder
     #    or a link.
-    page.locator("#paneBoard .quick-add-btn").click()
+    page.locator("#quickAddBtn").click()
     quick_add = page.locator("#quickAdd")
     expect(quick_add).to_be_visible()
     qa = quick_add.locator(".quick-add-input")

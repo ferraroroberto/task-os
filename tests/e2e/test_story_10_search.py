@@ -457,14 +457,15 @@ def _cleared_status_searches_every_task(base: str, p: Page) -> None:
 
 
 def _on_one_line(page: Page, pane: str) -> None:
-    """The pane's strip is one line: field, filter button and + share a row, inside the screen (#789)."""
-    boxes = [page.locator(f"#{pane} {sel}").bounding_box() for sel in (".filter-field", ".filter-open", ".quick-add-btn")]
-    field, button, plus = boxes
-    assert field and button and plus, boxes
+    """The pane's search bar is one line: the field and the filter button share a row inside the box (#789, #1182)."""
+    boxes = [page.locator(f"#{pane} {sel}").bounding_box() for sel in (".search-box", ".filter-q", ".filter-open")]
+    bar, field, button = boxes
+    assert bar and field and button, boxes
     centres = [b["y"] + b["height"] / 2 for b in boxes]
-    assert max(centres) - min(centres) < 6, f"the strip wrapped onto two lines: {boxes}"
-    assert plus["x"] + plus["width"] <= PHONE["width"] and field["x"] >= 0, boxes
+    assert max(centres) - min(centres) < 6, f"the bar wrapped onto two lines: {boxes}"
+    assert bar["x"] >= 0 and bar["x"] + bar["width"] <= PHONE["width"], boxes
     assert field["x"] + field["width"] <= button["x"] + 1, f"the field runs under the filter button: {boxes}"
+    assert button["x"] + button["width"] <= bar["x"] + bar["width"], f"the filter button is outside the bar: {boxes}"
     widths = page.evaluate("({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth})")
     assert widths["scroll"] <= widths["client"], f"the page scrolls sideways: {widths}"
 

@@ -623,17 +623,14 @@ def _phone_select_and_owner(page: Page, base: str, shots: Path) -> None:
     #     gesture — the horizontal swipe still belongs to the carousel),
     #     and the bulk bar sized for the strip, clear of the nav pill.
     # Select is a row of the Filters & sort sheet: the strip carries no toggle
-    # until Select mode is on, and then it says "Done" in words. Its two
-    # buttons are one pair: the same height, 44px on touch
+    # until Select mode is on, and then it says "Done" in words, 44px on touch
     expect(page.locator("#paneBoard [data-select-toggle]")).to_be_hidden()
     enter_select_from_sheet(page, "paneBoard", tap=True)
     toggle = page.locator("#paneBoard [data-select-toggle]")
     expect(toggle).to_have_text("Done")
     tog_box = toggle.bounding_box()
-    add_box = page.locator("#paneBoard [data-quick-add]").bounding_box()
-    assert tog_box and add_box
-    assert tog_box["height"] == add_box["height"] == add_box["width"] >= 44, (tog_box, add_box)
-    assert tog_box["width"] >= 44, tog_box
+    assert tog_box
+    assert tog_box["height"] >= 44 and tog_box["width"] >= 44, tog_box
     assert_no_overlap(page.locator("#paneBoard .pane-top button"))
 
     checks = _col(page, "standby").locator(".trow-check")

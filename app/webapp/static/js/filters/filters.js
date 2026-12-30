@@ -33,6 +33,7 @@ import { updatedBefore, updatedSince } from './windows.js';
 import { featureOn } from '../shared/features.js';
 import { multiPick } from './multipick.js';
 import { paintPrepButton, prepButton } from './prep.js';
+import { searchBar } from './searchbar.js';
 import { personPick } from './people.js';
 import { describeLabels, labelParams, labelSheetRows, labelsFromSearch, labelsToSearch, matchesLabels } from './labels.js';
 
@@ -611,19 +612,29 @@ function statusPill(status, onRemove) {
   return b;
 }
 
-/** The strip's text field: `onValue(trimmed)` once typing pauses. */
-function textInput(onValue) {
-  const el = document.createElement('input');
-  el.type = 'search';
-  el.className = 'input-native filter-q';
-  el.setAttribute('aria-label', 'Filter text');
+/** The strip's search bar in *host*: `onValue(trimmed)` once typing pauses, at
+ *  once from the clear ×. `show()` brings the × up to date with the value. */
+function textBar(host, onValue) {
+  const box = document.createElement('div');
+  const bar = searchBar(box, { label: 'Filter text', inputClass: 'filter-q', clearTrack: 'filters.clear-text' });
+  const input = bar.input;
   let timer = 0;
-  el.addEventListener('input', function () {
+  function show() { bar.clear.hidden = !input.value; }
+  input.addEventListener('input', function () {
     window.clearTimeout(timer);
-    const value = el.value.trim();
+    show();
+    const value = input.value.trim();
     timer = window.setTimeout(function () { onValue(value); }, TEXT_DEBOUNCE_MS);
   });
-  return el;
+  bar.clear.addEventListener('click', function () {
+    window.clearTimeout(timer);
+    input.value = '';
+    show();
+    onValue('');
+    input.focus();
+  });
+  host.replaceChildren(box);
+  return { box: box, input: input, show: show };
 }
 
 /** What Clear leaves: the defaults, keeping — where this tab has no text field
@@ -671,8 +682,8 @@ function sheetHasValue(f, opts) {
 }
 
 /**
- * The pane strip's two controls, built once and updated in place: the live text
- * field (when the tab has a `textHost`) and the filter button beside it.
+ * The pane's search bar and filter button, built once and updated in place: the
+ * bar (when the tab has a `textHost`) with the filter button inside it.
  * @param {object} opts  `mountFilters`' options
  * @param {() => {current: object, options: object}} read  the state last rendered and its options
  * @param {() => void} onOpen  opens the sheet
@@ -680,7 +691,7 @@ function sheetHasValue(f, opts) {
  * @param {() => void} onClear  resets every filter, the sheet's Clear and the strip's × alike
  */
 function mountStrip(opts, read, onOpen, statusDefaults, onClear) {
-  let textEl = null;
+  let bar = null;
   let pillsEl = null;
   let pillsKey = null;
   let button = null;
@@ -709,29 +720,27 @@ function mountStrip(opts, read, onOpen, statusDefaults, onClear) {
 
   function renderText(filters, options) {
     if (!opts.textHost) return;
-    if (!textEl) {
-      textEl = textInput(function (value) { opts.onChange(Object.assign({}, read().current, { q: value })); });
+    if (!bar) {
+      bar = textBar(opts.textHost, function (value) { opts.onChange(Object.assign({}, read().current, { q: value })); });
       if (statusDefaults) {
-        const field = document.createElement('div');
-        field.className = 'filter-field';
         pillsEl = document.createElement('div');
         pillsEl.className = 'filter-pills';
         pillsEl.setAttribute('role', 'group');
         pillsEl.setAttribute('aria-label', 'Status filter');
-        field.append(pillsEl, textEl);
-        opts.textHost.replaceChildren(field);
-      } else opts.textHost.replaceChildren(textEl);
+        bar.input.before(pillsEl);
+      }
     }
     if (pillsEl) renderPills(filters);
     opts.textHost.hidden = false;
     // Never yank the value out from under the typist: their keystrokes are
     // already in the box and the debounce means `filters.q` trails them.
-    if (document.activeElement !== textEl && textEl.value !== filters.q) textEl.value = filters.q;
-    textEl.placeholder = textPlaceholder(options.count, opts.countLabel);
+    if (document.activeElement !== bar.input && bar.input.value !== filters.q) bar.input.value = filters.q;
+    bar.show();
+    bar.input.placeholder = textPlaceholder(options.count, opts.countLabel);
   }
 
   function renderButton(filters, options) {
-    const host = opts.buttonHost || opts.textHost;
+    const host = opts.buttonHost || (bar && bar.box);
     if (!host) return;
     if (!button) {
       button = filterButton();
@@ -740,7 +749,7 @@ function mountStrip(opts, read, onOpen, statusDefaults, onClear) {
       clearAll = clearAllButton();
       clearAll.addEventListener('click', onClear);
       host.append(button, clearAll);
-      if (opts.textHost) { prep = prepButton(); host.appendChild(prep); }   // a list tab, not Search
+      if (opts.textHost) { prep = prepButton(); opts.textHost.appendChild(prep); }   // a list tab, not Search
     }
     paintFilterButton(button, badge, filters, options, opts, clearAll);
     if (prep) paintPrepButton(prep, filters);

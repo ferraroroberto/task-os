@@ -207,11 +207,12 @@ surfaces:
       - "always on screen, above every pane."
     holds:
       - >-
-        a glyph and title naming the tab on screen, a status line beside it, the theme toggle, the
-        Settings gear.
+        a glyph and title naming the tab on screen, a status line beside it, the theme toggle, **+**
+        (New task, on Today and Planner only) and the Settings gear.
     does:
       - >-
-        the gear opens the Settings page over the tab; the toggle flips light and dark.
+        the gear opens the Settings page over the tab; the toggle flips light and dark; **+** opens
+        the quick-add dialog.
     states:
       - >-
         the status line names exceptions per view: Today *2 overdue · 3 due today* (or a muted
@@ -355,7 +356,7 @@ surfaces:
     reach:
       - "Today with no task due today or overdue, and no text filter."
     holds:
-      - "no block where the due rows go: the strip, then **Soon** first; the floating plus adds a task."
+      - "no block where the due rows go: the strip, then **Soon** first; the header's **+** adds a task."
   - id: today.detail-split
     area: today
     title: Detail split
@@ -490,13 +491,17 @@ surfaces:
       state: initial
     holds:
       - >-
-        on one line, and nothing under it: the live **text filter** (placeholder carries the
-        count, *Filter 12 tasks…*; on Today and Planner the status filter sits inside it as removable
-        **status pills**, a *Todo* pill by default, each a chip with a × that widens the search),
-        the **filter button** (carries how many filters are on; its
-        name spells them), a **Clear filters** × beside it that shows only while any filter is on and resets them all in one tap (the sheet's **Clear**, same rule), **+**, and on a wide screen **Select** (on a phone Select is a row of the filter sheet, and the strip shows it only while Select mode is on, as **Done**). Today, Planner and the Done journal carry it; Search carries its own box and the
-        filter button inside it. While the list is filtered to exactly one label (that label's view),
-        a **Prep** button after them opens the label's prep board.
+        on one line, and nothing under it: the **search bar** (the Search tab's own: one card with the
+        magnifier, the live **text filter** whose placeholder carries the count, *Filter 12 tasks…*,
+        a **×** that empties the text, the **filter button** carrying how many filters are on with its
+        name spelling them, and a **Clear filters** × beside it that shows only while any filter is on
+        and resets them all in one tap, the sheet's **Clear**, same rule). On Today and Planner the
+        status filter sits inside the bar as removable **status pills**, a *Todo* pill by default,
+        each a chip with a × that widens the search. On a wide screen **Select** stands beside the bar
+        (on a phone Select is a row of the filter sheet, and the strip shows it only while Select mode
+        is on, as **Done**). Today, Planner and the Done journal carry this strip; Search has the same
+        bar with its count line in place of the strip's extras. While the list is filtered to exactly
+        one label (that label's view), a **Prep** button after the bar opens the label's prep board.
     links:
       - to: strip.filter-sheet
       - to: strip.prep
@@ -659,7 +664,7 @@ surfaces:
     title: Quick-add dialog
     root: data-surface
     walk:
-      trigger: "#paneToday .quick-add-btn"
+      trigger: "#quickAddBtn"
     reach:
       - "**+** · palette *New task* · no-tasks button."
     holds:

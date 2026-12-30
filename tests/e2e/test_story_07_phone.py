@@ -666,7 +666,7 @@ def _quick_add_from_today(page: Page, base: str, shots: Path) -> None:
     """Step 2: quick-add from Today on the phone."""
     # 2. Quick-add from Today: the + opens the one dialog (#80) and a task
     #    due today lands in the due list.
-    page.locator("#paneToday .quick-add-btn").tap()
+    page.locator("#quickAddBtn").tap()
     quick_add = page.locator("#quickAdd")
     expect(quick_add).to_be_visible()
     # WebKit paints no box-shadow on a native <select>: every field here
