@@ -21,7 +21,7 @@
   /* colors — neutrals */
   --bg: #ffffff;             /* canvas */
   --card: #ffffff;           /* elevated card surface */
-  --card-2: #f6f8fa;         /* elevation-2: hover/active + raised chrome */
+  --card-2: var(--card-off);         /* elevation-2: hover/active + raised chrome */
   --card-off: #f6f8fa;       /* canvas-subtle: inset chips / code blocks */
   --fg: #1f2328;             /* primary text */
   --ink: #1f2328;            /* vendored card.css token name (== --fg) */
@@ -47,8 +47,8 @@
   --neutral-soft: color-mix(in srgb, var(--muted) 16%, transparent);
   /* vendored button.css danger-tier names — alias the status red, never a second red */
   --deficit: var(--danger);
-  --deficit-soft: color-mix(in srgb, var(--danger) 12%, transparent);
-  --deficit-border-soft: color-mix(in srgb, var(--danger) 30%, transparent);
+  --deficit-soft: color-mix(in srgb, var(--danger) 16%, transparent);
+  --deficit-border-soft: color-mix(in srgb, var(--danger) 28%, transparent);
   /* elevation — cards lean on surface + hairline; the floating bar has the one real shadow */
   --shadow: 0 8px 24px rgba(31, 35, 40, 0.12);
   --tabbar-bg: rgba(255, 255, 255, 0.62);
@@ -60,6 +60,7 @@
   --radius-md: 12px;
   --radius: 16px;            /* rounded.lg — cards */
   --radius-pill: 9999px;
+  --radius-code: 6px;       /* rounded.code: inline code and key hints */
   --radius-nav: 30px;
   /* spacing + the uniform gutter */
   --space-xs: 4px;
@@ -108,7 +109,7 @@
   --input-bg: var(--card-off);       /* select-native / modal controls */
   --note-field-max: 11rem;           /* note-field.css: a note grows to this, then scrolls */
   --toggle-track: var(--line);       /* switch.css */
-  --toggle-knob: #ffffff;
+  --toggle-knob: var(--accent-fg);
   --on: var(--success);
   /* --bottom-tabs-* geometry is deliberately undefined: nav-tabs.css's own
      var(..., fallback) defaults are the phone-validated fleet standard. */
@@ -117,7 +118,9 @@
 [data-theme="dark"] {
   --bg: #0d1117;
   --card: #161b22;
-  --card-2: #21262d;
+  --card-2: var(--line-muted);
+  /* fg-muted a step toward fg, for text on a lifted row; a row re-points --muted at it. */
+  --muted-lift: color-mix(in srgb, var(--fg) 12%, var(--muted));
   --card-off: #010409;
   --fg: #e6edf3;
   --ink: #e6edf3;
@@ -138,7 +141,7 @@
   --tabbar-bg: rgba(42, 45, 52, 0.55);
   --tabbar-border: rgba(255, 255, 255, 0.14);
   --tabbar-pill: rgba(255, 255, 255, 0.14);
-  --tabbar-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.6);
+  --tabbar-shadow: 0 10px 30px -6px rgba(1, 4, 9, 0.6);
   --input-bg: var(--line-muted);
   --toggle-knob: var(--ink);
 }
