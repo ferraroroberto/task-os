@@ -697,12 +697,12 @@ def _walk_today_horizons(page: Page, base: str, shots: Path) -> None:
         expect(loose_row.locator(".trow-due")).to_have_count(0)
         # the horizons come in order, nearest first, and every open task the
         # filter shows is in exactly one of them; each header is the overline
-        # role (caps from CSS, so the text itself stays sentence case) with its
+        # role (sentence case, never capitals) with its
         # count beside it (#391)
         heads = pane.locator(".today-horizon-head .overline")
         order = heads.evaluate_all("els => els.map(e => e.textContent)")
         assert order == ["Soon", "Later", "No date"], order
-        assert heads.evaluate_all("els => els.every(e => getComputedStyle(e).textTransform === 'uppercase')")
+        assert heads.evaluate_all("els => els.every(e => getComputedStyle(e).textTransform === 'none')")
         # the Board's group header: no rule above or below it
         assert pane.locator(".today-horizon-head").evaluate_all(
             "els => els.every(e => getComputedStyle(e).borderTopWidth === '0px' "
