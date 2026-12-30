@@ -167,7 +167,7 @@ def paste_a_screenshot(browser: Browser, base: str, od: Path, shots: Path) -> No
 
 
 def phone_attach(browser: Browser, base: str, od: Path, shots: Path) -> None:
-    """The phone has no reliable image paste: an attach button beside Send takes the file."""
+    """The phone has no reliable image paste: the attach button in the field takes the file."""
     garden = od / "house" / "garden"
     task = post_json(base, "/api/tasks", {"title": HINGES, "folder_ref": "{onedrive}/house/garden"})
     phone = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True, color_scheme="light")

@@ -186,7 +186,7 @@ The story is unchanged (a task's folder is a real place); what it now also holds
 3. A task with no folder: the same paste raises *Set a folder on this task first*, stages nothing, and the same POST answers 422 `no_folder`; no `screens` folder appears anywhere and the task keeps no comment.
 4. The file renamed outside the app → the comment still renders and its screenshot is a dashed *Screenshot missing* tile (light, then dark).
 5. ··· → Delete → the confirm names the Recycle Bin → Delete: the comment, its row and its file are gone.
-6. Phone (390 wide, touch): the **Attach a screenshot** button sits beside Send at a 44px target; choosing a file stages it, Send files it, no horizontal overflow, light and dark.
+6. Phone (390 wide, touch): the **Attach a screenshot** icon sits inside the field at its right edge, a 44px target, with the field's left padding, the icon's right inset and the gap to Send equal; choosing a file stages it, Send files it, no horizontal overflow, light and dark.
 
 | Step | Shot |
 | --- | --- |
@@ -201,6 +201,8 @@ The story is unchanged (a task's folder is a real place); what it now also holds
 The phone's composer gained the attach button, so the two earlier phone shots that frame it (`story-09-folders-7-phone.png`, `story-11-ai-links-4-phone.png`) were re-baselined; nothing else in them moved.
 
 **Result — 2026-12-12:** walked by the automated Chromium leg against a disposable instance and read back on screen for every shot above (paste staged, filed on disk, thumbnail decoded, refusal, missing tile, delete). The real `SHFileOperationW` call is exercised by the `windows_only` unit test. **Not verified:** the Mac Trash path (written for the Mac nightly, run on no Mac here); a paste from a real clipboard on a real phone (the walk dispatches the paste event and drives the file input).
+
+**2026-12-30 (#1184):** the attach icon moved inside the comment field. Full Chromium e2e run passed, with the equal-measure assertion in `tests/e2e/_drawer_key_steps.py`; phone shots read back in light and dark. **Not verified:** a real phone.
 
 ---
 
@@ -226,6 +228,8 @@ A wrong screenshot is fixed in one edit: remove it, paste the right one, save.
 | 4 phone: the editor, dark | [story-09-folders-26-phone.png](../screenshots/story-09-folders-26-phone.png) |
 
 **Result — 2026-12-12:** walked by the automated Chromium leg against a disposable instance, with the shots above read back. A second walk by hand-written script on another disposable instance used a real Ctrl+V from the browser's clipboard and real keys: Escape after a × cancels the edit and leaves the drawer open, a double Ctrl+Enter sends one PATCH, emptying a comment of text and screenshots is refused, a task with no folder refuses a paste into the editor, no page error. **Not verified:** a real phone's file picker (the walk drives the file input), the Mac Trash path.
+
+**2026-12-30 (#1184):** the attach icon moved inside the comment field. Full Chromium e2e run passed, with the equal-measure assertion in `tests/e2e/_drawer_key_steps.py`; phone shots read back in light and dark. **Not verified:** a real phone.
 
 ## Amendment — 2026-12-12: stacked Links pills sit closer together
 
