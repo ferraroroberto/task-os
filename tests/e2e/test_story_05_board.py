@@ -675,6 +675,13 @@ def _walk_today_horizons(page: Page, base: str, shots: Path) -> None:
         #    re-render changes nothing about that.
         later = pane.locator(".today-far")
         nodate = pane.locator(".today-nodate")
+        # The page paints the saved read first, then redraws from the network;
+        # only the live read carries the two new rows, so wait for them before
+        # holding any node.
+        far_row = later.locator(f".trow[data-id='{far}']")
+        loose_row = nodate.locator(f".trow[data-id='{loose}']")
+        expect(far_row).to_be_visible()
+        expect(loose_row).to_be_visible()
         expect(pane.locator("summary, details, .collapse-chevron")).to_have_count(0)
         _clear_toasts(page)
         nodate.scroll_into_view_if_needed()
@@ -683,12 +690,10 @@ def _walk_today_horizons(page: Page, base: str, shots: Path) -> None:
             n = int(horizon.locator(".section-count").inner_text())
             assert n == horizon.locator(".trow[data-id]").count() and n >= 1
             expect(horizon.locator(".trow[data-id]").first).to_be_visible()
-        press_in_sheet(page, "paneToday", ".scope-switch [data-scope='all']")    # All: a re-render
-        press_in_sheet(page, "paneToday", ".scope-switch [data-scope='mine']")   # back to Tasks
+        _press_scope_and_await_redraw(page, "all")    # All: a re-render
+        _press_scope_and_await_redraw(page, "mine")   # back to Tasks
         expect(later.locator(".trow[data-id]").first).to_be_visible()
         expect(nodate.locator(".trow[data-id]").first).to_be_visible()
-        far_row = later.locator(f".trow[data-id='{far}']")
-        loose_row = nodate.locator(f".trow[data-id='{loose}']")
         far_row.scroll_into_view_if_needed()
         expect(far_row).to_be_in_viewport()
         expect(far_row.locator(".trow-due")).to_have_attribute("title", far_due)
@@ -733,6 +738,14 @@ def _walk_today_horizons(page: Page, base: str, shots: Path) -> None:
     finally:
         for tid in (far, loose):
             page.evaluate("id => fetch('/api/tasks/' + id, {method: 'DELETE'})", tid)
+
+
+def _press_scope_and_await_redraw(page: Page, scope: str) -> None:
+    """Press a Today scope and wait for its redraw: the list is rebuilt only
+    when the read answers, so the old rows stay visible until then."""
+    drawn = page.locator("#paneToday .today-nodate").element_handle()
+    press_in_sheet(page, "paneToday", f".scope-switch [data-scope='{scope}']")
+    page.wait_for_function("el => !el.isConnected", arg=drawn)
 
 
 def _expect_filtered_empty_sections(pane) -> None:
