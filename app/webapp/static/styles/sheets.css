@@ -16,7 +16,9 @@
   padding: var(--space-sm) 10px;
   line-height: 1.4;
   font-size: var(--font-label);
-  resize: vertical;
+  resize: none;
+  field-sizing: content;
+  max-height: 40vh;
 }
 /* display above beats the hidden attribute: off the PC the button must be gone */
 .quick-add-explorer[hidden] { display: none; }
@@ -204,6 +206,7 @@
 .filter-sheet-row > .filter-pick { flex: 1 1 0; }
 .filter-sheet-row.is-stacked { flex-direction: column; align-items: stretch; gap: var(--space-xs); padding-block: var(--space-sm); }
 .filter-sheet-row.is-stacked > .settings-row-label { max-width: none; }
+.filter-sheet-row.is-stacked > .segmented { margin-left: 0; }
 /* The multi-pick (js/filters/multipick.js). Closed it reads like the picker rows
    beside it: no box, muted words and the chevron, the row filling on hover and
    focus. The picked chips wrap ahead of the button that opens the list. */

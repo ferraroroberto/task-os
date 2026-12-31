@@ -20,7 +20,8 @@ export function fillQuickAdd(dialog) {
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
       </span>
       <input class="quick-add-input" type="text" enterkeyhint="done" aria-label="Task title"
-             placeholder='e.g. "renew passport next friday",  "order sensor &rsaquo; garden-bot",  "#12" to nest'>
+             placeholder='e.g. "call mum friday"'
+             title='A date at the end sets Due: "renew passport next friday". "order sensor &rsaquo; garden-bot" or "#12" nests.'>
       <!-- Click to dictate the line above, click again to stop — the glyph
            becomes a stop square while recording and the words appear on the
            line as they are heard. Never a dead button: when no transcription
