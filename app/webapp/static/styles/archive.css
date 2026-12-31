@@ -16,8 +16,6 @@
 .archive-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); }
 .archive-run { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); }
 .archive-run .icon { width: var(--icon-inline); height: var(--icon-inline); }
-.archive-limit { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--font-body-sm); }
-.archive-limit-input { width: 5.5rem; min-height: var(--control-h); }
 /* Its own line: it is the one thing here that changes while you watch, and a
    growing sentence must not push the button and the bound around. */
 .archive-progress { flex: 1 1 100%; min-width: 0; font-size: var(--font-body-sm); overflow-wrap: anywhere; }
@@ -120,16 +118,9 @@
 .archive-cand-path { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .archive-cand-score { color: var(--muted); font-variant-numeric: tabular-nums; }
 .archive-move-none { margin: 0; font-size: var(--font-body-sm); }
-.archive-other { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-sm); align-items: center; }
-/* The field and its picker button are one group in the markup so the phone can
-   draw them as one box (below); on a wide screen the group dissolves and its
-   two children are the grid's own first two tracks, exactly as before. */
-.archive-other-field { display: contents; }
-.archive-other-input, .archive-hint { min-width: 0; min-height: var(--control-h); font-size: var(--font-body-sm); }
+.archive-other { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); align-items: center; }
+.archive-other-field { min-width: 0; }
 .archive-other-go { white-space: nowrap; min-height: var(--control-h); }
-/* …and the picker button is a control on that line, not a smaller glyph
-   floating half a line above it. */
-.archive-other .folder-pick { min-height: var(--control-h); }
 .archive-picker { margin: 0; }
 
 /* ---- the phone drawing: one card per mail, actions behind its own menu ---- */
@@ -180,8 +171,6 @@
      basis, not on how far they could shrink. */
   .archive-run { flex: 1 1 0; min-width: 0; justify-content: center; }
   .archive-run > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .archive-limit { flex: none; }
-  .archive-limit-input { width: 3.5rem; }
 
   /* 2. No label column: the label is the line's own bold lead word and the
      reading is the muted tail (archive.js writes the short wording for this
@@ -224,67 +213,23 @@
   .archive-subject, .archive-who, .archive-dest { max-width: 100%; }
 
   /* 7. Two lines per candidate — name and score on the first, path under it —
-     and the *other folder* line as one box with the glyph inside its right
-     edge, the way the Search tab's box is built. */
+     and the *other folder* button under its field. */
   .archive-cand { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .archive-cand-name { grid-row: 1; grid-column: 1; }
   .archive-cand-score { grid-row: 1; grid-column: 2; }
   .archive-cand-path { grid-row: 2; grid-column: 1 / -1; }
   .archive-other { grid-template-columns: minmax(0, 1fr); }
-  .archive-other-field {
-    display: flex;
-    align-items: stretch;
-    min-width: 0;
-    min-height: var(--control-h);
-    padding-right: var(--space-xs);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--input-bg);
-  }
-  /* The box owns the height and its two children fill it, so the field ends up
-     exactly as tall as the hint field under it — the glyph is inside the box,
-     not a second box beside it. */
-  .archive-other .archive-other-field .archive-other-input,
-  .archive-other .archive-other-field .folder-pick { min-height: 0; align-self: stretch; }
-  .archive-other-field .archive-other-input {
-    flex: 1 1 auto;
-    border: 0;
-    background: transparent;
-    height: auto;       /* the box owns the height; the input only fills it */
-    box-shadow: none;   /* the box around it is the field's one boundary */
-  }
-  .archive-other-field .folder-pick {
-    position: relative;
-    flex: none;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-  }
-  /* Inside the box it is two hairlines short of the 44px floor, so it takes
-     the design system's invisible expansion (`.hit-target`, design.md). */
-  .archive-other-field .folder-pick::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-  }
-  /* it is a glyph inside the field here, never a labelled button of its own */
-  .archive-other-field .folder-pick-label { display: none; }
   .archive-other-go { width: 100%; justify-content: center; }
 }
 /* Every control here is pressed with a thumb on the phone — the design
    system's 44px floor, not the 36px desktop control height. */
 @media (pointer: coarse) {
   .archive-run,
-  .archive-limit-input,
   .archive-run-pick,
-  .archive-other-input,
   .archive-other-go,
-  .archive-hint,
-  .archive-other .folder-pick,
-  .archive-other-field,
   .archive-runbar .button-ghost { min-height: var(--row-sm); }
   /* 44px painted here, so no inset band */
-  .archive-limit-input, .archive-run-pick, .archive-other-input, .archive-hint { --control-inset: 0px; }
+  .archive-run-pick { --control-inset: 0px; }
 }
 /* On a fine pointer the buttons keep the 36px control height and reach the
    44px floor invisibly, 4px a side: every gap between them and their

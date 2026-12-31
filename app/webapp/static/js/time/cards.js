@@ -3,6 +3,8 @@
 
 'use strict';
 
+import { fieldGroup, numberRow } from '../ui/field-row.js';
+
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { api } from '../shared/api.js';
 import { showInfo } from './time-dialogs.js';
@@ -113,22 +115,19 @@ export function guessCard(ctx, s, people, g) {
 
 function guessForm(ctx, current) {
   const form = el('form', 'time-guess-form');
-  const label = el('label', 'time-guess-field');
-  label.appendChild(el('span', '', 'Your share, %'));
-  const input = el('input', 'input-native time-minutes');
-  input.type = 'number';
-  input.inputMode = 'numeric';
-  input.min = '0';
-  input.max = '100';
-  input.id = 'timeGuessPct';
-  if (current !== null) input.value = String(current);
-  label.appendChild(input);
+  const share = numberRow('Your share', {
+    id: 'timeGuessPct', min: 0, max: 100, value: current === null ? '' : current, unit: '%',
+  });
+  const input = share.input;
+  input.classList.add('time-minutes');
+  // after the number row's own Enter (check and leave), which would swallow the submit
+  input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') form.requestSubmit(); });
   const go = el('button', 'button-tint', 'Lock in');
   go.type = 'submit';
   go.dataset.track = 'time-guess';
   const msg = el('p', 'time-form-msg');
   msg.setAttribute('role', 'alert');
-  form.append(label, go, msg);
+  form.append(fieldGroup('edit', share.row), go, msg);
   form.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     const v = Math.round(Number(input.value));

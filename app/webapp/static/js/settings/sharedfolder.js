@@ -17,6 +17,7 @@
 
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { startPoll } from '../../_vendored/data/poll/poll.js';
+import { bindNumberRow, showNumberRow } from '../../_vendored/controls/row-control/number-row.js';
 import { api } from '../shared/api.js';
 import { confirmDialog } from '../ui/confirm.js';
 import { fmtTsShort, statusPart } from '../shared/format.js';
@@ -30,14 +31,25 @@ const TONES = { connected: 'ok', unreachable: 'warn', unknown: 'warn' };
 const SYNC_HTML = `
   <p class="card-meta">Share tasks, people, comments and links with everyone who uses the same folder, such as one on a network drive. The time tracker, email archiving, issues and settings stay on this computer.</p>
   <p class="card-meta">Joining keeps the tasks you have here and adds them to everyone's.</p>
-  <label class="shared-folder-field"><span class="row-actions-label">Shared folder</span>
-    <input data-track="settings.shared-folder" id="sharedFolderPath" class="input-native" type="text" autocomplete="off" spellcheck="false" placeholder="\\\\server\\share\\folder"></label>
-  <label class="shared-folder-field"><span class="row-actions-label">Your name for the others</span>
-    <input data-track="settings.shared-name" id="sharedFolderName" class="input-native" type="text" autocomplete="off" maxlength="60"></label>
+  <div class="row-control-group" data-row-surface="settings">
+    <label class="settings-row row-control"><span class="settings-row-label">Shared folder</span>
+      <input data-track="settings.shared-folder" id="sharedFolderPath" class="row-control-input" type="text" autocomplete="off" spellcheck="false" placeholder="\\\\server\\share\\folder">
+      <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-pencil"></use></svg></label>
+    <label class="settings-row row-control"><span class="settings-row-label">Your name</span>
+      <input data-track="settings.shared-name" id="sharedFolderName" class="row-control-input" type="text" autocomplete="off" maxlength="60">
+      <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-pencil"></use></svg></label>
+  </div>
   <p class="card-meta">The same setting as You are, under This install: a name that is not a member yet is added to Team members. To fix a spelling, rename there.</p>
   <div id="sharedFolderMismatch" role="status" hidden></div>
-  <label class="shared-folder-field"><span class="row-actions-label">Check every (seconds)</span>
-    <input data-track="settings.shared-interval" id="sharedFolderEvery" class="input-native" type="number" min="30" max="3600" step="10" inputmode="numeric"></label>
+  <div class="row-control-group" data-row-surface="settings">
+    <label class="settings-row row-control"><span class="settings-row-label">Check every</span>
+      <span class="settings-row-number">
+        <input data-track="settings.shared-interval" id="sharedFolderEvery" class="settings-row-input" type="text" inputmode="numeric" pattern="[0-9]*" data-min="30" data-max="3600" aria-describedby="sharedFolderEveryError">
+        <span class="settings-row-unit">seconds</span>
+      </span>
+      <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-pencil"></use></svg>
+      <span class="row-control-error" id="sharedFolderEveryError" role="alert" hidden></span></label>
+  </div>
   <dl class="status-rows" id="sharedFolderStatus" aria-live="polite">
     <div class="status-row"><dt>Folder</dt><dd id="sharedFolderState" class="muted">Loading…</dd></div>
     <div class="status-row"><dt>Last read</dt><dd id="sharedFolderPull" class="muted">–</dd></div>
@@ -185,7 +197,9 @@ function render(view, st) {
   if (view.changes !== null && st.changes !== view.changes) view.opts.onSynced();
   view.changes = st.changes;
   [['folder', els.path], ['name', els.name], ['check_seconds', els.every]].forEach(function (pair) {
-    if (document.activeElement !== pair[1]) pair[1].value = st[pair[0]];
+    if (document.activeElement === pair[1]) return;
+    if (pair[1] === els.every) showNumberRow(els.every, st[pair[0]]);
+    else pair[1].value = st[pair[0]];
   });
   renderMismatch(view, st.mismatch);
   const word = st.unavailable ? 'not set up' : st.state;
@@ -317,7 +331,7 @@ function wire(view) {
   };
   els.path.addEventListener('change', function () { save({ folder: els.path.value }, els.path); });
   els.name.addEventListener('change', function () { view.saveName(els.name.value); });
-  els.every.addEventListener('change', function () { save({ check_seconds: Number(els.every.value) }, els.every); });
+  bindNumberRow(els.every, function (seconds) { save({ check_seconds: seconds }, els.every); });
   els.sync.addEventListener('click', async function () {
     els.sync.disabled = true;
     try {

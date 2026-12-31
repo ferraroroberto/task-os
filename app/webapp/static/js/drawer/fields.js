@@ -9,7 +9,7 @@
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { duePicker } from '../quickadd/dueinput.js';
 import { intervalUnit } from '../quickadd/recurrence.js';
-import { readNumberRow, showNumberRow } from '../ui/number-row.js';
+import { readNumberRow, showNumberRow } from '../../_vendored/controls/row-control/number-row.js';
 import { DUE_OPTIONS, dateChips, keyHint } from '../ui/snooze.js';
 import { Status } from '../tasks/status.js';
 import { commitKeys, inputRow, rowChevron, rowHead } from './rows.js';

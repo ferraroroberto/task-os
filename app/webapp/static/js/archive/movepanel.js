@@ -2,6 +2,8 @@
 
 'use strict';
 
+import { fieldGroup, fieldRow } from '../ui/field-row.js';
+
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { mountFolderPicker } from '../quickadd/folderpick.js';
 import { toast } from '../ui/toast.js';
@@ -41,15 +43,16 @@ export function movePanel(ctx, item, hooks) {
 
   const hint = document.createElement('input');
   hint.type = 'text';
-  hint.className = 'input-native archive-hint';
+  hint.className = 'archive-hint';
   hint.maxLength = MAX_HINT;
-  hint.placeholder = 'Why (optional) — remembered for the next run';
+  hint.placeholder = 'Optional, remembered next run';
   hint.setAttribute('aria-label', 'Why this folder (optional)');
 
   body.appendChild(candidatesEl(ctx, item, hint));
   const folder = otherFolderEls(ctx, item, hint);
   body.append(folder.other, folder.picker);
-  body.appendChild(hint);
+  const why = fieldRow('Why', hint);
+  body.appendChild(fieldGroup('edit', why));
   return { toggle: toggle, body: body };
 }
 
@@ -103,23 +106,21 @@ function otherFolderEls(ctx, item, hint) {
   other.className = 'archive-other';
   const field = document.createElement('input');
   field.type = 'text';
-  field.className = 'input-native archive-other-input';
-  field.placeholder = '{onedrive}/… — or paste an absolute path';
+  field.className = 'archive-other-input';
+  field.placeholder = '{onedrive}/…';
   field.setAttribute('aria-label', 'Any other folder');
   const pickBtn = document.createElement('button');
   pickBtn.dataset.track = 'archive.pick-folder';
   pickBtn.type = 'button';
-  pickBtn.className = 'button-ghost folder-pick';
+  pickBtn.className = 'icon-button folder-pick';
   pickBtn.setAttribute('aria-expanded', 'false');
-  pickBtn.innerHTML = icon('search') + '<span class="folder-pick-label">Find in folder index</span>';
+  pickBtn.innerHTML = icon('search');
   pickBtn.setAttribute('aria-label', 'Find in folder index');
   pickBtn.title = 'Find in folder index';
-  // The field and its picker are one group so the phone can draw them as one
-  // box with the glyph inside the right edge (`display: contents` dissolves
-  // the group again on a wide screen, where they are two controls on a row).
-  const fieldGroup = document.createElement('div');
-  fieldGroup.className = 'archive-other-field';
-  fieldGroup.append(field, pickBtn);
+  const fieldRowEl = fieldRow('Folder', field);
+  const fieldGroupEl = fieldGroup('edit', fieldRowEl);
+  fieldGroupEl.classList.add('archive-other-field');
+  fieldRowEl.appendChild(pickBtn);
   const go = document.createElement('button');
   go.dataset.track = 'archive.other-go';
   go.type = 'button';
@@ -130,7 +131,7 @@ function otherFolderEls(ctx, item, hint) {
     if (!typed) { toast('Name a folder first', 'error'); return; }
     runAction(ctx, go, function () { return moveItem(item, typed, hint.value.trim(), false); });
   });
-  other.append(fieldGroup, go);
+  other.append(fieldGroupEl, go);
 
   const picker = document.createElement('div');
   picker.className = 'folder-picker archive-picker';

@@ -20,7 +20,9 @@
 
 'use strict';
 
+import { showNumberRow } from '../../_vendored/controls/row-control/number-row.js';
 import { api } from '../shared/api.js';
+import { dayRow, fieldGroup, fieldRow, numberRow, plainRow } from '../ui/field-row.js';
 import { modalCard, onceClosed } from '../ui/modal.js';
 import { addDays } from '../shared/format.js';
 import { clockOf, hhmmToMinutes, minutesToHHMM } from './time-format.js';
@@ -60,14 +62,9 @@ function textLines(card, lines) {
   });
 }
 
-function row(label, control, id) {
-  const r = document.createElement('div');
-  r.className = 'row time-form-row';
-  const span = document.createElement('span');
-  span.textContent = label;
-  if (id) span.id = id;
-  r.append(span, control);
-  return r;
+/** The row of one dialog field: a picker or a typed value, or the person segments. */
+function row(label, control) {
+  return control.tagName === 'SELECT' || control.tagName === 'INPUT' ? fieldRow(label, control) : plainRow(label, control);
 }
 
 function primary(label, track) {
@@ -203,12 +200,12 @@ function input(type, label, value) {
   return el;
 }
 
-/** A field with its pick buttons stacked under it. */
-function fieldStack(control, picksEl) {
-  const box = document.createElement('div');
-  box.className = 'time-field-stack';
-  box.append(control, picksEl);
-  return box;
+/** A field's pick buttons, on a line of their own under its row. */
+function pickLine(picksEl) {
+  const line = document.createElement('div');
+  line.className = 'settings-row time-picks-row';
+  line.appendChild(picksEl);
+  return line;
 }
 
 function importedNote() {
@@ -223,7 +220,7 @@ function importedNote() {
 function entryPayload(f, person, clocked) {
   const body = {
     category_id: Number(f.cat.value) || null,
-    day: f.day.value,
+    day: f.day.value.trim(),
     minutes: Number(f.minutes.value),
     note: f.note.value.trim(),
   };
@@ -234,7 +231,7 @@ function entryPayload(f, person, clocked) {
 
 /** Can the entry editor's payload `b` be saved at all? */
 function entryValid(b, o, clocked) {
-  return !!b.category_id && !!b.day && b.day <= o.today && Number.isInteger(b.minutes)
+  return !!b.category_id && /^\d{4}-\d{2}-\d{2}$/.test(b.day) && b.day <= o.today && Number.isInteger(b.minutes)
     && b.minutes >= 1 && b.minutes <= o.meta.max_minutes && (!clocked || !!b.start);
 }
 
@@ -269,18 +266,18 @@ export function openEntryEditor(o) {
     const people = o.meta.people;
     const person = people.length > 1 ? personControl(people, editing ? e.person : o.person) : null;
     const cat = categorySelect(o.meta, editing ? e.category_id : null);
-    const day = input('date', 'Day', editing ? e.day : o.today);
-    day.max = o.today;
+    const dayField = dayRow('Day', { value: editing ? e.day : o.today, max: o.today, track: 'time-dialog.day-pick' });
+    const day = dayField.input;
     const dayPicks = picks([
       { value: o.today, label: 'Today' }, { value: addDays(o.today, -1), label: 'Yesterday' },
     ], 'Day', function (v) { day.value = v; sync(); });
-    const minutes = input('number', 'Minutes', editing ? String(e.minutes) : '');
-    minutes.inputMode = 'numeric';
-    minutes.min = '1';
-    minutes.max = String(o.meta.max_minutes);
+    const minutesField = numberRow('Minutes', {
+      id: 'timeDialogMinutes', min: 1, max: o.meta.max_minutes, value: editing ? e.minutes : '',
+    });
+    const minutes = minutesField.input;
     minutes.classList.add('time-minutes');
     const minutePicks = picks(MINUTE_CHIPS.map(function (m) { return { value: m, label: String(m) }; }),
-      'Minutes', function (v) { minutes.value = String(v); sync(); });
+      'Minutes', function (v) { showNumberRow(minutes, v); sync(); });
     const start = input('time', 'Start', editing ? clockOf(e.started_at) : '');
     let startTouched = editing;
     start.addEventListener('input', function () { startTouched = true; });
@@ -290,13 +287,13 @@ export function openEntryEditor(o) {
     const msg = message();
     const save = primary(editing ? 'Save' : 'Add', editing ? 'time-edit-save' : 'time-add-save');
 
-    if (person) card.appendChild(row('Person', person.el));
-    card.appendChild(row('Category', cat));
-    card.appendChild(row('Day', fieldStack(day, dayPicks.el)));
-    if (clocked) card.appendChild(row('Start', start));
-    card.appendChild(row('Minutes', fieldStack(minutes, minutePicks.el)));
+    const rows = [];
+    if (person) rows.push(row('Person', person.el));
+    rows.push(row('Category', cat), dayField.row, pickLine(dayPicks.el));
+    if (clocked) rows.push(row('Start', start));
+    rows.push(minutesField.row, pickLine(minutePicks.el), row('Note', note));
+    card.appendChild(fieldGroup('edit', ...rows));
     if (!clocked) card.appendChild(importedNote());
-    card.appendChild(row('Note', note));
     card.append(msg, save.actions);
 
     /** A new entry's untouched start is "it just ended": now − minutes
@@ -388,7 +385,7 @@ export function promptText(o) {
       if (ev.key === 'Enter' && !go.button.disabled) finish(input.value.trim());
     });
     go.button.addEventListener('click', function () { finish(input.value.trim()); });
-    card.append(row(o.label, input), go.actions);
+    card.append(fieldGroup('edit', row(o.label, input)), go.actions);
     sync();
     return input;
   });
@@ -424,7 +421,7 @@ export function promptCategory(o) {
       });
     });
     go.button.addEventListener('click', function () { finish(answer()); });
-    card.append(row('Name', name), row('Subtitle', hint), go.actions);
+    card.append(fieldGroup('edit', row('Name', name), row('Subtitle', hint)), go.actions);
     sync();
     return name;
   });
@@ -452,7 +449,7 @@ export function pickOption(o) {
     const sync = function () { go.button.disabled = sel.value === String(o.value); };
     sel.addEventListener('change', sync);
     go.button.addEventListener('click', function () { finish(sel.value); });
-    card.append(row(o.label, sel), go.actions);
+    card.append(fieldGroup('edit', row(o.label, sel)), go.actions);
     sync();
     return sel;
   });
@@ -484,7 +481,7 @@ export function pickAndType(o) {
     const done = function () { finish({ value: sel.value, typed: input.value.trim() }); };
     input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !go.button.disabled) done(); });
     go.button.addEventListener('click', done);
-    card.append(row(o.label, sel), row('Type the name to confirm', input), go.actions);
+    card.append(fieldGroup('edit', row(o.label, sel), row('Type the name to confirm', input)), go.actions);
     sync();
     return sel;
   });

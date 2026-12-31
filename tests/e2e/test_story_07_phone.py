@@ -103,6 +103,7 @@ from tests.e2e._ui import (
     HOLD_JS,
     SWIPE_JS,
     assert_bulk_status_reads_whole,
+    assert_borderless_rows,
     assert_control_boundaries,
     assert_crumb_trail,
     assert_date_sheet,
@@ -669,9 +670,10 @@ def _quick_add_from_today(page: Page, base: str, shots: Path) -> None:
     page.locator("#quickAddBtn").tap()
     quick_add = page.locator("#quickAdd")
     expect(quick_add).to_be_visible()
-    # WebKit paints no box-shadow on a native <select>: every field here
-    # draws a real 3:1 boundary instead (#339, WCAG 1.4.11)
-    assert_control_boundaries(quick_add)
+    # every field is a borderless row (#1200); the description, free text, keeps
+    # a box WebKit must still draw at 3:1 (#339, WCAG 1.4.11)
+    assert_borderless_rows(quick_add)
+    assert_control_boundaries(quick_add.locator(".quick-add-block"))
     qa = quick_add.locator(".quick-add-input")
     qa.fill("Water the balcony plants today")
     # the parse lands in the Due field, where it can still be corrected (#80)

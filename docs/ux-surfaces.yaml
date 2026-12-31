@@ -672,8 +672,9 @@ surfaces:
         the title line (natural language, parsed on the server: trailing date, `starts`, `#id` or `›
         parent`, `@label`), a **Dictate** mic, then **Project** (a select of the open projects, opening on the
         project the list is filtered to) and **Owner** (the members, opening on the viewer; absent
-        for one member), description, due, starts, status, folder (typed, **Find
-        in folder index**, or on the PC itself **From Explorer window**), one link (URL and label). The parsed parent shows as a chip and wins over the
+        for one member), due and starts (typed, or picked from the calendar the row opens), status, one link (URL and label),
+        folder (typed, **Find in folder index**, or on the PC itself **From Explorer window**), all borderless rows,
+        then the description in its own box. The parsed parent shows as a chip and wins over the
         picked project, a parent
         that matches nothing as a red chip and nothing is created. Each `@label` shows as its chip;
         one that matches no label is a red chip and, again, nothing is created.

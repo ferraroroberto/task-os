@@ -17,14 +17,18 @@ const CARD_HTML = `
     <div class="settings-sheet-body">
       <section class="settings-sheet-section" id="rowActionsCard" data-sheet="rows" data-surface="settings.row-actions" hidden>
         <p class="card-meta">What a swipe on a task row does on a touch screen, and what the row's ⋯ menu lists, in order. On this device. An action a swipe runs always stays in the menu, and every action keeps its key and its palette entry. The task's own links and Open details always follow.</p>
-        <label class="row-actions-field">
-          <span class="row-actions-label">Swipe right</span>
-          <select data-track="settings.swipe-right" class="select-native" id="swipeRightSelect"></select>
-        </label>
-        <label class="row-actions-field">
-          <span class="row-actions-label">Swipe left</span>
-          <select data-track="settings.swipe-left" class="select-native" id="swipeLeftSelect"></select>
-        </label>
+        <div class="row-control-group" data-row-surface="settings">
+          <label class="settings-row row-control">
+            <span class="settings-row-label">Swipe right</span>
+            <select data-track="settings.swipe-right" class="settings-row-select" id="swipeRightSelect"></select>
+            <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+          </label>
+          <label class="settings-row row-control">
+            <span class="settings-row-label">Swipe left</span>
+            <select data-track="settings.swipe-left" class="settings-row-select" id="swipeLeftSelect"></select>
+            <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+          </label>
+        </div>
         <h4 class="row-actions-sub">The ⋯ menu</h4>
         <ul class="row-actions-list" id="rowMenuList" aria-label="Actions in the row menu"></ul>
         <button data-track="row-actions.reset" type="button" class="button-ghost row-actions-reset" id="rowActionsReset">Reset to the defaults</button>
@@ -94,21 +98,24 @@ const CARD_HTML = `
       <section class="settings-sheet-section" id="archiveCard" data-sheet="archive" data-surface="settings.archive" hidden>
         <p class="card-meta">What is left in the Inbox once the flagged mail is a task: folder-explorer's archiver (<code>search.folder_explorer_url</code>) ranks the folders each mail looks like, the local model picks one, and everything above the threshold is filed. Whatever it was not sure about waits for you in the report below, where every run can also be undone.</p>
         <div class="archive-head">
+          <!-- The bound that makes a first run safe: trust in something that
+               moves your mail is built on an undo you have seen, so start with
+               one mail. Empty = the whole Inbox. -->
+          <div class="row-control-group" data-row-surface="settings">
+            <label class="settings-row row-control">
+              <span class="settings-row-label">Mails at most</span>
+              <span class="settings-row-number">
+                <input id="archiveLimit" class="settings-row-input" type="text" inputmode="numeric" pattern="[0-9]*"
+                       placeholder="all" aria-label="How many mails at most this run (empty = all)">
+              </span>
+              <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-pencil"></use></svg>
+            </label>
+          </div>
           <div class="archive-actions">
             <button type="button" id="archiveRun" data-track="archive.run" class="button-surface archive-run" disabled>
               <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-archive"></use></svg>
               <span id="archiveRunLabel">Archive Inbox now</span>
             </button>
-            <!-- The bound that makes a first run safe: trust in something that
-                 moves your mail is built on an undo you have seen, so start
-                 with one mail. Empty = the whole Inbox. -->
-            <label class="archive-limit">
-              <span class="archive-limit-text">First</span>
-              <input id="archiveLimit" class="input-native archive-limit-input" type="number"
-                     min="1" max="1000" step="1" inputmode="numeric" placeholder="all"
-                     aria-label="How many mails at most this run (empty = all)">
-              <span class="archive-limit-text">mails</span>
-            </label>
             <span id="archiveProgress" class="archive-progress muted" aria-live="polite"></span>
           </div>
           <dl class="status-rows" id="archiveStatus" aria-live="polite">
@@ -176,14 +183,18 @@ const CARD_HTML = `
       </section>
       <section class="settings-sheet-section" id="conversationsCard" data-sheet="conversations" data-surface="settings.conversations" hidden>
         <p class="card-meta">Where a task's Claude Code conversation resumes when you pick it from the link's menu, listed first. App Launcher and App Launcher Lite open it in their session view: a running session as it is, a past one resumed. CLI reopens it in a terminal on this PC through the folder opener.</p>
-        <label class="row-actions-field">
-          <span class="row-actions-label">Resume in</span>
-          <select data-track="settings.resume-in" class="select-native" id="conversationsResumeIn"></select>
-        </label>
-        <label class="shared-folder-field" id="conversationsAddressField">
-          <span class="row-actions-label">Launcher address</span>
-          <input data-track="settings.launcher-address" id="conversationsAddress" class="input-native" type="text" autocomplete="off" spellcheck="false" inputmode="url">
-        </label>
+        <div class="row-control-group" data-row-surface="settings">
+          <label class="settings-row row-control">
+            <span class="settings-row-label">Resume in</span>
+            <select data-track="settings.resume-in" class="settings-row-select" id="conversationsResumeIn"></select>
+            <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+          </label>
+          <label class="settings-row row-control" id="conversationsAddressField">
+            <span class="settings-row-label">Launcher address</span>
+            <input data-track="settings.launcher-address" id="conversationsAddress" class="row-control-input" type="text" autocomplete="off" spellcheck="false" inputmode="url">
+            <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-pencil"></use></svg>
+          </label>
+        </div>
         <p class="card-meta" id="conversationsAddressHint"></p>
         <div class="card-actions">
           <button data-track="conversations.save" type="button" id="conversationsSave" class="button-surface">Save</button>

@@ -4,20 +4,13 @@
 /* The dialog is the vendored editor-modal shell (index.html), like the
    palette: markup + token values only, modal.css untouched — the variation
    is this class. The phone shares the filter sheet's inset and height cap (below).
-   Body = the natural-language line, then the modal's own label/value rows
-   (`.row`, 12px 0 on a border-muted top divider). Description / folder / link
-   take `.row--stack`: same rhythm and dividers, label on its own line, control
-   full width — a textarea and a folder picker have no business at 55% of a
-   phone row. */
+   Body = the natural-language line, then one group of borderless rows
+   (controls/row-control) and the description, which is free text with its own
+   box. */
 .detail-dialog.quickadd-dialog { width: min(560px, 94vw); margin-top: 10vh; }
-.quickadd-card .row { gap: var(--space-sm); }
-.quickadd-card .row--stack { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
-.quickadd-card .row--stack > span { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
-.quickadd-card .row label { cursor: pointer; }
-.quickadd-card .quick-add-due, .quickadd-card .quick-add-status,
-.quickadd-card .quick-add-project, .quickadd-card .quick-add-owner { min-width: 55%; }
-/* A project title can be long: the select keeps the column the other fields share and clips the title. */
-.quickadd-card .quick-add-project { width: 55%; }
+.quickadd-card .row-control-group { margin-top: var(--space-sm); }
+.quick-add-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); margin-top: var(--space-md); }
+.quick-add-block > label { font-weight: 600; cursor: pointer; }
 .quick-add-desc {
   min-height: calc(var(--control-h) * 2);
   padding: var(--space-sm) 10px;
@@ -25,24 +18,10 @@
   font-size: var(--font-label);
   resize: vertical;
 }
-/* The picker's own toggle sits on the label line, so the ref input keeps the
-   full width; the hit list drops under both. */
-.quick-add-pick, .quick-add-explorer { position: relative; min-height: 28px; padding: 0 var(--space-sm); font-size: var(--font-caption); display: inline-flex; align-items: center; gap: var(--space-xs); }
-/* 28 + 2x8 = 44: the label line keeps its height, the 12px row padding
-   above and the 8px row gap below hold the expansion clear of the divider and
-   of the input under it. */
-.quick-add-pick::before, .quick-add-explorer::before { content: ""; position: absolute; inset: -8px 0; }
-/* modal.css styles every span inside a .row as a label (ink, 600); the
-   picker toggle's own label must keep the ghost button's muted tone. */
-.quick-add-pick .folder-pick-label, .quick-add-explorer .folder-pick-label { color: inherit; }
 /* display above beats the hidden attribute: off the PC the button must be gone */
 .quick-add-explorer[hidden] { display: none; }
-.quick-add-explorer { margin-inline-start: var(--space-xs); }
-.quick-add-picker { margin-top: 6px; }
-.quick-add-link { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-@media (min-width: 520px) {
-  .quick-add-link { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-}
+.quick-add-picker { margin: 0; padding: var(--space-sm); }
+.quick-add-picker[hidden] { display: none; }
 .quick-add-row {
   display: flex;
   align-items: center;
@@ -217,14 +196,15 @@
    in mid-air above it. */
 .filter-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--space-md); }
 .filter-actions { flex: none; }
-.filter-card .row .select-native,
-.filter-card .row .filter-pick { width: 55%; }
-/* Sort and the view toggles: the label over a control the sheet's width. */
-.filter-card .row.is-stacked { flex-direction: column; align-items: stretch; gap: var(--space-xs); }
-/* The multi-pick (js/filters/multipick.js). Closed it is a select of one look
-   with its neighbours: the control fill, its boundary, the same chevron. The
-   picked chips wrap in their own box; the button that opens the list takes the
-   rest of the width, never less than the chevron's 44px. */
+/* Its rows are the shared settings rows: a segmented control or a button ends
+   on the same edge as a value does; Sort and the view toggles stack. */
+.filter-sheet-row > .segmented, .filter-sheet-row > .filter-select-tasks, .filter-sheet-row > .board-triage { margin-left: auto; }
+.filter-sheet-row > .filter-pick { flex: 1 1 0; }
+.filter-sheet-row.is-stacked { flex-direction: column; align-items: stretch; gap: var(--space-xs); padding-block: var(--space-sm); }
+.filter-sheet-row.is-stacked > .settings-row-label { max-width: none; }
+/* The multi-pick (js/filters/multipick.js). Closed it reads like the picker rows
+   beside it: no box, muted words and the chevron, the row filling on hover and
+   focus. The picked chips wrap ahead of the button that opens the list. */
 .filter-pick { position: relative; min-width: 0; }
 .filter-pick-field {
   display: flex;
@@ -232,12 +212,11 @@
   box-sizing: border-box;
   min-height: var(--control-h);
   margin: var(--control-inset) 0;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background-color: var(--input-bg);
   cursor: pointer;
 }
 .filter-pick-chips {
+  justify-content: flex-end;
+  margin-left: auto;
   display: flex;
   flex: 0 1 auto;
   flex-wrap: wrap;
@@ -253,16 +232,16 @@
 .filter-pick-open {
   flex: 1 0 44px;
   min-width: 44px;
-  padding: 0 34px 0 10px;
+  padding: 0 12px 0 var(--space-xs);
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--muted);
   font: inherit;
-  font-size: var(--font-label);
-  text-align: left;
+  font-size: var(--font-body);
+  text-align: right;
   cursor: pointer;
 }
-.filter-pick-chips:not(:empty) + .filter-pick-open { padding: 0; }
+.filter-pick-chips:not(:empty) + .filter-pick-open { flex: 0 0 44px; padding: 0; }
 /* 32 + 2x6 = 44: the lines of chips stand 12px apart, so no two rects meet. */
 @media (pointer: fine) {
   .filter-pick-chips .filter-pill, .filter-pick-open { position: relative; }
@@ -275,18 +254,9 @@
   .filter-pick-chips .filter-pill { height: var(--hit-min); }
   .filter-pick-open { min-height: var(--hit-min); }
 }
-/* The one chevron, on both kinds of dropdown: base.css's `background` shorthand
-   takes the vendored select's away, so it is drawn again here. */
-.filter-pick-field,
-.filter-card .row .filter-select {
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
-    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-}
-.filter-card .row .filter-select { padding-right: 34px; }
+.filter-pick-open:focus-visible { outline: none; }
+/* The multi-pick's chevron stands where the picker rows have theirs. */
+.filter-pick-field > .settings-row-chevron { align-self: center; }
 /* The open list floats over the rows under it; `.filter-body` scrolls to it. */
 .filter-pick-panel {
   position: absolute;
@@ -373,8 +343,6 @@
    keeps the five-segment person row on one line at 390px. */
 @media (max-width: 520px) {
   .detail-dialog.filter-dialog { width: calc(100% - var(--space-md)); max-width: calc(100% - var(--space-md)); }
-  .filter-card .row .select-native,
-  .filter-card .row .filter-pick { width: 65%; min-width: 65%; }
   .filter-actions { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 
