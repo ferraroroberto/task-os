@@ -72,6 +72,7 @@ export function dayRow(label, o) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'icon-button';
+  // dynamic-id-exempt: every caller passes a literal id
   button.dataset.track = o.track;
   button.setAttribute('aria-label', 'Pick a ' + label.toLowerCase() + ' date');
   button.innerHTML = icon('calendar-days');

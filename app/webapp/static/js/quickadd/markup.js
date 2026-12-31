@@ -39,11 +39,11 @@ export function fillQuickAdd(dialog) {
          has no row for a single-member install (form.js::fillPeople shows it
          from two). -->
     <div class="row-control-group" data-row-surface="edit">
-      ${selectRow('Project', 'quickAddProject', 'quick-add.project', 'quick-add-project')}
-      ${selectRow('Owner', 'quickAddOwner', 'quick-add.owner', 'quick-add-owner', 'quick-add-owner-row')}
-      ${dateRow('Due', 'quickAddDue', 'quick-add-due', 'quick-add.due-pick')}
-      ${dateRow('Starts', 'quickAddStarts', 'quick-add-starts', 'quick-add.starts-pick')}
-      ${selectRow('Status', 'quickAddStatus', 'quick-add.status', 'quick-add-status')}
+      ${selectRow('Project', `<select data-track="quick-add.project" id="quickAddProject" class="settings-row-select quick-add-project" aria-label="Project"></select>`)}
+      ${selectRow('Owner', `<select data-track="quick-add.owner" id="quickAddOwner" class="settings-row-select quick-add-owner" aria-label="Owner"></select>`, 'quick-add-owner-row')}
+      ${dateRow('Due', 'quickAddDue', 'quick-add-due', `<button type="button" class="icon-button" data-track="quick-add.due-pick" aria-label="Pick a due date">`)}
+      ${dateRow('Starts', 'quickAddStarts', 'quick-add-starts', `<button type="button" class="icon-button" data-track="quick-add.starts-pick" aria-label="Pick a starts date">`)}
+      ${selectRow('Status', `<select data-track="quick-add.status" id="quickAddStatus" class="settings-row-select quick-add-status" aria-label="Status"></select>`)}
       <label class="settings-row row-control">
         <span class="settings-row-label">Link</span>
         <input id="quickAddLink" class="row-control-input quick-add-link-url" type="text"
@@ -73,20 +73,20 @@ export function fillQuickAdd(dialog) {
 }
 
 /** A picker row: the native select lies over the whole row. */
-function selectRow(label, id, track, className, rowClass) {
+function selectRow(label, select, rowClass) {
   return `<label class="settings-row row-control ${rowClass || ''}"${rowClass ? ' hidden' : ''}>
         <span class="settings-row-label">${label}</span>
-        <select data-track="${track}" id="${id}" class="settings-row-select ${className}" aria-label="${label}"></select>
+        ${select}
         <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
       </label>`;
 }
 
 /** A date row: typed, or picked from the calendar the row opens. */
-function dateRow(label, id, className, track) {
+function dateRow(label, id, className, button) {
   return `<div class="settings-row row-control row-control-dated">
         <span class="settings-row-label">${label}</span>
         <input id="${id}" class="row-control-input ${className}" type="text" aria-label="${label}" placeholder="No date">
-        <button type="button" class="icon-button" data-track="${track}" aria-label="Pick a ${label.toLowerCase()} date">
+        ${button}
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar-days"></use></svg>
         </button>
         <input class="row-control-date" type="date" tabindex="-1" aria-hidden="true">

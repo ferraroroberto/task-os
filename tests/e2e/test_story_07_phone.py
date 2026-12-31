@@ -102,8 +102,8 @@ from tests.e2e._sheet_fit import walk_other_sheets_fit, walk_sheets_fit
 from tests.e2e._ui import (
     HOLD_JS,
     SWIPE_JS,
-    assert_bulk_status_reads_whole,
     assert_borderless_rows,
+    assert_bulk_status_reads_whole,
     assert_control_boundaries,
     assert_crumb_trail,
     assert_date_sheet,
