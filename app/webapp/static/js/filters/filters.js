@@ -25,6 +25,8 @@
 
 'use strict';
 
+import { sheetRow } from '../ui/field-row.js';
+
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { addDays, isBlocked, isDeferred, STATUSES, todayISO } from '../shared/format.js';
 import { modalCard, onceClosed } from '../ui/modal.js';
@@ -472,18 +474,6 @@ function statusPick(f, statusDefaults, set) {
   });
 }
 
-/** One labelled row of the sheet; `viewrows.js` builds its toggle rows with it. */
-export function sheetRow(name, label, control) {
-  const r = document.createElement('div');
-  r.className = 'row filter-sheet-row';
-  r.dataset.name = name;
-  const l = document.createElement('span');
-  l.id = 'filterSheet-' + name;
-  l.textContent = label;
-  r.append(l, control);
-  return r;
-}
-
 /** The sheet's controls in their order, each change through `set(name)` (the
  *  tick-model status row passes `true` after the value: it commits through `searchStatusPatch`);
  *  a name in `hidden` is left out. `afterSort` draws the tab's view toggles
@@ -666,6 +656,7 @@ export function filterCard(dialog) {
 export function sheetBody(card) {
   const body = document.createElement('div');
   body.className = 'filter-body';
+  body.dataset.rowSurface = 'edit';
   card.appendChild(body);
   return body;
 }
@@ -888,3 +879,6 @@ export function mountFilters(opts) {
 
   return handle;
 }
+
+// `viewrows.js` and the Time sheet build their rows with the sheet's own builder.
+export { sheetRow };

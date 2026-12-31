@@ -29,8 +29,6 @@
 .settings-sheet-section[hidden] { display: none; }
 .settings-sheet-section .card-meta { margin: 0; font-size: var(--font-body-sm); line-height: 1.5; }
 .settings-sheet-body .icon { width: var(--icon-inline); height: var(--icon-inline); }
-.your-name-field { display: grid; gap: var(--space-xs); }
-.shared-folder-field { display: grid; gap: var(--space-xs); }
 .names-host { margin-top: var(--space-lg); }
 .names-row { align-items: center; gap: var(--space-sm); padding: var(--space-md); }
 .names-row .action-row-text { flex: 1; min-width: 0; }

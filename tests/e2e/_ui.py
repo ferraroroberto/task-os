@@ -365,7 +365,7 @@ _BOXED_FIELDS = """(root) => {
     const s = getComputedStyle(e);
     return parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.color !== muted;
   }).map((e) => e.getAttribute('aria-label')), outside: [...root.querySelectorAll('input:not([type=file]), select')]
-    .filter((e) => e.offsetWidth && !e.closest('.settings-row, .folder-picker, .due-date, .drawer-due')).map((e) => e.outerHTML.slice(0, 90)) };
+    .filter((e) => e.offsetWidth && !e.closest('.settings-row, .folder-picker, .due-date, .drawer-due, .quick-add-row')).map((e) => e.outerHTML.slice(0, 90)) };
 }"""
 
 

@@ -77,7 +77,7 @@ export async function startRun(ctx) {
   const raw = els.limit.value.trim();
   const limit = raw === '' ? null : Number(raw);
   if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 1000)) {
-    toast('“First N mails” takes a whole number from 1 to 1000, or nothing for the whole Inbox', 'error');
+    toast('“Mails at most” takes a whole number from 1 to 1000, or nothing for the whole Inbox', 'error');
     return;
   }
   holdBusy(st);

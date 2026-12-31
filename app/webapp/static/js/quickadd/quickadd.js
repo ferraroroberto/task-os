@@ -41,6 +41,7 @@
 import { STATUSES } from '../shared/format.js';
 import { mountDictation } from './dictate.js';
 import { resetForm, wireSubmit } from './form.js';
+import { bindDateRow } from '../../_vendored/controls/row-control/date-row.js';
 import { fillQuickAdd } from './markup.js';
 import { fillPlacement } from './placement.js';
 import { showDate } from './preview.js';
@@ -52,6 +53,14 @@ import { wireQuickAdd } from './wire.js';
 // away — and the server's own default (tasks_repo.DEFAULT_STATUS) is the
 // same value, so a create that omits the field agrees with this one.
 const DEFAULT_STATUS = 'todo';
+
+/** Each date row opens its calendar, and a pick is an edit like a typed one. */
+function wireDateRows(dialog) {
+  dialog.querySelectorAll('.row-control-dated').forEach(function (row) {
+    const input = row.querySelector('.row-control-input');
+    bindDateRow(row, function () { input.dispatchEvent(new Event('input', { bubbles: true })); });
+  });
+}
 
 /**
  * @param {HTMLDialogElement} dialog  the `#quickAdd` shell (index.html)
@@ -113,6 +122,7 @@ export function createQuickAdd(dialog, opts) {
     els.status.appendChild(o);
   });
 
+  wireDateRows(dialog);
   wireSubmit(ctx);
   ctx.voice = mountDictation(ctx);
   wireQuickAdd(ctx);

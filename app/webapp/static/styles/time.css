@@ -63,7 +63,6 @@
 }
 .time-long { display: grid; gap: var(--space-sm); }
 .time-long-warn { margin: 0; color: var(--attention-text); font-size: var(--font-body-sm); }
-.time-long-field, .time-guess-field { display: grid; gap: var(--space-xs); font-size: var(--font-label); font-weight: 600; }
 .time-minutes { width: 8rem; }
 .time-timer-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); }
 .time-timer-actions > * { flex: 1; }
@@ -136,7 +135,9 @@
 .time-form-msg:empty { display: none; }
 .time-form-note { margin: 0; font-size: var(--font-body-sm); }
 .time-dialog-text { margin: 0 0 12px; }
-.time-field-stack { display: grid; gap: var(--space-sm); }
+/* A field's quick picks sit under its row, on the same hairline block. */
+.settings-row + .time-picks-row::before { display: none; }
+.time-picks-row { padding-bottom: var(--space-sm); }
 .time-picks { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 /* A pick keeps the control height and reaches the 44px floor vertically:
    the picks sit apart, so the grown targets never overlap (Touch targets). */

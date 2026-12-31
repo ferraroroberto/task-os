@@ -627,13 +627,11 @@ def _phone_long_card(p: Page, base: str, run_id: int) -> None:
     long_card.locator(".archive-menu-toggle").tap()
 
 def _phone_head_readings(p: Page) -> None:
-    """The head is one line and the readings wrap rather than being cut."""
-    # 10a. The head is one line, and the three readings are one line each — no
-    #      label column, short wording, and the bound compact beside the button
-    #      that grew into what it left (#168).
-    head_run, head_limit = _box(p.locator("#archiveRun")), _box(p.locator(".archive-limit"))
-    assert abs(_mid_y(head_run) - _mid_y(head_limit)) < 6, "the head wrapped onto two lines"
-    assert head_run["width"] > head_limit["width"], "the button did not take the free width"
+    """The bound has its own row and the readings wrap rather than being cut."""
+    # 10a. The bound is a row above the button, and the three readings are one
+    #      line each: no label column, short wording (#168).
+    head_run, head_limit = _box(p.locator("#archiveRun")), _box(p.locator("#archiveLimit"))
+    assert head_limit["y"] + head_limit["height"] <= head_run["y"] + 1, "the bound's row is not above the button"
     expect(p.locator("#statusArchive")).to_contain_text("Claude Haiku · 8 a batch")
     expect(p.locator("#archiveRecentLabel")).to_have_text("Recent")
     # `09/09 09:00`, not `9/9/26, 9:00 AM` — no year, a 24-hour clock, and the
@@ -727,7 +725,8 @@ def _phone_review_menu(p: Page, base: str, run_id: int, shots: Path) -> tuple:
     body = _box(panel)
     assert field["width"] > body["width"] - 20 and go["width"] > body["width"] - 20
     assert go["y"] >= field["y"] + field["height"] - 1, "*Archive here* is not on its own line"
-    assert abs(_box(panel.locator(".archive-hint"))["height"] - field["height"]) < 1
+    why = panel.locator(":scope > .row-control-group")
+    assert abs(_box(why)["height"] - field["height"]) < 1
     assert_min_target(panel.locator(".archive-other-field"))
     assert_min_target(panel.locator(".archive-other-field .folder-pick"))
     assert_min_target(panel.locator(".archive-other-go"))

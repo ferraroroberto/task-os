@@ -3,6 +3,8 @@
 
 'use strict';
 
+import { fieldGroup, numberRow } from '../ui/field-row.js';
+
 import { clockOf, fmtElapsed, fmtMinutes } from './time-format.js';
 import { avatar, cardHead, el, titleText } from './dom.js';
 import { categoryById, serverNow, timerOf } from './data.js';
@@ -93,17 +95,10 @@ export function tick(ctx) {
     const hours = Math.round(ctx.st.meta.long_timer_minutes / 60 * 10) / 10;
     long.append(el('p', 'time-long-warn', 'This timer has run over ' + hours
       + ' hours. If it was left on by mistake, correct the minutes before saving.'));
-    const label = el('label', 'time-long-field');
-    label.appendChild(el('span', '', 'Minutes to save'));
-    const input = el('input', 'input-native time-minutes');
-    input.type = 'number';
-    input.inputMode = 'numeric';
-    input.min = '1';
-    input.max = String(ctx.st.meta.max_minutes);
-    input.value = String(Math.min(ctx.st.meta.max_minutes, Math.round(ms / 60000)));
-    input.id = 'timeLongMinutes';
-    label.appendChild(input);
-    long.appendChild(label);
+    const max = ctx.st.meta.max_minutes;
+    long.appendChild(fieldGroup('edit', numberRow('Minutes to save', {
+      id: 'timeLongMinutes', min: 1, max: max, value: Math.min(max, Math.round(ms / 60000)),
+    }).row));
   }
 }
 

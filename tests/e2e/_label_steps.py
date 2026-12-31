@@ -57,7 +57,7 @@ def new_labels(page: Page, base: str, shots: Path, names: list[str]) -> Locator:
         sheet.locator(".label-new").click()
         dialog = page.locator("#timeDialog")
         expect(dialog).to_be_visible()
-        dialog.locator("input.input-native").fill(name)
+        dialog.locator("input.row-control-input").fill(name)
         dialog.locator(".detail-save-btn").click()
         expect(sheet.locator(".label-rows .action-row-title", has_text=name)).to_be_visible()
     dismiss_toasts(page)

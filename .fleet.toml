@@ -29,10 +29,11 @@ color-scheme   = { src = "app/webapp/static/_vendored/shell/color-scheme", sha =
 icons          = { src = "app/webapp/static/_vendored/shell/icons",         sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/icons" }
 card           = { src = "app/webapp/static/_vendored/surfaces/card",          sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/card" }
 button         = { src = "app/webapp/static/_vendored/controls/button",        sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/button" }
-modal          = { src = "app/webapp/static/_vendored/surfaces/modal",         sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/modal" }
+modal          = { src = "app/webapp/static/_vendored/surfaces/modal",         sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/surfaces/modal" }
 disclosure     = { src = "app/webapp/static/_vendored/surfaces/disclosure",    sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/disclosure" }
 empty-state    = { src = "app/webapp/static/_vendored/surfaces/empty-state",   sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
 select-native  = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
+row-control    = { src = "app/webapp/static/_vendored/controls/row-control",   sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/controls/row-control" }
 switch         = { src = "app/webapp/static/_vendored/controls/switch",        sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/switch" }
 home-head      = { src = "app/webapp/static/_vendored/shell/home-head",     sha = "1d30f1d68b80920362182823b108a59ee73fe12e", dest = "app/webapp/static/_vendored/shell/home-head" }
 note-field     = { src = "app/webapp/static/_vendored/controls/note-field",    sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/note-field" }
@@ -40,14 +41,14 @@ text-size      = { src = "app/webapp/static/_vendored/shell/text-size",      sha
 action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
 segmented      = { src = "app/webapp/static/_vendored/controls/segmented",     sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
 row-menu       = { src = "app/webapp/static/_vendored/controls/row-menu",      sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/row-menu" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/shell/page-foot" }
 icon-button    = { src = "app/webapp/static/_vendored/controls/icon-button",   sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
 rec-wave       = { src = "app/webapp/static/_vendored/controls/rec-wave",      sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/rec-wave" }
 usage-log      = { src = "app/webapp/static/_vendored/data/usage-log",     sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
 safe-link = { src = "app/webapp/static/_vendored/data/safe-link", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "app/webapp/static/_vendored/data/safe-link" }
-settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
+settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
 # The Security group's Password row and its Set password sheet; its server half is security_routes.
-security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/access/security-settings" }
+security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/access/security-settings" }
 # Where the app listens and who signs in: remote access on by default, loopback until a password is set.
 single_instance = { src = "app/tray/single_instance.py",              sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
 tray_watchdog  = { src = "app/tray/watchdog.py",                      sha = "072d7355da45001255c3d53db00f80c3a3393900", dest = "app/tray/watchdog.py" }
@@ -548,6 +549,14 @@ live_optin_env = "TASKOS_E2E_LIVE"
 # it is the Settings → Email archiving sheet, the detail pane beside the list.
 [design]
 wide_views = ["board", "today"]
+
+# The lint reads any selector naming [data-theme="dark"] as a theme token block, so the
+# vendored row rules that step --muted up on a filled row read as the dark palette's own
+# fg-muted. The palette value is untouched (styles/base.css).
+[[design.accepted]]
+check  = "token-values"
+detail = "1 design token(s) off the spec (design.md Colors): --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
+reason = "component-scoped override in vendored settings-group.css / row-control.css, not a palette token"
 
 # The Mac nightly (project-scaffolding docs/mac-runner.md). The unit leg deselects
 # `windows_only` tests (the tray, the PowerShell gate, the cmd opener); the e2e

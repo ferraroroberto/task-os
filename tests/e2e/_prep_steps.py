@@ -59,7 +59,7 @@ def open_board(page: Page, base: str, label_id: int, total: int) -> Locator:
         board.locator(".prep-add").click()
         dialog = page.locator("#timeDialog")
         expect(dialog).to_be_visible()
-        dialog.locator("input.input-native").fill(name)
+        dialog.locator("input.row-control-input").fill(name)
         dialog.locator(".detail-save-btn").click()
         expect(board.locator(".prep-column-name", has_text=name)).to_be_visible()
     return board

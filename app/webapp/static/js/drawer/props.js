@@ -119,10 +119,10 @@ function dueRow(ctx, t) {
  *  the editors, which list every stored link. */
 function linksRow(ctx, t) {
   const row = document.createElement('div');
-  row.className = 'settings-row prop-row prop-links';
+  row.className = 'settings-row row-control prop-row prop-links';
   rowHead(row, 'link', 'Links', 'L');
   const pills = document.createElement('div');
-  pills.className = 'drawer-pill-row folder-chips';
+  pills.className = 'drawer-pill-row row-control-links folder-chips';
   if (t.folder_ref) {
     const chip = folderChip(t, ctx);
     chip.classList.add('drawer-folder-chip');   // the one the `e` key follows

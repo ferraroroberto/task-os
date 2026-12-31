@@ -434,8 +434,6 @@ def _quick_add_explorer_pick(page: Page, base: str, shots: Path, browser: Browse
     pd = p.locator("#quickAdd")
     expect(pd).to_be_visible()
     expect(pd.locator("button.quick-add-explorer")).to_be_visible()
-    for label in pd.locator("button.folder-pick .folder-pick-label").all():
-        expect(label).to_be_hidden()
     pd.locator("button.quick-add-explorer").tap()
     expect(pd.locator("#quickAddFolder")).to_have_value(garden)
     assert_no_horizontal_overflow(p)
@@ -557,14 +555,9 @@ def _resume_in_app_launcher(page: Page, base: str, shots: Path, task_id: int) ->
         status = sheet.locator("#conversationsStatus")
         expect(status).to_have_text("Save to check App Launcher and use it.")
         expect(sheet.locator("#conversationsAddress")).to_have_attribute("placeholder", "https://127.0.0.1:8445")
-        chevron_of = "el => getComputedStyle(el).backgroundImage"
-        select = sheet.locator("#conversationsResumeIn")
-        chevron = select.evaluate(chevron_of)
-        assert chevron != "none", "the sheet select lost the vendored chevron to a background shorthand"
-        page.evaluate("document.documentElement.dataset.theme = 'dark'")
-        dark_chevron = select.evaluate(chevron_of)
-        page.evaluate("document.documentElement.dataset.theme = 'light'")
-        assert dark_chevron not in ("none", chevron), "the chevron follows the theme's ink in dark"
+        # a borderless picker row: the glyph says it opens a choice (#1200)
+        row = sheet.locator("#conversationsCard .row-control", has=page.locator("#conversationsResumeIn"))
+        expect(row.locator("svg.settings-row-chevron")).to_be_visible()
         shot(page, shots / "story-11-ai-links-5-desktop.png")   # before any port of this run is typed
         sheet.locator("#conversationsAddress").fill(str(dead_port))
         sheet.locator("#conversationsSave").click()

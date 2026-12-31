@@ -112,6 +112,7 @@ function skeleton(o) {
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', 'filterPick-' + o.name);
   field.append(chips, toggle);
+  field.insertAdjacentHTML('beforeend', icon('chevron-down', 'settings-row-chevron'));
   const panel = document.createElement('div');
   panel.className = 'filter-pick-panel';
   panel.id = 'filterPick-' + o.name;

@@ -31,10 +31,13 @@ const HISTORY_NOTE = 'Comments and activity already written keep the name they w
 
 const YOU_HTML = `
   <p class="card-meta">The member this install acts as: Mine shows their tasks, new comments and activity are signed with their name, and with a shared folder it is your name for the others. A rename in Team members changes it too. A name picked in team mode, or a member signed in with their own token, still wins.</p>
-  <label class="your-name-field">
-    <span class="row-actions-label">You are</span>
-    <select data-track="settings.you" id="youSelect" class="select-native"></select>
-  </label>
+  <div class="row-control-group" data-row-surface="settings">
+    <label class="settings-row row-control">
+      <span class="settings-row-label">You are</span>
+      <select data-track="settings.you" id="youSelect" class="settings-row-select"></select>
+      <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+    </label>
+  </div>
   <p class="card-meta" id="youStatus" role="status" aria-live="polite"></p>`;
 
 function el(tag, cls, text) {

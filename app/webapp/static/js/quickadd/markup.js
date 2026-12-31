@@ -20,7 +20,8 @@ export function fillQuickAdd(dialog) {
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
       </span>
       <input class="quick-add-input" type="text" enterkeyhint="done" aria-label="Task title"
-             placeholder='e.g. "renew passport next friday",  "order sensor &rsaquo; garden-bot",  "#12" to nest'>
+             placeholder='e.g. "call mum friday"'
+             title='A date at the end sets Due: "renew passport next friday". "order sensor &rsaquo; garden-bot" or "#12" nests.'>
       <!-- Click to dictate the line above, click again to stop — the glyph
            becomes a stop square while recording and the words appear on the
            line as they are heard. Never a dead button: when no transcription
@@ -34,43 +35,33 @@ export function fillQuickAdd(dialog) {
     <p class="quick-add-voice-hint" aria-live="polite" hidden></p>
     <div class="quick-add-chips" aria-live="polite"></div>
 
-    <!-- Where the task lives and whose it is: the two fields almost every new
-         task needs, one pick each on this first screen. Owner has no control
-         for a single-member install (form.js::fillPeople shows it from two). -->
-    <div class="row">
-      <span><label for="quickAddProject">Project</label></span>
-      <select data-track="quick-add.project" id="quickAddProject" class="select-native quick-add-project"></select>
+    <!-- Where the task lives and whose it is lead the rows: the two fields
+         almost every new task needs, one pick each on this first screen. Owner
+         has no row for a single-member install (form.js::fillPeople shows it
+         from two). -->
+    <div class="row-control-group" data-row-surface="edit">
+      ${selectRow('Project', `<select data-track="quick-add.project" id="quickAddProject" class="settings-row-select quick-add-project" aria-label="Project"></select>`)}
+      ${selectRow('Owner', `<select data-track="quick-add.owner" id="quickAddOwner" class="settings-row-select quick-add-owner" aria-label="Owner"></select>`, 'quick-add-owner-row')}
+      ${dateRow('Due', 'quickAddDue', 'quick-add-due', `<button type="button" class="icon-button" data-track="quick-add.due-pick" aria-label="Pick a due date">`)}
+      ${dateRow('Starts', 'quickAddStarts', 'quick-add-starts', `<button type="button" class="icon-button" data-track="quick-add.starts-pick" aria-label="Pick a starts date">`)}
+      ${selectRow('Status', `<select data-track="quick-add.status" id="quickAddStatus" class="settings-row-select quick-add-status" aria-label="Status"></select>`)}
+      <label class="settings-row row-control">
+        <span class="settings-row-label">Link</span>
+        <input id="quickAddLink" class="row-control-input quick-add-link-url" type="text"
+               aria-label="Link" placeholder="https://…">
+      </label>
+      <label class="settings-row row-control">
+        <span class="settings-row-label">Link label</span>
+        <input class="row-control-input quick-add-link-label" type="text"
+               aria-label="Link label" placeholder="Optional">
+      </label>
+      ${folderRow()}
     </div>
-    <div class="row quick-add-owner-row" hidden>
-      <span><label for="quickAddOwner">Owner</label></span>
-      <select data-track="quick-add.owner" id="quickAddOwner" class="select-native quick-add-owner"></select>
-    </div>
-    <div class="row row--stack">
-      <span><label for="quickAddDesc">Description</label></span>
+    <!-- Free text, not a field in a row: it keeps its own box, like a composer. -->
+    <div class="quick-add-block">
+      <label for="quickAddDesc">Description</label>
       <textarea id="quickAddDesc" class="input-native quick-add-desc" rows="2"
                 placeholder="Optional — markdown welcome"></textarea>
-    </div>
-    <div class="row">
-      <span><label for="quickAddDue">Due</label></span>
-      <input id="quickAddDue" class="input-native quick-add-due" type="date">
-    </div>
-    <div class="row">
-      <span><label for="quickAddStarts">Starts</label></span>
-      <input id="quickAddStarts" class="input-native quick-add-starts" type="date">
-    </div>
-    <div class="row">
-      <span><label for="quickAddStatus">Status</label></span>
-      <select data-track="quick-add.status" id="quickAddStatus" class="select-native quick-add-status"></select>
-    </div>
-    ${folderRow()}
-    <div class="row row--stack">
-      <span><label for="quickAddLink">Link</label></span>
-      <div class="quick-add-link">
-        <input id="quickAddLink" class="input-native quick-add-link-url" type="text"
-               placeholder="https://…  — a conversation, a doc, an issue">
-        <input class="input-native quick-add-link-label" type="text"
-               aria-label="Link label" placeholder="label (optional)">
-      </div>
     </div>
 
     <div class="detail-actions">
@@ -82,28 +73,45 @@ export function fillQuickAdd(dialog) {
 `;
 }
 
-/** The Folder row: the label line with its two openers, the ref input, the picker host. */
+/** A picker row: the native select lies over the whole row. */
+function selectRow(label, select, rowClass) {
+  return `<label class="settings-row row-control ${rowClass || ''}"${rowClass ? ' hidden' : ''}>
+        <span class="settings-row-label">${label}</span>
+        ${select}
+        <svg class="icon settings-row-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+      </label>`;
+}
+
+/** A date row: typed, or picked from the calendar the row opens. */
+function dateRow(label, id, className, button) {
+  return `<div class="settings-row row-control row-control-dated">
+        <span class="settings-row-label">${label}</span>
+        <input id="${id}" class="row-control-input ${className}" type="text" aria-label="${label}" placeholder="No date">
+        ${button}
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar-days"></use></svg>
+        </button>
+        <input class="row-control-date" type="date" tabindex="-1" aria-hidden="true">
+      </div>`;
+}
+
+/** The Folder row: the ref input, its two openers, and the picker host under it. */
 function folderRow() {
   return `
-    <div class="row row--stack">
-      <span>
-        <label for="quickAddFolder">Folder</label>
-        <button data-track="quick-add.folder-pick" type="button" class="button-ghost folder-pick quick-add-pick"
+      <div class="settings-row row-control quick-add-folder-row">
+        <span class="settings-row-label">Folder</span>
+        <input id="quickAddFolder" class="row-control-input quick-add-folder" type="text" aria-label="Folder"
+               placeholder="None">
+        <!-- the PC itself only (quickadd.js::open shows it); fills the field -->
+        <button data-track="quick-add.folder-explorer" type="button" class="icon-button folder-pick quick-add-explorer"
+                aria-label="From Explorer window" title="Use the folder open in the front File Explorer window" hidden>
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg>
+        </button>
+        <button data-track="quick-add.folder-pick" type="button" class="icon-button folder-pick quick-add-pick"
                 aria-label="Find in folder index" title="Find in folder index"
                 aria-expanded="false" aria-controls="quickAddPicker">
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
-          <span class="folder-pick-label">Find in folder index</span>
         </button>
-        <!-- the PC itself only (quickadd.js::open shows it); fills the field below -->
-        <button data-track="quick-add.folder-explorer" type="button" class="button-ghost folder-pick quick-add-explorer"
-                aria-label="From Explorer window" title="Use the folder open in the front File Explorer window" hidden>
-          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg>
-          <span class="folder-pick-label">From Explorer window</span>
-        </button>
-      </span>
-      <input id="quickAddFolder" class="input-native quick-add-folder" type="text"
-             placeholder="{onedrive}/folder  — or paste an absolute path">
+      </div>
       <div class="folder-picker quick-add-picker" id="quickAddPicker" hidden></div>
-    </div>
   `;
 }

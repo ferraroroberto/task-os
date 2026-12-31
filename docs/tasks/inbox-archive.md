@@ -2,7 +2,7 @@
 
 The last manual chore: filing the Outlook Inbox one mail at a time. Settings → **Email archiving** does the whole tray in one press — every mail is written into one of [folder-explorer](https://github.com/ferraroroberto/folder-explorer)'s email folders, moved to Outlook's *Archive* folder and tagged, and the run is recorded so you can read what happened and undo any single mail. *I finished my mails, I press Archive, I read what went where, I fix the one or two that are wrong, and I never file a mail by hand again.*
 
-**The screen.** Press *Archive Inbox now* (optionally bounded to the **first N mails**) and the button disables, a progress line follows the run and the report fills in when it lands; a second press while one is going says so, because one Outlook takes one run at a time. Each row then offers exactly the review levels its own state allows — a control that the API would refuse is not drawn:
+**The screen.** Press *Archive Inbox now* (optionally bounded by **Mails at most**) and the button disables, a progress line follows the run and the report fills in when it lands; a second press while one is going says so, because one Outlook takes one run at a time. Each row then offers exactly the review levels its own state allows — a control that the API would refuse is not drawn:
 
 | Row state | Accept | Move to… / File it… | Retry | Revert |
 | --- | --- | --- | --- | --- |

@@ -9,6 +9,8 @@
 
 'use strict';
 
+import { sheetRow } from '../ui/field-row.js';
+
 import * as labelStore from '../labels/store.js';
 import { LONG_LIST, multiPick } from './multipick.js';
 import { searchOwners } from './owners.js';
@@ -65,17 +67,6 @@ export function describeLabels(f) {
   return (matchesAll(f) ? 'all of ' : '') + names.join(', ');
 }
 
-function row(name, label, control) {
-  const r = document.createElement('div');
-  r.className = 'row filter-sheet-row';
-  r.dataset.name = name;
-  const l = document.createElement('span');
-  l.id = 'filterSheet-' + name;
-  l.textContent = label;
-  r.append(l, control);
-  return r;
-}
-
 /** A long label list's search: the same name matching as the people's, with
  *  every label listed while the box is empty and the picked ones kept ticked. */
 function labelSearch(options) {
@@ -103,7 +94,7 @@ export function labelSheetRows(f, set, segmented) {
   if (!all.length && !picked.length) return [];
   const options = all.map(function (l) { return { value: String(l.id), label: l.name, dot: l }; })
     .concat([{ value: NO_LABEL, label: 'No label' }]);
-  const match = row('labelmatch', 'Match labels',
+  const match = sheetRow('labelmatch', 'Match labels',
     segmented('labelmatch', 'Match labels', LABEL_MATCHES, f.labelMatch || 'any', set('labelMatch')));
   match.classList.add('is-stacked');
   function syncMatch(ticked) {
@@ -123,5 +114,5 @@ export function labelSheetRows(f, set, segmented) {
     },
   });
   syncMatch(picked);
-  return [row('labels', 'Labels', control), match];
+  return [sheetRow('labels', 'Labels', control), match];
 }
