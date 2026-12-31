@@ -45,7 +45,8 @@ export function movePanel(ctx, item, hooks) {
   hint.type = 'text';
   hint.className = 'archive-hint';
   hint.maxLength = MAX_HINT;
-  hint.placeholder = 'Optional, remembered next run';
+  hint.placeholder = 'Optional';
+  hint.title = 'Remembered for the next run';
   hint.setAttribute('aria-label', 'Why this folder (optional)');
 
   body.appendChild(candidatesEl(ctx, item, hint));

@@ -195,6 +195,8 @@
    the scroller, so rows that overflow are cut at the footer's divider and not
    in mid-air above it. */
 .filter-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--space-md); }
+/* the rows keep their own side padding: pulled out by it, their words line up with the title */
+.filter-body { margin-inline: calc(-1 * var(--space-md)); }
 .filter-actions { flex: none; }
 /* Its rows are the shared settings rows: a segmented control or a button ends
    on the same edge as a value does; Sort and the view toggles stack. */
