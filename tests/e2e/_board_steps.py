@@ -636,7 +636,7 @@ def _move_verb_sheet(page: Page, base: str, shots: Path, school) -> tuple:
     assert verb.evaluate("e => getComputedStyle(e).borderTopWidth") == "0px"
     assert_min_target(verb)
     order = school.evaluate(
-        "r => Array.from(r.children).map(c => Array.from(c.classList).find(k => k.startsWith('trow-')))")
+        "r => Array.from(r.querySelector('.action-row-swipe-surface').children).map(c => Array.from(c.classList).find(k => k.startsWith('trow-')))")
     assert order.index("trow-main") < order.index("trow-move") < order.index("trow-kebab"), order
     sid = int(school.get_attribute("data-id"))
     verb.click()

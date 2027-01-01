@@ -1,4 +1,4 @@
-/* The one task row, its swipe, and the Archive report's desktop grid. Linked after the file before it in index.html: rule order is the cascade. */
+/* The one task row and the Archive report's desktop grid. Linked after the file before it in index.html: rule order is the cascade. */
 
 /* ============================================================ the task row */
 /* `.trow` (rows.js) wears the vendored action-row: a flat row whose tap
@@ -158,7 +158,7 @@
 /* Inset on the phone: a task list is a rounded card inside the page gutter,
    the same gutter and radius as the Time tab's cards, never rows that run to
    the screen edge. The card clips (`overflow: hidden`), so a swiped row's
-   reveal pane follows the card's corners on the first and last row. The
+   pane follows the card's corners on the first and last row. The
    Search tab's hits keep their own section (search.css). */
 @media (max-width: 520px) {
   .trows:not(.search-hits) {
@@ -172,19 +172,20 @@
      them so the widest row's figures still end inside the line. */
   .trows:not(.search-hits) .trow-main { padding-inline: 6px; }
 }
-/* Swipe (swipe.js). On touch the browser keeps the vertical scroll
-   (pan-y) and hands sideways travel to the script; a hold neither selects
-   text nor raises the link callout mid-gesture. While a row is swiped, an
-   opaque layer and the row's own parts slide together by --swipe-x and
-   uncover the reveal underneath, which names what the release will do. */
+/* Swipe and long-press. The gesture and its panes are the shared action-row's
+   (swipe.js, action-row.css); a task row adds that its third line wraps on the
+   sliding surface, and that the surface is see-through at rest, so the row's
+   hover, open and ticked fills show. */
+.trow .action-row-swipe-surface { flex-wrap: wrap; }
+.trow:not([data-swipe]) .action-row-swipe-surface { background: transparent; }
+/* A hold neither selects text nor raises the link callout mid-gesture. */
 @media (pointer: coarse) {
-  .trow.is-swipeable {
-    touch-action: pan-y;
+  .trow.has-swipe {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
   }
-  /* A long-press on the row's body enters Select mode (swipe.js): no callout,
+  /* A long-press on the row's body enters Select mode (hold.js): no callout,
      no text selection, no magnifier there, in Select mode too — the finger is
      still down when the rows are rebuilt. */
   .trow.is-holdable .trow-main {
@@ -192,47 +193,6 @@
     -webkit-user-select: none;
     user-select: none;
   }
-}
-.trow:is(.is-swiping, .is-settling, .is-leaving) { overflow: hidden; }
-.trow:is(.is-swiping, .is-settling, .is-leaving)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--bg);
-  transform: translateX(var(--swipe-x, 0));
-}
-.trow:is(.is-swiping, .is-settling, .is-leaving) > :not(.trow-reveal) {
-  position: relative;
-  z-index: 2;
-  transform: translateX(var(--swipe-x, 0));
-}
-/* 200ms is mirrored by SLIDE_MS / SETTLE_MS in swipe.js — keep them in step. */
-.trow:is(.is-settling, .is-leaving)::before,
-.trow:is(.is-settling, .is-leaving) > :not(.trow-reveal) { transition: transform 200ms ease-out; }
-.trow-reveal {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: 0 20px;
-  background: var(--card-2);
-  color: var(--muted);
-  font-size: var(--font-body-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.trow-reveal .icon { width: var(--icon-inline); height: var(--icon-inline); }
-/* a right swipe uncovers the left edge, a left swipe the right one */
-.trow-reveal[data-side="left"] { justify-content: flex-end; }
-.trow-reveal.is-armed { background: var(--accent-soft); color: var(--accent-text); }
-/* The finger still moves the row (direct manipulation); only the authored
-   motion — spring back, slide out — drops out (design.md motion rule). */
-@media (prefers-reduced-motion: reduce) {
-  .trow:is(.is-settling, .is-leaving)::before,
-  .trow:is(.is-settling, .is-leaving) > :not(.trow-reveal) { transition-duration: 0.01ms; }
 }
 
 /* ------------------------------------------------------- archive grid */
