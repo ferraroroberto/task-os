@@ -391,6 +391,7 @@ builders = [
   "app/webapp/static/js/drawer/rows.js:addButtonRow",
   "app/webapp/static/js/drawer/rows.js:submitRow",
   "app/webapp/static/js/drawer/folder.js:pickButton",
+  "app/webapp/static/js/drawer/multi.js:menuRow",
   "app/webapp/static/js/archive/actions.js:verbButton",
   "app/webapp/static/js/archive/actions.js:actionButton",
   "app/webapp/static/js/drawer/dom.js:formButton",

@@ -57,27 +57,27 @@ function head(ctx) {
 }
 
 /** A row opening a menu of values; nothing is checked while the tasks differ. */
-function menuRow(ctx, o) {
-  const now = shared(ctx.tasks, o.field);
-  const text = now.mixed ? 'Multiple ' + o.plural : o.name(now.value);
+function menuRow(ctx, spec, o) {
+  const now = shared(ctx.tasks, spec.field);
+  const text = now.mixed ? 'Multiple ' + spec.plural : spec.name(now.value);
   const row = document.createElement('button');
   row.type = 'button';
   row.className = PICK;
-  row.dataset.field = o.field;
+  row.dataset.field = spec.field;
   row.dataset.track = o.track;
-  rowHead(row, o.glyph, o.label);
+  rowHead(row, spec.glyph, spec.label);
   rowValue(row, text);
   rowChevron(row);
-  row.setAttribute('aria-label', o.label + ': ' + text);
-  multiMenu.attach('multi-' + o.field, row, o.values.map(function (x) {
+  row.setAttribute('aria-label', spec.label + ': ' + text);
+  multiMenu.attach('multi-' + spec.field, row, spec.values.map(function (x) {
     const on = !now.mixed && String(x == null ? '' : x) === String(now.value == null ? '' : now.value);
     return {
-      label: o.name(x),
+      label: spec.name(x),
       glyph: on ? 'circle-check' : 'circle',
       dataset: { value: x == null ? '' : String(x), track: 'drawer.multi-option' },
-      onTap: function () { if (!on) ctx.patch(Object.fromEntries([[o.field, x]])); },
+      onTap: function () { if (!on) ctx.patch(Object.fromEntries([[spec.field, x]])); },
     };
-  }), { header: o.label });
+  }), { header: spec.label });
   return row;
 }
 
@@ -155,27 +155,27 @@ function fields(ctx) {
   list.append(dateRow(ctx, 'due', 'Due', 'dates'), dateRow(ctx, 'starts', 'Starts', 'start dates'));
   if (ctx.members.length > 1) {
     list.appendChild(menuRow(ctx, {
-      field: 'owner', track: 'drawer.multi-owner', glyph: 'user', label: 'Owner', plural: 'owners',
+      field: 'owner', glyph: 'user', label: 'Owner', plural: 'owners',
       values: ctx.members.map(function (m) { return m.id; }),
       name: function (id) { const m = ctx.members.find(function (x) { return x.id === id; }); return m ? m.name : String(id); },
-    }));
+    }, { track: 'drawer.multi-owner' }));
   }
   list.appendChild(menuRow(ctx, {
-    field: 'person_id', track: 'drawer.multi-person', glyph: 'user', label: 'Person', plural: 'people',
+    field: 'person_id', glyph: 'user', label: 'Person', plural: 'people',
     values: [null].concat(ctx.people.map(function (p) { return p.id; })),
     name: function (id) { const p = ctx.people.find(function (x) { return x.id === id; }); return p ? p.name : 'Nobody'; },
-  }));
+  }, { track: 'drawer.multi-person' }));
   list.appendChild(labelsRow(ctx));
   list.appendChild(parentRow(ctx));
   list.appendChild(menuRow(ctx, {
-    field: 'recurrence', track: 'drawer.multi-repeat', glyph: 'repeat', label: 'Repeat', plural: 'repeats',
+    field: 'recurrence', glyph: 'repeat', label: 'Repeat', plural: 'repeats',
     values: [null].concat(RECURRENCES), name: function (v) { return v || 'never'; },
-  }));
+  }, { track: 'drawer.multi-repeat' }));
   list.appendChild(menuRow(ctx, {
-    field: 'priority', track: 'drawer.multi-priority', glyph: 'activity', label: 'Priority', plural: 'priorities',
+    field: 'priority', glyph: 'activity', label: 'Priority', plural: 'priorities',
     values: PRIORITIES.slice().reverse(),
     name: function (v) { const p = v || 'none'; return p.charAt(0).toUpperCase() + p.slice(1); },
-  }));
+  }, { track: 'drawer.multi-priority' }));
   multiMenu.endRender();
   const folder = shared(ctx.tasks, 'folder_ref');
   list.appendChild(textRow(ctx, 'folder', 'Folder', 'folder_ref', folder.value,
