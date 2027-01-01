@@ -119,8 +119,6 @@
   --bg: #0d1117;
   --card: #161b22;
   --card-2: var(--line-muted);
-  /* fg-muted a step toward fg, for text on a lifted row; a row re-points --muted at it. */
-  --muted-lift: color-mix(in srgb, var(--fg) 12%, var(--muted));
   --card-off: #010409;
   --fg: #e6edf3;
   --ink: #e6edf3;

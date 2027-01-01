@@ -51,7 +51,8 @@
 }
 .search-tier:first-child { border-top: 0; padding-top: var(--space-sm); }
 .search-tier + .search-hit { border-top: 0; }
-.search-hit:hover, .search-hit.is-active { background: var(--card-2); }
+/* The hit the arrow keys are on. */
+.search-hit.is-active { --muted: var(--row-muted-hover); background-color: var(--state-focus); }
 /* The title IS the link: plain text in the row's title style, no chip box, no glyph. */
 .search-hit-link .icon { display: none; }
 .search-hit-link, a.chip.search-hit-link {
