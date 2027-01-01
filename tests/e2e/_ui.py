@@ -465,6 +465,9 @@ def assert_open_row(page: Page, row: Locator) -> None:
     expect(row).to_have_attribute("aria-current", "true")
     want = page.evaluate(_OPEN_FILL_JS)
     expect(row).to_have_css("background-color", want)
+    # the sliding surface adds no second, translucent tint over the row's own
+    assert row.locator(".action-row-swipe-surface").evaluate_all(
+        "els => els.every(e => getComputedStyle(e).boxShadow === 'none')"), "the open tint is painted twice"
     assert want != "rgba(0, 0, 0, 0)", want
     marked = page.locator(".is-open").evaluate_all("els => [...new Set(els.map(e => e.dataset.opens))]")
     assert marked == [row.get_attribute("data-opens")], marked

@@ -169,9 +169,9 @@
 /* Swipe and long-press. The gesture and its panes are the shared action-row's
    (swipe.js, action-row.css); a task row adds that its third line wraps on the
    sliding surface, and that the surface is see-through at rest, so the row's
-   hover, open and ticked fills show. */
+   own fills show, once: the surface's copy of the fill is for a slid row. */
 .trow .action-row-swipe-surface { flex-wrap: wrap; }
-.trow:not([data-swipe]) .action-row-swipe-surface { background: transparent; }
+.trow:not([data-swipe]) .action-row-swipe-surface { background: transparent; box-shadow: none; }
 /* A hold neither selects text nor raises the link callout mid-gesture. */
 @media (pointer: coarse) {
   .trow.has-swipe {
