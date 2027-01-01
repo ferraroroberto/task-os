@@ -189,6 +189,10 @@ def test_another_startup_entry_for_this_tray_is_kept(tmp_path: Path) -> None:
 
 
 class _FakeInstaller:
+    FILE_NAMES = ("opener.js", "opener.ps1")
+    LAUNCHER_NAME = "opener.js"
+    HERE = Path("checkout-opener")
+
     def __init__(self) -> None:
         self.calls: list[tuple[Path, str]] = []
 
@@ -201,19 +205,44 @@ class _FakeInstaller:
 
 
 @pytest.mark.parametrize(("state", "whatif", "status", "installs"), [
-    (True, False, "kept", 0),
-    (False, True, "would-register", 0),
-    (False, False, "registered", 1),
+    ("another-tool.exe %1", False, "kept", 0),
+    ("", True, "would-register", 0),
+    ("", False, "registered", 1),
     (None, False, "skipped", 0),
 ])
 def test_the_folder_opener_is_registered_only_where_none_exists(
-    monkeypatch: pytest.MonkeyPatch, state: bool | None, whatif: bool, status: str, installs: int,
+    monkeypatch: pytest.MonkeyPatch, state: str | None, whatif: bool, status: str, installs: int,
 ) -> None:
     fake = _FakeInstaller()
     monkeypatch.setattr(machine, "opener_state", lambda scheme: state)
     monkeypatch.setattr(machine, "_opener_installer", lambda: fake)
     assert machine.ensure_opener(whatif=whatif, scheme="taskos-test").status == status
     assert len(fake.calls) == installs
+
+
+def test_our_own_outdated_opener_is_brought_up_to_date(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _FakeInstaller()
+    fake.HERE = tmp_path / "checkout"
+    dest = tmp_path / "installed"
+    for folder in (fake.HERE, dest):
+        folder.mkdir()
+        for name in fake.FILE_NAMES:
+            (folder / name).write_text("current", encoding="utf-8")
+    command = [f'powershell.exe -File "{dest / "opener.ps1"}" -Url "%1"']
+    monkeypatch.setattr(machine, "opener_state", lambda scheme: command[0])
+    monkeypatch.setattr(machine, "_opener_installer", lambda: fake)
+
+    def ensure(whatif: bool = False) -> str:
+        return machine.ensure_opener(whatif=whatif, scheme="taskos-test", dest=dest).status
+
+    # the older shape: PowerShell registered where the launcher is the current one
+    assert ensure(whatif=True) == "would-update" and not fake.calls
+    assert ensure() == "updated"
+    # the launcher with current files is left alone; one stale handler file is not
+    command[0] = f'wscript.exe "{dest / "opener.js"}" "%1"'
+    assert ensure() == "kept"
+    (dest / "opener.js").write_text("old", encoding="utf-8")
+    assert ensure() == "updated" and len(fake.calls) == 2
 
 
 # ---------------------------------------------------------------- the whole run through the vendored installer
@@ -223,7 +252,7 @@ def test_the_folder_opener_is_registered_only_where_none_exists(
 def quiet_registry(monkeypatch: pytest.MonkeyPatch) -> None:
     """The per-user registry stays out of a unit test."""
     monkeypatch.setattr(cli, "ensure_opener", lambda whatif: MachineStep("folder opener", "kept"))
-    monkeypatch.setattr(checklist, "opener_state", lambda scheme: True)
+    monkeypatch.setattr(checklist, "opener_state", lambda scheme: "opener")
 
 
 @pytest.fixture
