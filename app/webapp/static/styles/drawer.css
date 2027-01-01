@@ -116,6 +116,9 @@
 .crumb-root { color: var(--muted); font-weight: 400; }
 .crumb-sep { margin: 0 var(--space-xs); color: var(--muted); }
 .drawer-head > .chip, .drawer-head > .icon-button { flex: none; }
+.multi-count { margin-right: auto; color: var(--muted); font-size: var(--font-body-sm); }
+h2.drawer-title { margin: 0; }
+.multi-mixed { margin-top: 0; }
 .drawer-title-row { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
 /* A one-row textarea that grows with its content (fit via head.js): a long
    title wraps to 2–3 lines, never an ellipsis and never a sideways clip. It

@@ -807,6 +807,40 @@ def _select_three_cards(page: Page, base: str, shots: Path) -> list[int]:
 
 
 
+def _walk_multi_drawer(page: Page, base: str, shots: Path, ids: list[int]) -> None:
+    """§ #1217 — with several ticked, the drawer edits them all and keeps the ticks."""
+    panel = page.locator("#taskDrawer")
+    expect(panel.locator("h2.drawer-title")).to_have_text("Multiple items")
+    expect(panel.locator(".multi-count")).to_have_text("3 selected")
+    expect(panel.locator(".multi-mixed")).to_have_text("Multiple statuses")
+    before = {i: _get(base, f"/api/tasks/{i}")["priority"] for i in ids}
+    _clear_toasts(page)
+    shot(page, shots / "story-05-board-24-desktop.png")
+
+    # one field, then a comment and a link: each lands on all three
+    panel.locator("[data-field='priority']").click()
+    page.locator(".prop-menu [data-value='high']").click()
+    expect(panel.locator("[data-field='priority'] .prop-val")).to_have_text("High")
+    panel.get_by_label("New comment on all selected tasks").fill("Agreed at the review")
+    panel.get_by_role("button", name="Send comment to all").click()
+    expect(panel.get_by_label("New comment on all selected tasks")).to_have_value("")
+    panel.get_by_label("Link to add to all").fill("https://example.com/shared-plan")
+    panel.get_by_role("button", name="Add link to all").click()
+    expect(panel.get_by_label("Link to add to all")).to_have_value("")
+    expect(page.locator("#boardBulk .bulk-count")).to_have_attribute("aria-label", "3 selected")
+    for i in ids:
+        detail = _get(base, f"/api/tasks/{i}")
+        assert detail["priority"] == "high", detail
+        added = [c for c in detail["comments"] if c["body"] == "Agreed at the review"]
+        links = [k for k in detail["links"] if k["url"] == "https://example.com/shared-plan"]
+        assert len(added) == 1 and len(links) == 1, detail
+        # put the card back as the later steps expect it
+        assert page.request.delete(f"{base}/api/tasks/{i}/comments/{added[0]['id']}").ok
+        assert page.request.delete(f"{base}/api/tasks/{i}/links/{links[0]['id']}").ok
+        assert page.request.patch(f"{base}/api/tasks/{i}", data={"priority": before[i]}).ok
+    _clear_toasts(page)
+
+
 def _bulk_status_and_owner(page: Page, base: str, shots: Path, ids: list[int]) -> None:
     """The selection is one store across views; bulk status and Set owner act on it."""
     # 10. The selection carries to Today: its own Select bar is up, counting

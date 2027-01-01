@@ -4,9 +4,9 @@ Two, both under the current user (no admin):
 
 * **the folder opener** — the ``taskos://`` URL scheme (``HKCU\\Software\\Classes``)
   that opens a task's folder link on this PC. Registered by the same code as
-  ``assets/opener/install_opener.py``, and only when the scheme is not
-  registered at all: an existing registration, ours or another tool's, is
-  ``kept`` untouched.
+  ``assets/opener/install_opener.py`` when the scheme is not registered, and
+  again when the registration is our own but out of date (an older shape, or
+  handler files that differ from this checkout's). Another tool's is ``kept``.
 * **the sign-in start** — a ``task-os.bat`` in the user's Startup folder that
   calls this checkout's ``tray.bat``. Opt-in (``--startup``): another launcher
   may already start the tray at sign-in, and a second start is not this
@@ -33,6 +33,7 @@ _OPENER_INSTALLER = Path(__file__).resolve().parents[2] / "assets" / "opener" / 
 @dataclass(frozen=True)
 class MachineStep:
     """One registration: ``kept`` · ``registered`` · ``would-register`` · ``not-registered`` ·
+    ``updated`` · ``would-update`` ·
     ``skipped`` (not this OS) · ``failed``."""
 
     item: str
@@ -40,8 +41,8 @@ class MachineStep:
     detail: str = ""
 
 
-def opener_state(scheme: str = SCHEME) -> bool | None:
-    """Is ``scheme://`` registered for this user? ``None`` when that cannot be read."""
+def opener_state(scheme: str = SCHEME) -> str | None:
+    """The command registered for ``scheme://``: ``""`` when none is, ``None`` when that cannot be read."""
     if sys.platform != "win32":
         return None
     import winreg
@@ -50,10 +51,10 @@ def opener_state(scheme: str = SCHEME) -> bool | None:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Classes\{scheme}\shell\open\command") as key:
             value, _ = winreg.QueryValueEx(key, None)
     except FileNotFoundError:
-        return False
+        return ""
     except OSError:
         return None
-    return bool(str(value).strip())
+    return str(value).strip()
 
 
 def _opener_installer() -> ModuleType:
@@ -65,26 +66,39 @@ def _opener_installer() -> ModuleType:
     return module
 
 
+def _outdated(installer: ModuleType, command: str, dest: Path) -> bool:
+    """Is ``command`` our own registration, behind what this checkout would install?"""
+    lowered = command.lower()
+    if not any(str(dest / name).lower() in lowered for name in installer.FILE_NAMES):
+        return False
+    if installer.LAUNCHER_NAME not in lowered:
+        return True
+    return any(
+        not (dest / name).is_file() or (dest / name).read_bytes() != (installer.HERE / name).read_bytes()
+        for name in installer.FILE_NAMES
+    )
+
+
 def ensure_opener(*, whatif: bool, scheme: str = SCHEME, dest: Path | None = None) -> MachineStep:
-    """Register the folder opener when ``scheme://`` has no handler for this user."""
+    """Register the folder opener when ``scheme://`` has none, or bring our own up to date."""
     item = f"folder opener ({scheme}://)"
-    state = opener_state(scheme)
-    if state is None:
+    command = opener_state(scheme)
+    if command is None:
         reason = "not Windows" if sys.platform != "win32" else "the registry could not be read"
         return MachineStep(item, "skipped", reason)
-    if state:
-        return MachineStep(item, "kept", "already registered for this user")
-    if whatif:
-        return MachineStep(item, "would-register", "HKCU, per user, no admin")
     try:
         installer = _opener_installer()
         target = dest or installer.default_dest()
+        if command and not _outdated(installer, command, target):
+            return MachineStep(item, "kept", "already registered for this user")
+        if whatif:
+            return MachineStep(item, "would-update" if command else "would-register", "HKCU, per user, no admin")
         mode = installer.install(target, scheme)
     except (OSError, ImportError, SystemExit) as exc:
         return MachineStep(item, "failed", str(exc))
     if mode != "launcher":
         mode = f"{mode}: this PC cannot run the launcher (assets/opener/README.md)"
-    return MachineStep(item, "registered", f"handler in {target}; {mode}")
+    return MachineStep(item, "updated" if command else "registered", f"handler in {target}; {mode}")
 
 
 def startup_dir() -> Path:

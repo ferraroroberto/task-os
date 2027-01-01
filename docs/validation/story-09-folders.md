@@ -267,3 +267,15 @@ The pencil on a link row edits the URL (or folder ref) as well as the label, so 
 - [x] The leg above, which fails with the previous editor restored (no URL field to focus) and passes with this one.
 - [x] Walked by script in a headed Chromium on a disposable instance with real keys and the real clipboard: Enter on an untouched editor sends nothing; a paste then a double Enter sends one PATCH; Tab out of the second field saves; Escape sends nothing and the drawer stays; an email link moved to another `.msg` ref stays an email link; a folder ref replaced by a web address becomes a web link; no page error.
 - [ ] Not verified: a real phone with its on-screen keyboard.
+
+## An outdated opener is upgraded by setup
+
+**Story:** a PC that registered an older opener gets the windowless one by running `setup.bat` again.
+
+**Expected:** no console window, and the folder shows sooner.
+
+**Measured** on one PC, click command to visible Explorer window, seven interleaved runs each: the older PowerShell registration 2.1 s median (2.7 s max, one terminal window seen); `opener.js` 0.5 s median (0.9 s max, none); the shell opening the folder with no opener 0.7 s. About four times faster, and at Explorer's own floor, so ten times is not reachable here.
+
+**Test:** `tests/unit/runtime/test_installer.py::test_our_own_outdated_opener_is_brought_up_to_date`.
+
+**Result:** **verified** on this PC. **Not verified:** the older machine. Date: 2027-01-01.

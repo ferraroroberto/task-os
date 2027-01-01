@@ -77,6 +77,7 @@ import * as commands from './js/app/commands.js';
 import * as head from './js/app/head.js';
 import * as issues from './js/app/issues.js';
 import * as journal from './js/app/journal.js';
+import * as multi from './js/app/multidrawer.js';
 import * as panes from './js/app/panes.js';
 import * as prepPane from './js/app/prep.js';
 import * as savedread from './js/app/savedread.js';
@@ -219,9 +220,10 @@ const app = {
   syncUrl: syncUrl,
   renderFilters: renderFilters,
   renderTodayPane: renderTodayPane,
+  restoreDrawer: restoreDrawer,
 };
 const views = createViewRows(app);
-[commands, head, issues, journal, panes, prepPane, savedread, settingsPane, writes].forEach(function (part) {
+[commands, head, issues, journal, multi, panes, prepPane, savedread, settingsPane, writes].forEach(function (part) {
   Object.keys(part).forEach(function (name) {
     if (typeof part[name] === 'function') app[name] = part[name].bind(null, app);
   });
@@ -512,14 +514,13 @@ function renderSelectMode() {
     if (host) host.classList.toggle('is-superseded', busy);
   });
   bulkBars.forEach(function (bar) { bar.render(); });
+  app.syncMultiDrawer();
 }
 
 /** Reflect a membership change on the rows already on screen, in place.
  *
- *  Ticking a row must not rebuild two views: a full re-render would also
- *  destroy the checkbox the keyboard is on, so Space-Space-Space down a column
- *  would lose focus after the first tick. Mode changes still rebuild — there
- *  the rows genuinely change shape. */
+ *  a full re-render would destroy the checkbox the keyboard is on. Mode
+ *  changes still rebuild — there the rows change shape. */
 function syncSelectionMarks() {
   [els.boardHost, els.todayHost].forEach(function (host) {
     if (!host) return;
@@ -616,14 +617,13 @@ function openTask(id) {
 }
 
 /** Desktop Today never opens on an empty detail half while a task is due:
- *  on entering the tab with nothing open, the
- *  first due row (the first row on screen) fills the right half. No hash is
+ *  on entering the tab with nothing open, the first due row fills it. No hash is
  *  written: it is the view's default, not a navigation, so a reload picks
  *  the first due task again and Back does not step through it. The phone's
  *  drawer is a full-screen sheet, so there it never opens by itself. */
 function preselectToday() {
   if (!drawerBeside.matches || state.tab !== 'today' || state.settingsOpen || state.journal.open || app.prepOpen()) return;
-  if (drawer.currentId() != null || hashTaskId() != null) return;
+  if (drawer.currentId() != null || hashTaskId() != null || selection.size() > 1) return;
   const first = els.todayHost.querySelector('section.today .trow[data-id]');
   if (!first) return;
   preselectedId = Number(first.dataset.id);
@@ -635,6 +635,11 @@ function preselectToday() {
 function dropPreselected() {
   if (preselectedId != null && hashTaskId() == null) drawer.close();
   preselectedId = null;
+}
+
+/** Multi drawer gone: the URL's task comes back, else List's default. */
+function restoreDrawer() {
+  if (hashTaskId() != null) drawer.open(hashTaskId()); else preselectToday();
 }
 
 function closeTask() {
@@ -708,10 +713,8 @@ function wireSelectMode() {
       members: function () { return state.members; },
     }));
   });
-  // One store, two views. Entering/leaving Select mode changes the rows'
-  // shape, so it rebuilds; a tick only changes which rows are marked, so it
-  // is reflected in place (and Today, rebuilt on its next render, reads the
-  // same store — which is what carries a Board selection across the tab).
+  // One store, two views: a mode change rebuilds, a tick is reflected in
+  // place (Today, rebuilt on its next render, reads the same store).
   selection.subscribe(function (kind) {
     if (kind === 'mode' && state.total) renderAll();
     else syncSelectionMarks();

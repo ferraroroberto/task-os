@@ -19,7 +19,7 @@ cd <folder>
 
 1. creates `.venv` when it is missing;
 2. installs `requirements.txt`, and later reinstalls only when that file changed (its hash is kept inside `.venv`);
-3. runs the dependency step, `python -m src.install apply`: on a PC that already has a `config/config.json` it adds the keys that change nothing (under [Update](#update)), and it registers the `taskos://` folder opener for this user when none is registered. It reruns only when `config/config.sample.json` changed;
+3. runs the dependency step, `python -m src.install apply`: on a PC that already has a `config/config.json` it adds the keys that change nothing (under [Update](#update)), and it registers the `taskos://` folder opener for this user when none is registered, or brings task-os's own registration up to date. It reruns only when `config/config.sample.json` changed;
 4. creates `config/config.json` and `config/sharepoint-mapping.json` from their `*.sample.json` when they are missing;
 5. ends with two lists: the required items, each `ok`, `missing` or `unknown`, and the optional features, each `available`, `off` or `unknown` with what it unlocks. Setup has succeeded when it ends with `Setup complete` and exits 0; an optional feature that is `off` never changes that.
 
