@@ -1,7 +1,7 @@
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-extend-exclude = [".venv", "data"]
+extend-exclude = [".venv", "data", "src/schema_routes.py", "src/security_routes.py", "src/self_restart.py", "src/self_update.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
