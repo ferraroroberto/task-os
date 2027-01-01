@@ -124,6 +124,7 @@ class ArchiveApiClient:
         try:
             reply = self.call("index", {"root": root, "wait": wait}, timeout=timeout)
         except ArchiveError as exc:
+            # security-exempt: an ArchiveError message is composed by this app for the owner; the raw response stays in `detail`
             return str(exc)
         if reply.get("outcome") == "done":
             return None

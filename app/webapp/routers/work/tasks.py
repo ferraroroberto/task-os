@@ -463,6 +463,7 @@ def _apply_labels(db: sqlite3.Connection, result: dict[str, Any], labels: list[i
         repo.set_task_labels(db, result["id"], labels, actor=actor)
         return {"id": result["id"], "ok": True, "task": repo.get_task(db, result["id"])}
     except repo.RepoError as exc:
+        # security-exempt: a RepoError message is the repo's own validation text, written for the caller
         return {"id": result["id"], "ok": False, "error": {"code": exc.code, "message": str(exc)}}
 
 
