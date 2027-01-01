@@ -58,7 +58,7 @@ function taskItem(ctx, t) {
   tick.innerHTML = icon(t.covered ? 'square-check' : 'square');
   tick.addEventListener('click', function () { ctx.write(ctx.base + '/tasks/' + t.id, 'PATCH', { covered: !t.covered }); });
   const body = el('div', 'prep-walk-body');
-  const open = el('button', 'prep-walk-title');
+  const open = el('button', 'reference-link');
   open.type = 'button';
   open.dataset.track = 'prep.open-task';
   open.textContent = t.title;

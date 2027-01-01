@@ -107,14 +107,13 @@
 .prep-walk-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .prep-walk-task { display: flex; align-items: flex-start; gap: var(--space-sm); padding: 10px 0; }
 .prep-walk-task + .prep-walk-task { border-top: 1px solid var(--line-muted); }
-.prep-walk-task[data-covered="true"] .prep-walk-title { color: var(--muted); text-decoration: line-through; }
+.prep-walk-task[data-covered="true"] .reference-link { color: var(--muted); text-decoration-line: line-through; }
+/* the link underlines on hover and focus; a covered title keeps its strike through that */
+.prep-walk-task[data-covered="true"] .reference-link:is(:hover, :active, :focus-visible) { text-decoration-line: underline line-through; }
 .prep-tick { flex: none; }
 .prep-tick[aria-pressed="true"] { color: var(--success); }
 .prep-walk-body { display: grid; gap: 4px; flex: 1 1 auto; min-width: 0; }
-.prep-walk-title { position: relative; justify-self: start; padding: 2px 0; border: 0; background: none; color: var(--fg); font: inherit; font-weight: 600; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
-/* the title reads as a line, its 44px target drawn around it (design.md Touch targets) */
-.prep-walk-title::before { content: ""; position: absolute; inset: -10px 0; }
-.prep-walk-title:hover { color: var(--accent-text); text-decoration: underline; }
+.prep-walk-body > .reference-link { justify-self: start; font-weight: 600; }
 .prep-walk-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); }
 
 /* ---- the strip's Prep button (js/filters/prep.js): the phone's strip has no
