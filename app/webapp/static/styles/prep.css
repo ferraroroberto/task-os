@@ -50,7 +50,7 @@
   text-align: start;
   cursor: grab;
 }
-.prep-card:hover { border-color: var(--control-border); }
+@media (hover: hover) and (pointer: fine) { .prep-card:hover { border-color: var(--control-border); } }
 .prep-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
 .prep-card.is-dragging { opacity: 0.5; }
 .prep-card.is-drop-before { box-shadow: 0 -3px 0 var(--accent); }
@@ -109,7 +109,8 @@
 .prep-walk-task + .prep-walk-task { border-top: 1px solid var(--line-muted); }
 .prep-walk-task[data-covered="true"] .reference-link { color: var(--muted); text-decoration-line: line-through; }
 /* the link underlines on hover and focus; a covered title keeps its strike through that */
-.prep-walk-task[data-covered="true"] .reference-link:is(:hover, :active, :focus-visible) { text-decoration-line: underline line-through; }
+.prep-walk-task[data-covered="true"] .reference-link:is(:active, :focus-visible) { text-decoration-line: underline line-through; }
+@media (hover: hover) and (pointer: fine) { .prep-walk-task[data-covered="true"] .reference-link:hover { text-decoration-line: underline line-through; } }
 .prep-tick { flex: none; }
 .prep-tick[aria-pressed="true"] { color: var(--success); }
 .prep-walk-body { display: grid; gap: 4px; flex: 1 1 auto; min-width: 0; }

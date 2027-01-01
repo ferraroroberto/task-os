@@ -72,7 +72,7 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
-.search-hit-link:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .search-hit-link:hover { text-decoration: underline; } }
 .search-hit-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-block !important; max-width: 100%; }
 .search-hit-snippet { font-size: var(--font-body-sm); overflow-wrap: anywhere; }
 /* radius-role-exempt: a highlight one line of text high, too small for any token */

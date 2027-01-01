@@ -303,7 +303,7 @@
   font-size: var(--font-label);
   cursor: pointer;
 }
-.filter-check:hover { background: var(--card-2); }
+@media (hover: hover) and (pointer: fine) { .filter-check:hover { background: var(--card-2); } }
 /* The tick box is 16px; the option row is the 44px it lives in. Its
    invisible expansion fills exactly that row (16 + 2x14) — the rows stand 2px
    apart, so no two boxes' rects meet — and the 14px left padding keeps it
@@ -384,13 +384,14 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.snooze-opt:hover { background: var(--card-2); }
+@media (hover: hover) and (pointer: fine) { .snooze-opt:hover { background: var(--card-2); } }
 /* The date a phrase resolves to, trailing its phrase: what "This
    weekend" means today is checkable before the tap. */
 .snooze-opt-date { margin-left: auto; padding-left: var(--space-md); color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Dark only: fg-muted drops to 4.08:1 on the card-2 hover lift, so the date
    steps toward fg there, as a hovered row's meta does. */
-[data-theme="dark"] .snooze-opt:is(:hover, :focus-visible) .snooze-opt-date { color: color-mix(in srgb, var(--fg) 12%, #7d8590); }
+[data-theme="dark"] .snooze-opt:focus-visible .snooze-opt-date { color: color-mix(in srgb, var(--fg) 12%, #7d8590); }
+@media (hover: hover) and (pointer: fine) { [data-theme="dark"] .snooze-opt:hover .snooze-opt-date { color: color-mix(in srgb, var(--fg) 12%, #7d8590); } }
 /* The divider is what sets "Pick a date…" apart from the three phrases — not a
    muted text colour, which read as disabled on the walk. Only its glyph is
    quiet, like every other leading icon on a row. */
@@ -429,11 +430,12 @@
   text-align: center;
 }
 /* tint-mix-exempt: hover over a chip already filled at 16% needs a step above it */
-.snooze-opt.date-chip:hover { background: color-mix(in srgb, var(--muted) 26%, transparent); }
+@media (hover: hover) and (pointer: fine) { .snooze-opt.date-chip:hover { background: color-mix(in srgb, var(--muted) 26%, transparent); } }
 .date-chip .snooze-opt-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 /* fg, not fg-muted: muted on the neutral fill falls under AA (design.md Chips). */
 .date-chip .snooze-opt-date { margin: 0; padding: 0; color: var(--fg); font-size: var(--font-caption); font-weight: 400; }
-[data-theme="dark"] .date-chip:is(:hover, :focus-visible) .snooze-opt-date { color: var(--fg); }
+[data-theme="dark"] .date-chip:focus-visible .snooze-opt-date { color: var(--fg); }
+@media (hover: hover) and (pointer: fine) { [data-theme="dark"] .date-chip:hover .snooze-opt-date { color: var(--fg); } }
 .date-chip.snooze-pick .icon { width: var(--icon-inline); height: var(--icon-inline); color: var(--fg); }
 /* The day the task is due now: the accent tint, as a selected filter pill. */
 .snooze-opt.date-chip[aria-current] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-border-soft); }

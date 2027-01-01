@@ -57,7 +57,10 @@
 /* The desktop cap's own chip: same pill, a button rather than a link,
    quiet until hovered — expanding it is not a destination. */
 .archive-files-more { cursor: pointer; font: inherit; }   /* fg on the chip fill */
-.archive-files-more:hover, .archive-files-more:focus-visible {
+@media (hover: hover) and (pointer: fine) {
+  .archive-files-more:hover { color: var(--accent); border-color: var(--accent-border-soft); background: var(--accent-soft); }
+}
+.archive-files-more:focus-visible {
   color: var(--accent); border-color: var(--accent-border-soft); background: var(--accent-soft);
 }
 .archive-state { font-weight: 600; white-space: nowrap; }
@@ -80,9 +83,11 @@
    of its own — the engaged look is the glyph in the accent, the kebab's own
    open state. A disclosure's engaged state is `aria-expanded` (its correct
    ARIA), not `aria-pressed`, so the colour keys on that. */
-.archive-action[aria-expanded="true"],
-.archive-action[aria-expanded="true"]:not(:disabled):hover {
+.archive-action[aria-expanded="true"] {
   color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .archive-action[aria-expanded="true"]:not(:disabled):hover { color: var(--accent); }
 }
 /* The panel is a full-width row under the mail's own (grid) or the block under
    the card's menu (phone) — never a widget inside the last cell, which pushed
@@ -113,7 +118,7 @@
   text-align: left;
   font-size: var(--font-body-sm);
 }
-.archive-cand:hover { background: var(--accent-soft); border-color: var(--accent-border-soft); }
+@media (hover: hover) and (pointer: fine) { .archive-cand:hover { background: var(--accent-soft); border-color: var(--accent-border-soft); } }
 .archive-cand-name { font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .archive-cand-path { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .archive-cand-score { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -152,7 +157,7 @@
 /* the toggle's word beside its glyph: the glyph alone is no conventional name */
 .archive-menu-head { display: inline-flex; align-items: center; cursor: pointer; color: var(--muted); }
 .archive-menu-word { font-size: var(--font-caption); }
-.archive-menu-head:hover { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .archive-menu-head:hover { color: var(--ink); } }
 .archive-menu-head:has(.archive-menu-toggle[aria-expanded="true"]) { color: var(--accent); }
 /* the files, the reason and the actions, stacked under the toggle */
 .archive-menu-body { padding-top: 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
