@@ -247,6 +247,7 @@ class Engine:
             try:
                 events = self.share.read_batch(peer, number)
             except (NotConfirmed, NewerVersion) as exc:
+                # security-exempt: NotConfirmed and NewerVersion carry this module's own notices, written for Settings; no path or OS error
                 return str(exc)
             if events is None:
                 return "a batch of changes on the share has not arrived yet"
