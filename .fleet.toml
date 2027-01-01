@@ -38,7 +38,7 @@ switch         = { src = "app/webapp/static/_vendored/controls/switch",        s
 home-head      = { src = "app/webapp/static/_vendored/shell/home-head",     sha = "1d30f1d68b80920362182823b108a59ee73fe12e", dest = "app/webapp/static/_vendored/shell/home-head" }
 note-field     = { src = "app/webapp/static/_vendored/controls/note-field",    sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/note-field" }
 text-size      = { src = "app/webapp/static/_vendored/shell/text-size",      sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
-action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
+action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "d2c49023b00e8142c63bbbeb79d28c27408cdb40", dest = "app/webapp/static/_vendored/controls/action-row" }
 segmented      = { src = "app/webapp/static/_vendored/controls/segmented",     sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
 row-menu       = { src = "app/webapp/static/_vendored/controls/row-menu",      sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/row-menu" }
 page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/shell/page-foot" }

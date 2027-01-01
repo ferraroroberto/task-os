@@ -1,6 +1,6 @@
 """Load one of the web app's ES modules under node and call it from a test.
 
-The hand-kept JS (``actions.js``, ``filters.js``, ``swipe.js``, ``recurrence.js``)
+The hand-kept JS (``actions.js``, ``filters.js``, ``hold.js``, ``recurrence.js``)
 has no browser in the unit tier, so each parity test sends ``[[call, …], …]`` on
 stdin to a tiny runner script and reads one JSON array back.
 """

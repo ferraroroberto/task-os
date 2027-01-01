@@ -33,7 +33,7 @@ import { followLink, issueUrl, openTaskFolder, providerIcon, writeClipboard } fr
 import { menuOrder, rowPrefs } from './rowprefs.js';
 import { askActionArg } from '../actions/ask.js';
 import { conversationItems } from '../conversations/resume.js';
-import { bindRowTouch } from './swipe.js';
+import { attachSwipe } from '../../_vendored/controls/action-row/swipe.js';
 import { icon } from '../../_vendored/shell/icons/icons.js';
 import { taskLink } from '../tasks/link.js';
 import { toast } from '../ui/toast.js';
@@ -146,23 +146,16 @@ export function createTaskMenu(ctx) {
 
   return {
     attach: function (t, kebab) { ctl.attach(String(t.id), kebab, items(t, kebab)); },
-    /** Make a row swipeable (swipe.js): each side runs its configured action.
-     *  `onHold` is the row's long-press, on the same listeners. */
-    swipe: function (t, li, onHold) {
-      bindRowTouch(li, {
-        swipe: {
-          action: function (side) {
-            const a = swipeAction(t, side);
-            return a ? { label: a.label, icon: a.icon } : null;
-          },
-          onCommit: function (side) {
-            const a = swipeAction(t, side);
-            return a ? run(a, t, li) : false;
-          },
-          icon: icon,
-        },
-        onHold: onHold,
-      });
+    /** Make a finished row swipeable (the shared action-row's swipe.js): each
+     *  side runs its configured action. Swiping right uncovers the leading
+     *  pane, swiping left the trailing one. Call it last: the row's content
+     *  moves onto the sliding surface. */
+    swipe: function (t, li) {
+      function side(name) {
+        const a = swipeAction(t, name);
+        return a ? { label: a.label, glyph: a.icon, onCommit: function () { run(a, t, li); } } : null;
+      }
+      attachSwipe(li, { leading: side('right'), trailing: side('left') });
     },
     /** The completion circle: complete an open task, reopen a closed one. */
     toggleDone: function (t, el) { run(actionById(CLOSED[t.status] ? 'reopen' : 'complete'), t, el); },

@@ -96,7 +96,7 @@ def text_contrast(text: Locator) -> float:
     return text.evaluate(_TEXT_CONTRAST_JS)
 
 
-# A sideways touch on a row, as synthetic Pointer Events (swipe.js, #311):
+# A sideways touch on a row, as synthetic Pointer Events (the shared swipe.js, #311):
 # `row.locator(".trow-main").evaluate(SWIPE_JS, [x0, x1])`. It proves the wiring
 # — which action a side runs — not the feel of the gesture, which is the
 # owner's iPhone walk.

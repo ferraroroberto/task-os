@@ -82,3 +82,9 @@ verified in the browser (e2e, desktop light). **Real phone not verified**: the g
 **Design measure (seeded pre-check, rubric 1.18.0, 66/66 screens):** A 97.83, failing TYPE-01 and COMP-02 only, both already failing in the post-#391 baseline (A 96.83). A first build that used the vendored `.action-row-verb` tint failed COMP-05 (an icon-only button painted at rest) on 38 desktop rows, so the verb is an unpainted icon button; the contradiction between that recipe and the rubric is filed upstream (project-scaffolding#347).
 
 **Result.** verified in the browser: e2e desktop and phone (light), headed walk of stories 05 and 07 on a disposable seeded instance (invented data only; no real task was written). **Not verified:** the swipe and the Move sheet on a real iPhone, and dark mode on a real phone; the owner's checklist above still applies. On a Planner column narrowed by the open drawer the chips and counts ellipsize once the project name is gone (the Planner is rebuilt in step 6/7). Date: 2026-10-10.
+
+## 2027-01-01: the swipe is the shared action-row's (#1199)
+
+Step 8 now reads: a swipe left opens the date sheet, writing nothing; a swipe that starts at the left screen edge does nothing; a partial swipe right rests open on the *Complete task* pane and a tap on it completes, with Undo. A full swipe or a fast flick commits on release. The long-press stays the app's own (`js/rows/hold.js`), and the re-read on returning to the tab waits while a row rests open.
+
+**Result.** verified in the browser: story 07 with synthetic touch pointers, phone, light, and one screenshot of the open pane looked at; `tests/unit/webapp/test_hold.py` holds the long-press rule. **Not verified:** a real touch swipe on a phone, dark mode of the pane, and the wait on return to the tab (no test drives it).

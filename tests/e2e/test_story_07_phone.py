@@ -31,8 +31,8 @@ allowed on screen). What a browser can prove of the story:
   to open tasks that are not the task or its children, a tap files the task
   under the pick, Remove parent takes it back out;
 - the row's swipes, with synthetic touch pointers (#311): left opens the date
-  sheet and writes nothing, a touch starting in the 20px edge zone is ignored,
-  right completes with Undo. The feel of the gesture on a real iPhone is the
+  sheet and writes nothing, a touch starting at the left edge is ignored,
+  right rests open and a tap completes, with Undo. The feel of the gesture on a real iPhone is the
   owner's checklist (story 29);
 - a long-press on a row, with synthetic touch pointers (#1133): it enters
   Select mode with the row ticked, a tap adds another; a scroll, a short press
@@ -250,10 +250,10 @@ def _row_date_sheet_and_undo(page: Page, base: str, shots: Path, row, sheet, tas
     # Swipe (#311): a sideways touch on the row runs its two actions. These
     # are synthetic touch pointers, so they prove the wiring, not the feel
     # (that is the owner's iPhone walk): left opens the date sheet and
-    # writes nothing, a touch starting in the 20px edge zone is ignored,
-    # right completes with Undo.
+    # writes nothing, a touch starting at the left edge is ignored,
+    # right rests open and a tap completes, with Undo.
     row = page.locator(f"#paneToday .trow[data-id='{task['id']}']")
-    expect(row).to_have_class(re.compile(r"\bis-swipeable\b"))
+    expect(row).to_have_class(re.compile(r"\bhas-swipe\b"))
     row.locator(".trow-main").evaluate(SWIPE_JS, [300, 100])
     expect(sheet).to_be_visible()
     expect(sheet.locator("h2")).to_have_text("Move to a date")
@@ -261,10 +261,12 @@ def _row_date_sheet_and_undo(page: Page, base: str, shots: Path, row, sheet, tas
     expect(sheet).to_be_hidden()
     assert page.request.get(f"{base}/api/tasks/{task['id']}").json()["due"] == new_due
     row.locator(".trow-main").evaluate(SWIPE_JS, [5, 250])
-    expect(row.locator(".trow-reveal")).to_have_count(0)
-    expect(row).not_to_have_class(re.compile(r"\bis-(swiping|leaving)\b"))
+    expect(row).not_to_have_attribute("data-swipe", re.compile("."))
     assert page.request.get(f"{base}/api/tasks/{task['id']}").json()["status"] == "standby"
-    row.locator(".trow-main").evaluate(SWIPE_JS, [100, 300])
+    # A partial swipe rests open on the pane, writing nothing until it is tapped.
+    row.locator(".trow-main").evaluate(SWIPE_JS, [100, 200])
+    expect(row).to_have_attribute("data-swipe", "leading")
+    row.locator(".action-row-swipe-pane[data-side='leading'] button").tap()
     toast = page.locator("#toast")
     expect(toast).to_contain_text("Completed")
     expect(toast.locator(".toast-action")).to_have_text("Undo (Z)")
@@ -285,7 +287,7 @@ def _row_date_sheet_and_undo(page: Page, base: str, shots: Path, row, sheet, tas
     page.evaluate("localStorage.setItem('task-os.rowactions', JSON.stringify({left: 'snooze-tomorrow'}))")
     page.reload()
     row = page.locator(f"#paneToday .trow[data-id='{task['id']}']")
-    expect(row).to_have_class(re.compile(r"\bis-swipeable\b"))
+    expect(row).to_have_class(re.compile(r"\bhas-swipe\b"))
     row.locator(".trow-main").evaluate(SWIPE_JS, [300, 100])
     toast = page.locator("#toast")
     expect(toast).to_contain_text("Due tomorrow")
