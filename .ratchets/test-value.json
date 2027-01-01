@@ -123,6 +123,7 @@
     "tests/unit/webapp/test_board.py": 44,
     "tests/unit/webapp/test_board_order.py": 8,
     "tests/unit/webapp/test_glyph_icons.py": 0,
+    "tests/unit/webapp/test_hold.py": 1,
     "tests/unit/webapp/test_manager.py": 1,
     "tests/unit/webapp/test_pane_opens_at_header.py": 0,
     "tests/unit/webapp/test_pinned_composer_clearance.py": 0,
@@ -132,7 +133,6 @@
     "tests/unit/webapp/test_row_prefs.py": 5,
     "tests/unit/webapp/test_scope.py": 41,
     "tests/unit/webapp/test_standalone_top_bar.py": 0,
-    "tests/unit/webapp/test_swipe.py": 6,
     "tests/unit/webapp/test_today.py": 6
   },
   "flake_count": 0,

@@ -794,8 +794,9 @@ surfaces:
       none: a gesture, which no click makes
     holds:
       - >-
-        Starts away from the screen edge, locks sideways, commits past 96px or a quick flick, never
-        in the phone Planner's Status carousel. Revealed label turns to *Release to …* when armed.
+        Starts away from the left screen edge and locks sideways, never in the phone Planner's Status
+        carousel. A partial swipe rests open on the action's pane (a tap runs it); past 55% of the row,
+        or a quick flick, runs it on release. The pane's glyph grows when armed.
   - id: row.hold
     area: row
     title: Long-press

@@ -552,7 +552,7 @@ live_optin_env = "TASKOS_E2E_LIVE"
 wide_views = ["board", "today"]
 
 # The lint reads any selector naming [data-theme="dark"] as a theme token block, so the
-# vendored row rules that step --muted up on a filled row read as the dark palette's own
+# vendored row rules that step --muted up on a filled row read as the palette's own
 # fg-muted. The palette value is untouched (styles/base.css).
 
 # The Mac nightly (project-scaffolding docs/mac-runner.md). The unit leg deselects
