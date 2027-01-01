@@ -1587,8 +1587,8 @@ surfaces:
         the last step **Clear this prep**.
     does:
       - >-
-        a task's title opens it in the task drawer, docked on the right on a wide screen with the
-        bucket bar still beside it. Clear confirms, then removes the buckets, order, notes and ticks;
+        a task's title, drawn as a link, opens it in the task drawer, docked on the right on a wide
+        screen with the bucket bar still beside it; a covered task's title is muted and struck through. Clear confirms, then removes the buckets, order, notes and ticks;
         the tasks and their label stay as they are.
     links:
       - to: drawer.panel

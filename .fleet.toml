@@ -40,6 +40,7 @@ note-field     = { src = "app/webapp/static/_vendored/controls/note-field",    s
 text-size      = { src = "app/webapp/static/_vendored/shell/text-size",      sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
 action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "d2c49023b00e8142c63bbbeb79d28c27408cdb40", dest = "app/webapp/static/_vendored/controls/action-row" }
 segmented      = { src = "app/webapp/static/_vendored/controls/segmented",     sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
+reference-link = { src = "app/webapp/static/_vendored/controls/reference-link", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/reference-link" }
 row-menu       = { src = "app/webapp/static/_vendored/controls/row-menu",      sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/row-menu" }
 page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/shell/page-foot" }
 icon-button    = { src = "app/webapp/static/_vendored/controls/icon-button",   sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
