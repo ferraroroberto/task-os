@@ -551,12 +551,12 @@ live_optin_env = "TASKOS_E2E_LIVE"
 wide_views = ["board", "today"]
 
 # The lint reads any selector naming [data-theme="dark"] as a theme token block, so the
-# vendored row rules that step --muted up on a filled row read as the dark palette's own
+# vendored row rules that step --muted up on a filled row read as the palette's own
 # fg-muted. The palette value is untouched (styles/base.css).
 [[design.accepted]]
 check  = "token-values"
-detail = "1 design token(s) off the spec (design.md Colors): --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
-reason = "component-scoped override in vendored settings-group.css / row-control.css, not a palette token"
+detail = "2 design token(s) off the spec (design.md Colors): --muted (light) is var(--row-muted-selected), colors.fg-muted is #656d76; --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
+reason = "component-scoped override in vendored action-row.css / settings-group.css / row-control.css, not a palette token"
 
 # The Mac nightly (project-scaffolding docs/mac-runner.md). The unit leg deselects
 # `windows_only` tests (the tray, the PowerShell gate, the cmd opener); the e2e
