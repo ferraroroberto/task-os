@@ -65,7 +65,9 @@ _ROW_CONTROLS = 'a[href], button, select, input:not([type="hidden"]), textarea, 
 ROW_CONTROLS_MAX = 3
 
 _ROW_EXTRAS_JS = """(rows, sel) => rows.map(row => {
-  const vis = c => { const r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  // a closed swipe pane's button has a box but is visibility: hidden
+  const vis = c => { const r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0
+    && getComputedStyle(c).visibility !== 'hidden'; };
   const ctl = [...row.querySelectorAll(sel)].filter(vis);
   const rw = row.getBoundingClientRect().width;
   const main = ctl.reduce((a, c) => (!a || c.getBoundingClientRect().width > a.getBoundingClientRect().width) ? c : a, null);
