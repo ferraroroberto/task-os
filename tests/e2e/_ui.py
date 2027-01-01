@@ -355,15 +355,19 @@ def open_links_editor(drawer: Locator) -> Locator:
 
 
 _BOXED_FIELDS = """(root) => {
-  const probe = document.createElement('i');
-  probe.style.color = 'var(--muted)';
-  root.appendChild(probe);
-  const muted = getComputedStyle(probe).color;
-  probe.remove();
+  // read in the field's own row: a filled row steps its muted colour
+  const mutedOf = (e) => {
+    const probe = document.createElement('i');
+    probe.style.color = 'var(--muted)';
+    e.closest('.settings-row').appendChild(probe);
+    const muted = getComputedStyle(probe).color;
+    probe.remove();
+    return muted;
+  };
   const fields = [...root.querySelectorAll('.settings-row :is(input:not([type=date]), select)')].filter((e) => e.offsetWidth);
   return { seen: fields.length, bad: fields.filter((e) => {
     const s = getComputedStyle(e);
-    return parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.color !== muted;
+    return parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.color !== mutedOf(e);
   }).map((e) => e.getAttribute('aria-label')), outside: [...root.querySelectorAll('input:not([type=file]), select')]
     .filter((e) => e.offsetWidth && !e.closest('.settings-row, .folder-picker, .due-date, .drawer-due, .quick-add-row')).map((e) => e.outerHTML.slice(0, 90)) };
 }"""
@@ -445,19 +449,19 @@ class BootSettledPage:
             wait_for_boot(self._page)
 
 
-#: What `var(--card-2)`, the row's hover surface, computes to under the page's theme.
-_HOVER_SURFACE_JS = """() => { const p = document.createElement('i'); p.style.background = 'var(--card-2)';
+#: What `var(--state-selected)`, the open row's fill, computes to under the page's theme.
+_OPEN_FILL_JS = """() => { const p = document.createElement('i'); p.style.background = 'var(--state-selected)';
   document.body.append(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; }"""
 
 
 def assert_open_row(page: Page, row: Locator) -> None:
     """``row`` is the open task's (#1051): with the pointer over the drawer it
-    still wears the hover surface, it says ``aria-current``, and every marked
+    wears the open row's accent tint, it says ``aria-current``, and every marked
     row on the page is a row of that one task."""
     page.locator("#taskDrawer").hover()
     expect(row).to_have_class(re.compile(r"\bis-open\b"))
     expect(row).to_have_attribute("aria-current", "true")
-    want = page.evaluate(_HOVER_SURFACE_JS)
+    want = page.evaluate(_OPEN_FILL_JS)
     expect(row).to_have_css("background-color", want)
     assert want != "rgba(0, 0, 0, 0)", want
     marked = page.locator(".is-open").evaluate_all("els => [...new Set(els.map(e => e.dataset.opens))]")

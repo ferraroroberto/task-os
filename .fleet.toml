@@ -25,6 +25,7 @@ security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha =
 clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "b26d8e6", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 nav            = { src = "app/webapp/static/_vendored/shell/nav",           sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/nav" }
+tokens = { src = "app/webapp/static/_vendored/shell/tokens", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/shell/tokens" }
 color-scheme   = { src = "app/webapp/static/_vendored/shell/color-scheme", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/color-scheme" }
 icons          = { src = "app/webapp/static/_vendored/shell/icons",         sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/icons" }
 card           = { src = "app/webapp/static/_vendored/surfaces/card",          sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/card" }
@@ -33,20 +34,20 @@ modal          = { src = "app/webapp/static/_vendored/surfaces/modal",         s
 disclosure     = { src = "app/webapp/static/_vendored/surfaces/disclosure",    sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/disclosure" }
 empty-state    = { src = "app/webapp/static/_vendored/surfaces/empty-state",   sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
 select-native  = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
-row-control    = { src = "app/webapp/static/_vendored/controls/row-control",   sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/controls/row-control" }
+row-control    = { src = "app/webapp/static/_vendored/controls/row-control",   sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/row-control" }
 switch         = { src = "app/webapp/static/_vendored/controls/switch",        sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/switch" }
 home-head      = { src = "app/webapp/static/_vendored/shell/home-head",     sha = "1d30f1d68b80920362182823b108a59ee73fe12e", dest = "app/webapp/static/_vendored/shell/home-head" }
 note-field     = { src = "app/webapp/static/_vendored/controls/note-field",    sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/note-field" }
 text-size      = { src = "app/webapp/static/_vendored/shell/text-size",      sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
-action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
-segmented      = { src = "app/webapp/static/_vendored/controls/segmented",     sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
-row-menu       = { src = "app/webapp/static/_vendored/controls/row-menu",      sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/row-menu" }
+action-row     = { src = "app/webapp/static/_vendored/controls/action-row",    sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/action-row" }
+segmented      = { src = "app/webapp/static/_vendored/controls/segmented",     sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/segmented" }
+row-menu       = { src = "app/webapp/static/_vendored/controls/row-menu",      sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/row-menu" }
 page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/shell/page-foot" }
-icon-button    = { src = "app/webapp/static/_vendored/controls/icon-button",   sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
+icon-button    = { src = "app/webapp/static/_vendored/controls/icon-button",   sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/icon-button" }
 rec-wave       = { src = "app/webapp/static/_vendored/controls/rec-wave",      sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/rec-wave" }
 usage-log      = { src = "app/webapp/static/_vendored/data/usage-log",     sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
 safe-link = { src = "app/webapp/static/_vendored/data/safe-link", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "app/webapp/static/_vendored/data/safe-link" }
-settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
+settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
 # The Security group's Password row and its Set password sheet; its server half is security_routes.
 security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "a62dd98398640913326b17ecaf95624cf537a243", dest = "app/webapp/static/_vendored/access/security-settings" }
 # Where the app listens and who signs in: remote access on by default, loopback until a password is set.

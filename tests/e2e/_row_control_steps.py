@@ -12,7 +12,7 @@ from tests.e2e.conftest import _get
 
 _FILL = """(row) => {
   const probe = document.createElement('i');
-  probe.style.background = 'var(--card-2)';
+  probe.style.background = 'var(--state-hover)';
   document.body.appendChild(probe);
   const fill = getComputedStyle(probe).backgroundColor;
   probe.remove();

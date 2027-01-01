@@ -67,29 +67,15 @@
 
 /* The row a key will act on must be visible as such: focus moved by script
    after a re-render does not reliably light :focus-visible, so the row marks
-   itself whenever focus is anywhere inside it. The hover surface, not the
-   accent tint — the tint means "ticked" everywhere else in the app, and a
-   focused row inside Select mode must not read as a selected one. */
-.trow:focus-within { background: var(--card-2); }
-/* While the s menu is up, the row it belongs to wears the focus ring itself —
+   itself whenever focus is anywhere inside it. The shared focus fill, not the
+   accent tint — the tint means "open" or "ticked", and a row that is either
+   keeps it. While the s menu is up, the row it belongs to wears that fill too:
    the menu holds the focus, and "which task am I picking a date for" has to
    stay answerable without reading the popover's position. */
+.trow:focus-within:not(.is-open, .is-selected),
 .trow.is-key-target {
-  background: var(--card-2);
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  border-radius: var(--radius-sm);
-}
-/* …and a ticked row stays visibly ticked while focused, same as under the
-   cursor — this block is later in the file, so it has to say so. */
-.trow.is-selected:focus-within { background: var(--accent-soft); }
-/* Dark only: fg-muted holds 4.64:1 on the card but 4.08 on the card-2 lift a
-   hovered, focused, open or s-targeted row wears, so the row's secondary text takes
-   a step toward fg there (12%: 4.8:1) — same hierarchy, readable.
-   Light keeps 4.93:1 on its lift and needs nothing. */
-[data-theme="dark"] .trow:is(:hover, :focus-within, .is-key-target, .is-open):not(.is-selected),
-[data-theme="dark"] .history-row.is-open {
-  --muted: var(--muted-lift);
+  --muted: var(--row-muted-hover);
+  background-color: var(--state-focus);
 }
 
 /* Settings → Row actions: two swipe pickers, then the menu's list —

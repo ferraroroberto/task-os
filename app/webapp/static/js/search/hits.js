@@ -93,14 +93,14 @@ function metaBits(h) {
 /** A folder / email / issue hit in the same row shape: title line + meta line. */
 export function hitRow(ctx, h, idx) {
   const li = document.createElement('li');
-  li.className = 'trow search-hit';
+  li.className = 'trow search-hit row-hover';
   li.dataset.kind = h.kind;
   li.dataset.idx = String(idx);
   ctx.hitByIdx.set(idx, h);
   if (h.kind === 'issues' && h.task_id != null) opensTask(li, h.task_id);
   const main = document.createElement('div');
   main.dataset.track = 'search.hit';
-  main.className = 'trow-main';
+  main.className = 'trow-main row-main';
   main.setAttribute('role', 'button');
   main.tabIndex = 0;
   const title = document.createElement('span');
