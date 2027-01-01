@@ -33,8 +33,13 @@ function totalsControls(ctx) {
   return bar;
 }
 
+// Every filter change starts a load: only the newest one may draw.
+let latestLoad = 0;
+
 export async function loadTotals(ctx) {
+  const load = ++latestLoad;
   const q = totalsQuery(ctx);
+  ctx.els.totals.setAttribute('aria-busy', 'true');
   let summary;
   let guesses = null;
   try {
@@ -43,11 +48,15 @@ export async function loadTotals(ctx) {
       q.compare ? api('/api/time/guesses/' + encodeURIComponent(ctx.st.person)) : Promise.resolve(null),
     ]);
   } catch (_) {
+    if (load !== latestLoad) return;
+    ctx.els.totals.removeAttribute('aria-busy');
     ctx.els.totals.replaceChildren(totalsControls(ctx), emptyStateEl('triangle-alert', 'Could not read the totals', {
       actionLabel: 'Retry', onAction: function () { loadTotals(ctx); },
     }));
     return;
   }
+  if (load !== latestLoad) return;
+  ctx.els.totals.removeAttribute('aria-busy');
   renderTotals(ctx, q, summary, guesses);
 }
 

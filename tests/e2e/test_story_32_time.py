@@ -158,6 +158,7 @@ def _totals_comparison(page, shots: Path) -> None:
     expect(compare.locator(".time-coverage")).to_contain_text("Days with something logged: Person 1")
     guess = page.locator("#timeTotals .time-guess")
     expect(guess.locator("table")).to_have_count(0)               # Person 2's guess stays hidden
+    _totals_superseded_load(page)
     guess.locator("#timeGuessPct").fill("40")
     guess.get_by_role("button", name="Lock in").click()
     expect(guess.locator("table tbody tr")).to_have_count(2)
@@ -167,6 +168,25 @@ def _totals_comparison(page, shots: Path) -> None:
     expect(csv).to_have_attribute("href", "/api/time/entries.csv?period=30&area=home")
     dismiss_toasts(page)
     shot(page, shots / "story-32-time-3-desktop.png", full_page=True)
+
+
+def _totals_superseded_load(page) -> None:
+    """An older load that answers last draws nothing: the typed guess stays (#1213)."""
+    pane, field = page.locator("#timeTotals"), page.locator("#timeGuessPct")
+    period = page.locator(".time-period .segmented-item")
+    expect(pane).not_to_have_attribute("aria-busy", "true")        # the sheet's own loads have drawn
+    held: list = []
+    page.route("**/api/time/summary*", lambda r: r.continue_() if held else held.append(r))
+    period.filter(has_text="7 days").click()                       # the older load, held back
+    period.filter(has_text="30 days").click()
+    expect(pane).not_to_have_attribute("aria-busy", "true")
+    field.fill("40")
+    with page.expect_response(lambda r: "period=7" in r.url) as late:
+        held[0].continue_()
+    late.value.finished()
+    page.evaluate("() => new Promise(done => setTimeout(done, 100))")
+    expect(field).to_have_value("40")
+    page.unroute("**/api/time/summary*")
 
 
 def _totals_filter_sheet(page) -> None:
