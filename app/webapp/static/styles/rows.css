@@ -33,7 +33,7 @@
    sheet's ticks' recipe), and the 14px side margins keep that band inside the
    row and off the open target beside it. */
 .trow-check { position: relative; flex: none; margin: 0 14px; }
-.trow-check::after { content: ""; position: absolute; inset: -14px; }
+.trow-check::after { content: ""; position: absolute; inset: -15px; }
 /* The row's open target. A task row's is the vendored .action-row-main
    button; a search hit's is a div with the same shape. */
 .trow-main {
@@ -147,7 +147,7 @@
 @media (pointer: coarse) {
   /* a 20px box centred on the row's own band, its band 12px each way */
   .trow-check { width: 20px; height: 20px; margin: 0 12px; }
-  .trow-check::after { inset: -12px; }
+  .trow-check::after { inset: -13px; }
 }
 /* Inset on the phone: a task list is a rounded card inside the page gutter,
    the same gutter and radius as the Time tab's cards, never rows that run to

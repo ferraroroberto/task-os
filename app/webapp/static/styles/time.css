@@ -137,12 +137,14 @@
 .time-dialog-text { margin: 0 0 12px; }
 /* A field's quick picks sit under its row, on the same hairline block. */
 .settings-row + .time-picks-row::before { display: none; }
-.time-picks-row { padding-bottom: var(--space-sm); }
+/* The chips' targets clear the fields of the rows above and below. */
+.time-picks-row > .time-picks { margin-block: var(--space-xs); }
 .time-picks { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 /* A pick keeps the control height and reaches the 44px floor vertically:
-   the picks sit apart, so the grown targets never overlap (Touch targets). */
-.time-pick { position: relative; }
-.time-pick::before { content: ""; position: absolute; inset: -4px 0; }
+   the picks sit apart, so the grown targets never overlap (Touch targets).
+   The inset counts from inside the 1px border, hence 5px for 4px outside. */
+.time-pick { position: relative; min-width: var(--hit-min); }
+.time-pick::before { content: ""; position: absolute; inset: -5px 0; }
 .time-pick[aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent-border-soft);

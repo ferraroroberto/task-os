@@ -22,7 +22,7 @@ function fillFor(ctx, person) {
 
 export function compareCard(ctx, s, people) {
   const card = el('section', 'card time-compare');
-  const info = el('button', 'icon-button hit-target time-info');
+  const info = el('button', 'icon-button time-info');
   info.type = 'button';
   info.setAttribute('aria-label', 'How the comparison works');
   info.title = 'How the comparison works';

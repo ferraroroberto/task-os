@@ -309,7 +309,7 @@
    apart, so no two boxes' rects meet — and the 14px left padding keeps it
    inside the option. The label already ticks on a click anywhere in it. */
 .filter-check .check { position: relative; flex: none; }
-.filter-check .check::after { content: ""; position: absolute; inset: -14px; }
+.filter-check .check::after { content: ""; position: absolute; inset: -15px; }
 /* Applied as they change: the footer is Clear (while there is something to
    clear) beside the one primary, which only closes. It ends the sheet in the
    flow rather than pinned over the rows (filters.js), with the modal footer's
