@@ -45,7 +45,8 @@
 
 /* ---- the picker (labelpick.js) and the filter ticks */
 .label-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--hit-min); padding: 6px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
-.label-opt:hover, .label-opt:focus-visible { background: var(--neutral-soft); }
+.label-opt:focus-visible { background: var(--neutral-soft); }
+@media (hover: hover) and (pointer: fine) { .label-opt:hover { background: var(--neutral-soft); } }
 .label-opt .label-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .label-opt .label-count { color: var(--muted); font-size: var(--font-body-sm); }
 .label-opt.is-create { color: var(--accent-text); }

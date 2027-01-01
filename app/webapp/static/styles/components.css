@@ -4,7 +4,8 @@
 /* Both glyphs ship in the button; CSS keyed on html[data-theme] shows the
    ACTION: moon in light (tap → dark), sun in dark (tap → light). */
 /* pressed darkens the glyph only — an icon button never paints a square */
-.home-head .home-toggle:is(:hover, :active) { color: var(--fg); }
+.home-head .home-toggle:active { color: var(--fg); }
+@media (hover: hover) and (pointer: fine) { .home-head .home-toggle:hover { color: var(--fg); } }
 /* The Settings gear while its pane is up: the active nav tab's
    accent-soft + accent-text, since it stands in for the tab it replaced. */
 .home-head .home-toggle[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); }
@@ -80,7 +81,7 @@
 }
 .check:checked { background: var(--accent); border-color: var(--accent); }
 .check:checked::before { opacity: 1; }
-.check:hover:not(:checked) { border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .check:hover:not(:checked) { border-color: var(--accent); } }
 .check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ------------------------------------------------------------- chips */
@@ -112,7 +113,7 @@
    around it, its glyph kept, underlined on hover only. accent-text, because
    the base accent drops under 4.5:1 in dark on a filled row. */
 a.chip { padding: 0; border: 0; border-radius: 0; background: none; color: var(--accent-text); font-size: inherit; line-height: inherit; vertical-align: top; }
-a.chip:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { a.chip:hover { text-decoration: underline; } }
 .chip-missing { color: var(--deficit); background: var(--deficit-soft); border-color: var(--deficit-border-soft); }
 /* `a.chip` is (0,1,1), so the warning tone names both classes. */
 a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
@@ -186,7 +187,8 @@ a.chip:is(.chip-missing, .chip-moved) { color: var(--danger-text); }
 .folder-picker-btn .icon { grid-row: 1 / span 2; width: 16px; height: 16px; color: var(--muted); }
 .folder-picker-name { font-weight: 600; font-size: var(--font-body); }
 .folder-picker-ref { color: var(--muted); font-size: var(--font-caption); overflow-wrap: anywhere; }
-.folder-picker-item.is-active .folder-picker-btn, .folder-picker-btn:hover { background: var(--accent-soft); border-color: var(--accent-border-soft); }
+.folder-picker-item.is-active .folder-picker-btn { background: var(--accent-soft); border-color: var(--accent-border-soft); }
+@media (hover: hover) and (pointer: fine) { .folder-picker-btn:hover { background: var(--accent-soft); border-color: var(--accent-border-soft); } }
 .folder-picker-note { margin: 0; font-size: var(--font-caption); }
 
 /* Settings: opener card */

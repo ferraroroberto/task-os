@@ -110,7 +110,7 @@
   text-align: left;
   cursor: pointer;
 }
-.drawer-crumbs:hover { background: color-mix(in srgb, var(--muted) 10%, transparent); }
+@media (hover: hover) and (pointer: fine) { .drawer-crumbs:hover { background: color-mix(in srgb, var(--muted) 10%, transparent); } }
 .crumb-trail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crumb { color: var(--accent-text); font-weight: 600; }
 .crumb-root { color: var(--muted); font-weight: 400; }
@@ -265,7 +265,8 @@
 }
 /* Notes are read text: the body role, a tap opens the editor in place. */
 .drawer-desc-view { min-height: var(--hit-min); border-radius: var(--radius-sm); cursor: text; }
-.drawer-desc-view:is(:hover, :focus-visible) { background: var(--card-2); outline: none; }
+.drawer-desc-view:focus-visible { background: var(--card-2); outline: none; }
+@media (hover: hover) and (pointer: fine) { .drawer-desc-view:hover { background: var(--card-2); outline: none; } }
 .drawer-tools { margin-left: auto; font-size: var(--font-body-sm); font-weight: 600; }
 .drawer-tools .button-ghost { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 28px; padding: 2px var(--space-sm); }
 .drawer-none { margin: 0; font-size: var(--font-body-sm); }
@@ -413,7 +414,7 @@
 .comment.is-open .comment-body { display: block; -webkit-line-clamp: unset; }
 /* A one-link comment: its words are the link, the open-in-new mark follows. */
 .comment-link { color: var(--accent-text); text-decoration: none; }
-.comment-link:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .comment-link:hover { text-decoration: underline; } }
 .comment-link-tail { white-space: nowrap; }
 .comment-link .icon { width: 0.9em; height: 0.9em; margin-left: 0.3em; vertical-align: -0.1em; }
 .comment.is-editing .comment-edit-wrap { grid-column: 2 / -1; margin: 0; }

@@ -152,12 +152,14 @@
   cursor: pointer;
 }
 .parent-opt[hidden] { display: none; }
-.parent-opt:hover, .parent-opt:focus-visible { background: var(--card-2); }
+.parent-opt:focus-visible { background: var(--card-2); }
+@media (hover: hover) and (pointer: fine) { .parent-opt:hover { background: var(--card-2); } }
 .parent-opt[aria-current] { background: var(--accent-soft); }
 .parent-opt-title { font-size: var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .parent-opt-path { font-size: var(--font-body-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* plain muted is under 4.5:1 on the hover and current-parent fills */
-.parent-opt:is(:hover, :focus-visible, [aria-current]) .parent-opt-path { color: color-mix(in srgb, var(--fg) 20%, var(--muted)); }
+.parent-opt:is(:focus-visible, [aria-current]) .parent-opt-path { color: color-mix(in srgb, var(--fg) 20%, var(--muted)); }
+@media (hover: hover) and (pointer: fine) { .parent-opt:hover .parent-opt-path { color: color-mix(in srgb, var(--fg) 20%, var(--muted)); } }
 .parent-empty { margin: 0; padding: var(--space-sm) 10px; font-size: var(--font-body-sm); }
 /* Recent parents and the top level, one tap away above the full tree; the
    group hides while a filter is typed. */
@@ -226,7 +228,8 @@
 .journal-end { color: var(--muted); font-size: var(--font-label); }
 /* The Done column's link to it — quiet, at the far end of the sticky title. */
 .board-col-link { margin-left: auto; color: var(--muted); font-size: var(--font-caption); font-weight: 400; text-decoration: none; }
-.board-col-link:hover, .board-col-link:focus-visible { color: var(--accent); text-decoration: underline; }
+.board-col-link:focus-visible { color: var(--accent); text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .board-col-link:hover { color: var(--accent); text-decoration: underline; } }
 /* A caption-sized text link, 17px tall: it expands invisibly to 44px inside
    the 52px column title it sits in. */
 .board-col-link { position: relative; }
