@@ -49,3 +49,15 @@ Result: **verified** (e2e desktop + phone legs · unit · headed desktop walk in
 **Test:** `tests/e2e/test_story_05_board.py` — `_modifier_click_selection` in `tests/e2e/_board_steps.py`; folded into the existing test, no new test function and no new shot. Without the product change it fails on *1 selected* (reads *0 selected*).
 
 **Result:** **verified** (the story test on Chromium and on WebKit; a headed Chromium walk on a throwaway synthetic instance: Today and Planner, plain click, Ctrl, Shift, the bar's ✕, Ctrl+Enter selecting nothing, no highlighted text, a Search hit still opening, a phone-sized touch tap still opening). **Not verified:** a real Mac's Cmd+click, a real phone. Date: 2026-11-29.
+
+## Multiple items in the drawer
+
+**Story:** with several tasks ticked on a wide screen, the owner sets fields, comments and links once and they apply to all.
+
+**Steps:** Planner → tick three cards → the drawer reads *Multiple items*, *3 selected*, *Multiple …* where they differ → pick a priority → send a comment → add a link.
+
+**Expected:** all three tasks carry the priority, one comment and one link each; the ticks stay.
+
+**Test:** `tests/e2e/test_story_05_board.py` — `_walk_multi_drawer` in `tests/e2e/_board_steps.py`. Shot: [story-05-board-24-desktop.png](../screenshots/story-05-board-24-desktop.png).
+
+**Result:** **verified** (the story test headless and in a headed Chromium, over the synthetic seed). **Not verified:** the drawer in dark theme by eye, and the Parent, Repeat, Folder and clear-date writes, which the walk does not press. Date: 2027-01-01.

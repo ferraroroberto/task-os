@@ -34,7 +34,7 @@ import { toast } from './toast.js';
 /** A task row in a view whose rows are action targets. */
 const ROW = '.trow[data-id]';
 /** Focus inside one of these belongs to the widget, not to the keymap. */
-const OWNS_ITS_KEYS = '.snooze-pop, .row-menu, .folder-picker, .toast, .bulk-bar';
+const OWNS_ITS_KEYS = '.snooze-pop, .row-menu, .folder-picker, .toast, .bulk-bar, .drawer-multi';
 
 /** The row actions a key runs on the task open in the drawer: status (1-3),
  *  the two due moves and the priority cycle. E opens the folder there, and D

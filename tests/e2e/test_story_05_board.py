@@ -150,6 +150,7 @@ from tests.e2e._board_steps import (
     _today_row,
     _top_strip,
     _walk_drawer_owner,
+    _walk_multi_drawer,
     _week_lane_drag_and_clear,
     _week_lanes,
 )
@@ -211,6 +212,8 @@ def test_desktop_board_day(
         _complete_recurring_then_done(page, base, shots, today, head, soon)
         ids = _select_three_cards(page, base, shots)
         surface(page, "strip.bulk-bar")
+        surface(page, "drawer.multi")
+        _walk_multi_drawer(page, base, shots, ids)
         _bulk_status_and_owner(page, base, shots, ids)
         _bulk_move_and_partial_failure(page, base, shots, ids)
 

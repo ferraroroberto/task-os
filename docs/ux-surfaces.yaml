@@ -659,6 +659,28 @@ surfaces:
     links:
       - to: row.date
       - to: confirm.dialog
+  - id: drawer.multi
+    area: drawer
+    title: Multiple items drawer
+    root: data-surface
+    walk:
+      from: strip.bulk-bar
+      trigger: ["#paneToday .trow .trow-main", "#paneToday .trow:nth-of-type(2) .trow-main"]
+    reach:
+      - >-
+        On a wide screen (1024px and up), tick two or more rows on List or Planner: the drawer's panel shows them
+        together. With one ticked, and on a phone, it does not appear.
+    does:
+      - >-
+        headed *Multiple items* (not editable) with *N selected* and **Leave select mode**. Status, **Due**, **Starts**,
+        **Owner** (two or more members), **Person**, **Labels**, **Parent**, **Repeat**, **Priority** and **Folder** show
+        the value all of them share, else *Multiple …*; editing one writes it to every ticked task and keeps the ticks.
+      - >-
+        **Comment** and **Add link to all** add to every ticked task. Title and description stay per task.
+    states:
+      - a task that fails a write is named in the toast; the typed comment or link stays for a retry.
+    links:
+      - to: strip.bulk-bar
   - id: strip.quick-add
     area: strip
     title: Quick-add dialog
