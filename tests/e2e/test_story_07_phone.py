@@ -286,6 +286,9 @@ def _row_date_sheet_and_undo(page: Page, base: str, shots: Path, row, sheet, tas
     due_before = page.request.get(f"{base}/api/tasks/{task['id']}").json()["due"]
     page.evaluate("localStorage.setItem('task-os.rowactions', JSON.stringify({left: 'snooze-tomorrow'}))")
     page.reload()
+    # The reload first draws the saved read, which may predate the writes above:
+    # swipe the live row, or the undo puts back the saved date.
+    page.wait_for_load_state("networkidle")
     row = page.locator(f"#paneToday .trow[data-id='{task['id']}']")
     expect(row).to_have_class(re.compile(r"\bhas-swipe\b"))
     row.locator(".trow-main").evaluate(SWIPE_JS, [300, 100])
