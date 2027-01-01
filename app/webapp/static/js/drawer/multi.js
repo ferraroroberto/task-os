@@ -64,7 +64,7 @@ function menuRow(ctx, o) {
   row.type = 'button';
   row.className = PICK;
   row.dataset.field = o.field;
-  row.dataset.track = 'drawer.multi-pick';
+  row.dataset.track = o.track;
   rowHead(row, o.glyph, o.label);
   rowValue(row, text);
   rowChevron(row);
@@ -155,24 +155,24 @@ function fields(ctx) {
   list.append(dateRow(ctx, 'due', 'Due', 'dates'), dateRow(ctx, 'starts', 'Starts', 'start dates'));
   if (ctx.members.length > 1) {
     list.appendChild(menuRow(ctx, {
-      field: 'owner', glyph: 'user', label: 'Owner', plural: 'owners',
+      field: 'owner', track: 'drawer.multi-owner', glyph: 'user', label: 'Owner', plural: 'owners',
       values: ctx.members.map(function (m) { return m.id; }),
       name: function (id) { const m = ctx.members.find(function (x) { return x.id === id; }); return m ? m.name : String(id); },
     }));
   }
   list.appendChild(menuRow(ctx, {
-    field: 'person_id', glyph: 'user', label: 'Person', plural: 'people',
+    field: 'person_id', track: 'drawer.multi-person', glyph: 'user', label: 'Person', plural: 'people',
     values: [null].concat(ctx.people.map(function (p) { return p.id; })),
     name: function (id) { const p = ctx.people.find(function (x) { return x.id === id; }); return p ? p.name : 'Nobody'; },
   }));
   list.appendChild(labelsRow(ctx));
   list.appendChild(parentRow(ctx));
   list.appendChild(menuRow(ctx, {
-    field: 'recurrence', glyph: 'repeat', label: 'Repeat', plural: 'repeats',
+    field: 'recurrence', track: 'drawer.multi-repeat', glyph: 'repeat', label: 'Repeat', plural: 'repeats',
     values: [null].concat(RECURRENCES), name: function (v) { return v || 'never'; },
   }));
   list.appendChild(menuRow(ctx, {
-    field: 'priority', glyph: 'activity', label: 'Priority', plural: 'priorities',
+    field: 'priority', track: 'drawer.multi-priority', glyph: 'activity', label: 'Priority', plural: 'priorities',
     values: PRIORITIES.slice().reverse(),
     name: function (v) { const p = v || 'none'; return p.charAt(0).toUpperCase() + p.slice(1); },
   }));
