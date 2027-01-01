@@ -14,15 +14,17 @@
 /* Seven chips: they wrap rather than scroll, so every kind stays in sight. */
 .history-kinds { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 /* A chip keeps the control height and reaches the 44px floor vertically:
-   the chips sit apart, so the grown targets never overlap (Touch targets). */
+   the chips sit apart, so the grown targets never overlap (Touch targets).
+   The inset counts from inside the 1px border, hence 5px for 4px outside. */
 .history-kind { position: relative; display: inline-flex; align-items: center; gap: 6px; }
-.history-kind::before { content: ""; position: absolute; inset: -4px 0; }
+.history-kind::before { content: ""; position: absolute; inset: -5px 0; }
 .history-kind[aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent-border-soft);
   color: var(--accent-text);
 }
-.history-kind-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* plain muted is under 4.5:1 on the chip's dark fill */
+.history-kind-count { color: color-mix(in srgb, var(--fg) 20%, var(--muted)); font-variant-numeric: tabular-nums; }
 .history-kind[aria-pressed="true"] .history-kind-count { color: inherit; }
 
 .history-host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }

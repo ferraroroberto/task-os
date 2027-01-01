@@ -45,6 +45,10 @@
    design.md's Base UI table maps Checkbox to shadcn's *Checkbox*, a component
    of its own, and warns against hand-rolling a primitive the platform already
    gets right. Settled — re-skin, don't replace. */
+/* A row's trailing icon button keeps its 44px target, set 2px to the right:
+   centred, it would lie over the end of the value beside it. */
+:is(#quickAdd, #taskDrawer, #timeDialog) .row-control > .icon-button::before { left: -6px; right: -10px; }
+
 .check {
   appearance: none;
   -webkit-appearance: none;

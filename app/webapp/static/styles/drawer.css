@@ -81,7 +81,8 @@
 @media (min-width: 1100px) and (pointer: fine) {
   .app { --split-rail: var(--layout-rail, 80px); }
 }
-.drawer-head { display: flex; align-items: center; gap: var(--space-xs); min-height: var(--row-sm); margin-bottom: var(--space-xs); }
+/* The gap keeps the close button's 44px target clear of the kebab's. */
+.drawer-head { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--row-sm); margin-bottom: var(--space-xs); --icon-btn-box: var(--hit-min); }
 /* The drawer's secondary text — crumbs, field labels, comment and activity
    meta, the empty lines — is the 14px body-sm role, not the 12px caption: on
    a task with a history the caption runs were over half the text on screen
@@ -133,7 +134,8 @@
   font-size: var(--font-heading-md);
   font-weight: 700;
   line-height: 1.3;
-  padding: var(--space-xs) 0;
+  min-height: var(--hit-min);
+  padding: var(--space-sm) 0;
   resize: none;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -205,7 +207,8 @@
 /* rows.css wraps and centres a chip strip; here the links stack on the value edge */
 .prop-links .drawer-pill-row { flex-wrap: nowrap; align-items: flex-end; }
 .prop-links .folder-chips .chip { min-height: 32px; margin: 6px 0; }
-.prop-links .folder-chips .chip::before { inset: -6px -4px; }
+/* nothing to the right: the row's icon button starts its target there */
+.prop-links .folder-chips .chip::before { inset: -6px 0 -6px -4px; }
 /* The folder link and its key before it: one line, the link giving way (truncating). */
 .drawer-folder-group { display: flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .prop-links .folder-chips .drawer-folder-group > .chip { min-width: 0; }
@@ -261,7 +264,7 @@
   cursor: pointer;
 }
 /* Notes are read text: the body role, a tap opens the editor in place. */
-.drawer-desc-view { border-radius: var(--radius-sm); cursor: text; }
+.drawer-desc-view { min-height: var(--hit-min); border-radius: var(--radius-sm); cursor: text; }
 .drawer-desc-view:is(:hover, :focus-visible) { background: var(--card-2); outline: none; }
 .drawer-tools { margin-left: auto; font-size: var(--font-body-sm); font-weight: 600; }
 .drawer-tools .button-ghost { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 28px; padding: 2px var(--space-sm); }

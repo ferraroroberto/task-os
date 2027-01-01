@@ -156,6 +156,8 @@
 .parent-opt[aria-current] { background: var(--accent-soft); }
 .parent-opt-title { font-size: var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .parent-opt-path { font-size: var(--font-body-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* plain muted is under 4.5:1 on the hover and current-parent fills */
+.parent-opt:is(:hover, :focus-visible, [aria-current]) .parent-opt-path { color: color-mix(in srgb, var(--fg) 20%, var(--muted)); }
 .parent-empty { margin: 0; padding: var(--space-sm) 10px; font-size: var(--font-body-sm); }
 /* Recent parents and the top level, one tap away above the full tree; the
    group hides while a filter is typed. */
