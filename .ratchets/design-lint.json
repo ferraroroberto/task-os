@@ -1,4 +1,9 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {"key": "contract: button-padding @ app/webapp/static/styles/archive.css", "items": {"--space-sm": 1, "--space-xs": 1, "archive-cand": 1, "archive.css": 1, "at": 1, "button": 1, "on": 1, "overridden": 1, "padding": 2, "s": 1, "shared": 1, "status FAIL": 1, "var": 2}},
+    {"key": "contract: button-padding @ app/webapp/static/styles/board.css", "items": {"--space-sm": 1, "0": 1, "1px": 1, "6px": 1, "a": 1, "at": 2, "board-strip-btn": 1, "board-triage": 1, "board.css": 2, "button": 2, "on": 3, "overridden": 1, "padding": 3, "px": 1, "raw": 1, "s": 1, "shared": 1, "status FAIL": 1, "var": 1}},
+    {"key": "contract: button-padding @ app/webapp/static/styles/components.css", "items": {"--space-sm": 1, "0": 2, "10px": 3, "32px": 1, "40px": 1, "4px": 1, "6px": 1, "a": 3, "at": 6, "button": 6, "button-ghost": 2, "button-surface": 2, "components.css": 6, "folder-picker-btn": 1, "folder-pop-actions": 4, "folder-pop-candidate": 2, "min-height": 2, "on": 9, "overridden": 3, "padding": 7, "px": 3, "raw": 3, "s": 3, "shared": 3, "status FAIL": 1, "strip-square.has-label": 1, "var": 1}},
+    {"key": "contract: button-padding @ app/webapp/static/styles/drawer.css", "items": {"--space-md": 1, "--space-sm": 3, "0": 1, "28px": 3, "2px": 3, "a": 3, "at": 7, "button": 7, "button-ghost": 4, "comment-edit-wrap": 2, "comment-send": 2, "comment-send.button-primary": 1, "drawer-tools": 2, "drawer.css": 7, "issue-actions": 2, "issue-sync": 2, "min-height": 3, "on": 10, "overridden": 4, "padding": 8, "px": 3, "raw": 3, "s": 4, "shared": 4, "status FAIL": 1, "var": 4}}
+  ]
 }
