@@ -222,7 +222,7 @@ def _opener_card_in_settings(page: Page, base: str, shots: Path, chip, pop) -> N
     expect(card).to_be_visible()
     cmd = card.locator("#openerInstall")
     expect(cmd).to_contain_text("$d=")
-    expect(cmd).to_contain_text(base + "/opener/opener.cmd")
+    expect(cmd).to_contain_text(base + "/opener/$f")
     expect(cmd).to_contain_text("HKCU:\\Software\\Classes\\taskos")
     expect(card.locator("#statusIndex")).to_contain_text("answered by folder-explorer")
     # the disclosure says what it holds in words, no file name (#339)

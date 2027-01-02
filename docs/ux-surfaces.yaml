@@ -1847,6 +1847,7 @@ surfaces:
       - "Settings → Folder opener · `#settings/opener`."
     does:
       - "**Copy command** and **Copy** copy their block, over plain HTTP too."
+      - "Where the app serves its own self-signed certificate, the install command carries that certificate's public-key pin."
   - id: settings.voice
     area: settings
     title: Voice quick-add sheet
