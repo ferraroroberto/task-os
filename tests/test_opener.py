@@ -797,7 +797,7 @@ def test_the_install_line_on_a_pc_that_does_not_trust_the_certificate(tls_server
 def test_a_certificate_is_pinned_wherever_it_does_not_name_the_address(tmp_path: Path) -> None:
     """A CA-issued leaf for another name is as unverifiable as a self-signed one."""
     ca_key, leaf_key = (ec.generate_private_key(ec.SECP384R1()) for _ in range(2))
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     cert = (
         x509.CertificateBuilder()
         .subject_name(x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "host.example")]))
