@@ -9,6 +9,7 @@ launching anything. Windows-only (skipped elsewhere); ``install_opener.py
 from __future__ import annotations
 
 import base64
+import datetime
 import importlib.util
 import os
 import re
@@ -24,6 +25,9 @@ from types import SimpleNamespace
 from urllib.parse import quote
 
 import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
 from src.folders import opener as opener_info
 from src.folders.placeholders import opener_url
@@ -748,7 +752,7 @@ def test_the_install_line_on_a_pc_that_does_not_trust_the_certificate(tls_server
     earlier install as it was. The registry key is a throwaway one."""
     import winreg
 
-    pin = certs.self_signed_pin(tls_server.root)
+    pin = certs.served_pin("127.0.0.1", tls_server.root)
     assert pin and pin.startswith("sha256//")
     if fault == "wrong pin":
         pin = "sha256//" + "A" * 43 + "="
@@ -788,3 +792,26 @@ def test_the_install_line_on_a_pc_that_does_not_trust_the_certificate(tls_server
              f"Remove-Item 'HKCU:\\Software\\Classes\\{scheme}' -Recurse -Force -ErrorAction SilentlyContinue"],
             env=env, timeout=60, creationflags=NO_WINDOW,
         )
+
+
+def test_a_certificate_is_pinned_wherever_it_does_not_name_the_address(tmp_path: Path) -> None:
+    """A CA-issued leaf for another name is as unverifiable as a self-signed one."""
+    ca_key, leaf_key = (ec.generate_private_key(ec.SECP384R1()) for _ in range(2))
+    now = datetime.datetime.now(datetime.UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "host.example")]))
+        .issuer_name(x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Test CA")]))
+        .public_key(leaf_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now)
+        .not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("host.example")]), critical=False)
+        .sign(ca_key, hashes.SHA384())
+    )
+    certs_dir = tmp_path / "webapp" / "certificates"
+    certs_dir.mkdir(parents=True)
+    (certs_dir / "cert.pem").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    (certs_dir / "key.pem").write_bytes(b"unused")
+    assert certs.served_pin("host.example", tmp_path) is None
+    assert (certs.served_pin("127.0.0.1", tmp_path) or "").startswith("sha256//")

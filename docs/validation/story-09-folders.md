@@ -288,4 +288,4 @@ The pencil on a link row edits the URL (or folder ref) as well as the label, so 
 
 **Test:** `tests/test_opener.py::test_the_install_line_on_a_pc_that_does_not_trust_the_certificate` (four cases, all failing on the previous command).
 
-**Result — 2027-01-02:** automated test and a scripted walk pass. Walked on a disposable HTTPS instance with a self-signed certificate: the command from `/api/status` installed in launcher mode under PowerShell 5.1 against a throwaway URL scheme; a 404 download and an unpinned download each exited with an error. **Not verified:** the owner's own second PC.
+**Result — 2027-01-02:** automated test and a scripted walk pass. Walked on a disposable HTTPS instance with a self-signed certificate: the command from `/api/status` installed in launcher mode under PowerShell 5.1 against a throwaway URL scheme; a 404 download and an unpinned download each exited with an error. A first version pinned only a self-signed certificate; re-run against the live app on `127.0.0.1`, whose certificate names another host, it still failed, so the pin now follows the address. **Not verified:** the owner's own second PC.
