@@ -35,7 +35,7 @@ POWERSHELL_PATH = OPENER_DIR / "opener.ps1"
 LAUNCHER_PATH = OPENER_DIR / "opener.js"
 INSTALL_TXT = OPENER_DIR / "install.txt"
 BASE_URL_TOKEN = "<base-url>"
-#: The served certificate's public-key pin, empty when the PC can verify it (or none is served).
+#: The served certificate's public-key pin, empty when it verifies at the asked address (or none is served).
 TLS_PIN_TOKEN = "<tls-pin>"
 
 
