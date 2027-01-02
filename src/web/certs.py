@@ -27,11 +27,15 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from src import remote_bind
 from src.no_window import NO_WINDOW
 from src.remote_bind import Bind
 from src.settings.config import AppConfig
+
+if TYPE_CHECKING:
+    from cryptography import x509
 
 logger = logging.getLogger(__name__)
 
@@ -78,12 +82,28 @@ def cert_hostname() -> str | None:
     return None
 
 
-def self_signed_pin(project_root: Path | None = None) -> str | None:
-    """``sha256//<base64>`` of the served certificate's public key when it is self-signed.
+def _names_host(cert: x509.Certificate, hostname: str) -> bool:
+    """True when ``hostname`` is one of the certificate's DNS or IP alternative names."""
+    from cryptography import x509
 
-    A client that cannot verify such a certificate accepts this one key instead
-    (curl's ``--pinnedpubkey``). ``None`` when there is no pair, it is CA-issued,
-    or it cannot be read.
+    try:
+        san = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+    except x509.ExtensionNotFound:
+        return False
+    host = hostname.lower()
+    if host in (str(ip) for ip in san.get_values_for_type(x509.IPAddress)):
+        return True
+    wildcard = "*." + host.partition(".")[2]
+    return any(name.lower() in (host, wildcard) for name in san.get_values_for_type(x509.DNSName))
+
+
+def served_pin(hostname: str, project_root: Path | None = None) -> str | None:
+    """``sha256//<base64>`` of the served key when a client at ``hostname`` cannot verify it.
+
+    That is a self-signed certificate, or one that does not name the address
+    (the tailnet leaf opened on ``127.0.0.1``): such a client accepts this one
+    key instead (curl's ``--pinnedpubkey``). ``None`` when the certificate
+    verifies there, there is no pair, or it cannot be read.
     """
     pair = cert_paths(project_root)
     if pair is None:
@@ -93,7 +113,7 @@ def self_signed_pin(project_root: Path | None = None) -> str | None:
         from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
         cert = x509.load_pem_x509_certificate(pair[0].read_bytes())
-        if cert.issuer != cert.subject:
+        if cert.issuer != cert.subject and _names_host(cert, hostname):
             return None
         spki = cert.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
     except (OSError, ValueError, ImportError) as exc:

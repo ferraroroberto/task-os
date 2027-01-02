@@ -17,11 +17,12 @@
 #
 # All three files are downloaded first: if one fails or is empty the line stops
 # with "NOT installed, nothing registered" and leaves an earlier install as it was.
-# Where your task-os serves its own self-signed certificate, Windows PowerShell 5.1
-# cannot verify it, so Settings fills <tls-pin> with that certificate's public-key
-# pin and the files come through curl.exe (part of Windows), which accepts that key
-# and no other. No TLS setting of PowerShell or Windows changes. With a trusted
-# certificate or plain HTTP the pin is empty and Invoke-WebRequest is used.
+# Where this PC cannot verify the certificate at the address you use (a
+# self-signed one, or one issued for another name, as on 127.0.0.1), Settings
+# fills <tls-pin> with its public-key pin and the files come through curl.exe
+# (part of Windows), which accepts that key and no other. No TLS setting of
+# PowerShell or Windows changes. Otherwise the pin is empty and
+# Invoke-WebRequest is used.
 #
 # Re-running the line updates an existing install and its registration. A notice that
 # must be read (a folder not synced here, a refused link) shows as a popup.
