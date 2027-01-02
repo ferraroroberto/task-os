@@ -50,6 +50,7 @@ from src import tasks_repo
 from src.core.db import get_db
 from src.folders import opener
 from src.members.team import author_status
+from src.web.certs import self_signed_pin
 
 router = APIRouter(prefix="/api", tags=["mirror"])
 
@@ -95,7 +96,7 @@ def status(request: Request, db: sqlite3.Connection = Depends(get_db)) -> dict[s
         "calendar": section(
             "calendar", calendar, lambda s: s.status(), "calendar service not started", {"state": "off", "configured": False},
         ),
-        "opener": opener.status(ph),
+        "opener": opener.status(ph, self_signed_pin() if request.url.scheme == "https" else None),
         "placeholders": ph,
     }
 

@@ -15,6 +15,14 @@
 # that too it registers opener.cmd directly. It SAYS SO - read the last output line:
 # a FALLBACK install carries the re-parse risk and shows a console on every link.
 #
+# All three files are downloaded first: if one fails or is empty the line stops
+# with "NOT installed, nothing registered" and leaves an earlier install as it was.
+# Where your task-os serves its own self-signed certificate, Windows PowerShell 5.1
+# cannot verify it, so Settings fills <tls-pin> with that certificate's public-key
+# pin and the files come through curl.exe (part of Windows), which accepts that key
+# and no other. No TLS setting of PowerShell or Windows changes. With a trusted
+# certificate or plain HTTP the pin is empty and Invoke-WebRequest is used.
+#
 # Re-running the line updates an existing install and its registration. A notice that
 # must be read (a folder not synced here, a refused link) shows as a popup.
 #
@@ -25,15 +33,15 @@
 # File format: the first non-comment line below is the INSTALL command, the
 # second the UNINSTALL command (the app reads them from here — keep that order).
 
-$d="$env:LOCALAPPDATA\task-os"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest "<base-url>/opener/opener.cmd" -OutFile "$d\opener.cmd" -UseBasicParsing; Invoke-WebRequest "<base-url>/opener/opener.ps1" -OutFile "$d\opener.ps1" -UseBasicParsing; Invoke-WebRequest "<base-url>/opener/opener.js" -OutFile "$d\opener.js" -UseBasicParsing; if (-not (Test-Path "$d\opener.env")) { Set-Content "$d\opener.env" "# task-os opener placeholders — one name=path line per placeholder, e.g. docs=C:\Users\me\Tenant\docs - Documents  ({sharepoint:docs} and {docs}); onedrive=D:\OneDrive overrides {onedrive}" }; $w="$env:SystemRoot\System32"; $m="fallback"; try { if ((& "$w\cscript.exe" //nologo //E:JScript "$d\opener.js" "taskos://selftest" 2>$null) -match "TASKOS_OPENER_JS_OK") { $m="launcher" } } catch {}; if ($m -eq "fallback") { try { if ((& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$d\opener.ps1" -Url "taskos://selftest" 2>$null) -match "TASKOS_OPENER_PS_OK") { $m="powershell" } } catch {} }; $c = switch ($m) { "launcher" { $w + '\wscript.exe //nologo //E:JScript "' + $d + '\opener.js" "%1"' } "powershell" { 'conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $d + '\opener.ps1" -Url "%1"' } default { 'cmd.exe /c ""' + $d + '\opener.cmd" "%1""' } }; $k="HKCU:\Software\Classes\taskos"; New-Item $k -Force | Out-Null; Set-ItemProperty $k "(default)" "URL:task-os opener"; Set-ItemProperty $k "URL Protocol" ""; New-Item "$k\DefaultIcon" -Force | Out-Null; Set-ItemProperty "$k\DefaultIcon" "(default)" "explorer.exe,0"; New-Item "$k\shell\open\command" -Force | Out-Null; Set-ItemProperty "$k\shell\open\command" "(default)" $c; $n = switch ($m) { "launcher" { "launcher mode" } "powershell" { "POWERSHELL mode: Windows Script Host is off on this PC, so links open slower" } default { "FALLBACK mode: this PC cannot run either launcher, see assets/opener/README.md 'Caveats'" } }; "task-os opener installed ($n): $d — placeholders in $d\opener.env"
+$d="$env:LOCALAPPDATA\task-os"; New-Item -ItemType Directory -Force $d | Out-Null; $pin="<tls-pin>"; $w="$env:SystemRoot\System32"; $files="opener.cmd","opener.ps1","opener.js"; try { foreach ($f in $files) { $u="<base-url>/opener/$f"; $t="$d\$f.new"; if ($pin -like "sha256//*") { & "$w\curl.exe" -sSfk --noproxy "*" --pinnedpubkey $pin -o $t $u; if ($LASTEXITCODE -ne 0) { throw "curl.exe exit $LASTEXITCODE for $u" } } else { Invoke-WebRequest $u -OutFile $t -UseBasicParsing -ErrorAction Stop }; if (-not (Test-Path $t) -or (Get-Item $t).Length -eq 0) { throw "empty download: $u" } } } catch { Remove-Item "$d\opener.*.new" -Force -ErrorAction SilentlyContinue; throw "task-os opener NOT installed, nothing registered: download failed. $_" }; foreach ($f in $files) { Move-Item "$d\$f.new" "$d\$f" -Force -ErrorAction Stop }; if (-not (Test-Path "$d\opener.env")) { Set-Content "$d\opener.env" "# task-os opener placeholders — one name=path line per placeholder, e.g. docs=C:\Users\me\Tenant\docs - Documents  ({sharepoint:docs} and {docs}); onedrive=D:\OneDrive overrides {onedrive}" }; $m="fallback"; try { if ((& "$w\cscript.exe" //nologo //E:JScript "$d\opener.js" "taskos://selftest" 2>$null) -match "TASKOS_OPENER_JS_OK") { $m="launcher" } } catch {}; if ($m -eq "fallback") { try { if ((& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$d\opener.ps1" -Url "taskos://selftest" 2>$null) -match "TASKOS_OPENER_PS_OK") { $m="powershell" } } catch {} }; $c = switch ($m) { "launcher" { $w + '\wscript.exe //nologo //E:JScript "' + $d + '\opener.js" "%1"' } "powershell" { 'conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $d + '\opener.ps1" -Url "%1"' } default { 'cmd.exe /c ""' + $d + '\opener.cmd" "%1""' } }; $k="HKCU:\Software\Classes\taskos"; New-Item $k -Force | Out-Null; Set-ItemProperty $k "(default)" "URL:task-os opener"; Set-ItemProperty $k "URL Protocol" ""; New-Item "$k\DefaultIcon" -Force | Out-Null; Set-ItemProperty "$k\DefaultIcon" "(default)" "explorer.exe,0"; New-Item "$k\shell\open\command" -Force | Out-Null; Set-ItemProperty "$k\shell\open\command" "(default)" $c; $n = switch ($m) { "launcher" { "launcher mode" } "powershell" { "POWERSHELL mode: Windows Script Host is off on this PC, so links open slower" } default { "FALLBACK mode: this PC cannot run either launcher, see assets/opener/README.md 'Caveats'" } }; "task-os opener installed ($n): $d — placeholders in $d\opener.env"
 
 Remove-Item "HKCU:\Software\Classes\taskos" -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item "$env:LOCALAPPDATA\task-os\opener.js","$env:LOCALAPPDATA\task-os\opener.cmd","$env:LOCALAPPDATA\task-os\opener.ps1" -Force -ErrorAction SilentlyContinue; "task-os opener removed (opener.env kept in $env:LOCALAPPDATA\task-os)"
 
 # Variants:
-#   From a clone of the repo instead of a download — swap the Invoke-WebRequest parts for:
+#   From a clone of the repo instead of a download — swap the whole try/catch and the Move-Item loop for:
 #     Copy-Item "<repo>\assets\opener\opener.js","<repo>\assets\opener\opener.ps1","<repo>\assets\opener\opener.cmd" "$d" -Force;
-#   From GitHub instead of your server:
-#     <base-url>/opener/opener.cmd  →  https://raw.githubusercontent.com/ferraroroberto/task-os/main/assets/opener/opener.cmd
+#   From GitHub instead of your server (set $pin="" as well):
+#     <base-url>/opener/$f  →  https://raw.githubusercontent.com/ferraroroberto/task-os/main/assets/opener/$f
 #   With Python available: python assets\opener\install_opener.py [--dry-run] [--uninstall] does the same via winreg.
 #
 # Then click any folder chip in the app: the browser asks once "Open task-os opener?" — tick

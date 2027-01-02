@@ -279,3 +279,13 @@ The pencil on a link row edits the URL (or folder ref) as well as the label, so 
 **Test:** `tests/unit/runtime/test_installer.py::test_our_own_outdated_opener_is_brought_up_to_date`.
 
 **Result:** **verified** on this PC. **Not verified:** the older machine. Date: 2027-01-01.
+
+## The install command on a PC that does not trust the certificate
+
+**Story:** on a PC where Windows PowerShell 5.1 cannot verify the app's self-signed certificate, the pasted command installs; when a download fails it says so and registers nothing.
+
+**Expected:** `task-os opener installed (…)` on success; `NOT installed, nothing registered` on a failed or empty download or a wrong pin.
+
+**Test:** `tests/test_opener.py::test_the_install_line_on_a_pc_that_does_not_trust_the_certificate` (four cases, all failing on the previous command).
+
+**Result — 2027-01-02:** automated test and a scripted walk pass. Walked on a disposable HTTPS instance with a self-signed certificate: the command from `/api/status` installed in launcher mode under PowerShell 5.1 against a throwaway URL scheme; a 404 download and an unpinned download each exited with an error. **Not verified:** the owner's own second PC.

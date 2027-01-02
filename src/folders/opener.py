@@ -35,6 +35,8 @@ POWERSHELL_PATH = OPENER_DIR / "opener.ps1"
 LAUNCHER_PATH = OPENER_DIR / "opener.js"
 INSTALL_TXT = OPENER_DIR / "install.txt"
 BASE_URL_TOKEN = "<base-url>"
+#: The served certificate's public-key pin, empty when the PC can verify it (or none is served).
+TLS_PIN_TOKEN = "<tls-pin>"
 
 
 def install_commands(path: Path = INSTALL_TXT) -> tuple[str, str]:
@@ -116,8 +118,9 @@ def registration_mode() -> str | None:
     return None
 
 
-def status(placeholders: Mapping[str, str]) -> dict[str, Any]:
+def status(placeholders: Mapping[str, str], tls_pin: str | None = None) -> dict[str, Any]:
     install, uninstall = install_commands()
+    install = install.replace(TLS_PIN_TOKEN, tls_pin or "")
     return {
         "handler_available": all(p.exists() for p in (LAUNCHER_PATH, POWERSHELL_PATH, HANDLER_PATH)),
         "install": install,

@@ -12,10 +12,15 @@ import base64
 import importlib.util
 import os
 import re
+import ssl
 import subprocess
 import sys
+import threading
 import time
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote
 
 import pytest
@@ -23,6 +28,7 @@ import pytest
 from src.folders import opener as opener_info
 from src.folders.placeholders import opener_url
 from src.no_window import NO_WINDOW
+from src.web import certs
 
 REPO = Path(__file__).resolve().parents[1]
 HANDLER = REPO / "assets" / "opener" / "opener.cmd"
@@ -578,8 +584,9 @@ def test_both_installers_register_the_launcher_and_keep_the_fallback_visible() -
     assert "wscript.exe //nologo //E:JScript" in install and "conhost.exe --headless powershell.exe" in install
     assert install.count('"%1"') == 3 and 'cmd.exe /c ""' in install
     assert "FALLBACK mode" in install and "POWERSHELL mode" in install
+    assert "<base-url>/opener/$f" in install
     for name in mod.FILE_NAMES:
-        assert f'Invoke-WebRequest "<base-url>/opener/{name}"' in install and name in uninstall
+        assert f'"{name}"' in install and name in uninstall
     # the self-tests run without the headless console, which swallows what they print
     selftests = [part for part in install.split(";") if "taskos://selftest" in part]
     assert len(selftests) == 2 and not any("conhost" in part for part in selftests)
@@ -689,3 +696,95 @@ def test_the_js_launcher_asks_task_os_where_a_missing_folder_went(pc: dict[str, 
     finally:
         stub.stop()
     assert _out(run_js(opener_url("{onedrive}/x"), pc, TASKOS_OPENER_SERVER=stub.url)) == f"missing: {od}\\x"
+
+
+# ---- the pasted install line against a self-signed server (#1222) ------------
+
+POWERSHELL_51 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), r"System32\WindowsPowerShell\v1.0\powershell.exe")
+
+
+@pytest.fixture
+def tls_server(tmp_path: Path):
+    """The three opener files behind the app's own kind of self-signed certificate.
+    ``broken[name]`` overrides one answer with ``(status, body)``."""
+    from src import remote_bind
+
+    certs_dir = tmp_path / "webapp" / "certificates"
+    certs_dir.mkdir(parents=True)
+    remote_bind.create_self_signed(certs_dir, ["127.0.0.1", "localhost"])
+    broken: dict[str, tuple[int, bytes]] = {}
+
+    class Files(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self) -> None:  # noqa: N802 — http.server's name
+            name = self.path.rsplit("/", 1)[-1]
+            status, body = broken.get(name) or (200, (HANDLER.parent / name).read_bytes())
+            self.send_response(status)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Files)
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(certs_dir / "cert.pem", certs_dir / "key.pem")
+    server.socket = tls.wrap_socket(server.socket, server_side=True)
+    server.handle_error = lambda *args: None  # a refused handshake is the test's point
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield SimpleNamespace(url=f"https://127.0.0.1:{server.server_port}", root=tmp_path, broken=broken)
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.windows_only
+@_not_windows
+@pytest.mark.parametrize("fault", [None, (404, b"gone"), (200, b""), "wrong pin"])
+def test_the_install_line_on_a_pc_that_does_not_trust_the_certificate(tls_server, tmp_path: Path, fault) -> None:
+    """Windows PowerShell 5.1 installs through the certificate's pin; a failed or
+    empty download stops with its own error, registers nothing and leaves an
+    earlier install as it was. The registry key is a throwaway one."""
+    import winreg
+
+    pin = certs.self_signed_pin(tls_server.root)
+    assert pin and pin.startswith("sha256//")
+    if fault == "wrong pin":
+        pin = "sha256//" + "A" * 43 + "="
+    elif fault:
+        tls_server.broken["opener.js"] = fault
+    scheme = f"taskos-test-{uuid.uuid4().hex}"
+    line = opener_info.status({}, pin)["install"]
+    line = line.replace(opener_info.BASE_URL_TOKEN, tls_server.url).replace(r"Classes\taskos", "Classes\\" + scheme)
+    dest = tmp_path / "la" / "task-os"
+    dest.mkdir(parents=True)
+    (dest / "opener.cmd").write_text("earlier install", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    env["LOCALAPPDATA"] = str(tmp_path / "la")
+    try:
+        r = subprocess.run(
+            [POWERSHELL_51, "-NoProfile", "-OutputFormat", "Text", "-EncodedCommand",
+             base64.b64encode(line.encode("utf-16-le")).decode("ascii")],
+            capture_output=True, env=env, timeout=90, creationflags=NO_WINDOW,
+        )
+        out, err = r.stdout.decode(CONSOLE_ENC, "replace"), r.stderr.decode(CONSOLE_ENC, "replace")
+        try:
+            winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Classes\{scheme}"))
+            registered = True
+        except FileNotFoundError:
+            registered = False
+        if fault is None:
+            assert "task-os opener installed (launcher mode)" in out, err
+            assert registered and (dest / "opener.cmd").read_bytes() == HANDLER.read_bytes()
+        else:
+            assert r.returncode != 0 and "installed (" not in out
+            assert "NOT installed" in err
+            assert not registered and (dest / "opener.cmd").read_text(encoding="utf-8") == "earlier install"
+        assert not list(dest.glob("*.new"))
+    finally:
+        subprocess.run(
+            [POWERSHELL_51, "-NoProfile", "-Command",
+             f"Remove-Item 'HKCU:\\Software\\Classes\\{scheme}' -Recurse -Force -ErrorAction SilentlyContinue"],
+            env=env, timeout=60, creationflags=NO_WINDOW,
+        )

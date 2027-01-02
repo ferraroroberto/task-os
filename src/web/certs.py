@@ -20,6 +20,8 @@ actually running on.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import logging
 import os
 import subprocess
@@ -74,6 +76,30 @@ def cert_hostname() -> str | None:
     except Exception as exc:  # noqa: BLE001 — a display convenience, never load-bearing
         logger.debug("cert_hostname: %s", exc)
     return None
+
+
+def self_signed_pin(project_root: Path | None = None) -> str | None:
+    """``sha256//<base64>`` of the served certificate's public key when it is self-signed.
+
+    A client that cannot verify such a certificate accepts this one key instead
+    (curl's ``--pinnedpubkey``). ``None`` when there is no pair, it is CA-issued,
+    or it cannot be read.
+    """
+    pair = cert_paths(project_root)
+    if pair is None:
+        return None
+    try:
+        from cryptography import x509
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        cert = x509.load_pem_x509_certificate(pair[0].read_bytes())
+        if cert.issuer != cert.subject:
+            return None
+        spki = cert.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
+    except (OSError, ValueError, ImportError) as exc:
+        logger.warning("⚠️ https: cannot read the served certificate for its pin (%s)", exc)
+        return None
+    return "sha256//" + base64.b64encode(hashlib.sha256(spki).digest()).decode("ascii")
 
 
 def ensure_cert_fresh(python: str | None = None) -> bool:
