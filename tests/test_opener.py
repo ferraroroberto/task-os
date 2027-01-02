@@ -739,7 +739,8 @@ def tls_server(tmp_path: Path):
     server.server_close()
 
 
-@windows_only
+@pytest.mark.windows_only
+@_not_windows
 @pytest.mark.parametrize("fault", [None, (404, b"gone"), (200, b""), "wrong pin"])
 def test_the_install_line_on_a_pc_that_does_not_trust_the_certificate(tls_server, tmp_path: Path, fault) -> None:
     """Windows PowerShell 5.1 installs through the certificate's pin; a failed or
