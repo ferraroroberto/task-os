@@ -33,6 +33,7 @@ clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", 
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 nav            = { src = "app/webapp/static/_vendored/shell/nav",           sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/nav" }
 tokens = { src = "app/webapp/static/_vendored/shell/tokens", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/shell/tokens" }
+scrollbar = { src = "app/webapp/static/_vendored/shell/scrollbar", sha = "c7f3b791ab3832ca1273c1387d7bf6f1b5005bba", dest = "app/webapp/static/_vendored/shell/scrollbar" }
 color-scheme   = { src = "app/webapp/static/_vendored/shell/color-scheme", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/color-scheme" }
 icons          = { src = "app/webapp/static/_vendored/shell/icons",         sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "app/webapp/static/_vendored/shell/icons" }
 card           = { src = "app/webapp/static/_vendored/surfaces/card",          sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/card" }
